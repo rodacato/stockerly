@@ -1,10 +1,16 @@
 require "rails_helper"
 
 RSpec.describe "Hoy on the dashboard", type: :request do
+  include ActiveSupport::Testing::TimeHelpers
+
   let(:user) { create(:user, preferred_currency: "MXN", onboarded_at: Time.current) }
   let(:portfolio) { user.portfolio || create(:portfolio, user: user) }
 
-  before { login_as(user) }
+  # A real central-bank date inside the window would add an item to every peso holding.
+  before do
+    travel_to(Time.zone.local(2026, 11, 4, 12))
+    login_as(user)
+  end
 
   def hold(asset) = create(:position, portfolio: portfolio, asset: asset, shares: 100, avg_cost: 60, status: :open)
 
@@ -173,8 +179,6 @@ RSpec.describe "Hoy on the dashboard", type: :request do
   end
 
   describe "the plan" do
-    include ActiveSupport::Testing::TimeHelpers
-
     def plan(**shares) = create(:plan, portfolio: portfolio, **{ stocks_share: 100, crypto_share: 0, fixed_income_share: 0 }.merge(shares))
 
     it "offers the first step quietly when there is no plan, and does not call a verdict on it" do
@@ -236,8 +240,6 @@ RSpec.describe "Hoy on the dashboard", type: :request do
   end
 
   describe "a central bank's decision" do
-    include ActiveSupport::Testing::TimeHelpers
-
     def usd_asset(**attrs) = create(:asset, :stock, currency: "USD", **attrs)
 
     it "is an item when something held is quoted in the bank's currency" do

@@ -171,6 +171,9 @@ RSpec.describe Trading::UseCases::AssemblePanorama do
   end
 
   describe "today" do
+    # A real central-bank date inside the window would add an item to every peso holding.
+    around { |example| travel_to(Time.zone.local(2026, 11, 4, 12)) { example.run } }
+
     def hold(asset, **attrs)
       create(:position, portfolio: portfolio, asset: asset, shares: 10, avg_cost: 50, status: :open, **attrs)
     end

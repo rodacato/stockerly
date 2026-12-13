@@ -7,7 +7,7 @@ gem "propshaft"
 # Use postgresql as the database for Active Record
 gem "pg", "~> 1.7"
 # Use the Puma web server [https://github.com/puma/puma]
-gem "puma", "~> 8.0", ">= 8.0.2"
+gem "puma", "~> 8.1"
 # Use JavaScript with ESM import maps [https://github.com/rails/importmap-rails]
 gem "importmap-rails"
 # Hotwire's SPA-like page accelerator [https://turbo.hotwired.dev]
@@ -26,13 +26,13 @@ gem "bcrypt", "~> 3.1.7"
 gem "csv"
 
 # DDD / Domain modeling [https://dry-rb.org/]
-gem "dry-types", "~> 1.7"
+gem "dry-types", "~> 1.9"
 gem "dry-struct", "~> 1.6"
 gem "dry-validation", "~> 1.10"
 gem "dry-monads", "~> 1.11"
 
 # Pagination [https://github.com/ddnexus/pagy]
-gem "pagy", "~> 43.7"
+gem "pagy", "~> 43.8"
 
 # HTTP client for external API gateways [https://github.com/lostisland/faraday]
 gem "faraday", "~> 2.15"
