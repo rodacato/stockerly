@@ -9,6 +9,8 @@ data:
     - config/locales/%{locale}.yml
 
 search:
+  # Keys are often interpolated (`t("alerts.familia.#{x}")`); strict would report each as unused.
+  strict: false
   paths:
     - app/
   relative_roots:

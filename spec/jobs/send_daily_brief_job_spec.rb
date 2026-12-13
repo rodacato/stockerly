@@ -1,8 +1,13 @@
 require "rails_helper"
 
 RSpec.describe SendDailyBriefJob, type: :job do
+  include ActiveSupport::Testing::TimeHelpers
+
   let(:user) { create(:user, preferred_currency: "MXN", onboarded_at: Time.current) }
   let(:portfolio) { user.portfolio || create(:portfolio, user: user) }
+
+  # A real central-bank date inside the window would add an item to every peso holding.
+  around { |example| travel_to(Time.zone.local(2026, 11, 4, 12)) { example.run } }
 
   before do
     allow(Notifications::Domain::WebPushDelivery).to receive(:call).and_return(true)
