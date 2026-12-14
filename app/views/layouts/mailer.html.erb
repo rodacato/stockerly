@@ -14,6 +14,7 @@
                 the URL absolute. %>
             <tr>
               <td style="padding:28px 32px 0;">
+                <%# nosemgrep: var-in-href -- The host comes from the operator, through APP_HOST. %>
                 <a href="<%= root_url %>" style="display:inline-block; text-decoration:none;">
                   <%= image_tag "#{root_url}brand/wordmark-light.png?v=#{BrandAssets::VERSION}", alt: "Stockerly",
                         height: "32", style: "display:block; height:32px; width:auto;" %>

@@ -13,6 +13,7 @@ class WelcomeController < AuthenticatedController
   # is done when the person leaves this screen, not when the sync starts.
   def complete
     Identity::UseCases::CompleteOnboarding.call(user: current_user)
+    # nosemgrep: avoid-redirect -- The param only picks a route from the frozen DOORS map.
     redirect_to send(DOORS.fetch(params[:destino], :dashboard_path))
   end
 end

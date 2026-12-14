@@ -23,16 +23,20 @@ module Admin
     end
 
     def trigger_data_source
+      # nosemgrep: check-unscoped-find -- A lookup in a fixed in-memory registry, not a record.
       source = DataSourceRegistry.find(params[:key].to_sym)
       source.job_class.perform_later(*source.job_args)
+      # nosemgrep: avoid-redirect -- Fixed route; only the flash text varies.
       redirect_to admin_settings_path, notice: t(".encolada", source: source.name)
     rescue KeyError
       redirect_to admin_settings_path, alert: t(".desconocida")
     end
 
     def run_maintenance
+      # nosemgrep: check-unscoped-find -- A lookup in a fixed in-memory list, not a record.
       task = Administration::Domain::MaintenanceTasks.find(params[:key])
       task.job_class.perform_later
+      # nosemgrep: avoid-redirect -- Fixed route; only the flash text varies.
       redirect_to admin_settings_path, notice: t(".encolada", task: t("admin.settings.mantenimiento.#{task.key}.nombre"))
     rescue KeyError
       redirect_to admin_settings_path, alert: t(".desconocida")

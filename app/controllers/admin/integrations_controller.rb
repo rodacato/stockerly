@@ -27,6 +27,7 @@ module Admin
       if result.success?
         redirect_to admin_integrations_path, notice: t("admin.integrations.flash.actualizada")
       else
+        # nosemgrep: avoid-redirect -- Fixed route; only the flash text varies.
         redirect_to admin_integrations_path, alert: result.failure.last
       end
     end
@@ -39,6 +40,7 @@ module Admin
       if result.success?
         redirect_to admin_integrations_path, notice: t("admin.integrations.flash.eliminada")
       else
+        # nosemgrep: avoid-redirect -- Fixed route; only the flash text varies.
         redirect_to admin_integrations_path, alert: result.failure.last
       end
     end

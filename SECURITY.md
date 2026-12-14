@@ -74,14 +74,14 @@ The following files contain or reference secrets and **must never be committed**
 5. **Keep dependencies updated** — run `bundle audit` periodically to check for known vulnerabilities
 6. **Review `.gitignore`** before committing — ensure no sensitive files are staged
 
-## What CI Does Not Block
+## What CI Blocks
 
-The Semgrep and Trivy jobs in `.github/workflows/ci-quality.yml` are **report-only**
-(`SECURITY_BLOCKING: "false"`): they pass even with findings, which stay in the job log.
+The Gitleaks, Semgrep and Trivy jobs in `.github/workflows/ci-quality.yml` fail a PR on a finding,
+next to `brakeman`, `bundler-audit` and `importmap audit` in `ci.yml`. A Semgrep false positive gets
+an inline `nosemgrep: <rule>` with the reason.
 
-Gitleaks does block a PR, but by then the secret is already public. The local pre-commit hook is
-what stops it in time — install it once per clone with `bin/setup-hooks`. The other PR gates are
-`brakeman`, `bundler-audit` and `importmap audit` in `ci.yml`.
+By the time Gitleaks blocks a PR the secret is already public. The local pre-commit hook is what
+stops it in time — install it once per clone with `bin/setup-hooks`.
 
 ## Secret Leak Response
 

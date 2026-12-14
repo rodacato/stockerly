@@ -4,8 +4,10 @@
   "id": "/dashboard",
   "lang": "es-MX",
   "dir": "ltr",
+  <%# nosemgrep: avoid-raw -- Locale text through to_json; escaping it would break the JSON. %>
   "name": <%= raw t("brand.title").to_json %>,
   "short_name": "Stockerly",
+  <%# nosemgrep: avoid-raw -- Locale text through to_json; escaping it would break the JSON. %>
   "description": <%= raw t("brand.description").to_json %>,
   "start_url": "/dashboard",
   "scope": "/",
@@ -55,14 +57,17 @@
   ],
   "shortcuts": [
     {
+      <%# nosemgrep: avoid-raw -- Locale text through to_json; escaping it would break the JSON. %>
       "name": <%= raw t(".registrar").to_json %>,
       "url": "/trades/new"
     },
     {
+      <%# nosemgrep: avoid-raw -- Locale text through to_json; escaping it would break the JSON. %>
       "name": <%= raw t("nav.activos").to_json %>,
       "url": "/assets"
     },
     {
+      <%# nosemgrep: avoid-raw -- Locale text through to_json; escaping it would break the JSON. %>
       "name": <%= raw t("nav.reglas").to_json %>,
       "url": "/alerts"
     }

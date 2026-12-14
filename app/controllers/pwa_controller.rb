@@ -1,5 +1,6 @@
 # Two static documents the browser fetches outside any session, so this one
 # skips the app's authentication, setup and maintenance filters entirely.
+# nosemgrep: missing-csrf-protection -- load_defaults turns protect_from_forgery on for every controller.
 class PwaController < ActionController::Base
   # Not the CSRF token check — that one passes GET through untouched and stays
   # on. This is the sibling guard that refuses any non-XHR text/javascript

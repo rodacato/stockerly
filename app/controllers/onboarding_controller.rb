@@ -32,6 +32,7 @@ class OnboardingController < AuthenticatedController
 
     return render_fx_failure if result[:fx] == :failed
 
+    # nosemgrep: avoid-redirect -- Fixed route; only the flash text varies.
     redirect_to onboarding_assets_path, notice: fx_notice(result[:fx])
   end
 

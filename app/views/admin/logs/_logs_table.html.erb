@@ -13,6 +13,7 @@
       <%= t("admin.logs.index.mostrando", shown: logs.length, total: number_with_delimiter(pagy.count)) %>
     </p>
     <% if pagy.pages > 1 %>
+      <%# nosemgrep: alias-for-html-safe -- Pagy builds this HTML and escapes the query params. %>
       <div class="text-sm"><%== pagy.series_nav %></div>
     <% end %>
   </div>

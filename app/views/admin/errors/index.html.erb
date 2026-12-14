@@ -22,6 +22,7 @@
           <p class="font-mono text-xs text-fg-subtle">
             <%= t(".mostrando", shown: @error_events.length, count: @pagy.count, total: number_with_delimiter(@pagy.count)) %>
           </p>
+          <%# nosemgrep: alias-for-html-safe -- Pagy builds this HTML and escapes the query params. %>
           <div class="text-sm"><%== @pagy.series_nav %></div>
         </div>
       <% end %>
