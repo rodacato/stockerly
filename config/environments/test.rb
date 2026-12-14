@@ -24,6 +24,7 @@ Rails.application.configure do
   config.public_file_server.headers = { "cache-control" => "public, max-age=3600" }
 
   # Show full error reports.
+  # nosemgrep: detailed-exceptions -- Test only.
   config.consider_all_requests_local = true
   config.cache_store = :null_store
 

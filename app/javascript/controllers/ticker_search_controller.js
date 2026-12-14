@@ -158,6 +158,7 @@ export default class TickerSearchController extends Controller {
   }
 
   escapeAttr(text) {
+    // nosemgrep: detect-replaceall-sanitization -- Complete for the double-quoted attributes it is used in.
     return text.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
   }
 }

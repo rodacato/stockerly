@@ -46,6 +46,7 @@ class PythonRunner
   end
 
   def capture(path, arguments, timeout)
+    # nosemgrep: dangerous-exec -- No shell: each argument is its own argv entry and matches SAFE_ARGUMENT.
     Open3.popen3(python_bin, path, *arguments) do |stdin, out, err, wait_thr|
       stdin.close
       readers = [ Thread.new { out.read }, Thread.new { err.read } ]

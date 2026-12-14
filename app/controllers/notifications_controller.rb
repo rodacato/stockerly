@@ -18,6 +18,7 @@ class NotificationsController < AuthenticatedController
     if result.success?
       redirect_to notifications_path, notice: t("notifications.flash.marcada_leida")
     else
+      # nosemgrep: avoid-redirect -- Fixed route; only the flash text varies.
       redirect_to notifications_path, alert: result.failure.last
     end
   end

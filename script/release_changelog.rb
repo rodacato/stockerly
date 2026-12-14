@@ -47,6 +47,7 @@ module ReleaseChangelog
   def changelog_file(root) = File.join(root, "CHANGELOG.md")
 
   def git(*args, root:)
+    # nosemgrep: dangerous-exec -- No shell: git gets each argument as its own argv entry.
     out, status = Open3.capture2("git", "-C", root, *args)
     raise "git #{args.join(' ')} exited #{status.exitstatus}" unless status.success?
 
@@ -56,6 +57,7 @@ module ReleaseChangelog
   # --match keeps pre-2.0-evolve out of the range: only v* tags are releases,
   # and plain `git describe` would happily pick a marker tag.
   def last_version_tag(root:)
+    # nosemgrep: dangerous-exec -- No shell: git gets each argument as its own argv entry.
     out, status = Open3.capture2("git", "-C", root, "describe", "--tags", "--abbrev=0", "--match", "v*")
     status.success? ? out.strip : nil
   end

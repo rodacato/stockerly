@@ -6,6 +6,7 @@ class RemoveCurrencyFromPositions < ActiveRecord::Migration[8.1]
 
   # Local model classes — decouples migration from app code so renames or
   # association changes in future commits don't break this migration.
+  # nosemgrep: model-attributes-attr-accessible -- Takes no request params, and attr_accessible left Rails in 4.0.
   class MigrationPosition < ActiveRecord::Base
     self.table_name = "positions"
     belongs_to :asset, class_name: "RemoveCurrencyFromPositions::MigrationAsset"

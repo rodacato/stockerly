@@ -2,9 +2,11 @@ ARG RUBY_VERSION=4.0.10
 FROM ghcr.io/rails/devcontainer/images/ruby:${RUBY_VERSION}
 
 USER root
-# chromium: headless browser for the cuprite system specs.
-RUN apt-get update && apt-get install -y \
+# chromium: headless browser for the cuprite system specs. Its sandbox and a font are only recommended packages, so name them.
+RUN apt-get update && apt-get install -y --no-install-recommends \
     chromium \
+    chromium-sandbox \
+    fonts-liberation \
     neovim \
     ripgrep \
     fd-find \

@@ -10,12 +10,14 @@ module Admin
     end
 
     def show
+      # nosemgrep: check-unscoped-find -- Error events have no owner; the base controller requires an admin.
       @error_event = ErrorEvent.find(params[:id])
     rescue ActiveRecord::RecordNotFound
       redirect_to admin_errors_path, alert: t(".no_encontrado")
     end
 
     def destroy
+      # nosemgrep: check-unscoped-find -- Error events have no owner; the base controller requires an admin.
       ErrorEvent.find(params[:id]).destroy!
       redirect_to admin_errors_path, notice: t(".eliminado")
     rescue ActiveRecord::RecordNotFound

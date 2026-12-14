@@ -66,6 +66,7 @@ class AssetsController < AuthenticatedController
 
   def toggle_sync
     asset = Administration::UseCases::Assets::ToggleStatus.call(asset_id: params[:id])
+    # nosemgrep: avoid-redirect -- Fixed route; only the flash text varies.
     redirect_to tracked_assets_path,
                 notice: t("assets.tracked.#{asset.active? ? "reanudado" : "pausado"}", symbol: asset.symbol)
   rescue ActiveRecord::RecordNotFound
@@ -86,6 +87,7 @@ class AssetsController < AuthenticatedController
     in Dry::Monads::Success(asset)
       redirect_to tracked_assets_path, notice: t("assets.tracked.fuente_mapeada", symbol: asset.symbol)
     in Dry::Monads::Failure[ :unconfirmed, candidate ]
+      # nosemgrep: avoid-redirect -- Fixed route; the flash partial escapes the provider param.
       redirect_to tracked_assets_path, alert: t("assets.tracked.fuente_no_reconoce", provider: params[:provider], symbol: candidate)
     in Dry::Monads::Failure[ _, _ ]
       redirect_to tracked_assets_path, alert: t("assets.tracked.fuente_no_mapeada")

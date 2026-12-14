@@ -1,11 +1,13 @@
 class MoveApiKeyOntoIntegrations < ActiveRecord::Migration[8.1]
   # ADR-015: one key per provider. The pool was the only place a key lived, so
   # retiring it means moving the key rather than deleting a feature.
+  # nosemgrep: model-attributes-attr-accessible -- Takes no request params, and attr_accessible left Rails in 4.0.
   class MigrationIntegration < ActiveRecord::Base
     self.table_name = "integrations"
     encrypts :api_key_encrypted
   end
 
+  # nosemgrep: model-attributes-attr-accessible -- Takes no request params, and attr_accessible left Rails in 4.0.
   class MigrationPoolKey < ActiveRecord::Base
     self.table_name = "api_key_pools"
     encrypts :api_key_encrypted

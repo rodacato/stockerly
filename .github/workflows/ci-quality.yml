@@ -14,9 +14,9 @@ permissions:
   contents: read
 
 env:
-  # Semgrep and Trivy report without failing the check until this is "true".
+  # "false" makes Semgrep and Trivy report-only, for an upstream rule change that needs triage.
   # Gitleaks always blocks: a leaked secret is never a finding to triage later.
-  SECURITY_BLOCKING: "false"
+  SECURITY_BLOCKING: "true"
 
 jobs:
   semgrep:
@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     container:
-      image: semgrep/semgrep
+      image: semgrep/semgrep:1.181.0@sha256:81474464c1f07483ba0682a44787fd93c91397419762a04abe2bafaae396304b
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -33,7 +33,12 @@ jobs:
 
       - name: Scan
         continue-on-error: ${{ env.SECURITY_BLOCKING != 'true' }}
-        run: semgrep scan --config p/default --config p/security-audit --error
+        # unquoted-attribute takes a double quote inside an ERB tag for the end of the attribute.
+        # The excluded paths are the static site and the brand files that only run at build time.
+        run: >-
+          semgrep scan --config p/default --config p/security-audit --error
+          --exclude-rule ruby.rails.security.audit.xss.templates.unquoted-attribute.unquoted-attribute
+          --exclude /site --exclude /design/brand/templates --exclude '/bin/brand-*'
 
   trivy:
     name: trivy (deps + secrets + IaC)

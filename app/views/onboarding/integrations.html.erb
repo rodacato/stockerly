@@ -48,6 +48,7 @@
                  placeholder="<%= t('.api_key_placeholder', provider: integration.provider_name) %>"
                  class="<%= field_classes(:md, "w-full") %>">
           <% if info&.url %>
+            <%# nosemgrep: var-in-href -- A frozen https URL from the provider directory. %>
             <a href="<%= info.url %>" target="_blank" rel="noopener noreferrer"
                class="inline-flex items-center gap-1 mt-2 text-sm font-semibold text-primary-fg hover:underline">
               <%= t(".donde_consigo") %>
