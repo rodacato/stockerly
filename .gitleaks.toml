@@ -4,7 +4,8 @@ title = "Stockerly Gitleaks Config"
 useDefault = true
 
 [allowlist]
-description = "Dummy credentials and examples in tests and documentation"
+description = "Dummy credentials and examples in tests and documentation, and Pencil's .pen fileToken"
+regexTarget = "match"
 paths = [
   '''^spec/''',
   '''^docs/spec/''',
@@ -17,5 +18,6 @@ regexes = [
   '''password123''',
   '''newpassword[0-9]+''',
   '''pk_live_abc123xyz789''',
-  '''cg_demo_key_456def'''
+  '''cg_demo_key_456def''',
+  '''fileToken"?\s*:'''
 ]
