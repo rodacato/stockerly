@@ -159,7 +159,8 @@ After this, verify at `https://$APP_HOST`
 ### Emergency: setup from the host
 
 Only when Actions cannot run it. Every secret and variable the deploy reads has to be exported in your shell, with the same values
-as the Environment — `.kamal/secrets` turns a missing one into an empty string without a word:
+as the Environment — `.kamal/secrets` turns a missing one into an empty string without a word.
+Of these, only the three `ACTIVE_RECORD_ENCRYPTION_*` keys are checked by name when the app boots:
 
 ```bash
 export KAMAL_REGISTRY_PASSWORD=your-github-pat   # GitHub PAT with packages:write scope
@@ -170,7 +171,7 @@ export APP_HOST=stockerly.example.com
 export SECRET_KEY_BASE=...
 export POSTGRES_PASSWORD=...
 
-# Required — omit any of these and Kamal does NOT fail; it ships an empty string.
+# Required — Kamal does NOT fail if one is missing, but the app does not boot.
 export ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY=...
 export ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY=...
 export ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT=...
