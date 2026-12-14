@@ -15,6 +15,16 @@ section is empty or holds only that prose.
 
 ## [Unreleased]
 
+### Upgrade notes
+
+- **Production no longer boots without the three `ACTIVE_RECORD_ENCRYPTION_*` keys.** It used to fall
+  back to placeholder keys that are public in this repository. An instance that already sets them needs
+  nothing. An instance that never did has its provider API keys and two-factor secrets encrypted with
+  the placeholders, and new keys cannot read them:
+  1. Generate values with `SECRET_KEY_BASE_DUMMY=1 bin/rails db:encryption:init` and set them.
+  2. Clear the old data with `bin/rails runner 'User.update_all(otp_secret: nil, otp_enrolled_at: nil); Integration.update_all(api_key_encrypted: nil)'`.
+  3. Enter the provider API keys and set up two-factor again.
+
 ## [0.4.0] - 2026-10-24
 
 ### Upgrade notes

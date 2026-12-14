@@ -60,7 +60,7 @@ The following files contain or reference secrets and **must never be committed**
   All of these patterns are **anchored to the repository root** — `/config/*.key` alone does not
   match a key nested under `config/credentials/`, which is why both key patterns are listed.
   Verify any pattern you rely on with `git check-ignore -v <path>` rather than assuming.
-- **Provider API keys** live in `Integration` rows, encrypted at rest with Active Record Encryption; its keys come from `ACTIVE_RECORD_ENCRYPTION_*` environment variables (see `config/initializers/active_record_encryption.rb`). Set your own for any real instance: the initializer's fallbacks are development placeholders
+- **Provider API keys** live in `Integration` rows, encrypted at rest with Active Record Encryption; its keys come from `ACTIVE_RECORD_ENCRYPTION_*` environment variables (see `config/initializers/active_record_encryption.rb`). Production refuses to boot without all three; the initializer's fallbacks are public placeholders for development and test
 - **Deployment secrets** are stored in GitHub Actions Secrets and injected at deploy time — never hardcoded
 - **Container images** are stored in GitHub Container Registry (ghcr.io) as private packages
 - **Database passwords** are managed through environment variables, never in config files
