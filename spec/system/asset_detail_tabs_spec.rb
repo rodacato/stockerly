@@ -21,7 +21,7 @@ RSpec.describe "Asset detail tabs", type: :system, js: true do
 
   # sm:w-fit shrinks the strip to its content, and a two-word label broke onto a second line.
   it "keeps each label on one line on a wide screen" do
-    page.driver.resize(1280, 900)
+    page.current_window.resize_to(1280, 900)
     visit market_asset_path(asset.symbol)
 
     heights = page.evaluate_script("[...document.querySelectorAll('[role=tab]')].map((tab) => tab.getBoundingClientRect().height)")
