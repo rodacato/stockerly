@@ -12,7 +12,7 @@ RSpec.describe "Registros row on a phone", type: :system, js: true do
     fill_in "Correo electrónico", with: "logs@test.com"
     fill_in "Contraseña", with: "password123"
     click_button "Iniciar sesión"
-    page.driver.resize(390, 844)
+    page.current_window.resize_to(390, 844)
     visit admin_logs_path
   end
 

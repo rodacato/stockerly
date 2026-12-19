@@ -7,7 +7,7 @@ gem "propshaft"
 # Use postgresql as the database for Active Record
 gem "pg", "~> 1.7"
 # Use the Puma web server [https://github.com/puma/puma]
-gem "puma", "~> 8.1"
+gem "puma", "~> 8.2"
 # Use JavaScript with ESM import maps [https://github.com/rails/importmap-rails]
 gem "importmap-rails"
 # Hotwire's SPA-like page accelerator [https://turbo.hotwired.dev]
@@ -35,7 +35,7 @@ gem "dry-monads", "~> 1.11"
 gem "pagy", "~> 43.8"
 
 # HTTP client for external API gateways [https://github.com/lostisland/faraday]
-gem "faraday", "~> 2.15"
+gem "faraday", "~> 2.16"
 gem "faraday-retry"
 
 # Structured JSON logging for production [https://github.com/reidmorrison/rails_semantic_logger]

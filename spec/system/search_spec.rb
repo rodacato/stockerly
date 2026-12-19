@@ -27,7 +27,7 @@ RSpec.describe "Searching from the top bar", type: :system, js: true do
   end
 
   it "opens the results under the desktop bar's field" do
-    page.driver.resize(1280, 800)
+    page.current_window.resize_to(1280, 800)
     visit dashboard_path
 
     within("header", text: "Panorama") { find("input[name=q]").fill_in(with: "alab") }
@@ -38,7 +38,7 @@ RSpec.describe "Searching from the top bar", type: :system, js: true do
 
   # Escape closes the dropdown, and the next search still has somewhere to land.
   it "closes on Escape and opens again on the next search" do
-    page.driver.resize(1280, 800)
+    page.current_window.resize_to(1280, 800)
     visit dashboard_path
     field = within("header", text: "Panorama") { find("input[name=q]") }
 
