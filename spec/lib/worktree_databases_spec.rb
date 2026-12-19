@@ -46,6 +46,15 @@ RSpec.describe WorktreeDatabases do
       expect(orphans.map(&:prefix)).not_to include("stockerly_486")
     end
 
+    it "never reports the running checkout's databases when DATABASE_PREFIX renames them" do
+      allow(Stockerly::Checkout).to receive(:database_prefix).and_return("stockerly_b")
+      renamed = databases + %w[stockerly_b_development stockerly_b_test]
+
+      orphans = described_class.orphans(database_names: renamed, worktree_paths: worktrees)
+
+      expect(orphans.map(&:prefix)).to eq([ "stockerly_501" ])
+    end
+
     it "refuses to work when git reports no worktrees, rather than calling everything an orphan" do
       expect { described_class.orphans(database_names: databases, worktree_paths: []) }
         .to raise_error(described_class::Error, /refusing/)
@@ -92,7 +101,7 @@ RSpec.describe WorktreeDatabases do
   describe ".drop!" do
     self.use_transactional_tests = false
 
-    let(:prefix) { "#{Stockerly::Checkout.database_prefix}_droppable" }
+    let(:prefix) { "#{Stockerly::Checkout.prefix_for(Rails.root)}_droppable" }
     let(:name) { "#{prefix}_development" }
     let(:connection) { ActiveRecord::Base.connection }
 

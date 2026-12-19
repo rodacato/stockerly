@@ -20,6 +20,9 @@ module WorktreeDatabases
 
     by_prefix = worktree_paths.index_by { |path| Stockerly::Checkout.prefix_for(path) }
     scope = by_prefix.keys.first
+    # DATABASE_PREFIX renames this checkout's databases, not its directory: they
+    # are still in use, and pruning them drops the checkout that asked.
+    by_prefix[Stockerly::Checkout.database_prefix] ||= Rails.root.to_s
 
     database_names
       .filter_map { |name| [ name[NAME, :prefix], name ] }
