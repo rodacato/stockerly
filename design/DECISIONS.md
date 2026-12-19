@@ -6,12 +6,7 @@
 
 **Status:** read it from the board, not from here
 ([ADR-022](../docs/architecture/adr/0022-github-as-the-system-of-record.md)). Every unresolved
-entry is a board item keyed by `Dn`:
-
-```sh
-gh project item-list 6 --owner rodacato --format json --limit 200 \
-  | jq -r '.items[] | select(.title | test("^\\[D[0-9]+\\]")) | "\(.status)\t\(.title)"' | sort
-```
+entry is a story on the private board, with its `Dn` in the title.
 
 > **The count that stood here is retired, for the reason it kept demonstrating.** It was a
 > hand-kept tally of data derived from this file, and it was **wrong seven times** — four of them
@@ -21,7 +16,7 @@ gh project item-list 6 --owner rodacato --format json --limit 200 \
 >
 > **What the verdict marker means now.** `✅` records that a decision was taken and names the
 > outcome — history, and it stays true. `⏳` marks an entry the board owns; what state it is in
-> (draft, blocked, being researched) is read there and not inferred from this column.
+> is read there and not inferred from this column.
 >
 > Re-derive the totals from the file when you want them — never increment the old ones:
 >

@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         ## Research / Discovery
-        Use this when there's an open question that needs investigation before a feature/refactor can be scoped. Output: a decision (often an ADR) plus a Feature issue if implementation follows.
+        Use this when there's an open question that needs investigation before a feature/refactor can be scoped. Output: a decision (often an ADR) plus a story if implementation follows, or a Feature issue if that work has to be public.
 
   - type: textarea
     id: question

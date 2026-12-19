@@ -132,20 +132,20 @@ See [CLAUDE.md](CLAUDE.md) for the complete architecture reference.
 
 ## Where work comes from
 
-**GitHub is the system of record** ([ADR-022](docs/architecture/adr/0022-github-as-the-system-of-record.md)).
-No markdown file in this repo states what is open — the private `Stockerly` Project holds every
-outstanding item, and planned work ready to build is promoted to a public Issue first — the draft
-is converted, not duplicated.
+**A private board is the system of record** ([ADR-022](docs/architecture/adr/0022-github-as-the-system-of-record.md),
+amended 2026-12-19).
+No markdown file in this repo states what is open — the maintainer's private board holds every
+outstanding item, and planned work gets a public issue when it has to be done in the open.
 [`docs/ops/github-workflow.md`](docs/ops/github-workflow.md) is the operational manual and is
 required reading before opening an issue or a PR.
 
-A feature needs all four filters before it becomes an issue: a documented personal trigger, a
-JTBD, a usage metric, and a Definition of Done. Without them it stays a draft on the board. The
+A feature needs all four filters before it is built: a documented personal trigger, a
+JTBD, a usage metric, and a Definition of Done. Without them it stays in the board's Icebox. The
 issue templates in [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/) enforce this.
 
 Maintenance found while working — a fix, chore, docs, CI, a dependency bump — skips the board and
 the issue and goes straight to a PR, whose body is the record. A change a user would notice is
-planned work, not maintenance, and gets a card.
+planned work, not maintenance, and gets a story.
 
 ## Making Changes
 
@@ -181,7 +181,7 @@ planned work, not maintenance, and gets a card.
 
 5. Open a Pull Request against `master`. **Its body must carry `Closes #N`** (or `Fixes #N` /
    `Resolves #N`) for every issue it resolves — that keyword is the only thing that closes an
-   issue on merge, and a missed one leaves the board lying about what is open. A maintenance PR
+   issue on merge, and a missed one leaves the issue open after its work shipped. A maintenance PR
    with no issue says instead what changed, why, and how it was verified.
 
 6. If the change is visual, say which artboard in [`design/exports/`](design/exports/) it
@@ -228,7 +228,7 @@ feat(trading)!: store cost basis in the trade's own currency
 **The rest.** Imperative mood ("Add feature", not "Added feature"), first line under 70
 characters including the prefix, one commit per logical change, and no `Co-Authored-By` line or AI
 attribution anywhere in the message. Reference the issue when the item has a number —
-`feat(trading): capture FX at execution [#27]` — which a board draft does not
+`feat(trading): capture FX at execution [#27]` — which a story without an issue does not
 ([docs/ops/github-workflow.md](docs/ops/github-workflow.md)).
 
 Examples:
@@ -295,7 +295,7 @@ See [SECURITY.md](SECURITY.md) for the full security policy and vulnerability re
 ## Questions?
 
 - Open an [issue](https://github.com/rodacato/stockerly/issues) for bugs or feature requests
-- How work is tracked: [docs/ops/github-workflow.md](docs/ops/github-workflow.md) — the board, drafts, issues, PRs
+- How work is tracked: [docs/ops/github-workflow.md](docs/ops/github-workflow.md) — the board, issues, PRs
 - Review [docs/vision/](docs/vision/) to understand product direction
 - Architecture map: [docs/architecture/](docs/architecture/) — bounded contexts and the ADRs
 - Design system: [design/](design/) — Pencil files, ui-kit, and the exported artboards

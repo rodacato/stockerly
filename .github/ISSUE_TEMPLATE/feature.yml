@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         ## Discovery card
-        For work to be ready to build, it must pass 4 filters. Without all 4, it stays a draft on the board.
+        For work to be ready to build, it must pass 4 filters. Without all 4, it stays on the private board.
 
         See [`docs/vision/jobs-to-be-done.md`](../docs/vision/jobs-to-be-done.md) and [`docs/ops/github-workflow.md`](../docs/ops/github-workflow.md).
 

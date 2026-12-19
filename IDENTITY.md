@@ -120,17 +120,18 @@ never opened again.
 | Design system (source of truth) | `design/` |
 | Research, code audits | `docs/research/` |
 | Working protocol | `docs/ops/github-workflow.md` |
-| **Ideas, and findings not yet investigated** | **draft items in the private `Stockerly` Project** |
-| **Work ready to build (discovery card complete)** | **GitHub Issues** |
-| **All work state — open, blocked, done** | **the Project board. Never a markdown file.** |
+| **Ideas, and findings not yet investigated** | **stories on the private board, in its Icebox** |
+| **Work that has to be public (discovery card complete)** | **GitHub Issues, linked from the story** |
+| **All work state — open, blocked, done** | **the private board. Never a markdown file.** |
 
 Hard rule: **one source per type, never duplicate.**
 
 ### How work moves
 
 There are no sprints ([ADR-022](docs/architecture/adr/0022-github-as-the-system-of-record.md)):
-one continuous private board, and an item becomes a public issue when it can state the four
-discovery filters, not before. A PR closes it with `Closes #N`. The stages and the full manual are
+one continuous private board, and a story is started when it can state the four discovery filters,
+not before. It gets a public issue only when the work has to be public, and the PR closes that with
+`Closes #N`. The stages and the full manual are
 in [`docs/ops/github-workflow.md`](docs/ops/github-workflow.md).
 
 ### Discovery card (per feature)
