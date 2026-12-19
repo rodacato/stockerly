@@ -325,12 +325,7 @@ unanswerable):
   `hechos` served every date `guber` refused. See §the three documented capabilities above.
 
 Still open — and **ticketed since 2026-08-29**, when ADR-022 made the board the system of record.
-This list is the reasoning; their status is read from the board, not from here:
-
-```sh
-gh project item-list 6 --owner rodacato --format json --limit 200 \
-  | jq -r '.items[] | select(.title | test("^\\[research\\]")) | "\(.status)\t\(.title)"'
-```
+This list is the reasoning; their status is read from the board, not from here.
 
 - Alpha Vantage's BMV coverage via `.MEX` — reported, not probed. Closes when a `.MEX` symbol is
   fetched through `script/research/provider_probe.rb` and the response recorded.

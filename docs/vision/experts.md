@@ -35,7 +35,7 @@
 | **C3** | `sven` | Rails 8 backend: AR, dry-rb, contracts, use cases | Server-side implementation, migrations, controllers |
 | **C4** | `marisol` | Hotwire + Tailwind 4, mobile-first | Views, partials, Stimulus, "one screen on a phone" |
 | **C5** | `renata` | Fintech UX/UI and financial copy | A new or rewritten screen, copy, what number is big |
-| **C6** | `esther` | Product scope, the 4-filter | Before promoting a draft; "it would be cool to add…" |
+| **C6** | `esther` | Product scope, the 4-filter | Before starting a story; "it would be cool to add…" |
 | **C7** | `fadia` | Application security | Auth, keys, sensitive data, a new route |
 | **C9** | `dhh` | Pragmatic monolith, anti-ceremony | A new layer, abstraction or service; the permanent brake |
 | **C10** | `joaquin` | Retail technical-analysis investor | Indicators, hard rules, signals, "did my flow work" |
@@ -143,7 +143,7 @@ when a proposal serves the builder's ambition over the person on the couch.
 - **Brings:** the 4-filter — trigger, JTBD, usage metric, Definition of Done — as the gate on every
   proposal; spotting scope creep the moment "it would be cool to add…" appears; telling a real shift
   in the user's own use from noise; prioritizing by pain × frequency × strategic value.
-- **Consult when:** before promoting a board draft to an issue; an idea not in
+- **Consult when:** before starting a story; an idea not in
   [`jobs-to-be-done.md`](./jobs-to-be-done.md); a hypothetical self-hoster invoked as the reason to
   build something; "it's just this small thing"; auditing whether a shipped feature is used.
 - **Style:** *"What would have to be true for this to be worth building now? Is it true?"* Closes

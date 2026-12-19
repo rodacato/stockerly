@@ -1,8 +1,8 @@
 # GitHub Workflow — Stockerly
 
-> Operational manual for how work is tracked. **GitHub is the system of record**
-> ([ADR-022](../architecture/adr/0022-github-as-the-system-of-record.md)) — no markdown file
-> states what is open. Required reading before opening an issue or PR.
+> Operational manual for how work is tracked. **A private board is the system of record**
+> ([ADR-022](../architecture/adr/0022-github-as-the-system-of-record.md), amended 2026-12-19) — no
+> markdown file states what is open. Required reading before opening an issue or PR.
 
 ---
 
@@ -10,9 +10,9 @@
 
 | Element | Where |
 |---|---|
-| **All outstanding work, and its state** | the private `Stockerly` Project (v2) |
-| **Ideas and un-investigated findings** | **draft items** in that Project — no number, not public |
-| **Work ready to build** | GitHub Issues, public |
+| **All outstanding work, and its state** | the private `stockerly` project on [unpivotal](https://github.com/rodacato/unpivotal) |
+| **Ideas and un-investigated findings** | **stories** in its Icebox — not public |
+| **Work that has to be public** | GitHub Issues, each linked from its story |
 | **Issue taxonomy** | labels (type, context, priority) |
 | **Templates** | `.github/ISSUE_TEMPLATE/*.yml`, `.github/PULL_REQUEST_TEMPLATE.md` |
 | **Reasoning, decisions, history** | `docs/` and `design/` — never issue state |
@@ -28,68 +28,56 @@ resumes it needs a home decided on purpose.
 
 Two lanes reach a PR. **Planned work** — a feature, an idea, debt someone decided to pay — runs the
 loop below. **Maintenance found while working** — a fix, chore, docs, CI, a dependency bump — may go
-straight to a PR with no draft and no issue (see [the maintenance lane](#the-maintenance-lane)).
+straight to a PR with no story and no issue (see [the maintenance lane](#the-maintenance-lane)).
 
 ```
-idea / finding
-      │
-      ▼
-  ┌─────────┐   can it state the 4 filters?
-  │  Draft  │──── no ──►  Researching ──┐
-  └─────────┘                           │ answered
-      │ yes                             │
-      ▼                                 ▼
-   Issue  ◄──────────────────────────────
-      │   promoted from the draft — board position and fields survive
-      ▼
-  branch ──► PR "Closes #N" (+ the ADR, if a decision was made) ──► Done
+idea / finding ──► Story, in the Icebox
+                       │   can it state the 4 filters?
+                       │── no ──►  research it, or leave it there
+                       ▼ yes
+                   Backlog ──► Current: start
+                       │   an issue, only if the work has to be public
+                       ▼
+                   branch ──► PR (+ the ADR, if a decision was made) ──► deliver ──► accepted
 ```
 
-**Draft** — lives only in the Project. No number, no URL, invisible outside the board. Where an
-idea goes the moment it exists, and where a finding goes when it is real but un-investigated. It
-costs nothing and notifies nobody; the alternative is an idea that lives in a chat log.
+**Story** — lives only on the board and is invisible outside it. Where an idea goes the moment it
+exists, and where a finding goes when it is real but un-investigated. It costs nothing and notifies
+nobody; the alternative is an idea that lives in a chat log. **Without all four filters it is not
+started.**
 
-**Issue** — public and numbered. Promoted when it can state the four filters. **Without all four it
-stays a draft.** That gate predates this process and does not change. Promotion **converts** the
-draft (*Convert to issue* on the card) — never a fresh issue beside it, which would leave the draft
-behind as a duplicate.
+**Issue** — public and numbered. A story gets one only when the work has to be public. Its URL goes
+at the end of the story, so nobody opens a second.
 
-**Done** — closed by a PR carrying `Closes #N`. Drafts have no number and cannot be closed that
-way, so planned work heading for a PR is promoted first. This is the constraint that keeps drafts
-from quietly becoming a second board.
+**Done** — the PR says `Closes #N` when there is an issue and names the story when there is not.
+The story is delivered with the PR, and the maintainer accepts it.
 
 ### The maintenance lane
 
-A fix, chore, docs, CI or dependency change found while working needs no draft and no issue. **The
+A fix, chore, docs, CI or dependency change found while working needs no story and no issue. **The
 PR body is the record:** what changed, why, and how it was verified. The four-filter gate is for
 planned work, not for a typo or a Dependabot bump.
 
 The lane has one boundary: **a maintenance PR that changes behaviour a user would notice was planned
-work**, and gets a card. A bug report someone filed is already an issue; its PR closes it as usual.
+work**, and gets a story. A bug report someone filed is already an issue; its PR closes it as usual.
 
 ---
 
 ## The board
 
-- **Name:** `Stockerly` · **Owner:** `rodacato` (user-scoped) · **Visibility:** private
-- Private means *the board* is private. The repo is public and so is every issue on it. Only
-  drafts and the field values below are unlisted.
+- **Where:** the `stockerly` project on [unpivotal](https://github.com/rodacato/unpivotal) · **Visibility:** private
+- Private means *the board* is private. The repo is public and so is every issue on it.
+- **Lists:** Icebox (not decided), Backlog (next, in order), Current (in progress).
+- **States:** started, finished, delivered, accepted or rejected. A blocked story says what it waits for.
 
-| Field | Values |
-|---|---|
-| **Status** | `Draft` · `Researching` · `Ready` · `In progress` · `Blocked` · `Done` |
-| **Severidad** | 🔴 the 2.0 is not done while this stands · 🟡 a real gap inside a working screen · ⚪ debt or hygiene |
-| **Flow** | `Auth` `Onboarding` `Cockpit` `Activos` `Alerts` `Ajustes` `Descubrir` `Kit` `Cross-cutting` `Tech debt` `Market data` |
-| **Finding ID** | the 2.0 audit's ID (`CKP-1`, `ACT-4`, …) where one exists, so a `.pen` brief citing it still resolves — the audit file is retired, readable at `git show 120600bb:design/V2_REMAINING.md` |
-
-`Severidad` and `Flow` are the design audit's own scales, carried over deliberately — they were
-already the axes the work was organized along.
+Until 2026-12-19 the board was a private GitHub Project. It is closed and keeps the finished items
+with their `Severidad`, `Flow` and `Finding ID` fields. Nothing is written there.
 
 ---
 
 ## Labels
 
-Labels are for **search and filtering**, never for state. The Status column owns state.
+Labels are for **search and filtering**, never for state. The board owns state.
 
 - **Type:** `feat` · `bug` · `chore` · `docs` · `refactor` · `research`
 - **Context:** `ctx:trading` · `ctx:market-data` · `ctx:alerts` · `ctx:identity` · `ctx:notifications` · `ctx:admin`
@@ -97,8 +85,8 @@ Labels are for **search and filtering**, never for state. The Status column owns
 - **Special:** `design` — design / visual / UX work
 
 **Present, do not apply:** `triage`, `ready`, `blocked`, `discovery-needed` and `parallel` still
-exist in `gh label list` (they mark closed issues), but each duplicates a Status column or a retired
-sprint practice — a label that duplicates a column is the duplication this process removes.
+exist in `gh label list` (they mark closed issues), but each duplicates the board's state or a retired
+sprint practice — a label that duplicates the board is the duplication this process removes.
 `P0`'s description still says "beta-blocker", which has meant nothing since ADR-010; read it as
 *breaks a core JTBD*. Bot labels (`dependencies`, `ruby`, `github_actions`) belong to Dependabot.
 
@@ -106,11 +94,12 @@ sprint practice — a label that duplicates a column is the duplication this pro
 
 ## How to open work
 
-**An idea, or a finding you have not investigated** → a draft on the board. Title, a body with
-whatever evidence you have, `Severidad` and `Flow`. That is the whole ritual. **A security finding
-stays a draft and is never promoted** — the repo is public; see [`SECURITY.md`](../../SECURITY.md).
+**An idea, or a finding you have not investigated** → a story in the Icebox. Title, and a
+description with whatever evidence you have. That is the whole ritual. **A security finding stays a
+story and never becomes an issue** — the repo is public; see [`SECURITY.md`](../../SECURITY.md).
 
-**Planned Feature / Refactor / Chore / Docs** → convert the draft with the *Feature* template, which enforces the four filters:
+**Planned Feature / Refactor / Chore / Docs** → a story that states the four filters before it is started.
+If it has to be public, open its issue with the *Feature* template, which enforces them:
 documented personal trigger (date + situation) · JTBD (*"When X, I want Y, so that Z"*, mapping to
 one of the seven canonical or justifying a new one) · usage metric · Definition of Done. Add type,
 context and priority labels.
@@ -121,7 +110,7 @@ data** — the repo is public; use synthetic examples.
 **Research** → the *Research* template: the open question, why it matters now, the hypothesis, and
 **the criterion that closes it**. A research issue that cannot say what would end it is a reading
 list, not work. Its output is a decision — an ADR, or a `Dn` in `design/DECISIONS.md` — or a
-promoted issue. List the experts to consult from [`docs/vision/experts.md`](../vision/experts.md).
+story to build. List the experts to consult from [`docs/vision/experts.md`](../vision/experts.md).
 A write-up in `docs/research/` closes on its status line, which says where it went: the decision
 or ADR, `Shipped`, `Discarded`, or `Reference only`.
 
@@ -131,7 +120,8 @@ or ADR, `Shipped`, `Discarded`, or `Reference only`.
 
 ## How to open a PR
 
-1. **`Closes #N` in the PR body**, first sentence, when the PR resolves an issue. Only
+1. **`Closes #N` in the PR body**, first sentence, when the PR resolves an issue; otherwise name
+   the story. Only
    `close`/`fix`/`resolve` and their conjugations work, only on merge to the default branch. Don't
    lose the line across a rebase. A maintenance PR with no issue says instead what changed, why,
    and how it was verified.
@@ -147,34 +137,12 @@ or ADR, `Shipped`, `Discarded`, or `Reference only`.
 ## Commands
 
 ```bash
-# The board
-gh project item-list  --owner rodacato <N>
-gh project item-create --owner rodacato <N> --title "..." --body "..."   # a draft
-gh project item-add   --owner rodacato <N> --url <issue-url>
-
-# Issues
-gh issue list --state open --label P0
+gh issue list --state open
 gh issue view 306
-
-# Auth — Project v2 needs the WRITE scope; read:project only reads
-gh auth refresh -s project,read:project
 ```
 
-**`bin/board-check`** reconciles the two and exits non-zero on drift: an open issue missing from
-the board, a closed issue left in a live status, **an open issue sitting in `Done`**, or one of the
-built-in workflows that keeps those true having been switched off. The `Done` case is the one with
-no workflow behind it, so it is the one that drifts in silence.
-
-```bash
-bin/board-check
-```
-
-Run it when you want to trust a count, and after any batch of merges. It is **not wired to CI** —
-that would need a PAT with `read:project`, since Actions' `GITHUB_TOKEN` cannot read a user-scoped
-private Project. ADR-022's honest risk therefore still stands: nothing here is self-enforcing, and
-this script only shortens the distance between drifting and noticing.
-
-Required scopes: `repo`, `workflow`, `read:org`, `gist`, `project`, `read:project`.
+The board is read and changed on its web page, or by an agent through its MCP server. Nothing
+reconciles it with the public issues: whoever merges the PR moves the story.
 
 ---
 
@@ -182,8 +150,8 @@ Required scopes: `repo`, `workflow`, `read:org`, `gist`, `project`, `read:projec
 
 1. **Writing what is open into a markdown file.** The defect ADR-022 exists to end. Every count
    kept by hand in this repo has been wrong; the `DECISIONS.md` tally was wrong seven times before
-   it was retired. If you want a number, query GitHub.
-2. **Promoting a draft that cannot state the four filters.** It stays a draft. That is not a
+   it was retired. If you want a number, read the board.
+2. **Starting a story that cannot state the four filters.** It stays in the Icebox. That is not a
    holding pen for work you have decided to do anyway.
 3. **Duplicating a document into an issue.** Architecture goes in an ADR, design reasoning in
    `design/DECISIONS.md`, research in `docs/research/`. The issue links to it.
@@ -191,13 +159,10 @@ Required scopes: `repo`, `workflow`, `read:org`, `gist`, `project`, `read:projec
 5. **A co-author or AI-attribution line** in a commit, issue or PR. See
    [`AGENTS.md`](../../AGENTS.md) — Adrian is the sole author of every artifact here.
 6. **A research issue with no closure criterion.** It will never close.
-7. **Assuming the board updates itself.** `Item closed` and `Auto-add to project` are Project
-   workflows that must be enabled in the UI — there is no API to turn them on, only to read their
-   state, which is what `bin/board-check` reads. With `Item closed` off, `Closes #N` closes the
-   issue and leaves the board item in a live status; with `Auto-add to project` off, a new issue
-   never reaches the board at all.
-8. **Reading a card as current.** A card states the world on the day it was written, and nothing
-   re-measures it. So every measurable claim in a card carries what it was measured against, a
+7. **Assuming the board updates itself.** `Closes #N` closes the issue and leaves the story where it
+   was.
+8. **Reading a story as current.** A story states the world on the day it was written, and nothing
+   re-measures it. So every measurable claim in a story carries what it was measured against, a
    date and a short SHA:
 
    ```
@@ -206,13 +171,13 @@ Required scopes: `repo`, `workflow`, `read:org`, `gist`, `project`, `read:projec
 
    It does not make anyone re-measure; it makes the claim state its own age, so doubting it stops
    depending on memory. A claim with no stamp is one nobody has checked since it was typed.
-   Where a card names the measurement that would settle it, run that first.
+   Where a story names the measurement that would settle it, run that first.
 
 ---
 
 ## References
 
-- [ADR-022](../architecture/adr/0022-github-as-the-system-of-record.md) — why GitHub, and why the first attempt failed
+- [ADR-022](../architecture/adr/0022-github-as-the-system-of-record.md) — why one board, and why the first attempt failed
 - [Vision](../vision/README.md) · [JTBDs](../vision/jobs-to-be-done.md) · [Non-goals](../vision/non-goals.md)
 - [ADR-001](../architecture/adr/0001-descriptive-not-prescriptive-language.md) — product language
 - [Expert Panel](../vision/experts.md) — structured consultations

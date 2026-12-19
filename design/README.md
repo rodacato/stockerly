@@ -48,7 +48,7 @@ _Listing verified against the directory 2026-08-27._
 `CODE_CHANGES.md` (the work order that landed the redesign) and `V2_REMAINING.md` (its punch list
 and post-mortems) were retired on 2026-09-16 with nothing left open in either — ADR-022's
 amendment. Read them with `git show 120600bb:design/CODE_CHANGES.md`; their finding IDs
-(`CKP-1`, `X13`, …) live on in the board's `Finding ID` field.
+(`CKP-1`, `X13`, …) live on in the closed GitHub Project's `Finding ID` field.
 
 ## Flows
 

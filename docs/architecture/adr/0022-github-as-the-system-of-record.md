@@ -1,6 +1,6 @@
 # ADR-022 — GitHub is the system of record for outstanding work
 
-- **Status:** Accepted
+- **Status:** Accepted · amended 2026-12-19
 - **Date:** 2026-08-29
 - **Author:** Adrian Castillo
 - **Related:** [ADR-010](./0010-pivot-to-self-hosted-single-user-tracker.md), [`docs/ops/github-workflow.md`](../../ops/github-workflow.md), `design/DECISIONS.md` D53
@@ -160,3 +160,18 @@ field, and citations of either file in ADRs and `DECISIONS.md` resolve through t
 
 `DECISIONS.md` keeps its role. It is a registry of calls taken, not an inventory, and consequence 3
 stands for it.
+
+## Amendment, 2026-12-19 — the board leaves GitHub
+
+The private board is now the `stockerly` project on [unpivotal](https://github.com/rodacato/unpivotal), the maintainer's own
+tracker. The GitHub Project is closed and kept as history.
+
+What the decision protects does not change: one private board is the system of record, markdown
+keeps reasoning and never state, and there are no sprints. What changes:
+
+- **A story replaces the draft, and the issue stops being the unit of work.** A PR can finish a
+  story that never had an issue, so the rule that anything heading for a PR is promoted first is
+  gone. An issue is opened only when the work has to be public.
+- **`bin/board-check` is deleted.** It reconciled the issues with the GitHub Project. Nothing
+  replaces it, so the honest risk above stands, with less behind it.
+- **Finding IDs** stay readable in the closed Project's `Finding ID` field.

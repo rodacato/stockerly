@@ -64,7 +64,7 @@ evaporates.
 | [`docs/vision/jobs-to-be-done.md`](docs/vision/jobs-to-be-done.md) | The canonical JTBDs |
 | [`docs/architecture/adr/`](docs/architecture/adr/) | Immutable decisions — the index and each one's status are in [`docs/architecture/README.md`](docs/architecture/README.md). Read before deciding |
 | [`docs/vision/experts.md`](docs/vision/experts.md) | The advisory panel |
-| [`docs/ops/github-workflow.md`](docs/ops/github-workflow.md) | Issues + the private Projects v2 board |
+| [`docs/ops/github-workflow.md`](docs/ops/github-workflow.md) | How work is tracked: the private board and public issues |
 | [`docs/ops/deploy.md`](docs/ops/deploy.md) | Kamal + Cloudflare |
 | [`design/`](design/) | The design system — Pencil `.pen` files, ui-kit, brand, `DECISIONS.md`. **This is the source of truth** |
 | [`design/exports/`](design/exports/) | The artboards as PNGs — the only reviewable form of an encrypted `.pen`, and the README's imagery |
@@ -83,8 +83,8 @@ boundary change.
 
 ## Discovery card — no feature without all 4
 
-Before building any planned work, these must exist (captured on the Issue the
-draft is converted to). No exceptions — this is the main anti-drift mechanism.
+Before building any planned work, these must exist (captured in the story,
+and in its issue if it has one). No exceptions — this is the main anti-drift mechanism.
 Maintenance found while working (fix, chore, docs, ci, deps) goes straight to a
 PR whose body is the record; a user-visible change is planned work.
 
@@ -144,7 +144,7 @@ protocol lives in [`docs/ops/github-workflow.md`](docs/ops/github-workflow.md).
 
 | Phrase (Spanish) | Behavior |
 |---|---|
-| "tengo una idea" | Don't build. Open a draft on the board; it is converted to an Issue once it states the 4 filters. If the trigger isn't documented, say so. |
+| "tengo una idea" | Don't build. Add a story to the board's Icebox; it is not started until it states the 4 filters. If the trigger isn't documented, say so. |
 | "¿dónde estamos?" / "estado del proyecto" | Read the board's in-flight items + the open Issues + `docs/vision/`. Summarize: goal, done vs pending, what's next. |
 | "consulta a los expertos" / "que el panel evalúe" | Activate the relevant experts from `docs/vision/experts.md`; end with recommendation + risks + rollback. |
 
