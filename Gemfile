@@ -28,7 +28,7 @@ gem "csv"
 # DDD / Domain modeling [https://dry-rb.org/]
 gem "dry-types", "~> 1.9"
 gem "dry-struct", "~> 1.6"
-gem "dry-validation", "~> 1.10"
+gem "dry-validation", "~> 1.12"
 gem "dry-monads", "~> 1.11"
 
 # Pagination [https://github.com/ddnexus/pagy]
