@@ -157,6 +157,44 @@ RSpec.describe "Consolidado", type: :request do
       expect(response.body).not_to include("sin dividendos")
     end
 
+    describe "the same money in SPY" do
+      let(:tsla) { create(:asset, :stock, symbol: "TSLA", currency: "USD", current_price: 15) }
+      let(:spy) { create(:asset, :etf, symbol: "SPY", currency: "USD") }
+
+      before do
+        user.update!(preferred_currency: "USD")
+        create(:position, portfolio: portfolio, asset: tsla, shares: 100, avg_cost: 10, status: :open)
+        create(:trade, portfolio: portfolio, asset: tsla, side: :buy, shares: 100, price_per_share: 10,
+                       currency: "USD", executed_at: 60.days.ago)
+        create(:asset_price_history, asset: spy, date: Date.current, close: 200)
+      end
+
+      it "states both amounts and the gap for an account in dollars" do
+        create(:asset_price_history, asset: spy, date: 60.days.ago.to_date, close: 100)
+
+        get portfolio_path
+
+        expect(response.body).to include("−USD 500")
+        expect(response.body).to include("Lo tuyo vale USD 1,500", "en SPY valdría USD 2,000")
+        expect(response.body).to include("Sin contar dividendos ni comisiones")
+      end
+
+      it "names the purchase it has no SPY price for, and prints no figure" do
+        get portfolio_path
+
+        expect(response.body).to include("No hay precio de SPY para el #{I18n.l(60.days.ago.to_date, format: :long)}")
+        expect(response.body).not_to include("en SPY valdría")
+      end
+
+      it "leaves out the cards that only an account in pesos can fill" do
+        get portfolio_path
+
+        expect(response.body).not_to include("VS CETES")
+        expect(response.body).not_to include(I18n.t("portfolios.show.vs_ipc"))
+        expect(response.body).not_to include("cambia la moneda")
+      end
+    end
+
     it "states the time-weighted caveat whenever a card has a figure" do
       with_history
       CetesRateHistory.record(term: "28", date: 2.years.ago.to_date, rate: 10.0)

@@ -1,0 +1,21 @@
+<%# Locals: same_cash (Trading::Domain::SameCashComparison::Result), currency. %>
+<% money = ->(amount) { format_currency_mx(amount, currency: currency, precision: 0) } %>
+<article class="<%= card_classes("p-5") %>">
+  <p class="font-mono text-[11px] uppercase tracking-widest text-fg-subtle">
+    <%= t("portfolios.show.vs_spy") %>
+  </p>
+
+  <% if same_cash.available? %>
+    <p class="mt-2 font-display text-4xl font-bold tracking-tight text-fg-default">
+      <%= signed_currency_mx(same_cash.difference.round, currency: currency, precision: 0) %>
+    </p>
+    <p class="mt-3 text-sm text-fg-default">
+      <%= t("portfolios.show.vs_spy_cuerpo", mine: money.(same_cash.mine), benchmark: money.(same_cash.benchmark)) %>
+    </p>
+    <p class="mt-1 text-xs text-fg-subtle"><%= t("portfolios.show.vs_spy_nota") %></p>
+  <% else %>
+    <p class="mt-3 text-sm text-fg-subtle">
+      <%= t("portfolios.show.vs_spy_sin_precio", date: l(same_cash.missing_on, format: :long)) %>
+    </p>
+  <% end %>
+</article>

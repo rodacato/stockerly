@@ -14,6 +14,7 @@ class PortfoliosController < AuthenticatedController
     @vs_cetes       = data[:vs_cetes]
     @vs_hold        = data[:vs_hold]
     @vs_index       = data[:vs_index]
+    @same_cash      = data[:same_cash]
     @allocation     = data[:allocation]
     @allocation_view = allocation_view
     @currency_exposure = data[:currency_exposure]

@@ -2206,8 +2206,6 @@ es-MX:
   portfolios:
     show:
       aportado: Base inicial + aportaciones netas
-      cetes_solo_mxn: La referencia CETES está expresada en MXN. Para compararla,
-        cambia la moneda del patrimonio a MXN.
       como_ha_ido: Cómo ha ido
       como_repartido: Cómo está repartido
       dolar_cuerpo: "%{share}% de tu patrimonio (%{amount}) está en activos que cotizan
@@ -2221,8 +2219,6 @@ es-MX:
       igual_cetes: Igual que CETES
       igual_hold: Igual que comprar y mantener
       igual_ipc: Igual que el IPC
-      ipc_solo_mxn: El IPC está expresado en MXN. Para compararlo, cambia la moneda
-        del patrimonio a MXN.
       patrimonio_total: PATRIMONIO TOTAL · %{currency}
       periodo:
         m1: 1M
@@ -2244,8 +2240,8 @@ es-MX:
         sector: Sector
         tipo: Tipo
       tu_patrimonio: TU PATRIMONIO · %{currency}
-      twr_nota: Las comparaciones se calculan con rendimiento ponderado por tiempo,
-        para que meter o sacar dinero no las infle.
+      twr_nota: Las comparaciones en puntos se calculan con rendimiento ponderado
+        por tiempo, para que meter o sacar dinero no las infle.
       valio_la_pena: "¿Valió la pena?"
       valor: Valor de tu patrimonio
       vas_abajo: vas abajo
@@ -2263,6 +2259,12 @@ es-MX:
       vs_ipc: VS IPC
       vs_ipc_cuerpo: Tu %{mine} contra el %{benchmark} del IPC del %{from} al %{to}.
         El IPC es un índice de precio, sin dividendos.
+      vs_spy: EL MISMO DINERO EN SPY
+      vs_spy_cuerpo: Lo tuyo vale %{mine}. Lo mismo que compraste, los mismos días,
+        en SPY valdría %{benchmark}.
+      vs_spy_nota: Desde tu primera compra. Sin contar dividendos ni comisiones.
+      vs_spy_sin_precio: No hay precio de SPY para el %{date}, así que no hay con
+        qué comparar.
   posicion:
     cerrar: Cerrar posición
     costo_prom: Costo prom.
