@@ -98,27 +98,31 @@
   <section class="flex flex-col gap-4">
     <h2 class="font-display text-lg font-bold tracking-tight text-fg-default"><%= t(".valio_la_pena") %></h2>
 
-    <div class="grid gap-4 lg:grid-cols-3">
-      <%= render "portfolios/comparison_card",
-                 label: t(".vs_cetes", term: Trading::Domain::CetesComparison::TERM),
-                 card: @vs_cetes,
-                 level_label: t(".igual_cetes"),
-                 empty_body: (@currency != "MXN" ? t(".cetes_solo_mxn") : nil),
-                 body: (@vs_cetes && t(".vs_cetes_cuerpo",
-                        mine: signed_percent(@vs_cetes[:mine]),
-                        benchmark: signed_percent(@vs_cetes[:benchmark]),
-                        term: @vs_cetes[:term],
-                        from: l(@from, format: :long), to: l(@to, format: :long))) %>
+    <div class="grid gap-4 lg:grid-cols-2">
+      <%= render "portfolios/same_cash_card", same_cash: @same_cash, currency: @currency if @same_cash %>
 
-      <%= render "portfolios/comparison_card",
-                 label: t(".vs_ipc"),
-                 card: @vs_index,
-                 level_label: t(".igual_ipc"),
-                 empty_body: (@currency != "MXN" ? t(".ipc_solo_mxn") : nil),
-                 body: (@vs_index && t(".vs_ipc_cuerpo",
-                        mine: signed_percent(@vs_index[:mine]),
-                        benchmark: signed_percent(@vs_index[:benchmark]),
-                        from: l(@from, format: :long), to: l(@to, format: :long))) %>
+      <%# CETES and the IPC are quoted in pesos: in another currency there is
+          nothing to compare, so they take no card. %>
+      <% if @currency == "MXN" %>
+        <%= render "portfolios/comparison_card",
+                   label: t(".vs_cetes", term: Trading::Domain::CetesComparison::TERM),
+                   card: @vs_cetes,
+                   level_label: t(".igual_cetes"),
+                   body: (@vs_cetes && t(".vs_cetes_cuerpo",
+                          mine: signed_percent(@vs_cetes[:mine]),
+                          benchmark: signed_percent(@vs_cetes[:benchmark]),
+                          term: @vs_cetes[:term],
+                          from: l(@from, format: :long), to: l(@to, format: :long))) %>
+
+        <%= render "portfolios/comparison_card",
+                   label: t(".vs_ipc"),
+                   card: @vs_index,
+                   level_label: t(".igual_ipc"),
+                   body: (@vs_index && t(".vs_ipc_cuerpo",
+                          mine: signed_percent(@vs_index[:mine]),
+                          benchmark: signed_percent(@vs_index[:benchmark]),
+                          from: l(@from, format: :long), to: l(@to, format: :long))) %>
+      <% end %>
 
       <% if @vs_hold %>
         <% hold_args = { from: l(@from, format: :long), to: l(@to, format: :long),
