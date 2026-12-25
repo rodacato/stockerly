@@ -39,14 +39,15 @@ preload_app! if ENV.fetch("WEB_CONCURRENCY", 0).to_i > 0
 # Allow puma to be restarted by `bin/rails restart` command.
 plugin :tmp_restart
 
+enabled = ->(name) { %w[1 true yes on].include?(ENV[name].to_s.strip.downcase) }
+
 # Run the Solid Queue supervisor inside of Puma for single-server deployments.
-plugin :solid_queue if ENV["SOLID_QUEUE_IN_PUMA"]
+plugin :solid_queue if enabled.("SOLID_QUEUE_IN_PUMA")
 
 # Expose per-worker Puma metrics to Yabeda (scraped at /metrics). Opt-in via
 # METRICS_ENABLED + METRICS_TOKEN; only useful clustered, where the control app
 # reports stats from every worker.
-metrics_enabled = %w[1 true yes on].include?(ENV["METRICS_ENABLED"].to_s.strip.downcase)
-if metrics_enabled && !ENV["METRICS_TOKEN"].to_s.empty? && ENV.fetch("WEB_CONCURRENCY", 0).to_i.positive?
+if enabled.("METRICS_ENABLED") && !ENV["METRICS_TOKEN"].to_s.empty? && ENV.fetch("WEB_CONCURRENCY", 0).to_i.positive?
   activate_control_app
   plugin :yabeda
 end
