@@ -45,27 +45,24 @@ module Trading
         Digest::UUID.uuid_v5(Digest::UUID::OID_NAMESPACE, [ form_key.presence || SecureRandom.uuid, attrs, split.map { |line| [ line.asset.id, line.amount, line.exit_price ] } ].to_json)
       end
 
-      # Sent again: only what he cancelled since is saved anew, under a key that follows from it.
-      def save_dropped(portfolio, attrs, split, key)
-        saved = portfolio.decisions.where(purchase_key: key).to_a
-        dropped = Decision.buy_dropped.where(replaces_id: saved).pluck(:replaces_id).sort
-        again = saved.select { |decision| dropped.include?(decision.id) }.map(&:asset_id)
-        return saved if again.empty?
-
-        save(portfolio, attrs, split.select { |line| again.include?(line.asset.id) }, Digest::UUID.uuid_v5(key, dropped.join(",")))
+      def save(portfolio, attrs, split, key)
+        portfolio.with_lock { split.map { |line| saved_line(portfolio, attrs, line, key) } }
       end
 
-      def save(portfolio, attrs, split, key)
-        portfolio.transaction do
-          split.map do |line|
-            price = line.asset.current_price
-            side = line.exit_price && (line.exit_price < price ? "below" : "above")
-            portfolio.decisions.create!(asset: line.asset, kind: :buy, reason: attrs[:reason], exit_note: attrs[:exit_note].presence, amount: line.amount,
-                                        exit_side: side, exit_price: line.exit_price, price: price, purchase_key: key)
-          end
-        end
-      rescue ActiveRecord::RecordNotUnique
-        save_dropped(portfolio, attrs, split, key)
+      # The same form sent again finds what it saved, and saves anew only what he cancelled since.
+      def saved_line(portfolio, attrs, line, key)
+        saved = portfolio.decisions.find_by(purchase_key: key, asset: line.asset)
+        return create_line(portfolio, attrs, line, key) unless saved
+        return saved unless Decision.buy_dropped.exists?(replaces_id: saved.id)
+
+        saved_line(portfolio, attrs, line, Digest::UUID.uuid_v5(key, saved.id.to_s))
+      end
+
+      def create_line(portfolio, attrs, line, key)
+        price = line.asset.current_price
+        side = line.exit_price && (line.exit_price < price ? "below" : "above")
+        portfolio.decisions.create!(asset: line.asset, kind: :buy, reason: attrs[:reason], exit_note: attrs[:exit_note].presence, amount: line.amount,
+                                    exit_side: side, exit_price: line.exit_price, price: price, purchase_key: key)
       end
     end
   end

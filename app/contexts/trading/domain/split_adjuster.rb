@@ -14,7 +14,7 @@ module Trading
       # The adjustment is recorded first: its unique index is what makes a
       # Mission Control retry a no-op, and it rolls back with the rewrites.
       def adjust!
-        SplitAdjustment.transaction do
+        SplitAdjustment.transaction(requires_new: true) do
           record_adjustment!
           adjust_trades!
           adjust_positions!
