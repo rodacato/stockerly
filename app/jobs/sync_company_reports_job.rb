@@ -1,5 +1,4 @@
-# Looks once a day for what the companies he holds filed. A few new companies per run, so
-# loading a whole portfolio does not become one large bill at the model's provider.
+# Looks once a day for what the companies he holds filed, a few new companies per run.
 class SyncCompanyReportsJob < ApplicationJob
   include PausableSync
   include SyncLogging
@@ -15,6 +14,7 @@ class SyncCompanyReportsJob < ApplicationJob
     gateway = MarketData::Gateways::SecEdgarGateway.new
     assets = due
     unreachable = assets.select { |asset| MarketData::UseCases::SyncCompanyReports.call(asset: asset, gateway: gateway) in Dry::Monads::Failure[ :gateway_error, _ ] }
+    MarketData::UseCases::RequestRiskReadings.call(assets: assets)
     report(TASK, "#{assets.size - unreachable.size} companies checked", unreachable: unreachable.map(&:symbol), total: assets.size)
   end
 

@@ -4,6 +4,8 @@ module Assistant
     # /v1/messages, so a base URL is all that tells the two apart.
     class AnthropicMessages
       class Error < StandardError; end
+      # Nothing was read, so nothing was charged.
+      class Refused < Error; end
 
       Verification = Data.define(:status, :detail)
 
@@ -29,7 +31,9 @@ module Assistant
             parser.feed(chunk) { |event| handle(event, &on_text) }
           end
         end
-        raise Error, redact(failed) unless failed.empty?
+        raise Refused, redact(failed) unless failed.empty?
+      rescue Faraday::ConnectionFailed => e
+        raise Refused, redact(e.message)
       rescue Faraday::Error => e
         raise Error, redact(e.message)
       end

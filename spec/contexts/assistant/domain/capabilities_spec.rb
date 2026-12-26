@@ -226,7 +226,7 @@ RSpec.describe Assistant::Capabilities::Registry do
       cards = sharing.call("portfolio.decisions", symbol: "nvda").cards
       expect(cards.map(&:title)).to eq([ "Tus precios de salida", "Lo que escribiste" ])
       expect(cards.first.body).to eq("NVIDIA: Saldrías si baja a 90 USD.")
-      expect(cards.last.body).to include("5 de octubre de 2026, NVIDIA: decidiste conservarla. “Sus ventas crecen” También saldrías si: se va su director.")
+      expect(cards.last.body).to include("5 de octubre de 2026, NVIDIA: decidiste conservarla. “Sus ventas crecen” Ese día dijiste que también saldrías si: se va su director.")
       expect(cards.last.body).not_to include("Coca-Cola")
 
       expect(sharing.call("portfolio.decisions").cards.last.body).to include("Coca-Cola: decidiste vender la mitad. “Necesito el dinero”")

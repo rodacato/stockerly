@@ -228,5 +228,5 @@ risks on its page, under these conditions.
 **Data review.** The reports are public, but which ones are read tells the provider which companies
 the owner holds. So nothing is sent while the sharing switch is off.
 
-**Cost.** Each company is read once per new report, at most three times if the reply is unusable or fails,
-and five new companies a day.
+**Cost.** Each company is read once per new report, at most three times if the reply is unusable or cut off,
+and five companies a day.

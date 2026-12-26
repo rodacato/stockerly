@@ -109,6 +109,11 @@ RSpec.describe "Guardar desde el navegador", type: :request do
     expect(response).to have_http_status(:ok)
   end
 
+  it "answers when the title fills the room left for the quote" do
+    get new_saved_link_path(url: "https://a.test/#{"x" * 1600}", title: "t" * 300)
+    expect(response).to redirect_to(login_path)
+  end
+
   it "keeps it through the second step" do
     allow_any_instance_of(User).to receive(:otp_enrolled?).and_return(true)
     allow(Identity::UseCases::VerifyTotpCode).to receive(:call).and_return(Dry::Monads::Success(true))

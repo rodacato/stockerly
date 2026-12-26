@@ -7,7 +7,7 @@ module MarketData
 
       # `report` is the one nobody has summarised yet, if there is any.
       Sheet = Data.define(:state, :risks, :report, :unchecked_since)
-      Risk = Data.define(:title, :summary, :fresh, :source, :on, :url, :quote, :reason_to_leave)
+      Risk = Data.define(:key, :title, :summary, :fresh, :source, :on, :url, :quote, :reason_to_leave)
 
       def self.call(asset, held:)
         return Sheet.new(state: :crypto, risks: crypto, report: nil, unchecked_since: nil) if asset.asset_type_crypto?
@@ -34,7 +34,7 @@ module MarketData
 
       def self.crypto
         Domain::CryptoRisks::ALL.map do |key, from|
-          Risk.new(title: I18n.t("market.riesgos.cripto.#{key}.titulo"), summary: I18n.t("market.riesgos.cripto.#{key}.detalle"), fresh: false,
+          Risk.new(key: key, title: I18n.t("market.riesgos.cripto.#{key}.titulo"), summary: I18n.t("market.riesgos.cripto.#{key}.detalle"), fresh: false,
                    source: I18n.t("market.riesgos.fuente.#{from[:source]}"), on: from[:on], url: from[:url],
                    quote: nil, reason_to_leave: Domain::CryptoRisks::REASONS_TO_LEAVE.include?(key))
         end
@@ -43,7 +43,7 @@ module MarketData
       def self.from_report(risk)
         report = risk.company_report
         source = report.quarterly? ? I18n.t("market.riesgos.fuente.trimestral") : I18n.t("market.riesgos.fuente.anual")
-        Risk.new(title: risk.title, summary: risk.summary, fresh: risk.fresh, source: source, on: report.filed_on, url: report.url, quote: risk.quote, reason_to_leave: true)
+        Risk.new(key: risk.id.to_s, title: risk.title, summary: risk.summary, fresh: risk.fresh, source: source, on: report.filed_on, url: report.url, quote: risk.quote, reason_to_leave: true)
       end
 
       private_class_method :none, :missing, :crypto, :from_report

@@ -19,8 +19,9 @@ module MarketData
         stretches.max_by(&:size).to_s.squeeze("\n").strip.first(LONGEST)
       end
 
+      # A line of the source is not a line of the page: only a block starts one.
       def self.text_of(html)
-        page = Nokogiri::HTML(html, nil, "UTF-8")
+        page = Nokogiri::HTML(html.gsub(/[\r\n]+/, " "), nil, "UTF-8")
         page.css("script, style, head").remove
         page.css(BLOCKS).each { |node| node.after("\n") }
         page.text.tr("\u00a0", " ").gsub(/[ \t]+/, " ").gsub(/ ?\n ?/, "\n")

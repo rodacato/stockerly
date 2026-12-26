@@ -156,6 +156,20 @@ RSpec.describe SendDailyBriefJob, type: :job do
       expect(Notifications::Domain::WebPushDelivery).to have_received(:call).with(hash_including(body: start_with("WALMEX cruzó 80 · Hoy no")))
     end
 
+    it "tells what he follows without holding it, and not twice what he holds" do
+      opt_in
+      watched = create(:earnings_event, asset: create(:asset, symbol: "NVDA"), report_date: 3.days.from_now.to_date)
+      create(:notification, user: user, title: "NVDA reporta pronto", notification_type: :earnings_reminder, notifiable: watched)
+      described_class.perform_now
+      expect(Notifications::Domain::WebPushDelivery).to have_received(:call).with(hash_including(title: "Tienes avisos sin leer", body: "NVDA reporta pronto"))
+
+      user.alert_preference.release_brief
+      create(:position, portfolio: portfolio, asset: watched.asset, shares: 1, avg_cost: 10, status: :open)
+      described_class.perform_now
+      expect(Notifications::Domain::WebPushDelivery).to have_received(:call).with(hash_including(body: include("NVDA"))).twice
+      expect(Notifications::Domain::WebPushDelivery).to have_received(:call).with(hash_including(body: include("reporta pronto"))).once
+    end
+
     it "is tried again when nothing got through" do
       opt_in
       hold
