@@ -1,8 +1,7 @@
-# Stockerly / Lumen
+# Stockerly / Brand
 
-Stockerly is a self-hosted, single-user investment tracker with MXN/USD support and
-a Mexican-market focus. Its voice describes observations, dates and missing data;
-it does not prescribe trades or promise returns.
+Stockerly helps one person understand how they invest and think their next move through. Its voice
+is plain and speaks to that person; it never says buy or sell, and never promises a return.
 
 ## Sources
 
@@ -20,11 +19,11 @@ glyph canvas is part of the artwork. Use the wordmark where the name must be rea
 the mark at small sizes, and a single foreground color for monochrome use. Choose
 the light or dark wordmark for the destination surface; do not recolor the letters
 with the accent. The mark refers to a market candle, without implying a direction.
-Transparent normal icons use primary, readable against light and dark surfaces;
-maskable and Apple icons carry their own light canvas. Monochrome exports keep one ink.
+The vector icons follow the browser's light or dark mode; the PNG icons carry a light plate, because
+near-black ink disappears on a dark surface. Monochrome exports keep one ink.
 
-Plus Jakarta Sans carries headings, Inter carries reading and controls, and
-JetBrains Mono carries values. These are the existing application font roles.
+Archivo carries everything: extra bold for headings and figures, regular and semibold for the rest.
+The app serves it ([`archivo-latin.woff2`](../../app/assets/fonts/archivo-latin.woff2)), and so do the Pages.
 
 ## Color
 
@@ -32,32 +31,33 @@ Colors are the semantic roles in
 [`application.css`](../../app/assets/tailwind/application.css); [tokens.md](tokens.md) lists
 their light/dark values. Reuse those roles (`primary`, `fg-*`, `bg-*`, `positive-fg`,
 `negative-fg`, …) instead of introducing another palette; brand artwork is generated from them.
+The `fall-*` colors say how far something is below its own high and always travel with their number
+in the app; the Pages and the social cards also use them as plain fields.
 
 ## Voice and marketing messaging
 
-Describe observations: holdings, cost, unrealized result and available history. Name the
-currency, period, date and source when relevant. Distinguish unavailable information from a
-real zero. Avoid recommendations, guarantees, invented customers or testimonials. The app is
-es-MX; the landing is bilingual. Approved copy lives in one place per surface:
+One big number, one line about the reader, one next step. Name the currency, the period and the date.
+Say what is missing instead of showing a zero. Avoid recommendations, guarantees, invented customers
+or testimonials. The app is es-MX; the landing is bilingual. Approved copy lives in one place per surface:
 
 - Landing (headline, lede, scope, who it is not for), es-MX and English:
   [`templates/site.yml`](templates/site.yml).
-- es-MX social cards and offline page: `brand.social` and `brand.offline` in
+- es-MX social cards, offline page and error pages: `brand.social`, `brand.offline` and `brand.errors` in
   [`config/locales/es-MX.yml`](../../config/locales/es-MX.yml).
 - English social cards: the `english` hash in [`bin/brand-assets`](../../bin/brand-assets).
 
 ## Reproduction and downloads
 
 ```sh
-bin/brand-assets                 # SVG, PNG, icons, splash screens, social cards, offline HTML
+bin/brand-assets                 # SVG, PNG, icons, splash screens, social cards, offline and error pages
 bin/rails tailwindcss:build       # Build the shared application tokens/utilities
 bin/brand-preview                # Render tmp/brand-preview/index.html
 bin/brand-preview --site         # Render the GitHub Pages output in site/ (landing ES/EN + brand.html)
 python3 -m http.server 3106 --bind 127.0.0.1 --directory tmp/brand-preview
 ```
 
-Open `http://localhost:3106`. The presentation has light/dark modes, fictional
-portfolio figures and downloadable files. It is a local draft, not an application
+Open `http://localhost:3106`. The presentation has light/dark modes and
+downloadable files. It is a local draft, not an application
 route. Pages publishes the landing (`/`, es-MX; `en.html`, English) and the brand page
 (`brand.html`) with production metadata. Landing copy lives in `site.yml`; it does not change the application locale.
 
@@ -81,6 +81,7 @@ a runtime copy kept where the build uses it; regenerate it, never edit it by han
 | `public/favicon.svg`, `icon.svg`, `icon-*.png`, `apple-touch-icon.png` | `bin/brand-assets` | `glyph.svg`, tokens |
 | `public/splash/` (iOS launch artwork) | `bin/brand-assets` | wordmark, tokens, `IosSplash` device list |
 | `public/offline.html` | `bin/brand-assets` | `templates/offline.html.erb`, `brand.offline` locale copy |
+| `public/4*.html`, `public/500.html` | `bin/brand-assets` | `templates/error.html.erb`, `brand.errors` locale copy |
 | `app/assets/images/logo_light.svg` | `bin/brand-assets` | light wordmark |
 | `design/brand/wordmark.svg`/`.png`, `tokens.md` | `bin/brand-assets` | lettering, glyph, `application.css` |
 | `site/index.html`, `site/en.html`, `site/brand.html` | `bin/brand-preview --site` | `templates/site.html.erb`, `site.yml`, `preview.html.erb` |
