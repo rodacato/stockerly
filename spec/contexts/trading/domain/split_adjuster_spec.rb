@@ -56,6 +56,16 @@ RSpec.describe Trading::Domain::SplitAdjuster do
       expect([ below, above ].map { |exit_price| exit_price.reload.price }).to eq([ 60, 100 ])
     end
 
+    it "takes back a crossing that was only the split" do
+      false_alarm = create(:exit_price, portfolio: portfolio, asset: asset, price: 900, set_at: 1.month.ago, crossed_at: 1.day.ago, crossed_price: 500)
+      real = create(:exit_price, portfolio: create(:portfolio), asset: asset, price: 900, set_at: 1.month.ago, crossed_at: 1.day.ago, crossed_price: 400)
+
+      adjuster(ratio_to: 2).adjust!
+
+      expect(false_alarm.reload.crossed_at).to be_nil
+      expect(real.reload.crossed_at).to be_present
+    end
+
     it "leaves alone an exit written after the split" do
       exit_price = create(:exit_price, portfolio: portfolio, asset: asset, price: 60, set_at: 1.day.ago)
 

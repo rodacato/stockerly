@@ -1895,6 +1895,9 @@ es-MX:
       tus_titulos:
         one: tienes %{amount} título
         other: tienes %{amount} títulos
+    salidas:
+      cuerpo: Pusiste %{price} %{currency}. Está en %{now}.
+      titulo: "%{symbol} llegó a tu precio de salida"
     simbolos:
       agregados: 'Ya están en Tracked: %{symbols}.'
       reintenta: Vuelve a subir tu CSV.

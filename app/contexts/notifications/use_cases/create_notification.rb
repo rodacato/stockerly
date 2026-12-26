@@ -4,7 +4,7 @@ module Notifications
     # record will not save. Every caller is a job or handler that carries on
     # either way, so nil is the whole vocabulary the callers ever read.
     class CreateNotification < SimpleUseCase
-      def call(user_id:, title:, body: nil, notification_type: :system, notifiable: nil)
+      def call(user_id:, title:, body: nil, notification_type: :system, notifiable: nil, path: nil)
         user = User.find_by(id: user_id)
         return unless user
 
@@ -13,6 +13,7 @@ module Notifications
           body: body,
           notification_type: notification_type,
           notifiable: notifiable,
+          path: path,
           read: false
         )
 

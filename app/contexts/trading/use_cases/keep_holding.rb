@@ -32,7 +32,7 @@ module Trading
       end
 
       def set_exit(portfolio, asset, side, price)
-        portfolio.exit_prices.find_or_initialize_by(asset: asset, side: side).update!(price: price, set_at: Time.current)
+        portfolio.exit_prices.find_or_initialize_by(asset: asset, side: side).move_to!(price)
       end
     end
   end
