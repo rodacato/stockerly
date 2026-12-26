@@ -16,7 +16,8 @@ module Trading
         return Failure([ :too_old, "Cannot edit trades older than #{MAX_EDIT_AGE_DAYS} days" ]) if trade.past_modification_window?
 
         previous_values = extract_previous(trade, attrs)
-        return Failure([ :leaves_negative, "A later sale needs these shares" ]) unless update_and_resync(trade, attrs)
+        refusal = update_and_resync(trade, attrs)
+        return Failure([ refusal, "Other trades depend on this one" ]) if refusal
 
         publish(Events::TradeUpdated.new(
           trade_id: trade.id,
@@ -33,18 +34,19 @@ module Trading
       # Same rule as DeleteTrade: an edit that would leave a later sale without
       # its shares is undone whole.
       def update_and_resync(trade, attrs)
-        committed = Trade.transaction do
+        refusal = nil
+        Trade.transaction do
           update_trade(trade, attrs)
           if position_affecting_change?(attrs)
             position = trade.position
-            raise ActiveRecord::Rollback if position&.oversold?
+            refusal = position&.refusal
+            raise ActiveRecord::Rollback if refusal
 
             position&.resync_from_trades!
           end
-          true
         end
-        trade.reload unless committed
-        committed
+        trade.reload if refusal
+        refusal
       end
 
       # The edit row posts every field; an emptied date means unchanged and an

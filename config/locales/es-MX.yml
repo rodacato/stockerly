@@ -2403,6 +2403,7 @@ es-MX:
       sin_cartera: No encontramos tu cartera.
       sin_tc: sin TC
       titulo: Historial
+      ver_todos: Ver los %{count} movimientos
   profiles:
     flash:
       actualizado: Perfil actualizado.
@@ -2991,6 +2992,8 @@ es-MX:
       titulos_insuficientes: No tienes suficientes títulos para esa venta.
       venta_depende: Una venta posterior usa esos títulos. Corrige o elimina esa venta
         primero.
+      volviste_a_comprar: Después de esa venta volviste a comprar. Borra primero esas
+        compras, corrige la venta y vuelve a agregarlas.
       ya_eliminado: Ese movimiento ya estaba eliminado.
     flash:
       actualizado: Movimiento actualizado.

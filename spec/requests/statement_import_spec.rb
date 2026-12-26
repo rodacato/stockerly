@@ -99,9 +99,9 @@ RSpec.describe "Uploading a Bitso statement", type: :request do
   it "says a trade typed by hand was deleted when its own export brings it back" do
     typed = create(:trade, portfolio: portfolio, asset: vt, side: :buy, shares: 1, price_per_share: 150, currency: "USD", executed_at: Time.utc(2026, 10, 5), discarded_at: 1.hour.ago)
     id = Trading::Domain::TradeIdentity.of(typed)
-    post preview_trade_import_path, params: { contenido: "asset_symbol,side,shares,price_per_share,currency,executed_at,external_id\nVT,buy,1,150,USD,2026-10-05,#{id}" }
+    post preview_trade_import_path, params: { contenido: "asset_symbol,side,shares,price_per_share,currency,executed_at,external_id\nVT,buy,1,150,USD,2026-10-05,#{id}\nVT,buy,1,150,USD,2026-10-05,other" }
 
-    expect(response.body).to include("Ya la habías borrado")
+    expect(response.body.scan("Ya la habías borrado").size).to eq(1)
   end
 
   it "reads a retired ticker as the asset it became, splits included" do

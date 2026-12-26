@@ -11,6 +11,8 @@ module Trading
         trades = portfolio.trades.where(asset: assets.values).order(:executed_at, :id).to_a
         deleted, saved = trades.partition(&:discarded?)
         saved = saved.reject { |trade| file_ids.include?(TradeIdentity.of(trade)) }
+        named, deleted = deleted.partition { |trade| file_ids.include?(TradeIdentity.of(trade)) }
+        named_ids = named.to_set { |trade| TradeIdentity.of(trade) }
 
         rows.map do |row|
           asset = assets.fetch(row[:asset_symbol].upcase)
@@ -18,7 +20,7 @@ module Trading
           trade = { side: row[:side], shares: row[:shares], price: row[:price_per_share] }
           look = { asset_id: asset.id, at: at, **trade }
           note = if TradeLikeness.take(saved, **look) then :repeated
-          elsif deleted.any? { |gone| TradeIdentity.of(gone) == row[:external_id] } || TradeLikeness.take(deleted, **look) then :deleted
+          elsif named_ids.include?(row[:external_id]) || TradeLikeness.take(deleted, **look) then :deleted
           end
           Line.new(asset: asset, on: at.to_date, currency: row[:currency], note: note, **trade)
         end

@@ -10,7 +10,7 @@ module Trading
     class AssembleHistorial < ApplicationUseCase
       TRADE_LIMIT = 50
 
-      def call(user:)
+      def call(user:, all_trades: false)
         portfolio = user.portfolio
         return Failure([ :not_found, "Portfolio not found" ]) unless portfolio
 
@@ -18,20 +18,14 @@ module Trading
 
         Success({
           currency: currency,
-          trades: listed_trades(portfolio),
+          trades: portfolio.trades.kept.recent.includes(:asset, :position).limit(all_trades ? nil : TRADE_LIMIT),
+          trades_count: portfolio.trades.kept.count,
           dividends: portfolio.dividend_payments.recent.includes(dividend: :asset),
           closed: closed_with_gain(Domain::FxDegradation.new, portfolio, currency)
         })
       end
 
       private
-
-      # The latest ones, and any other that can still be corrected however old it is.
-      def listed_trades(portfolio)
-        kept = portfolio.trades.kept
-        latest = kept.recent.limit(TRADE_LIMIT).pluck(:id)
-        kept.where(id: latest).or(kept.where(created_at: Trade::MODIFICATION_WINDOW.ago..)).recent.includes(:asset, :position)
-      end
 
       # The gain is computed here rather than in the view so a missing FX rate
       # surfaces as one failure for the section, not as an exception halfway

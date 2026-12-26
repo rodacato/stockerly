@@ -21,6 +21,9 @@
       <ul id="trades" class="flex flex-col gap-3">
         <%= render partial: "trades/trade_row", collection: @trades, as: :trade %>
       </ul>
+      <% if @trades.size < @trades_count %>
+        <%= link_to t(".ver_todos", count: @trades_count), positions_path(todos: 1), class: "flex min-h-11 items-center underline" %>
+      <% end %>
     <% else %>
       <%= render "components/empty_state", icon: "receipt_long",
                  title: t(".movimientos_vacio"), description: t(".movimientos_vacio_cuerpo"),

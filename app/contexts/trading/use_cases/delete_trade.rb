@@ -13,7 +13,8 @@ module Trading
         return Failure([ :already_discarded, "Trade already deleted" ]) if trade.discarded?
         return Failure([ :too_old, "Cannot delete trades older than #{MAX_DELETE_AGE_DAYS} days" ]) if trade.past_modification_window?
 
-        return Failure([ :leaves_negative, "A later sale needs these shares" ]) unless discard_and_resync(trade)
+        refusal = discard_and_resync(trade)
+        return Failure([ refusal, "Other trades depend on this one" ]) if refusal
 
         publish(Events::TradeDeleted.new(
           trade_id: trade.id,
@@ -29,16 +30,17 @@ module Trading
       # A later sale may need the shares this buy brought in; the delete is
       # undone whole rather than leaving a discarded trade and a stale position.
       def discard_and_resync(trade)
-        committed = Trade.transaction do
+        refusal = nil
+        Trade.transaction do
           trade.discard!
           position = trade.position
-          raise ActiveRecord::Rollback if position&.oversold?
+          refusal = position&.refusal
+          raise ActiveRecord::Rollback if refusal
 
           position&.resync_from_trades!
-          true
         end
-        trade.reload unless committed
-        committed
+        trade.reload if refusal
+        refusal
       end
     end
   end
