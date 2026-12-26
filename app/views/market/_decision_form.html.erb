@@ -12,6 +12,18 @@
       <% end %>
       <%= render "market/field_error", id: "part_error", message: decision_error(errors, :part) %>
     </fieldset>
+  <% elsif mode == "wait" %>
+    <fieldset class="flex flex-col gap-2">
+      <legend class="pb-2 font-semibold"><%= t("market.show.cuanto_esperar") %></legend>
+      <% Decision::WAITS.each do |days| %>
+        <label class="flex min-h-12 items-center gap-3 rounded-lg border border-border-strong px-4">
+          <%= form.radio_button :days, days, checked: params[:days] == days, class: "size-5 accent-fg-default" %>
+          <%= t("market.show.esperas.dias_#{days}", fecha: l(Date.current + days.to_i, format: "%-d de %B")) %>
+        </label>
+      <% end %>
+      <%= render "market/field_error", id: "days_error", message: decision_error(errors, :days) %>
+      <p class="text-sm text-fg-subtle"><%= t("market.show.esperar_ayuda") %></p>
+    </fieldset>
   <% elsif mode == "buy" %>
     <div class="flex flex-col gap-2">
       <%= form.label :amount, t("market.show.cuanto_comprar", currency: asset.currency), class: "font-semibold" %>
@@ -37,6 +49,7 @@
             data: { exit_price_target: "input", action: "exit-price#show" }, class: field_classes(:lg) %>
       <p role="status" data-exit-price-target="output" class="font-semibold empty:hidden"></p>
       <%= render "market/field_error", id: "exit_price_error", message: decision_error(errors, :exit_price) %>
+      <% if holding.exits.any?(&:crossed_at) %><p><%= t("market.show.se_quita") %></p><% end %>
       <p id="exit_price_help" class="text-sm text-fg-subtle"><%= t("market.show.precio_ayuda") %></p>
     </div>
   <% end %>

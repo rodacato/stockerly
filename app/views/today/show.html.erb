@@ -19,15 +19,24 @@
   </section>
 
   <section aria-labelledby="hoy_estado" class="flex flex-col gap-4">
-    <h2 id="hoy_estado" class="text-2xl font-bold tracking-tight"><%= t(".estado.#{today[:state]}", count: today[:pending].size) %></h2>
+    <h2 id="hoy_estado" class="text-2xl font-bold tracking-tight"><%= t(".estado.#{today[:state]}", count: today[:pending].size + today[:sales].size) %></h2>
 
     <% today[:pending].each do |exit_price| %>
       <article class="flex flex-col gap-3 rounded-xl border-2 border-fg-default p-4">
         <h3 class="text-lg font-bold"><%= t(".aviso_titulo", name: exit_price.asset.name) %></h3>
         <p><%= t(".aviso_detalle", price: plain_price(exit_price.price), currency: exit_price.asset.currency,
                                    crossed: plain_price(exit_price.crossed_price), now: plain_price(exit_price.asset.current_price)) %></p>
-        <%= link_to t(".ver", symbol: exit_price.asset.symbol), market_asset_path(exit_price.asset.symbol),
+        <%= link_to t(".contestar", symbol: exit_price.asset.symbol), market_asset_path(exit_price.asset.symbol),
               class: button_classes(:primary, :lg, "text-center") %>
+      </article>
+    <% end %>
+
+    <% today[:sales].each do |sale| %>
+      <article class="flex flex-col gap-3 rounded-xl border-2 border-fg-default p-4">
+        <h3 class="text-lg font-bold"><%= t(".venta_titulo", name: sale.asset.name, part: decision_size(sale)[:part]) %></h3>
+        <p><%= t(".venta_detalle") %></p>
+        <%= button_to t("market.show.ya_la_vendi"), market_asset_decision_path(sale.asset.symbol, sale), "aria-label": t(".ya_vendi_symbol", symbol: sale.asset.symbol), class: button_classes(:primary, :lg, "w-full") %>
+        <%= link_to t(".cambie_de_idea"), market_asset_path(sale.asset.symbol), class: button_classes(:secondary, :lg, "text-center") %>
       </article>
     <% end %>
 

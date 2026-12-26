@@ -79,6 +79,8 @@ Rails.application.routes.draw do
     get "market/:symbol",                to: "market#show",           as: :market_asset
     get "market/:symbol/numbers",        to: "market#numbers",        as: :market_asset_numbers
     post "market/:symbol/decisions",     to: "asset_decisions#create", as: :market_asset_decisions
+    post "market/:symbol/decisions/:id",     to: "asset_decisions#settle", as: :market_asset_decision
+    delete "market/:symbol/decisions/:id",   to: "asset_decisions#unsettle"
     delete "market/:symbol/exits/:id",   to: "asset_decisions#destroy_exit", as: :market_asset_exit
     get "market/:symbol/statements_tab", to: "market#statements_tab", as: :market_asset_statements_tab
     get "market/:symbol/tradingview",    to: "market#tradingview",    as: :market_asset_tradingview

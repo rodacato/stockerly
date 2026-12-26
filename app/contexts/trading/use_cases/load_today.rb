@@ -1,8 +1,10 @@
 module Trading
   module UseCases
     class LoadToday < SimpleUseCase
-      Row = Data.define(:asset, :gain, :fall, :exits, :current) do
-        def pending? = exits.any?(&:crossed_at)
+      Row = Data.define(:asset, :gain, :fall, :exits, :last, :current) do
+        def agreed_sale = (last if last&.agreed_sale?)
+        def to_answer = agreed_sale ? [] : exits.select(&:pending?)
+        def pending? = agreed_sale.present? || to_answer.any?
       end
 
       def call(user:)
@@ -12,7 +14,8 @@ module Trading
         {
           market: MarketData::Queries::MarketFall.call,
           result: result_of(portfolio, rows),
-          pending: rows.flat_map(&:exits).select(&:crossed_at).sort_by(&:crossed_at),
+          pending: rows.flat_map(&:to_answer).sort_by(&:crossed_at),
+          sales: rows.filter_map(&:agreed_sale),
           unsure: rows.reject(&:current),
           state: state_of(rows),
           upcoming: Queries::HoldingEvents.call(user: user),
@@ -38,12 +41,14 @@ module Trading
         falls = MarketData::Queries::FallsFromHigh.call(positions.map(&:asset))
         exits = portfolio.exit_prices.includes(:asset).order(:side).group_by(&:asset_id)
 
-        positions.map { |position| row_for(position, falls, exits) }.sort_by { |row| rank(row) }
+        written = portfolio.decisions.latest_per_asset.includes(:asset).index_by(&:asset_id)
+
+        positions.map { |position| row_for(position, falls, exits, written) }.sort_by { |row| rank(row) }
       end
 
-      def row_for(position, falls, exits)
+      def row_for(position, falls, exits, written)
         asset = position.asset
-        Row.new(asset: asset, gain: position.total_gain, fall: falls[asset.id], exits: exits.fetch(asset.id, []),
+        Row.new(asset: asset, gain: position.total_gain, fall: falls[asset.id], exits: exits.fetch(asset.id, []), last: written[asset.id],
                 current: asset.current_price.present? && Domain::QuoteFreshness.current?(asset))
       end
 
