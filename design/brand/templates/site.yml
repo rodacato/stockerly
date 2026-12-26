@@ -96,7 +96,7 @@ es:
     leaves:
       - [A mí, "Nada. No hay telemetría."]
       - [Fuentes de datos, "Los símbolos de lo que tienes y sigues, para traer sus precios y noticias."]
-      - [SEC, "El correo de contacto que tú pongas, si quieres leer reportes de empresas."]
+      - [SEC, "Si quieres leer reportes: el correo de contacto que tú pongas y qué empresas de EE. UU. tienes, porque pide los reportes de esas."]
       - [Modelo de IA, "Solo si conectas uno: tus preguntas y los datos para contestarlas, que pueden incluir señales de lo que sigues. Lo que tienes y lo que escribiste, solo si lo permites."]
       - [Correo y avisos, "Si los activas, pasan por tu proveedor de correo y por el servicio de avisos de tu navegador."]
       - [TradingView, "El símbolo que ves, solo si aceptas abrir su gráfica."]
@@ -301,7 +301,7 @@ en:
     leaves:
       - [To me, "Nothing. There is no telemetry."]
       - [Data sources, "The symbols of what you hold and follow, to bring their prices and news."]
-      - [SEC, "The contact email you set, if you want company filings read."]
+      - [SEC, "If you want filings read: the contact email you set and which US companies you hold, because it asks for the filings of those."]
       - [AI model, "Only if you connect one: your questions and the data to answer them, which can include signals of what you follow. What you hold and what you wrote, only if you allow it."]
       - [Email and notices, "If you turn them on, they pass through your mail provider and your browser's push service."]
       - [TradingView, "The symbol on screen, only if you agree to open its chart."]

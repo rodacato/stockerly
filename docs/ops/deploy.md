@@ -233,8 +233,7 @@ the database is dropped and recreated first:
 
 ```bash
 bin/kamal app stop
-bin/kamal accessory exec postgres --interactive \
-  'psql -U stockerly -d postgres -c "DROP DATABASE IF EXISTS stockerly_production; CREATE DATABASE stockerly_production OWNER stockerly;"'
+ssh deploy@YOUR_HOST 'docker exec stockerly-postgres dropdb -U stockerly --if-exists --force stockerly_production && docker exec stockerly-postgres createdb -U stockerly -O stockerly stockerly_production'
 bin/kamal deploy
 ```
 
@@ -293,18 +292,23 @@ The app does not back up its database. *Mi respaldo* in Settings is a copy to ke
 trades go back in. Dump the database on a schedule and keep the file off the server:
 
 ```bash
-ssh deploy@YOUR_HOST 'docker exec stockerly-postgres pg_dump -U stockerly -Fc stockerly_production' > stockerly.dump
+ssh deploy@YOUR_HOST 'docker exec stockerly-postgres pg_dump -U stockerly -Fc stockerly_production' > new.dump \
+  && mv new.dump "stockerly-$(date +%F).dump"
 ```
 
-To restore, stop the app, recreate the empty database as in *Starting over from an empty database*, and before
-deploying load the file:
+A run that fails leaves the earlier files alone.
+
+To restore, follow *Starting over from an empty database*, and load the file after its second command, before
+deploying:
 
 ```bash
-ssh deploy@YOUR_HOST 'docker exec -i stockerly-postgres pg_restore -U stockerly --no-owner -d stockerly_production' < stockerly.dump
+ssh deploy@YOUR_HOST 'docker exec -i stockerly-postgres pg_restore -U stockerly --no-owner -d stockerly_production' < stockerly-YYYY-MM-DD.dump
 ```
 
-The dump holds provider keys encrypted. Keep the app's encryption secrets somewhere else as well: without them
-those keys have to be typed again. Rehearse a restore before you need one.
+The dump holds the provider keys and the two-factor secret encrypted. Keep the three `ACTIVE_RECORD_ENCRYPTION_*`
+values somewhere else as well. Without them the provider keys have to be typed again, and two-factor stops
+accepting codes until you clear it with
+`bin/kamal app exec --reuse --roles web "bin/rails runner 'User.update_all(otp_secret: nil, otp_enrolled_at: nil)'"`. Rehearse a restore before you need one.
 
 ## 8. Useful Kamal Commands
 

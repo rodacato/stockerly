@@ -97,7 +97,7 @@ for the full architecture reference.
 ## What leaves your server
 
 Nothing reaches the author: there is no telemetry. Data providers receive the symbols you hold and follow,
-and the SEC the contact email you set. An AI model, only if you connect one, receives your questions and the
+and the SEC, if you set a contact email, that email and which US companies you hold. An AI model, only if you connect one, receives your questions and the
 data to answer them; what you hold and what you wrote, only if you allow it. Email and push notices pass
 through the services you configure, and TradingView gets a symbol only if you agree to open its chart.
 
