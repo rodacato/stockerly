@@ -5,7 +5,7 @@ RSpec.describe "email_notifications_enabled", type: :mailer do
   let(:user) { create(:user, email: "adrian@example.com") }
   let(:notification) { create(:notification, user: user, title: "NVDA cruzó 200") }
 
-  def deliver_digest = AlertMailer.daily_digest(user, [ notification ]).deliver_now
+  def deliver_digest = AlertMailer.summary(user, "Hoy no tienes que hacer nada", [ "El mercado está cerca de su máximo" ]).deliver_now
   def deliver_urgent = AlertMailer.urgent_alert(user, notification).deliver_now
 
   describe "when notifications by email are off" do

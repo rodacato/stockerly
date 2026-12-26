@@ -48,16 +48,42 @@ module TodayHelper
 
   def today_title(today) = t("today.show.estado.#{today[:state]}", count: today.values_at(:pending, :sales, :purchases, :questions).sum(&:size))
 
-  # Hoy in one line, for the morning push.
-  def today_brief(today)
+  # Hoy in a few lines, for the summary: what waits for him first, then the market and what he holds.
+  def today_lines(today)
+    lines = waiting_lines(today)
+    lines += today[:landed].map { |maturity| landed_sentence(maturity) } if lines.empty?
+    lines << (today[:state] == :savings ? t("today.show.ahorro.nada") : watching_sentence(today[:rows])) if lines.empty?
+    lines + [ t("today.show.mercado.#{today[:market]&.band || "sin_dato"}"), held_line(today) ].compact
+  end
+
+  # The week's: one thing his purchases show, and what is coming.
+  def week_lines(today, lesson)
+    waiting = waiting_lines(today)
+    waiting << t("today.semana.nada_viene") if today[:upcoming].empty?
+    [ (lesson_sentence(lesson) if lesson), *waiting ].compact
+  end
+
+  def waiting_lines(today)
     lines = today[:pending].map { |exit_price| t("today.show.aviso_titulo", name: exit_price.asset.name) }
     lines += (today[:sales] + today[:purchases]).map { |decision| agreed_sentence(decision) }
     lines += today[:questions].map { |question| charge_question(question) }
     lines << t("today.show.revisa_broker") if unwatched?(today)
-    lines += today[:upcoming].map { |event| "#{upcoming_day(event)}: #{upcoming_sentence(event)}" }
-    lines += today[:landed].map { |maturity| landed_sentence(maturity) } if lines.empty?
-    lines << (today[:state] == :savings ? t("today.show.ahorro.nada") : watching_sentence(today[:rows])) if lines.empty?
-    lines.join(" · ")
+    lines + today[:upcoming].map { |event| "#{upcoming_day(event)}: #{upcoming_sentence(event)}" }
+  end
+
+  def held_line(today)
+    return unless today[:outcome]
+
+    today[:unsure].any? ? "#{outcome_sentence(today[:outcome])} #{t("today.show.con_precios_viejos")}" : outcome_sentence(today[:outcome])
+  end
+
+  def lesson_sentence(lesson)
+    data = lesson.data
+    case lesson.kind
+    when :leaning then t("today.semana.recargado", percent: data[:percent], sector: sector_label(data[:sector]))
+    when :elsewhere then t("today.semana.otro_lado", mine: plain_gain(data[:mine], "MXN").downcase_first, index: plain_gain(data[:index], "MXN").downcase_first)
+    when :unwritten then t("today.semana.sin_porque", count: data[:count], total: data[:total])
+    end
   end
 
   # Something else to answer does not hide that an exit cannot be checked.

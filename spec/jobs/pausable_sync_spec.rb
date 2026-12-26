@@ -47,7 +47,7 @@ RSpec.describe PausableSync do
   end
 
   it "leaves notification jobs running — they are not what this switch names" do
-    expect(SendDailyDigestJob.included_modules).not_to include(described_class)
+    expect(SendDailyBriefJob.included_modules).not_to include(described_class)
     expect(NotifyEarningsJob.included_modules).not_to include(described_class)
   end
 

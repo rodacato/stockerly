@@ -27,7 +27,7 @@ Stockerly has **6 bounded contexts** under `app/contexts/`. Each owns its contra
 | **Alerts** | `app/contexts/alerts/` | Alert rules, evaluation, triggering (price, indicator and calendar conditions; see the `AlertRule` conditions) |
 | **MarketData** | `app/contexts/market_data/` | External gateways, sync of prices/fundamentals/news/earnings, indices, F&G, the `Queries::*` read API |
 | **Administration** | `app/contexts/administration/` | Asset CRUD, provider-symbol mapping, integration management, system logs, health, the internal error tracker (ADR-020) |
-| **Notifications** | `app/contexts/notifications/` | Notification creation, in-app delivery, daily digest |
+| **Notifications** | `app/contexts/notifications/` | Notification creation, in-app delivery, the daily and weekly summary |
 
 ---
 
