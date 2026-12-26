@@ -1784,6 +1784,85 @@ es-MX:
         1m: 1 mes
         1s: 1 sem
         3m: 3 meses
+    show:
+      a_que_precio: "¿A qué precio saldrías? Si quieres"
+      ahora_no: Todavía no decido
+      anos_de_ganancias:
+        one: Pagas 1 año de sus ganancias
+        other: Pagas %{count} años de sus ganancias
+      como_esta: Cómo está
+      cripto: No vende nada, así que no hay un negocio que revisar. Vale lo que alguien
+        quiera pagar.
+      cuanto_comprar: "¿Cuánto, en %{currency}?"
+      cuanto_vender: "¿Cuánto venderías?"
+      dato_falta: No tengo este dato
+      desde_maximo: desde su máximo del año
+      error:
+        amount: La cantidad %{message}
+        exit_price: El precio %{message}
+        part: Elige cuánto venderías
+        reason: Tu porqué %{message}
+      escribiste: Lo que escribiste
+      etiqueta:
+        contra: Contra lo que pagaste
+        negocio: El negocio
+        que_tan_cara: Qué tan cara está
+        resultados: Sus próximos resultados
+        ventas: Sus ventas
+      falta:
+        amount: Escribe cuánto
+        exit_price: Escribe el precio
+        part: Elige cuánto venderías
+        reason: Escribe por qué, aunque sea «no sé»
+      fondo: Es un fondo, trae muchas empresas. No hay un solo negocio que revisar.
+      fuente: Último reporte de la empresa, leído el %{fecha}.
+      ganarias: ganarías %{amount} %{currency} contra lo que pagaste
+      guardado:
+        buy: 'Guardado: quieres comprar %{amount} %{currency} más. Yo no compro: hazlo
+          en tu broker.'
+        keep: 'Guardado: te la quedas.'
+        sell: 'Guardado: quieres vender %{part}. Yo no vendo: hazlo en tu broker.'
+      guardar: Guardar
+      modo:
+        buy: Comprar más
+        keep: Quedármela
+        sell: Vender
+      no_la_tienes: No la tienes.
+      numeros: Ver los números
+      pagaste: Pagaste %{price} %{currency} en promedio
+      partes:
+        all: Toda
+        half: La mitad
+        quarter: Una cuarta parte
+      perderias: perderías %{amount} %{currency} contra lo que pagaste
+      por_que: "¿Por qué?"
+      precio_ayuda: Te aviso cuando llegue. Puede abrir mucho más abajo de un día
+        para otro, y no es una orden en tu broker.
+      precio_de: Precio de %{edad}
+      precio_hoy: Es el precio de hoy. Escribe uno distinto.
+      precio_viejo: Con este precio no conviene decidir
+      precio_viejo_detalle: Es de %{edad}. Revisa primero el precio en tu broker.
+      que_haces: "¿Qué piensas hacer?"
+      quisiste:
+        buy: Quieres comprar %{amount} %{currency} más, escrito el %{fecha}
+        keep: Te la quedas, escrito el %{fecha}
+        sell: Quieres vender %{part}, escrito el %{fecha}
+      quitar: Quitar
+      quitar_salida: Quitar este precio de salida
+      rechazo:
+        not_held: Ya no tienes %{symbol}.
+        stale_price: El precio de %{symbol} es viejo. Revísalo en tu broker antes
+          de decidir.
+      regresar: Volver a Hoy
+      sales_a_ese_precio: "%{condition}: %{outcome}."
+      salida_quitada: Quité tu precio de salida.
+      si_llega: A ese precio %{outcome}.
+      sin_escribir: Todavía no escribes por qué la tienes.
+      sin_ganancias: Todavía no gana dinero
+      sin_salida: No tienes precio de salida.
+      un_renglon: En una línea
+      ventas_mas: Vende %{percent}% más que hace un año
+      ventas_menos: Vende %{percent}% menos que hace un año
     signals:
       atr:
         rango_diario: Rango que recorre en un día típico

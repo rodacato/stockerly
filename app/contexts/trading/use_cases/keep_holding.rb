@@ -2,7 +2,9 @@ module Trading
   module UseCases
     class KeepHolding < ApplicationUseCase
       def call(portfolio:, asset:, params:, replaces: nil)
-        yield decidable(portfolio, asset)
+        refusal = Domain::DecisionGate.refusal(portfolio: portfolio, asset: asset)
+        return Failure([ refusal, asset.symbol ]) if refusal
+
         attrs = yield validate(Contracts::KeepHoldingContract, typed(params).merge(current_price: asset.current_price))
 
         Success(save(portfolio, asset, attrs, replaces))
@@ -11,13 +13,6 @@ module Trading
       private
 
       def typed(params) = params.to_h.transform_values { |text| text.to_s.strip }
-
-      def decidable(portfolio, asset)
-        return Failure([ :not_held, asset.symbol ]) unless portfolio.open_positions.exists?(asset: asset)
-        return Failure([ :stale_price, asset.symbol ]) unless asset.current_price && Domain::QuoteFreshness.current?(asset)
-
-        Success(asset)
-      end
 
       def save(portfolio, asset, attrs, replaces)
         price = Domain::TypedPrice.parse(attrs[:exit_price])

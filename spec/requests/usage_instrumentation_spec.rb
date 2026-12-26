@@ -67,14 +67,14 @@ RSpec.describe "Usage instrumentation", type: :request do
     it "records where it was opened from, and not a change of chart range" do
       get market_asset_path("AAPL", from: "senales")
       get market_asset_path("AAPL")
-      get market_asset_path("AAPL", range: "1Y")
+      get market_asset_numbers_path("AAPL", range: "1Y")
 
       expect(recorded("asset.opened").map { |_, props| props["from"] }).to eq(%w[senales direct])
     end
 
     it "lets the browser report a headline opened, and nothing the catalogue keeps server-side" do
       create(:news_article, related_ticker: "AAPL", title: "Apple beats", source: "Bloomberg", published_at: 2.hours.ago, url: "https://example.com/a")
-      get market_asset_path("AAPL")
+      get market_asset_numbers_path("AAPL")
       expect(response.body).to include(usage_events_path("news.opened", screen: "activo"))
 
       post usage_events_path("news.opened", screen: "activo")
@@ -82,7 +82,7 @@ RSpec.describe "Usage instrumentation", type: :request do
       post usage_events_path("trade.created", seconds: 1)
       expect(response).to have_http_status(:unprocessable_content)
 
-      expect(UsageEvent.pluck(:name).tally).to eq("asset.opened" => 1, "news.opened" => 1)
+      expect(UsageEvent.pluck(:name).tally).to eq("news.opened" => 1)
     end
   end
 

@@ -19,7 +19,7 @@ RSpec.describe "Market TradingView toggle", type: :request do
     it "offers the toggle on a stock" do
       asset = with_history(create(:asset, symbol: "NVDA"))
 
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(response.body).to include("Gráfico de TradingView")
       expect(response.body).to include(market_asset_tradingview_path(asset.symbol))
@@ -30,7 +30,7 @@ RSpec.describe "Market TradingView toggle", type: :request do
     it "carries both labels, so the button that opened it can also close it" do
       asset = with_history(create(:asset, symbol: "NVDA"))
 
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(response.body).to include(I18n.t("market.tradingview_toggle.ocultar"))
       expect(response.body).to include('data-action="tradingview#toggle"')
@@ -39,7 +39,7 @@ RSpec.describe "Market TradingView toggle", type: :request do
     it "offers it on an ETF too" do
       asset = with_history(create(:asset, :etf, symbol: "SPY"))
 
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(response.body).to include("Gráfico de TradingView")
     end
@@ -47,7 +47,7 @@ RSpec.describe "Market TradingView toggle", type: :request do
     it "does not offer it on crypto, whose symbol needs an exchange we may not hold" do
       asset = with_history(create(:asset, :crypto, symbol: "BTC"))
 
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(response.body).not_to include("Gráfico de TradingView")
     end
@@ -55,7 +55,7 @@ RSpec.describe "Market TradingView toggle", type: :request do
     it "does not offer it on fixed income, which TradingView has no symbol for" do
       asset = with_history(create(:asset, :fixed_income, symbol: "CETE28"))
 
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(response.body).not_to include("Gráfico de TradingView")
     end
@@ -63,7 +63,7 @@ RSpec.describe "Market TradingView toggle", type: :request do
     it "reaches no TradingView origin on page load — the frame ships empty" do
       asset = with_history(create(:asset, symbol: "AAPL"))
 
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(response.body).to include('id="asset_tradingview"')
       expect(response.body).not_to include("s3.tradingview.com")

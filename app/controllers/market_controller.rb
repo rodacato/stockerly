@@ -1,10 +1,20 @@
 class MarketController < AuthenticatedController
   def show
+    asset = Asset.find_by(symbol: params[:symbol].upcase)
+    return render_unknown(params[:symbol].upcase) unless asset
+
+    Usage.record("asset.opened", screen: "activo", from: params[:from].presence || "direct")
+    return redirect_to market_asset_numbers_path(asset.symbol) if asset.asset_type_fixed_income?
+
+    @view = Trading::UseCases::LoadAssetDecision.call(user: current_user, asset: asset)
+    @mode = AssetDecisionsController::FORMS.find { |form| form == params[:decidir] }
+  end
+
+  def numbers
     result = MarketData::UseCases::LoadAssetDetail.call(symbol: params[:symbol], range: params[:range])
 
     case result
     in Dry::Monads::Success(data)
-      Usage.record("asset.opened", screen: "activo", from: params[:from].presence || "direct") unless params[:range]
       @asset = data[:asset]
       @presenter = data[:presenter]
       @has_fundamentals = data[:has_fundamentals]

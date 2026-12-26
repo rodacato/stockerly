@@ -1,0 +1,41 @@
+class AssetDecisionsController < AuthenticatedController
+  FORMS = %w[keep sell buy].freeze
+
+  before_action :set_asset
+
+  def create
+    kind = FORMS.find { |form| form == params[:kind] } || raise(ActionController::BadRequest)
+
+    case decide(kind)
+    in Dry::Monads::Success(decision)
+      redirect_to market_asset_path(@asset.symbol), notice: helpers.saved_decision(decision)
+    in Dry::Monads::Failure[ :validation, errors ]
+      @view = Trading::UseCases::LoadAssetDecision.call(user: current_user, asset: @asset)
+      @mode = kind
+      @errors = errors
+      render "market/show", status: :unprocessable_content
+    in Dry::Monads::Failure[ reason, symbol ]
+      redirect_to market_asset_path(@asset.symbol), alert: t("market.show.rechazo.#{reason}", symbol: symbol)
+    end
+  end
+
+  def destroy_exit
+    Trading::UseCases::RemoveExitPrice.call(portfolio: current_user.portfolio, exit_price_id: params[:id])
+    redirect_to market_asset_path(@asset.symbol), notice: t("market.show.salida_quitada")
+  end
+
+  private
+
+  def set_asset = @asset = Asset.find_by!(symbol: params.expect(:symbol).upcase)
+
+  def decide(kind)
+    context = { portfolio: current_user.portfolio, asset: @asset }
+    typed = params.permit(:reason, :exit_price, :exit_note, :part, :amount).to_h.symbolize_keys
+
+    if kind == "keep"
+      Trading::UseCases::KeepHolding.call(**context, params: typed.slice(:reason, :exit_price, :exit_note))
+    else
+      Trading::UseCases::PlanTrade.call(**context, kind: kind, params: typed.slice(:reason, :part, :amount))
+    end
+  end
+end

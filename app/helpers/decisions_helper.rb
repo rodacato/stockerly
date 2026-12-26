@@ -1,0 +1,50 @@
+module DecisionsHelper
+  def saved_decision(decision) = t("market.show.guardado.#{decision.kind}", **decision_size(decision))
+
+  def written_sentence(decision)
+    t("market.show.quisiste.#{decision.kind}", fecha: l(decision.created_at.to_date, format: "%-d %b"), **decision_size(decision))
+  end
+
+  def decision_size(decision)
+    case decision.kind
+    when "sell" then { part: t("market.show.partes.#{decision.part}").downcase_first }
+    when "buy" then { amount: plain_price(decision.amount), currency: decision.asset.currency }
+    else {}
+    end
+  end
+
+  # In pesos too when the asset is not in pesos: the peso alone can turn a gain into a loss.
+  def holding_result(holding, currency)
+    return plain_gain(holding.gain, currency) if currency != "USD" || holding.gain.nil? || holding.gain_mxn.nil?
+
+    result_sentence("USD" => holding.gain, "MXN" => holding.gain_mxn)
+  end
+
+  def growth_sentence(growth)
+    return t("market.show.dato_falta") if growth.nil?
+
+    percent = number_with_precision(growth.abs * 100, precision: 0)
+    growth.negative? ? t("market.show.ventas_menos", percent: percent) : t("market.show.ventas_mas", percent: percent)
+  end
+
+  def multiple_sentence(multiple)
+    return t("market.show.dato_falta") if multiple.nil?
+    return t("market.show.sin_ganancias") unless multiple.positive?
+
+    t("market.show.anos_de_ganancias", count: multiple.round)
+  end
+
+  # What reaching this exit would mean against what was paid.
+  def exit_outcome(exit_price, holding)
+    amount = (exit_price.price - holding.paid) * holding.shares
+    t(amount.negative? ? "market.show.perderias" : "market.show.ganarias", amount: number_with_precision(amount.abs, precision: 0, delimiter: ","),
+                                                                         currency: exit_price.asset.currency)
+  end
+
+  def decision_error(errors, field)
+    message = errors&.dig(field)&.first
+    return unless message
+
+    params[field].blank? ? t("market.show.falta.#{field}") : t("market.show.error.#{field}", message: message)
+  end
+end

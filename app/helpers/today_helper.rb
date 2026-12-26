@@ -20,7 +20,8 @@ module TodayHelper
   def plain_gain(amount, currency)
     return t("today.sin_precio") if amount.nil?
 
-    t(amount.negative? ? "today.pierdes" : "today.ganas", amount: number_with_precision(amount.abs, precision: 0, delimiter: ","), currency: currency)
+    size = { amount: number_with_precision(amount.abs, precision: 0, delimiter: ","), currency: currency }
+    amount.negative? ? t("today.pierdes", **size) : t("today.ganas", **size)
   end
 
   def result_sentence(result)

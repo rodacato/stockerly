@@ -25,14 +25,14 @@ RSpec.describe "Market Crypto Asset Detail", type: :request do
   describe "GET /market/:symbol for crypto" do
     # D36 folded the tabs into one scroll, so there is no Mercado tab to send the reader to.
     it "does not point to a tab the page no longer has" do
-      get market_asset_path(crypto_asset.symbol)
+      get market_asset_numbers_path(crypto_asset.symbol)
 
       expect(response.body).to include("ni reportes trimestrales.")
       expect(response.body).not_to include("consulta la pestaña")
     end
 
     it "renders the es-MX Cripto type chip" do
-      get market_asset_path(crypto_asset.symbol)
+      get market_asset_numbers_path(crypto_asset.symbol)
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to match(/>\s*Cripto\s*</)
@@ -41,7 +41,7 @@ RSpec.describe "Market Crypto Asset Detail", type: :request do
     # D36 replaced the tab strip with one scroll: a crypto asset shows its
     # fundamentals section and never the equity-only ones.
     it "shows the fundamentals section and never the statement sections" do
-      get market_asset_path(crypto_asset.symbol)
+      get market_asset_numbers_path(crypto_asset.symbol)
 
       expect(response.body).to include(I18n.t("market.fundamentals_block.titulo"))
       expect(response.body).not_to include(I18n.t("market.statements_tab.titulo"))
@@ -49,7 +49,7 @@ RSpec.describe "Market Crypto Asset Detail", type: :request do
     end
 
     it "renders crypto-specific metrics" do
-      get market_asset_path(crypto_asset.symbol)
+      get market_asset_numbers_path(crypto_asset.symbol)
 
       expect(response.body).to include(I18n.t("market.metricas.circulating_supply.nombre"))
       expect(response.body).to include("FDV")
@@ -59,7 +59,7 @@ RSpec.describe "Market Crypto Asset Detail", type: :request do
     end
 
     it "shows the CoinGecko source attribution (es-MX)" do
-      get market_asset_path(crypto_asset.symbol)
+      get market_asset_numbers_path(crypto_asset.symbol)
 
       expect(response.body).to include("CoinGecko")
     end
@@ -67,7 +67,7 @@ RSpec.describe "Market Crypto Asset Detail", type: :request do
 
   describe "GET /market/:symbol for stocks (regression)" do
     it "renders the equity type chip and no crypto-only metrics" do
-      get market_asset_path(stock_asset.symbol)
+      get market_asset_numbers_path(stock_asset.symbol)
 
       expect(response.body).to match(/>\s*Acción\s*</)
       expect(response.body).not_to include(I18n.t("market.metricas.circulating_supply.nombre"))

@@ -26,7 +26,7 @@ RSpec.describe "The asset detail's price anchor", type: :request do
     it "reads the price against your average cost when you hold it" do
       hold(avg_cost: 100)
 
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(response.body).to include(I18n.t("market.mine.titulo"))
       expect(response.body).to include("+20.0%")
@@ -36,7 +36,7 @@ RSpec.describe "The asset detail's price anchor", type: :request do
       create(:alert_rule, user: user, asset_symbol: "NVDA", condition: "price_crosses_below",
                           threshold_value: 100, status: :active)
 
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(response.body).to include(I18n.t("market.mine.titulo"))
       expect(response.body).to include(I18n.t("market.mine.umbral_baja", percent: "16.7%"))
@@ -47,7 +47,7 @@ RSpec.describe "The asset detail's price anchor", type: :request do
       create(:alert_rule, user: user, asset_symbol: "NVDA", condition: "rsi_overbought",
                           threshold_value: 70, status: :active)
 
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(response.body).to include("RSI(14) en 70 o más")
     end
@@ -56,7 +56,7 @@ RSpec.describe "The asset detail's price anchor", type: :request do
       hold
       create(:alert_rule, user: user, asset_symbol: "AAPL", condition: "rsi_oversold", threshold_value: 30)
 
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(response.body).not_to include("RSI(14) en 30 o menos")
     end
@@ -64,7 +64,7 @@ RSpec.describe "The asset detail's price anchor", type: :request do
     # The block is absent rather than empty: with nothing to anchor against,
     # a card reading "no tienes reglas" is a prompt, not a reading.
     it "renders nothing at all when there is neither a position nor a rule" do
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(response).to have_http_status(:ok)
       expect(response.body).not_to include(I18n.t("market.mine.titulo"))
@@ -75,7 +75,7 @@ RSpec.describe "The asset detail's price anchor", type: :request do
     it "places the price between the year's bounds" do
       with_range(low: 80, high: 200)
 
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(response.body).to include(I18n.t("market.range_52w.titulo"))
       expect(response.body).to include(I18n.t("market.range_52w.low", percent: "50.0%"))
@@ -84,13 +84,13 @@ RSpec.describe "The asset detail's price anchor", type: :request do
     it "says the price is above its high rather than claiming it is near it" do
       with_range(low: 80, high: 100)
 
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(response.body).to include(I18n.t("market.range_52w.above_high", percent: "20.0%"))
     end
 
     it "renders nothing when the provider never filled the bounds" do
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(response).to have_http_status(:ok)
       expect(response.body).not_to include(I18n.t("market.range_52w.titulo"))
@@ -102,7 +102,7 @@ RSpec.describe "The asset detail's price anchor", type: :request do
       hold(avg_cost: 100)
       with_range(low: 80, high: 200)
 
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(response.body).to include(
         I18n.t("market.range_52w.tu_costo", value: ApplicationController.helpers.format_currency_mx(100, currency: "USD"))
@@ -112,7 +112,7 @@ RSpec.describe "The asset detail's price anchor", type: :request do
     it "marks nothing but the price when the asset is only watched" do
       with_range(low: 80, high: 200)
 
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(response.body).to include(I18n.t("market.range_52w.titulo"))
       expect(response.body).not_to include(I18n.t("market.range_52w.tu_costo", value: ""))
@@ -138,7 +138,7 @@ RSpec.describe "The asset detail's price anchor", type: :request do
       hold(avg_cost: 100)
       with_closes
 
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(chart_anchors(response.body).pluck("price")).to eq([ 100.0 ])
     end
@@ -147,7 +147,7 @@ RSpec.describe "The asset detail's price anchor", type: :request do
       hold(avg_cost: 100)
       with_closes
 
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(chart_anchors(response.body).pluck("label")).to eq([ I18n.t("market.precio.anclas.costo") ])
     end
@@ -155,7 +155,7 @@ RSpec.describe "The asset detail's price anchor", type: :request do
     it "draws nothing over the price for an asset you only watch" do
       with_closes
 
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(chart_anchors(response.body)).to be_empty
     end
@@ -166,7 +166,7 @@ RSpec.describe "The asset detail's price anchor", type: :request do
       hold(avg_cost: 40)
       with_closes
 
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(chart_anchors(response.body)).to be_empty
       expect(response.body).to include(
@@ -180,7 +180,7 @@ RSpec.describe "The asset detail's price anchor", type: :request do
       hold(avg_cost: 100)
       with_closes
 
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(response.body).not_to include(I18n.t("market.precio.anclas.costo_fuera", value: ""))
     end

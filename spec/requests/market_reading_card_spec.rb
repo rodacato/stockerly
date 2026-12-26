@@ -22,7 +22,7 @@ RSpec.describe "Market Asset Detail — la tarjeta de lectura", type: :request d
     full_reading
     create(:technical_observation, asset: asset, observation_type: "bb_upper_breached", observed_at: 1.hour.ago)
 
-    get market_asset_path(asset.symbol)
+    get market_asset_numbers_path(asset.symbol)
     card = response.body[/#{Regexp.escape(I18n.t("market.reading.titulo"))}.*?<\/section>/m].to_s
 
     expect(card).to include(I18n.t("market.layers.seccion"))
@@ -36,7 +36,7 @@ RSpec.describe "Market Asset Detail — la tarjeta de lectura", type: :request d
   it "puts the moving averages above the RSI" do
     full_reading
 
-    get market_asset_path(asset.symbol)
+    get market_asset_numbers_path(asset.symbol)
     ma = response.body.index(I18n.t("market.signals.moving_average.above_both"))
     rsi = response.body.index(I18n.t("market.signals.rsi.overbought"))
 
@@ -48,7 +48,7 @@ RSpec.describe "Market Asset Detail — la tarjeta de lectura", type: :request d
   it "carries the fill rate as a constant beside the levels" do
     full_reading
 
-    get market_asset_path(asset.symbol)
+    get market_asset_numbers_path(asset.symbol)
 
     expect(response.body).to include(I18n.t("market.layers.evidencia"))
   end
@@ -58,14 +58,14 @@ RSpec.describe "Market Asset Detail — la tarjeta de lectura", type: :request d
   it "draws for an asset that has levels but no observations" do
     full_reading
 
-    get market_asset_path(asset.symbol)
+    get market_asset_numbers_path(asset.symbol)
 
     expect(response.body).to include(I18n.t("market.reading.titulo"))
     expect(response.body).not_to include(I18n.t("market.recent_observations.seccion"))
   end
 
   it "is absent entirely when the asset has nothing computed" do
-    get market_asset_path(asset.symbol)
+    get market_asset_numbers_path(asset.symbol)
 
     expect(response).to have_http_status(:ok)
     expect(response.body).not_to include(I18n.t("market.reading.titulo"))

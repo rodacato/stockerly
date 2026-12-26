@@ -23,7 +23,7 @@ RSpec.describe "Lumen financial surfaces", type: :system, js: true do
     directory = Rails.root.join("tmp/brand-review/final")
     [ 1280, 320 ].each do |width|
       page.current_window.resize_to(width, 900)
-      [ dashboard_path, panorama_path, portfolio_path, assets_path, market_asset_path(asset.symbol) ].each do |route|
+      [ dashboard_path, panorama_path, portfolio_path, assets_path, market_asset_numbers_path(asset.symbol) ].each do |route|
         visit route
         expect(page).to have_css("main")
         [ false, true ].each do |dark|
@@ -41,7 +41,7 @@ RSpec.describe "Lumen financial surfaces", type: :system, js: true do
             page.driver.browser.screenshot(path: directory.join("#{route.tr('/', '-')}-#{width}-#{dark ? 'dark' : 'light'}.png").to_s, full: true)
           end
         end
-        if route == market_asset_path(asset.symbol)
+        if route == market_asset_numbers_path(asset.symbol)
           click_button I18n.t("posicion.tab_posicion")
           expect(page).to have_text("MXN 10,000.00")
           expect(page.evaluate_script("document.documentElement.scrollWidth <= innerWidth")).to be(true)
@@ -54,7 +54,7 @@ RSpec.describe "Lumen financial surfaces", type: :system, js: true do
   end
 
   it "supports position tabs by keyboard and exposes visible focus" do
-    visit market_asset_path(asset.symbol)
+    visit market_asset_numbers_path(asset.symbol)
     find("#position-tab-0").send_keys(:right)
     expect(page).to have_css("#position-tab-1[aria-selected='true']:focus")
     expect(page).to have_css("#position-panel-1:not(.hidden)")

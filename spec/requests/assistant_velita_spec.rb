@@ -46,7 +46,7 @@ RSpec.describe "Velita", type: :request do
     it "carries the asset's symbol from its page" do
       connect
       create(:asset, symbol: "NVDA", name: "NVIDIA Corp.")
-      get market_asset_path("NVDA")
+      get market_asset_numbers_path("NVDA")
 
       expect(response.body).to include(%(href="#{CGI.escapeHTML(assistant_path(from: "activos", symbol: "NVDA"))}"))
     end

@@ -15,7 +15,7 @@ RSpec.describe "The asset detail header", type: :request do
 
   # The MXN-first point: a USD quote means little until you see it in pesos.
   it "shows the price in the reader's own currency too" do
-    get market_asset_path(asset.symbol)
+    get market_asset_numbers_path(asset.symbol)
 
     expect(response.body).to include("184.00")
     expect(response.body).to include("MXN 3,680")
@@ -23,7 +23,7 @@ RSpec.describe "The asset detail header", type: :request do
 
   # The desktop bar and the phone's sr-only heading fell back to the lit tab.
   it "names the asset, not the tab it belongs to, in the page heading" do
-    get market_asset_path(asset.symbol)
+    get market_asset_numbers_path(asset.symbol)
 
     headings = Capybara.string(response.body).all("h1").map { |h1| h1.text.strip }
     expect(headings).to eq(%w[NVDA NVDA])
@@ -32,7 +32,7 @@ RSpec.describe "The asset detail header", type: :request do
   it "omits the approximation for an asset that already quotes in it" do
     mxn = create(:asset, :stock, symbol: "WALMEX", currency: "MXN", current_price: 70, sync_status: :active)
 
-    get market_asset_path(mxn.symbol)
+    get market_asset_numbers_path(mxn.symbol)
 
     expect(response.body).to include("70.00")
     expect(response.body).not_to include("≈")
@@ -42,21 +42,21 @@ RSpec.describe "The asset detail header", type: :request do
   it "omits it rather than inventing a rate" do
     FxRate.delete_all
 
-    get market_asset_path(asset.symbol)
+    get market_asset_numbers_path(asset.symbol)
 
     expect(response).to have_http_status(:ok)
     expect(response.body).not_to include("≈")
   end
 
   it "drops the three-level breadcrumb for a single back link" do
-    get market_asset_path(asset.symbol)
+    get market_asset_numbers_path(asset.symbol)
 
     expect(response.body).not_to include("Mercados")
     expect(response.body).to include(%(href="#{assets_path}"))
   end
 
   it "keeps the bookmark, which is the one action the artboard has" do
-    get market_asset_path(asset.symbol)
+    get market_asset_numbers_path(asset.symbol)
 
     expect(response.body).to include(I18n.t("market.header.agregar_watchlist"))
     expect(response.body).not_to include("Alerta de precio")
@@ -72,7 +72,7 @@ RSpec.describe "The asset detail header", type: :request do
     create(:trade, portfolio: portfolio, position: position, asset: asset, side: :buy, shares: 10,
                    price_per_share: 100, currency: "USD", fx_rate_at_execution: 17.0, executed_at: 30.days.ago)
 
-    get market_asset_path(asset.symbol)
+    get market_asset_numbers_path(asset.symbol)
 
     expect(response.body.scan(%(id="trade_sheet")).size).to eq(1)
   end
@@ -82,13 +82,13 @@ RSpec.describe "The asset detail header", type: :request do
     create(:trade, portfolio: portfolio, position: position, asset: asset, side: :buy, shares: 10,
                    price_per_share: 100, currency: "USD", fx_rate_at_execution: 17.0, executed_at: 30.days.ago)
 
-    get market_asset_path(asset.symbol)
+    get market_asset_numbers_path(asset.symbol)
 
     expect(response.body.scan(%(href="#{new_trade_path(symbol: asset.symbol)}")).size).to eq(2)
   end
 
   it "offers none from the header alone when you do not hold it" do
-    get market_asset_path(asset.symbol)
+    get market_asset_numbers_path(asset.symbol)
 
     expect(response.body).not_to include(%(href="#{new_trade_path}"))
   end
@@ -96,7 +96,7 @@ RSpec.describe "The asset detail header", type: :request do
   # Where a number came from is not decoration on a screen whose job is being
   # checkable, so the provenance line stays even though the artboard drops it.
   it "keeps the data-source caption" do
-    get market_asset_path(asset.symbol)
+    get market_asset_numbers_path(asset.symbol)
 
     expect(response.body).to include("Fuente:")
   end
