@@ -53,10 +53,18 @@ module TodayHelper
     lines = today[:pending].map { |exit_price| t("today.show.aviso_titulo", name: exit_price.asset.name) }
     lines += (today[:sales] + today[:purchases]).map { |decision| agreed_sentence(decision) }
     lines += today[:questions].map { |question| charge_question(question) }
-    lines << t("today.show.revisa_broker") if today[:state] == :unsure
+    lines << t("today.show.revisa_broker") if unwatched?(today)
     lines += today[:upcoming].map { |event| "#{upcoming_day(event)}: #{upcoming_sentence(event)}" }
+    lines += today[:landed].map { |maturity| landed_sentence(maturity) } if lines.empty?
     lines << (today[:state] == :savings ? t("today.show.ahorro.nada") : watching_sentence(today[:rows])) if lines.empty?
     lines.join(" · ")
+  end
+
+  # Something else to answer does not hide that an exit cannot be checked.
+  def unwatched?(today) = today[:state] == :unsure || today[:unsure].any? { |row| row.exits.any? }
+
+  def landed_sentence(maturity)
+    t("today.show.ahorro.vencio", fecha: l(maturity.on, format: "%-d de %B"), amount: maturity_amount(maturity), issuers: maturity.issuers.to_sentence)
   end
 
   def charge_question(question)

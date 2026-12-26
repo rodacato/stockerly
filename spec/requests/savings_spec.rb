@@ -35,7 +35,7 @@ RSpec.describe "Ahorro en pesos", type: :request do
     expect([ month, *month.lots ].map(&:attributes).to_json).not_to match(/Ana|XXXX|Inventada|SVD/)
 
     get savings_path
-    expect(text).to include("3,010 MXN", "Es lo que había el 30 de noviembre de 2026", "En noviembre ganó 20 MXN", "3 de diciembre de 2026 CETES 1,000 MXN", "30 de agosto de 2029 UDIBONO cerca de 515 MXN")
+    expect(text).to include("3,010 MXN", "Es lo que había el 30 de noviembre de 2026", "En noviembre ganó 20 MXN", "3 de diciembre de 2026 CETES 1,000 MXN", "30 de agosto de 2029 UDIBONO cerca de 515 MXN", "De lo demás, es lo que valía el 30 de noviembre")
   end
 
   it "replaces a month loaded again, saying so, and lets him delete it" do
@@ -130,6 +130,35 @@ RSpec.describe "Ahorro en pesos", type: :request do
 
       portfolio.savings_statements.create!(provider: "cetesdirecto", period_start: Date.new(2026, 12, 1), period_end: Date.new(2026, 12, 31), opening_total: 0, closing_total: 0, cash: 0, deposited: 0, withdrawn: 0)
       expect(shown).to include("Hasta el 26 de diciembre", "del 28 de noviembre")
+    end
+
+    def month(from, to, *made)
+      portfolio.savings_statements.create!(provider: "cetesdirecto", period_start: from, period_end: to, opening_total: 0, closing_total: 0, cash: 0, deposited: 0, withdrawn: 0,
+                                           purchases: made.map { |issuer, on, amount| { issuer: issuer, series: "x", on: on, amount: amount } })
+    end
+
+    it "gives each charge the purchase closest to it" do
+      month(Date.new(2026, 11, 1), Date.new(2026, 11, 30), [ "UDIBONO", "2026-11-11", 850 ], [ "UDIBONO", "2026-11-11", 1480 ])
+      [ 1500, 900 ].each { |amount| scheduled(issuer: "UDIBONO", amount: amount, month_day: 10) }
+      expect(shown).to include("trae una compra por cada cargo")
+    end
+
+    it "does not count last month's purchase twice" do
+      made = %w[2026-11-04 2026-11-11 2026-11-18 2026-11-25].map { |on| [ "CETES", on, 492 ] }
+      month(Date.new(2026, 11, 1), Date.new(2026, 11, 30), *made)
+      month(Date.new(2026, 12, 1), Date.new(2026, 12, 31))
+      scheduled(issuer: "CETES", amount: 500, weekday: 1)
+      scheduled(issuer: "CETES", amount: 500, month_day: 26)
+      expect(shown).to include("500 MXN para CETES, del 26 de noviembre")
+    end
+
+    it "does not ask in Hoy about a charge the statement already shows" do
+      month(Date.new(2026, 11, 1), Date.new(2026, 11, 30), [ "CETES", "2026-11-30", 492 ])
+      scheduled(issuer: "CETES", amount: 500, month_day: 27)
+      expect(get(dashboard_path).then { text }).not_to include("¿Pasó el cargo")
+
+      scheduled(issuer: "UDIBONO", amount: 900, month_day: 27)
+      expect(get(dashboard_path).then { text }).to include("¿Pasó el cargo de 900 MXN")
     end
 
     it "keeps what he typed when it cannot save it" do

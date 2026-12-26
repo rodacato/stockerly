@@ -23,7 +23,7 @@ module Trading
       def questions
         @purchases.filter_map do |purchase|
           due = purchase.due_in(first_asked(purchase)...@today).last
-          Question.new(purchase: purchase, due_on: due) if due && !stated?(due) && !purchase.charges.exists?(due_on: due)
+          Question.new(purchase: purchase, due_on: due) if due && !stated?(purchase, due) && !purchase.charges.exists?(due_on: due)
         end
       end
 
@@ -36,7 +36,7 @@ module Trading
       private
 
       def calendar = SavingsCalendar.new(@month)
-      def stated?(date) = @month.present? && StatedCharges.checked_until(@month) >= date
+      def stated?(purchase, date) = @month.present? && StatedCharges.settled?(@month, purchase, date)
       def first_asked(purchase) = [ LocalDay.of(purchase.created_at), @today - ASK_FOR ].max
 
       def maturities

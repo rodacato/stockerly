@@ -45,7 +45,7 @@ module Trading
 
       # What this broker never mentioned may be held at another one.
       def from_statements(lines)
-        (trades.select { |trade| trade.external_id&.start_with?(StatementIds::PREFIX) } + lines).map(&:asset).uniq
+        (trades.select { |trade| trade.external_id&.start_with?(StatementIds::PREFIX) || @ids.include?(TradeIdentity.of(trade)) } + lines).map(&:asset).uniq
       end
 
       def in_todays_shares(asset, shares)

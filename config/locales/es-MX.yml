@@ -2507,7 +2507,6 @@ es-MX:
       guardar: Guardar
       le_gana: Lo que tienes en %{issuers} paga cerca de %{rate} al año. Hasta %{mes},
         los precios subieron %{inflation} en un año. Por ahora le gana, antes de impuestos.
-      lo_que_pagan: Es lo que te pagan ese día, no lo que vale hoy.
       lo_que_vence: Lo que vence
       meses:
         one: El mes que has subido
@@ -2515,6 +2514,7 @@ es-MX:
       no_compro: Yo no compro ni programo nada. Solo te lo recuerdo.
       no_le_gana: Lo que tienes en %{issuers} paga cerca de %{rate} al año. Hasta
         %{mes}, los precios subieron %{inflation} en un año. Por ahora no le gana.
+      pagan_cetes: Los CETES te pagan esa cantidad ese día.
       perdio: En %{mes} bajó %{amount}, sin contar lo que metiste o sacaste.
       por_mes: Cada mes
       por_semana: Cada semana
@@ -2543,6 +2543,8 @@ es-MX:
       subir: Subir mi estado de cuenta
       subir_otro: Subir otro mes
       titulo: Tu ahorro en pesos
+      valian_otros: De lo demás, es lo que valía el %{fecha}; lo que pagará todavía
+        no se sabe.
       ver_mas_fechas:
         one: Ver 1 fecha más
         other: Ver %{count} fechas más

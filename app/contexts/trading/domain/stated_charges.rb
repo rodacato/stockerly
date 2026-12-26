@@ -8,44 +8,51 @@ module Trading
       # Only whole titles are bought, so a bit less than what was scheduled is spent.
       ONE_TITLE = { "CETES" => 20, "BONDDIA" => 20, "UDIBONO" => 1_000 }.freeze
 
-      Missing = Data.define(:purchase, :due_on)
+      Charge = Data.define(:purchase, :due_on) do
+        def short_by(made) = purchase.amount - made["amount"].to_d
+
+        def made_by?(made)
+          made["issuer"] == purchase.issuer && SETTLES.cover?((Date.iso8601(made["on"]) - due_on).to_i) && short_by(made).between?(0, ONE_TITLE.fetch(purchase.issuer))
+        end
+      end
 
       # The last days of a month may still settle in the next one, whose statement covers them.
       def self.checked_until(month) = month.period_end - SETTLES.last
 
-      def initialize(month, scheduled, previous: nil)
-        previous = nil unless previous&.period_end == month.period_start.yesterday
-        @made = [ previous, month ].compact.flat_map(&:purchases)
-        @from = previous ? self.class.checked_until(previous).next_day : month.period_start
-        @until = self.class.checked_until(month)
-        @due = scheduled.flat_map { |purchase| due_of(purchase) }.sort_by(&:due_on)
+      def self.settled?(month, purchase, due_on)
+        checked_until(month) >= due_on || month.purchases.any? { |made| Charge.new(purchase: purchase, due_on: due_on).made_by?(made) }
       end
 
       attr_reader :until
 
-      def due? = @due.any?
+      def initialize(month, scheduled, previous: nil)
+        previous = nil unless previous&.period_end == month.period_start.yesterday
+        @months = [ previous, month ].compact
+        @from = previous ? self.class.checked_until(previous).next_day : month.period_start
+        @until = self.class.checked_until(month)
+        @charges = scheduled.flat_map { |purchase| charges_of(purchase) }.sort_by(&:due_on)
+      end
 
+      def due? = @charges.any? { |charge| asked?(charge) }
+
+      # Last month's charges take their own purchases first, so none is counted twice.
       def missing
-        left = @made.dup
+        left = @months.flat_map(&:purchases)
 
-        @due.reject do |charge|
-          index = left.index { |made| made_for?(charge, made) }
-          left.delete_at(index) if index
-        end
+        @charges.reject do |charge|
+          made = left.select { |purchase| charge.made_by?(purchase) }.min_by { |purchase| charge.short_by(purchase) }
+          left.delete_at(left.index(made)) if made
+        end.select { |charge| asked?(charge) }
       end
 
       private
 
-      # Before he wrote it down, nobody knows whether it was already scheduled.
-      def due_of(purchase)
-        purchase.due_in([ @from, LocalDay.of(purchase.created_at) ].max..@until).map { |date| Missing.new(purchase: purchase, due_on: date) }
+      def charges_of(purchase)
+        purchase.due_in(@months.first.period_start..@until).map { |date| Charge.new(purchase: purchase, due_on: date) }
       end
 
-      def made_for?(charge, made)
-        wanted = charge.purchase
-        short = wanted.amount - made["amount"].to_d
-        made["issuer"] == wanted.issuer && SETTLES.cover?((Date.iso8601(made["on"]) - charge.due_on).to_i) && short.between?(0, ONE_TITLE.fetch(wanted.issuer))
-      end
+      # Before he wrote it down, nobody knows whether it was already scheduled.
+      def asked?(charge) = charge.due_on >= [ @from, LocalDay.of(charge.purchase.created_at) ].max
     end
   end
 end

@@ -79,6 +79,21 @@ RSpec.describe SendDailyBriefJob, type: :job do
       .with(hash_including(title: "Tienes 1 cosa por contestar", body: include("¿Pasó el cargo de 500 MXN para CETES")))
   end
 
+  it "tells what matured instead of a quiet day, and that an exit cannot be checked" do
+    opt_in
+    month = portfolio.savings_statements.create!(provider: "cetesdirecto", period_start: Date.new(2026, 10, 1), period_end: Date.new(2026, 10, 31), opening_total: 0, closing_total: 1000, cash: 0, deposited: 0, withdrawn: 0)
+    month.lots.create!(issuer: "CETES", series: "261103", matures_on: Date.new(2026, 11, 3), titles: 100, price: 9.9, value: 990, rate: 7)
+    described_class.perform_now
+    expect(Notifications::Domain::WebPushDelivery).to have_received(:call).with(hash_including(body: start_with("El 3 de noviembre te tocaba recibir 1,000 MXN")))
+
+    hold
+    create(:exit_price, portfolio: portfolio, asset: Asset.sole, price: 75)
+    Asset.sole.update!(price_updated_at: 20.days.ago)
+    portfolio.scheduled_purchases.create!(issuer: "CETES", amount: 500, month_day: 3, created_at: 10.days.ago)
+    described_class.perform_now
+    expect(Notifications::Domain::WebPushDelivery).to have_received(:call).with(hash_including(title: "Tienes 1 cosa por contestar", body: include(I18n.t("today.show.revisa_broker").first(30))))
+  end
+
   it "says nothing to someone with nothing tracked yet" do
     opt_in
 
