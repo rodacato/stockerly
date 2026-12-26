@@ -2,7 +2,7 @@ module Notifications
   module Handlers
     # Pushes to the installed app on the same terms as the urgent email: a
     # fired rule is an interruption, an earnings or maturity date is not —
-    # those ride the digest.
+    # those ride the daily summary.
     class SendPushNotification
       def self.async? = true
 

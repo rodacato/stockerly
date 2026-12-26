@@ -31,19 +31,21 @@ class SendDailyBriefJob < ApplicationJob
     summary = summary_of(user, today)
     return 0 unless preference.claim_brief(LocalDay.today)
 
-    sent = by_phone?(user, summary) || by_email?(user, summary)
-    preference.release_brief unless sent
+    sent = false
+    begin
+      sent = by_phone?(user, summary) || by_email?(user, summary)
+    ensure
+      preference.release_brief unless sent
+    end
     sent ? 1 : 0
-  rescue StandardError
-    preference&.release_brief
-    raise
   end
 
   def summary_of(user, today)
     helpers = ApplicationController.helpers
-    return { title: helpers.today_title(today), lines: helpers.today_lines(today), path: "/dashboard" } unless LocalDay.today.sunday?
+    notices = Notifications::Queries::UnreadNotices.call(user: user)
+    return { title: helpers.today_title(today), lines: helpers.today_lines(today, notices), path: "/dashboard" } unless LocalDay.today.sunday?
 
-    { title: I18n.t("today.semana.titulo"), lines: helpers.week_lines(today, Trading::UseCases::LoadWeekLesson.call(user: user)), path: "/holdings" }
+    { title: I18n.t("today.semana.titulo"), lines: helpers.week_lines(today, Trading::UseCases::LoadWeekLesson.call(user: user), notices), path: "/holdings" }
   end
 
   def by_phone?(user, summary)
@@ -55,7 +57,8 @@ class SendDailyBriefJob < ApplicationJob
   def by_email?(user, summary)
     return false unless user.alert_preference.email_digest
 
-    AlertMailer.summary(user, summary[:title], summary[:lines]).deliver_later
+    # Now, not later: a queued message would leave his figures in the jobs table and the log.
+    AlertMailer.summary(user, summary[:title], summary[:lines]).deliver_now
     true
   end
 end

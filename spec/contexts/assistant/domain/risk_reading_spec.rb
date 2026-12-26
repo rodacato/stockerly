@@ -17,10 +17,10 @@ RSpec.describe Assistant::Domain::RiskReading do
   end
 
   it "drops what tells him what to do, not what the business buys or sells" do
-    advice = [ "Te conviene esperar a que cambie.", "Deberías revisar tu inversión pronto.", "Es buen momento para entrar en ella.", "Vende tus acciones si esto pasa.", "Mantén la acción mientras tanto.", "Si pasa, véndela cuanto antes." ]
+    advice = [ "Te conviene esperar a que cambie.", "Deberías revisar tu inversión pronto.", "Es buen momento para entrar en ella.", "Vende tus acciones si esto pasa.", "Mantén la acción mientras tanto.", "Si pasa, véndela cuanto antes.", "Si esto pasa, vende acciones de inmediato.", "Evita invertir en esta empresa.", "No inviertas si esto pasa.", "Conviene vender si pasa." ]
     expect(advice.flat_map { |summary| read(row(explicacion: summary)) }).to eq([])
 
-    business = [ "Podría no vender sus productos en otros países.", "Compra casi todo a un solo proveedor.", "Sus clientes compran la mayor parte en diciembre." ]
+    business = [ "Podría no vender sus productos en otros países.", "Compra casi todo a un solo proveedor.", "Sus clientes compran la mayor parte en diciembre.", "Invierte mucho dinero en fábricas nuevas." ]
     expect(business.map { |summary| read(row(explicacion: summary)).size }).to all(eq(1))
   end
 

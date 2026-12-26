@@ -3,7 +3,7 @@
     the in-app inbox always on, and a switch that does nothing is the defect
     this slice's precondition existed to remove. %>
 <% channels = [
-     [ "email_digest", t("settings.show.digest"), t("settings.show.digest_desc"), preferences&.email_digest != false ],
+     [ "email_digest", t("settings.show.digest"), [ t("settings.show.digest_desc"), (t("settings.show.digest_o_telefono") if Notifications::Domain::WebPushDelivery.configured?) ].compact.join(" "), preferences&.email_digest != false ],
      [ "urgent_email", t("settings.show.urgente"), t("settings.show.urgente_desc"), preferences&.urgent_email == true ]
    ] %>
 <%# The morning summary rides the same push install as the rule alerts, so it

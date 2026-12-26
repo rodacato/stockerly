@@ -57,12 +57,12 @@ RSpec.describe "Qué puede salir mal", type: :request do
     answers([ "Falla su proveedor", annual ], [ "Se va su directora", quarterly ], [ "Inventado", "This sentence is nowhere in any of the reports filed." ])
     sync
 
-    expect(shown).to include("Nuevo: Se va su directora", "Reporte trimestral, 5 nov 2026", "Falla su proveedor", "Reporte anual, 10 feb 2026")
-    expect(shown).not_to include("Inventado", "Nuevo: Falla")
+    expect(shown).to include("Riesgo nuevo: Se va su directora", "Reporte trimestral de la empresa, en inglés, 5 nov 2026", "Falla su proveedor", annual, "Reporte anual de la empresa, en inglés, 10 feb 2026")
+    expect(shown).not_to include("Inventado", "Riesgo nuevo: Falla")
     expect(section.css("a[href*='sec.gov']").pluck("rel")).to all(eq("noopener noreferrer"))
 
     get section.at_css("a[href*='decidir=keep']")["href"]
-    expect(response.parsed_body.at_css("[name=exit_note]")["value"]).to eq("Se va su directora")
+    expect(response.parsed_body.at_css("[name=exit_note]").text.strip).to eq("Se va su directora")
   end
 
   it "reads each report once, and gives up on a model that never answers well" do
@@ -72,14 +72,67 @@ RSpec.describe "Qué puede salir mal", type: :request do
     model = answers([ "Inventado", "This sentence is nowhere in any of the reports filed." ])
     5.times { sync }
     expect(model).to have_been_requested.times(3)
-    expect(shown).to include("Tengo el reporte, pero no un resumen")
+    expect(shown).to include("Encontré el reporte de la empresa, pero todavía no lo resumo")
 
     files([ "10-Q", "42-26-2", "2026-11-05", quarterly ], [ "10-K", "42-26-1", "2026-02-10", annual ])
     WebMock.reset_executed_requests!
     answers([ "Se va su directora", quarterly ])
     2.times { sync }
     expect(a_request(:post, "https://api.anthropic.com/v1/messages")).to have_been_made.once
-    expect(shown).to include("Nuevo: Se va su directora")
+    expect(shown).to include("Riesgo nuevo: Se va su directora")
+  end
+
+  it "counts a failed answer as a try, so a model that is cut off is not paid every morning" do
+    contact
+    connect
+    files([ "10-K", "42-26-1", "2026-02-10", annual ])
+    model = stub_request(:post, "https://api.anthropic.com/v1/messages").to_return(status: 500, body: "{}")
+    5.times { sync }
+    expect(model).to have_been_requested.times(3)
+  end
+
+  it "says a newer report is not summarised yet, over the risks it already had" do
+    contact
+    connect
+    files([ "10-K", "42-26-1", "2026-02-10", annual ])
+    answers([ "Falla su proveedor", annual ])
+    sync
+    expect(shown).not_to include("Hay un reporte más nuevo")
+    Integration.sole.update!(settings: Integration.sole.settings.merge("read_holdings" => false))
+    files([ "10-Q", "42-26-2", "2026-11-05", quarterly ], [ "10-K", "42-26-1", "2026-02-10", annual ])
+    sync
+    expect(shown).to include("Falla su proveedor", "Hay un reporte más nuevo que todavía no resumo. Reporte trimestral de la empresa, en inglés, 5 nov 2026")
+  end
+
+  it "reads what it could download when another report fails" do
+    contact
+    connect
+    files([ "10-Q", "42-26-2", "2026-11-05", quarterly ], [ "10-K", "42-26-1", "2026-02-10", annual ])
+    stub_request(:get, "https://www.sec.gov/Archives/edgar/data/42/42261/r.htm").to_return(status: 500)
+    answers([ "Se va su directora", quarterly ])
+    sync
+    expect(shown).to include("Se va su directora")
+    expect(SystemLog.last).to be_error
+  end
+
+  it "does not promise reports that will never come" do
+    contact
+    files([ "20-F", "42-26-1", "2026-02-10", annual ])
+    sync
+    expect(shown).to include("no entrega el reporte anual que se usa en Estados Unidos")
+
+    create(:asset, symbol: "AJENA", currency: "USD")
+    expect(shown("AJENA")).to include("esta no la tienes")
+  end
+
+  it "adds the risk to what he had written, never in its place" do
+    contact
+    portfolio.decisions.create!(asset: asset, kind: :keep, reason: "Crece", exit_note: "si baja sus ventas", price: 100)
+    report = asset.company_reports.create!(form: "10-K", accession: "1", url: "https://www.sec.gov/x", filed_on: Date.new(2026, 2, 10))
+    report.risks.create!(title: "Falla su proveedor", summary: "Depende de uno solo.", quote: annual)
+    shown
+    get section.at_css("a[href*='decidir=keep']")["href"]
+    expect(response.parsed_body.at_css("[name=exit_note]").text.strip).to eq("si baja sus ventas; Falla su proveedor")
   end
 
   it "sends nothing to the model while he does not share what he holds, and links the report" do
@@ -89,7 +142,7 @@ RSpec.describe "Qué puede salir mal", type: :request do
     sync
 
     expect(a_request(:post, "https://api.anthropic.com/v1/messages")).not_to have_been_made
-    expect(shown).to include("Tengo el reporte, pero no un resumen", "Reporte anual, 10 feb 2026")
+    expect(shown).to include("falta dejar que el asistente lea", "Reporte anual de la empresa, en inglés, 10 feb 2026")
   end
 
   it "asks the SEC nothing without a contact, and says where to give one" do
@@ -133,7 +186,7 @@ RSpec.describe "Qué puede salir mal", type: :request do
     sync
 
     expect(shown("VT")).to include("Un fondo reparte tu dinero")
-    expect([ shown("WALMEX"), shown("OTRA") ]).to all(include("no entrega sus reportes a la SEC"))
-    expect(shown("BTC")).to include("Su precio se desploma", "Ley Fintech, artículo 34, 9 mar 2018", "Boletín de la SEC sobre custodia, 12 dic 2025")
+    expect([ shown("WALMEX"), shown("OTRA") ]).to all(include("no entrega el reporte anual que se usa"))
+    expect(shown("BTC")).to include("Su precio se desploma", "Ley Fintech, artículo 34, 9 mar 2018", "Boletín de la SEC sobre custodia, en inglés, 12 dic 2025")
   end
 end

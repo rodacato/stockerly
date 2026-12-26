@@ -1,11 +1,12 @@
 <section aria-labelledby="riesgos" class="flex flex-col gap-3">
-  <h2 id="riesgos" class="border-b border-fg-default pb-2 text-xl font-bold tracking-tight"><%= t("market.riesgos.titulo") %></h2>
+  <h2 id="riesgos" class="scroll-mt-20 border-b border-fg-default pb-2 text-xl font-bold tracking-tight"><%= t("market.riesgos.titulo") %></h2>
   <% if (sentence = risk_state_sentence(sheet)) %><p><%= sentence %></p><% end %>
-  <% if sheet.state == :unread %>
-    <p><%= link_to t("market.riesgos.ver_reporte", reporte: report_name(sheet.report), fecha: l(sheet.report.filed_on, format: "%-d %b %Y")), sheet.report.url, target: "_blank", rel: "noopener noreferrer", class: "underline" %></p>
+  <% if sheet.report %>
+    <p><% if sheet.state == :read %><%= t("market.riesgos.sin_leer") %> <% end %><%= link_to t("market.riesgos.ver_reporte", reporte: report_name(sheet.report), fecha: l(sheet.report.filed_on, format: "%-d %b %Y")), sheet.report.url, target: "_blank", rel: "noopener noreferrer", class: "underline" %></p>
   <% end %>
   <% if sheet.risks.any? %>
     <p class="text-sm text-fg-subtle"><%= sheet.state == :crypto ? t("market.riesgos.nota_cripto") : t("market.riesgos.nota") %></p>
+    <p><%= t("market.riesgos.no_significa") %></p>
     <ul>
       <% sheet.risks.each do |risk| %>
         <li class="border-b border-border-default">
@@ -13,9 +14,10 @@
             <%= render "components/fold_summary", label: (risk.fresh ? t("market.riesgos.nuevo", titulo: risk.title) : risk.title), class_name: "py-2 font-semibold" %>
             <div class="flex flex-col gap-2 pb-4">
               <p><%= risk.summary %></p>
-              <p class="text-sm text-fg-subtle"><%= link_to t("market.riesgos.ver_reporte", reporte: risk.source, fecha: l(risk.on, format: "%-d %b %Y")), risk.url, target: "_blank", rel: "noopener noreferrer", class: "underline" %></p>
-              <% if usable %>
-                <p><%= link_to t("market.riesgos.usar"), market_asset_path(asset.symbol, decidir: "keep", exit_note: risk.title, anchor: "decidir_seccion"), class: "inline-flex min-h-11 items-center underline" %></p>
+              <% if risk.quote %><p class="text-sm"><%= t("market.riesgos.cita") %>: <q lang="en"><%= risk.quote.squish %></q></p><% end %>
+              <p class="text-sm text-fg-subtle"><%= link_to t("market.riesgos.ver_reporte", reporte: risk.source, fecha: l(risk.on, format: "%-d %b %Y")), risk.url, target: "_blank", rel: "noopener noreferrer", class: "inline-flex min-h-11 items-center underline" %></p>
+              <% if usable && risk.reason_to_leave %>
+                <p><%= link_to t("market.riesgos.usar"), market_asset_path(asset.symbol, decidir: "keep", exit_note: exit_note_with(note, risk.title), anchor: "decidir_seccion"), class: "inline-flex min-h-11 items-center underline" %></p>
               <% end %>
             </div>
           </details>

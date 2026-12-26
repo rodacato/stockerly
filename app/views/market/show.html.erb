@@ -75,6 +75,8 @@
 
     <%= render "saved_links/list", links: @view[:links] if @view[:links].any? %>
 
+    <% if mode.nil? && @risks&.risks&.any?(&:fresh) %><p><%= link_to t("market.riesgos.hay_nuevo"), "#riesgos", class: "inline-flex min-h-11 items-center font-semibold underline" %></p><% end %>
+
     <section aria-labelledby="decidir" id="decidir_seccion" class="scroll-mt-20 flex flex-col gap-4">
       <% if @view[:current] %>
         <h2 id="decidir" class="text-2xl font-bold tracking-tight"><%= sale&.agreed_sale? ? t(".cambiaste") : t(".que_haces") %></h2>
@@ -94,5 +96,6 @@
   <% end %>
 
   <%= render "market/facts", view: @view, compact: true if waiting && mode.nil? %>
-  <%= render "market/risks", sheet: @risks, asset: asset, usable: holding && @view[:current] && forms.include?("keep") if @risks && mode.nil? %>
+  <%= render "market/risks", sheet: @risks, asset: asset, note: holding&.note, usable: mode.nil? && holding && @view[:current] && forms.include?("keep") if @risks %>
+  <%= link_to t("saved_links.lista.guardar_otra"), bookmark_saved_links_path, class: "flex min-h-11 items-center self-start underline" if holding && mode.nil? %>
 </div>

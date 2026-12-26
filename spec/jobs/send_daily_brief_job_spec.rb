@@ -51,7 +51,7 @@ RSpec.describe SendDailyBriefJob, type: :job do
     create(:trade, portfolio: portfolio, asset: held, position: position, side: :buy, shares: 10, price_per_share: 10, currency: "USD", fx_rate_at_execution: 20, executed_at: 2.months.ago)
     described_class.perform_now
 
-    expect(Notifications::Domain::WebPushDelivery).to have_received(:call).with(hash_including(body: include("Ganas 50 USD contra lo que pagaste.")))
+    expect(Notifications::Domain::WebPushDelivery).to have_received(:call).with(hash_including(body: end_with("Vas ganando")))
   end
 
   it "carries what is worth a look, in the catalogue's words" do
@@ -134,6 +134,26 @@ RSpec.describe SendDailyBriefJob, type: :job do
       allow(Notifications::Domain::WebPushDelivery).to receive(:call).and_return(false)
       expect(emails.sole).to have_attributes(subject: "Hoy no tienes que hacer nada", to: [ user.email ])
       expect(emails.sole.text_part.body.to_s.force_encoding("UTF-8")).to include("no vigilo ninguno", "Hoy no tengo el dato del mercado")
+    end
+
+    it "goes by email when the push service cannot be reached" do
+      create(:alert_preference, user: user, daily_push: true, email_digest: true)
+      create(:push_subscription, user: user)
+      hold
+      allow(Notifications::Domain::WebPushDelivery).to receive(:call).and_call_original
+      allow(Notifications::Domain::WebPushDelivery).to receive(:configured?).and_return(true)
+      allow(WebPush).to receive(:payload_send).and_raise(Net::OpenTimeout)
+      expect(emails.size).to eq(1)
+      expect(emails.size).to eq(1)
+    end
+
+    it "tells what a rule noticed and he has not read" do
+      opt_in
+      hold
+      create(:notification, user: user, title: "WALMEX cruzó 80", notification_type: :alert_triggered)
+      create(:notification, user: user, title: "Ya la leí", notification_type: :alert_triggered, read: true)
+      described_class.perform_now
+      expect(Notifications::Domain::WebPushDelivery).to have_received(:call).with(hash_including(body: start_with("WALMEX cruzó 80 · Hoy no")))
     end
 
     it "is tried again when nothing got through" do

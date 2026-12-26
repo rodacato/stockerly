@@ -8,7 +8,7 @@ module MarketData
 
         reports = CompanyReport.where(asset: asset).newest_first.where.not(risk_text: "").to_a
         last_annual = reports.index { |report| !report.quarterly? }
-        { name: asset.name, reports: reports.first((last_annual || -1) + 1).map { |report| { form: report.form, filed_on: report.filed_on, text: report.risk_text } } }
+        { name: asset.name, reports: reports.first(last_annual ? last_annual + 1 : reports.size).map { |report| { form: report.form, filed_on: report.filed_on, text: report.risk_text } } }
       end
     end
   end

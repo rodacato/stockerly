@@ -14,6 +14,11 @@ RSpec.describe MarketData::Domain::RiskSection do
     expect(described_class.call(html)).to eq("Item 1A. Risk Factors\nWe depend on a single supplier for our most important part.\nLosing it would delay our products.")
   end
 
+  it "goes on through the title printed again on every page" do
+    html = "<p>Item 1A. Risk Factors</p><p>One supplier.</p><p>Item 1A. Risk Factors (continued)</p><p>One customer.</p><p>Item 5. Other</p><p>No.</p>"
+    expect(described_class.call(html)).to eq("Item 1A. Risk Factors\nOne supplier.\nItem 1A. Risk Factors (continued)\nOne customer.")
+  end
+
   it "is empty when the report has none, rather than the whole report" do
     expect(described_class.call("<p>Item 1. Business</p><p>We make things.</p>")).to eq("")
   end

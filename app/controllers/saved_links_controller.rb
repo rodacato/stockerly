@@ -47,11 +47,14 @@ class SavedLinksController < AuthenticatedController
     { "url" => sent["url"].to_s, "title" => sent["title"].to_s.first(SavedLink::LONGEST[:title]), "quote" => sent["quote"].to_s.first(SavedLink::LONGEST[:quote]) }
   end
 
-  # What he holds goes first: it is what he is most likely reading about.
+  # What he holds goes first, then what he follows: the whole catalogue is too long to pick from.
   def choices
-    held = current_user.portfolio.open_positions.select(:asset_id)
-    assets = Asset.where.not(asset_type: %i[fixed_income index]).order(:name)
-    { t("saved_links.new.tienes") => assets.where(id: held), t("saved_links.new.otras") => assets.where.not(id: held) }
+    held = groupable(Asset.where(id: current_user.portfolio.open_positions.select(:asset_id)))
+    followed = groupable(current_user.watched_assets) - held
+    @chosen = params[:symbol].presence || (held + followed).find { |asset| "#{@link["title"]} #{@link["quote"]}".match?(/\b#{Regexp.escape(asset.name)}\b/i) }&.symbol
+    { t("saved_links.new.tienes") => held, t("saved_links.new.otras") => followed }
       .transform_values { |group| group.map { |asset| [ "#{asset.name} (#{asset.symbol})", asset.symbol ] } }.reject { |_, group| group.empty? }
   end
+
+  def groupable(assets) = assets.where.not(asset_type: %i[fixed_income index]).order(:name).to_a
 end
