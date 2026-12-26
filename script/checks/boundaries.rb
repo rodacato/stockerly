@@ -34,7 +34,7 @@ module Checks
       "notifications"  => %w[Notification PushSubscription],
       "usage"          => %w[AppOpen UsageEvent],
       "trading"        => %w[
-        Decision DividendPayment ExitPrice Plan Portfolio PortfolioSnapshot Position
+        Decision DividendPayment ExitPrice Plan Portfolio PortfolioSnapshot Position SavedLink
         SavingsLot SavingsStatement ScheduledCharge ScheduledPurchase SplitAdjustment Trade WatchlistItem
       ]
     }.freeze

@@ -1,0 +1,31 @@
+<% content_for :page_title, t(".titulo") %>
+<% content_for :header_bar do %>
+  <%= render "components/header_bar", title: t(".titulo"), back_path: settings_path %>
+<% end %>
+<% code = bookmark_code(@address) %>
+
+<div class="mx-auto flex w-full max-w-xl flex-col gap-6">
+  <p><%= t(".para_que") %></p>
+
+  <section aria-labelledby="ponerlo" class="flex flex-col gap-3">
+    <h2 id="ponerlo" class="border-b border-fg-default pb-2 text-xl font-bold tracking-tight"><%= t(".ponerlo") %></h2>
+    <p><%= t(".arrastra") %></p>
+    <%= tag.a t(".nombre"), href: code, draggable: true, data: { turbo: false }, class: button_classes(:primary, :lg, "self-start") %>
+    <p class="text-sm text-fg-subtle"><%= t(".no_lo_toques") %></p>
+  </section>
+
+  <section aria-labelledby="usarlo" class="flex flex-col gap-3">
+    <h2 id="usarlo" class="border-b border-fg-default pb-2 text-xl font-bold tracking-tight"><%= t(".usarlo") %></h2>
+    <p><%= t(".uso") %></p>
+    <p class="text-sm text-fg-subtle"><%= t(".que_guarda") %></p>
+  </section>
+
+  <details class="group border-y border-border-default">
+    <%= render "components/fold_summary", label: t(".telefono"), class_name: "py-2 font-semibold" %>
+    <div class="flex flex-col gap-3 pb-4">
+      <p><%= t(".telefono_pasos") %></p>
+      <%= label_tag :code, t(".codigo"), class: "font-semibold" %>
+      <%= text_area_tag :code, code, readonly: true, rows: 5, class: class_names(field_classes(:lg), "font-mono text-sm") %>
+    </div>
+  </details>
+</div>

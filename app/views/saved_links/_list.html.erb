@@ -1,0 +1,11 @@
+<% shown, older = links.first(SavedLinksHelper::SHOWN), links.drop(SavedLinksHelper::SHOWN) %>
+<section aria-labelledby="guardaste" class="flex flex-col gap-3">
+  <h2 id="guardaste" class="scroll-mt-20 border-b border-fg-default pb-2 text-xl font-bold tracking-tight"><%= t("saved_links.lista.titulo") %></h2>
+  <ul><%= render partial: "saved_links/link", collection: shown %></ul>
+  <% if older.any? %>
+    <details class="group">
+      <%= render "components/fold_summary", label: t("saved_links.lista.antes", count: older.size), class_name: "py-2 font-semibold" %>
+      <ul><%= render partial: "saved_links/link", collection: older %></ul>
+    </details>
+  <% end %>
+</section>

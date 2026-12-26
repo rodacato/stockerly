@@ -1176,6 +1176,7 @@ es-MX:
       must_be_positive: debe ser positivo
       must_match_password: no coincide con la contraseña
       not_a_price: 'no se entiende: escríbelo con números, por ejemplo 90.50'
+      not_web: no es una página web
       number?: debe ser un número
       required_for_fixed_income: es obligatoria en renta fija
       same_as_today: es el precio de hoy; escribe uno distinto
@@ -2543,6 +2544,48 @@ es-MX:
     update:
       accion: Actualizar
       aviso: Hay una versión nueva lista.
+  saved_links:
+    bookmark:
+      arrastra: 'En tu computadora, arrastra este botón a la barra de marcadores de
+        tu navegador:'
+      codigo: Dirección del marcador
+      no_lo_toques: Aquí no hace nada si lo oprimes. Funciona desde la barra, cuando
+        estés leyendo otra página.
+      nombre: Guardar en Stockerly
+      para_que: Cuando leas algo sobre una de tus inversiones, guárdalo con un clic.
+        Lo vas a ver en su página, justo cuando vayas a decidir.
+      ponerlo: Ponlo en tu navegador
+      que_guarda: Guarda la dirección, el título y el texto que selecciones. No abre
+        ni lee la página por ti.
+      telefono: En el teléfono
+      telefono_pasos: 'Guarda cualquier página como marcador, edítalo, ponle el nombre
+        que quieras y cambia su dirección por este texto:'
+      titulo: Guardar desde el navegador
+      usarlo: Úsalo al leer
+      uso: Selecciona la frase que te importó, oprime el marcador y elige de qué inversión
+        habla.
+    create:
+      guardado: Guardado. Lo vas a ver aquí cuando decidas.
+    destroy:
+      quitado: Enlace quitado.
+    lista:
+      antes:
+        one: Una más que guardaste antes
+        other: "%{count} más que guardaste antes"
+      quitar: Quitar %{name}
+      titulo: Lo que guardaste
+    new:
+      como: Ver cómo se usa
+      de_cual: "¿De cuál inversión habla?"
+      elige: Elige una
+      elige_una: Elige de cuál inversión habla.
+      no_es_pagina: No recibí una página web que guardar. Se usa desde el marcador,
+        mientras lees otra página.
+      no_guardar: No guardarlo
+      otras: Otras que sigues
+      sin_nada: Todavía no tengo ninguna inversión tuya donde guardarlo.
+      tienes: Las que tienes
+      titulo: Guardar lo que leíste
   savings:
     show:
       a_mano: Los CETES que anotaste a mano están en Lo que tienes hoy
@@ -2793,6 +2836,8 @@ es-MX:
       instancia_titulo: Tu instancia
       integraciones: Integraciones
       integraciones_desc: Fuentes de datos, API keys y salud
+      marcador: Guardar desde el navegador
+      marcador_desc: Guarda con un clic lo que lees sobre una inversión
       moneda: Moneda preferida · en la que se te muestra todo tu patrimonio
       nombre_correo: Nombre y correo
       nombre_correo_desc: Cómo te llamas y a dónde llegan los correos
