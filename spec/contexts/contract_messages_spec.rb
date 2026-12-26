@@ -35,11 +35,11 @@ RSpec.describe "Contract messages" do
     expect(CONTRACTS.size).to be >= 12
   end
 
-  # Two inputs, because they fail differently: an empty hash trips `key?`, and
-  # blank values trip `filled?`, the type checks and the rules themselves.
+  # They fail differently: an empty hash trips `key?`, blank values trip `filled?`,
+  # the type checks and the rules themselves, and long ones trip `max_size?`.
   def inputs_for(contract)
     keys = contract.schema.key_map.map(&:name)
-    [ {}, keys.index_with { "" }, keys.index_with { nil } ]
+    [ {}, keys.index_with { "" }, keys.index_with { nil }, keys.index_with { "x" * 5000 } ]
   end
 
   CONTRACTS.each do |contract|

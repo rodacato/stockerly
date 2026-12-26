@@ -1199,6 +1199,7 @@ es-MX:
         nuevo sin que la confirmes
       lteq?: debe ser menor o igual a %{num}
       maturity_must_be_future: debe ser una fecha futura
+      max_size?: debe tener como máximo %{num} caracteres
       min_one_minute: debe ser al menos 1 minuto
       min_size?: debe tener al menos %{num} caracteres
       must_be_positive: debe ser positivo
