@@ -18,7 +18,7 @@
 
 ## Bounded Contexts
 
-Stockerly has **6 bounded contexts** under `app/contexts/`. Each owns its contracts, domain logic, events, handlers, and use cases.
+Stockerly has **8 bounded contexts** under `app/contexts/`. Each owns its contracts, domain logic, events, handlers, and use cases.
 
 | Context | Path | Responsibility |
 |---|---|---|
@@ -28,6 +28,8 @@ Stockerly has **6 bounded contexts** under `app/contexts/`. Each owns its contra
 | **MarketData** | `app/contexts/market_data/` | External gateways, sync of prices/fundamentals/news/earnings, indices, F&G, the `Queries::*` read API |
 | **Administration** | `app/contexts/administration/` | Asset CRUD, provider-symbol mapping, integration management, system logs, health, the internal error tracker (ADR-020) |
 | **Notifications** | `app/contexts/notifications/` | Notification creation, in-app delivery, the daily and weekly summary |
+| **Assistant** | `app/contexts/assistant/` | Platícalo and the reading of company filings, optional (ADR-031) |
+| **Usage** | `app/contexts/usage/` | The opt-in usage record, kept inside the instance (ADR-032) |
 
 ---
 
@@ -44,10 +46,9 @@ app/contexts/{context_name}/
 └── use_cases/     # Orchestration with dry-monads (Success/Failure)
 ```
 
-Every context has `contracts/`, `domain/`, `events/`, `handlers/` and `use_cases/` except MarketData,
-which has no `contracts/`. `queries/` exists in MarketData, Trading, Alerts and Notifications;
-`gateways/` only in MarketData, which also carries a `discover/` folder for the Descubrir surface.
-`ls app/contexts/*/` is the source.
+Not every context has every folder: MarketData has no `contracts/`, and Assistant and
+Usage are smaller. `gateways/` exists in MarketData and Assistant, and MarketData also carries a
+`discover/` folder for the Descubrir surface. `ls app/contexts/*/` is the source.
 
 ---
 

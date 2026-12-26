@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Stockerly is a **self-hosted, single-user** asset tracker — stocks (USD), crypto, and Mexican fixed income (CETES) — with correct MXN/USD multi-currency tracking. Built with Rails 8.1 (exact version in `Gemfile.lock`), PostgreSQL 16, Hotwire, and Tailwind CSS 4. It uses a pragmatic DDD + Hexagonal Architecture with 6 Bounded Contexts: Identity, Trading (includes Watchlist), Alerts, Market Data, Administration, Notifications.
+Stockerly is a **self-hosted, single-user** companion for investment decisions — stocks (USD), crypto, and Mexican fixed income (CETES), with correct MXN/USD figures. The unit is a decision, not a metric ([ADR-033](docs/architecture/adr/0033-the-unit-is-a-decision.md)). Built with Rails 8.1 (exact version in `Gemfile.lock`), PostgreSQL 16, Hotwire, and Tailwind CSS 4. It uses a pragmatic DDD + Hexagonal Architecture with 8 Bounded Contexts: Identity, Trading (includes Watchlist), Alerts, Market Data, Administration, Notifications, Assistant, Usage.
 
 The multi-user closed beta was run and failed on UX grounds; the audience was dropped and the multi-user surface deleted in place — see [ADR-0010](docs/architecture/adr/0010-pivot-to-self-hosted-single-user-tracker.md). There is one account, created by the first-boot Setup Wizard. "Self-hosted for anyone" is packaging discipline, not a mandate to build for hypothetical users.
 
@@ -208,8 +208,8 @@ No `repositories/` layer — ActiveRecord is used directly as the driven adapter
 
 ### Frontend Stack
 
-- **CSS:** Tailwind CSS 4 with a custom theme. The design system lives in `design/` (Pencil-based, source of truth); a visual redesign is underway.
-- **Icons:** Material Symbols Outlined (Google Fonts)
+- **CSS:** Tailwind CSS 4 with a custom theme. The code is the source of truth for the look; the Pencil files in `design/` trail it. Captures for the README and Pages: `design/screens/`, from `script/site/screens.rb`.
+- **Icons:** Material Symbols Outlined, inlined as SVG (ADR-028)
 - **Typography:** Archivo, served by the app (`app/assets/fonts/`); the system monospace where digits align
 - **Charts:** CSS/SVG inline (conic-gradient donut, SVG sparklines)
 
@@ -301,6 +301,6 @@ entry, a `release/vX.Y.Z` branch you open the PR for, then tag and GitHub Releas
 | Expert Panel (core, situational, and the user's seat) | `docs/vision/experts.md` |
 | **How work is tracked (board, issues, research)** | `docs/ops/github-workflow.md` |
 | Deployment Guide | `docs/ops/deploy.md` |
-| Design system (source of truth, Pencil-based) | `design/` |
+| Brand, captures of the app, Pencil files (they trail the code) | `design/` |
 | AI Identity & Principles | `IDENTITY.md` |
 | Contributing Guide | `CONTRIBUTING.md` |
