@@ -15,7 +15,7 @@
         <h1 class="text-3xl font-extrabold leading-tight tracking-tight"><%= standing_title(totals[:outcome]) %></h1>
         <p class="font-display text-6xl font-extrabold tabular-nums tracking-tight"><%= signed_whole(totals[:outcome].usd) %> <span class="text-xl font-bold">USD</span></p>
         <p><%= worth_sentence(totals) %></p>
-        <p><%= pesos_sentence(totals[:outcome]) %></p>
+        <p><%= pesos_sentence(totals[:outcome]) %> <%= dollar_sentence(totals[:dollar]) if totals[:outcome].dollar %></p>
       <% else %>
         <h1 class="text-3xl font-extrabold leading-tight tracking-tight"><%= @holdings[:sold_out] ? t(".sin_nada_hoy") : t(".titulo") %></h1>
         <p><%= no_total_sentence(@holdings) %></p>
@@ -33,11 +33,11 @@
           <% @holdings[:elsewhere].each do |row| %>
             <li class="flex items-baseline justify-between gap-4 border-b border-border-default py-3 <%= "font-semibold" if row.place.in?(%i[mine mine_with_sales]) %>">
               <span><%= t(".lugar.#{row.place}") %></span>
-              <span class="text-right tabular-nums"><%= row.gain ? plain_gain(row.gain, "MXN") : t(".falta_dato", fecha: l(row.missing_on, format: "%-d %b %Y")) %></span>
+              <span class="text-right tabular-nums"><%= elsewhere_result(row) %></span>
             </li>
           <% end %>
         </ul>
-        <p class="pt-3 text-sm text-fg-subtle"><%= t(".otro_lado_nota") %></p>
+        <p class="pt-3 text-sm text-fg-subtle"><%= t(".solo_lo_de_hoy") if @holdings[:elsewhere].any? { |row| row.place == :mine_with_sales } %> <%= t(".otro_lado_nota") %></p>
       </section>
     <% end %>
 
@@ -57,7 +57,7 @@
     <% end %>
 
     <section id="compras" class="scroll-mt-20">
-      <details class="group" <%= "open" if params[:todas] %>>
+      <details class="group" <%= "open" if params[:todas] || params[:lista] %>>
         <%= render "components/fold_summary", label: t(".una_por_una", count: @holdings[:buys_count]), class_name: "border-b border-fg-default text-xl font-bold tracking-tight" %>
         <p class="pt-3 text-sm text-fg-subtle"><%= t(".una_por_una_nota") %></p>
         <ul>

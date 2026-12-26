@@ -12,11 +12,22 @@ module HoldingsHelper
                                       change: t("holdings.index.cambio.#{standing(percent)}", percent: percent.abs.round))
   end
 
+  def elsewhere_result(row)
+    return plain_gain(row.gain, "MXN") if row.gain
+    return t("holdings.index.no_alcanzaba") if row.ran_out
+
+    t("holdings.index.falta_dato", fecha: l(row.missing_on, format: "%-d %b %Y"))
+  end
+
   def no_total_sentence(holdings)
     return t("holdings.index.sin_nada_hoy_nota") if holdings[:sold_out]
     return t("holdings.index.falta_cambio") if holdings[:unpriced].empty?
 
     t("holdings.index.falta_precio", names: holdings[:unpriced].map(&:name).to_sentence)
+  end
+
+  def dollar_sentence(dollar)
+    t("holdings.index.dolar", antes: number_with_precision(dollar[:paid], precision: 2), hoy: number_with_precision(dollar[:today], precision: 2)) if dollar
   end
 
   def concentration_name(part)

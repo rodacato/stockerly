@@ -23,6 +23,15 @@ RSpec.describe SendDailyBriefJob, type: :job do
     create(:position, portfolio: portfolio, asset: asset, shares: 100, avg_cost: 60, status: :open)
   end
 
+  it "stays quiet for someone who sold everything" do
+    opt_in
+    position = create(:position, portfolio: portfolio, asset: create(:asset), shares: 0, status: :closed, closed_at: 1.day.ago)
+    create(:trade, portfolio: portfolio, asset: position.asset, position: position)
+
+    described_class.perform_now
+    expect(Notifications::Domain::WebPushDelivery).not_to have_received(:call)
+  end
+
   it "pushes Hoy's own sentence to someone who asked, and a calm day is a message too" do
     opt_in
     hold

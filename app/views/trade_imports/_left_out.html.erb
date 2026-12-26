@@ -1,0 +1,3 @@
+<% if dropped.any? %>
+  <p class="rounded-xl bg-bg-muted p-4"><%= t("trade_imports.preview.fuera", que: dropped.map { |symbol, count| "#{symbol} (#{count})" }.to_sentence) %></p>
+<% end %>

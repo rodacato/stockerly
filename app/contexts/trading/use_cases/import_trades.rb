@@ -30,7 +30,7 @@ module Trading
         fresh, skipped = partition_already_imported(portfolio, parsed)
         yield refuse_oversold(portfolio, fresh, assets)
         report = build_report(fresh, skipped, dry_run, rates, user.preferred_currency)
-                 .merge(dropped: dropped || {}, lines: Trading::Domain::ImportLines.call(portfolio: portfolio, rows: fresh, assets: assets))
+                 .merge(dropped: dropped || {}, lines: Trading::Domain::ImportLines.call(portfolio: portfolio, rows: fresh, assets: assets, file_ids: parsed.pluck(:external_id).to_set))
         return Success(report) if dry_run
 
         batch = Batch.new(portfolio: portfolio, rows: fresh, assets: assets, rates: rates, splits: splits)
@@ -106,25 +106,7 @@ module Trading
         parsed.map { |row| row[:asset_symbol].upcase }.uniq
       end
 
-      # The one answer to "which of these do we know". Asking it twice is how
-      # the partial import came to discard rows an alias could have resolved:
-      # it had its own query, and that query had never heard of former_symbols.
-      def resolve_symbols(symbols)
-        found = Asset.where(symbol: symbols).index_by(&:symbol)
-        found.merge(by_former_symbol(symbols - found.keys))
-      end
-
-      # Only what no live ticker claimed. Retired symbols get reassigned, so a
-      # live SATS must win over an ECHO that used to be called that -- otherwise
-      # a genuine purchase of the new company lands in the old one's position,
-      # silently. Hence this runs on the leftovers, never on the whole list.
-      def by_former_symbol(unclaimed)
-        return {} if unclaimed.empty?
-
-        Asset.where("former_symbols && ARRAY[?]::varchar[]", unclaimed).each_with_object({}) do |asset, found|
-          asset.former_symbols.each { |former| found[former] = asset if unclaimed.include?(former) }
-        end
-      end
+      def resolve_symbols(symbols) = Trading::Domain::KnownAssets.by_symbol(symbols)
 
       # Splits the file's figures already carry and this instance has not applied. Applied to
       # what is written here, they never run again; a holding still in the old shares cannot be mixed.
@@ -179,6 +161,8 @@ module Trading
         return if batch.rows.empty?
 
         ActiveRecord::Base.transaction do
+          # A deleted trade still holds its id; uploading it again is how he gets it back.
+          batch.portfolio.trades.discarded.where(external_id: batch.rows.pluck(:external_id).compact_blank).destroy_all
           batch.splits.each { |split| Trading::Domain::SplitAdjuster.new(**split).adjust! }
           batch.rows.group_by { |row| row[:asset_symbol].upcase }.each do |symbol, asset_rows|
             replay_asset(batch, batch.assets.fetch(symbol), asset_rows)

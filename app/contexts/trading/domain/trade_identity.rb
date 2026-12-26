@@ -8,10 +8,10 @@ module Trading
       def self.of(trade) = trade.external_id.presence || "#{PREFIX}#{trade.created_at.utc.strftime("%Y%m%d%H%M%S%6N")}-#{trade.id}"
 
       def self.known(portfolio, ids)
-        taken = portfolio.trades.where(external_id: ids).pluck(:external_id)
+        taken = portfolio.trades.kept.where(external_id: ids).pluck(:external_id)
         return taken.to_set unless ids.any? { |id| id.start_with?(PREFIX) }
 
-        taken.to_set.merge(portfolio.trades.where(external_id: [ nil, "" ]).map { |trade| of(trade) })
+        taken.to_set.merge(portfolio.trades.kept.where(external_id: [ nil, "" ]).map { |trade| of(trade) })
       end
     end
   end

@@ -25,7 +25,7 @@ module Trading
       def text_of(pdf) = PythonRunner.call("pdf_text.py", input: pdf).fmap { |read| read.fetch("pages").join("\n") }
 
       def csv(portfolio, trades)
-        assets = Asset.where(symbol: trades.map(&:symbol)).index_by(&:symbol)
+        assets = Domain::KnownAssets.by_symbol(trades.map(&:symbol).uniq)
         ids = Domain::StatementIds.new(portfolio, trades, assets)
 
         CSV.generate do |file|

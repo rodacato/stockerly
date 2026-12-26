@@ -85,12 +85,12 @@ RSpec.describe Trading::Domain::SameCashComparison do
     expect(compare(0)).to be_nil
   end
 
-  it "says nothing when more was taken out than SPY would still hold" do
+  it "says so when more was taken out than SPY would still hold" do
     spy_close(100, days_ago: 60)
     spy_close(100, days_ago: 0)
     trade(:buy, 10, 10, days_ago: 60)
     trade(:sell, 10, 50, days_ago: 0)
 
-    expect(compare(0)).to be_nil
+    expect(compare(0)).to have_attributes(available?: false, ran_out: true, missing_on: nil)
   end
 end

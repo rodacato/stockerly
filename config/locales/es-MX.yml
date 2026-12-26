@@ -1167,6 +1167,7 @@ es-MX:
       compra: "%{fecha}, a %{price} %{currency}"
       corregir: Corregir o borrar una compra
       costo_y_valor: 'Lo que tienes te costó %{cost} USD. Hoy vale %{worth}: %{change}.'
+      dolar: Lo pagaste a %{antes} pesos en promedio y hoy cuesta %{hoy}.
       falta_cambio: Me falta el tipo de cambio de alguna fecha, así que no puedo decirte
         cuánto llevas ni compararlo.
       falta_dato: Me falta el dato del %{fecha}
@@ -1184,6 +1185,7 @@ es-MX:
       mas: Más sobre tus compras
       mas_numeros: Cómo ha cambiado con el tiempo
       menos_de_uno: Menos de 1%
+      no_alcanzaba: Ya no quedaría nada
       otro_lado: El mismo dinero en otro lado
       otro_lado_nota: En pesos, con las mismas fechas y montos, incluido lo que ya
         vendiste. No cuenta dividendos, comisiones ni impuestos, y lo de CETES es
@@ -1201,6 +1203,8 @@ es-MX:
       sin_nada_hoy: Hoy no tienes ninguna inversión
       sin_nada_hoy_nota: Ya vendiste todo lo que me habías dado. Tu historial sigue
         aquí.
+      solo_lo_de_hoy: El número de arriba solo cuenta lo que tienes hoy; aquí entra
+        también lo que vendiste.
       titulo: Compras
       una_por_una:
         one: Tu compra
@@ -2349,6 +2353,8 @@ es-MX:
       vs_spy: EL MISMO DINERO EN SPY
       vs_spy_cuerpo: Lo tuyo vale %{mine}. Lo mismo que compraste, los mismos días,
         en SPY valdría %{benchmark}.
+      vs_spy_no_alcanzaba: Sacaste más dinero del que habría quedado en SPY, así que
+        no hay con qué comparar.
       vs_spy_nota: Desde tu primera compra. Sin contar dividendos ni comisiones.
       vs_spy_sin_precio: No hay precio de SPY para el %{date}, así que no hay con
         qué comparar.
@@ -2879,11 +2885,15 @@ es-MX:
         one: 1 ya la tenías guardada. No la repito.
         other: "%{count} ya las tenías guardadas. No las repito."
       encontre: Encontré %{que}
+      fuera: 'Quedaron fuera, porque no las conozco: %{que}.'
       ir_a_compras: Ver mis compras
       linea:
         buy: 'Compra del %{fecha}: %{shares} a %{price} %{currency}'
         sell: 'Venta del %{fecha}: %{shares} a %{price} %{currency}'
       nada_guardado: Todavía no guardo nada. Revisa que esté bien.
+      nota:
+        deleted: Ya la habías borrado. Si la guardas, vuelve.
+        repeated: Se parece a una que ya tienes
       rango: Del %{desde} al %{hasta}.
       rechazo:
         alternar: Todos / ninguno
@@ -2948,7 +2958,7 @@ es-MX:
           Si es la misma, no la guardes: contaría doble.'
         other: "%{count} se parecen a otras que ya tienes: misma acción, mismo día
           y mismo monto. Si son las mismas, no las guardes: contarían doble."
-      se_parece: Se parece a una que ya tienes
+      tenias_lo_demas: Ya tenías lo demás. No agregué nada.
       titulo: Revisión
       ventas:
         one: 1 venta

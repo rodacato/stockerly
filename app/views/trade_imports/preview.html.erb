@@ -86,20 +86,23 @@
     <%= link_to t(".rechazo.otro_archivo"), new_trade_import_path, class: "text-center text-sm font-semibold text-fg-subtle" %>
   <% elsif @report[:imported].zero? %>
     <div class="flex flex-col gap-4" role="status">
-      <p class="text-lg font-bold"><%= t(".ya_lo_tenias") %></p>
+      <p class="text-lg font-bold"><%= @report[:dropped].any? ? t(".tenias_lo_demas") : t(".ya_lo_tenias") %></p>
+      <%= render "trade_imports/left_out", dropped: @report[:dropped] %>
       <%= link_to t(".ir_a_compras"), holdings_path, class: button_classes(:primary, :lg, "text-center") %>
     </div>
   <% else %>
     <% lines = @report[:lines] %>
+    <% doubtful = lines.any?(&:repeated?) %>
     <header class="flex flex-col gap-2">
       <h2 class="text-2xl font-extrabold tracking-tight"><%= found_sentence(lines) %></h2>
       <p><%= t(".rango", desde: l(@report[:earliest_on], format: "%-d %b %Y"), hasta: l(@report[:latest_on], format: "%-d %b %Y")) %></p>
       <p class="font-semibold" role="status"><%= t(".nada_guardado") %></p>
       <% if @report[:skipped].any? %><p class="text-sm text-fg-subtle"><%= t(".duplicados", count: @report[:skipped].size) %></p><% end %>
     </header>
+    <%= render "trade_imports/left_out", dropped: @report[:dropped] %>
 
-    <% if lines.any?(&:repeated) %>
-      <p class="rounded-xl border-2 border-fg-default p-4" role="alert"><%= t(".repetidos", count: lines.count(&:repeated)) %></p>
+    <% if doubtful %>
+      <p class="rounded-xl border-2 border-fg-default p-4" role="alert"><%= t(".repetidos", count: lines.count(&:repeated?)) %></p>
     <% end %>
 
     <ul class="border-t border-fg-default"><%= render partial: "trade_imports/line", collection: lines.first(10) %></ul>
@@ -113,8 +116,8 @@
     <%= form_with url: trade_imports_path, class: "flex flex-col items-center gap-2 pt-1",
                   data: { turbo_submits_with: t(".confirmando") } do |f| %>
       <%= f.hidden_field :contenido, value: @csv_text %>
-      <%= f.submit t(".confirmar", count: lines.size), class: button_classes(:primary, :lg, "w-full cursor-pointer") %>
-      <%= link_to t(".cancelar"), new_trade_import_path, class: "flex min-h-11 items-center underline" %>
+      <%= f.submit t(".confirmar", count: lines.size), class: button_classes(doubtful ? :secondary : :primary, :lg, "w-full cursor-pointer") %>
+      <%= link_to t(".cancelar"), new_trade_import_path, class: doubtful ? button_classes(:primary, :lg, "order-first w-full text-center") : "flex min-h-11 items-center underline" %>
     <% end %>
   <% end %>
 </div>

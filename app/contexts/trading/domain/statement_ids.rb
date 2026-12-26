@@ -21,17 +21,10 @@ module Trading
         portfolio.trades.kept.where(asset: @assets.values, executed_at: first.beginning_of_day...(last + 2).beginning_of_day).order(:executed_at, :id).to_a
       end
 
-      # Each saved trade answers for one line only: two equal purchases in a day are two.
       def borrowed(trade, others)
-        index = others.index { |other| same?(trade, other) }
-        TradeIdentity.of(others.delete_at(index)) if index
-      end
-
-      # By amount, which a split leaves as it was; shares and price it rewrites.
-      def same?(trade, other)
-        other.asset_id == @assets[trade.symbol]&.id && other.side == trade.side &&
-          [ other.executed_at.to_date, LocalDay.of(other.executed_at) ].include?(trade.on) &&
-          ((other.shares * other.price_per_share) - trade.amount).abs <= BitsoStatement::CENT * 2
+        asset = @assets[trade.symbol]
+        same = asset && TradeLikeness.take(others, asset_id: asset.id, side: trade.side, on: trade.on, shares: trade.shares, price: trade.price)
+        TradeIdentity.of(same) if same
       end
     end
   end
