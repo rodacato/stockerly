@@ -65,7 +65,7 @@ RSpec.describe "Navigation", type: :system do
       {
         "Hoy"        => dashboard_path,
         "Compras"    => assets_path,
-        "Decisiones" => alerts_path,
+        "Decisiones" => decisions_path,
         "Platícalo"  => assistant_path
       }.each do |label, path|
         visit dashboard_path

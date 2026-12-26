@@ -2,7 +2,7 @@ module Trading
   module UseCases
     # The facts and the owner's own words, before deciding on one asset.
     class LoadAssetDecision < SimpleUseCase
-      Holding = Data.define(:shares, :paid, :gain, :gain_mxn, :last, :exits)
+      Holding = Data.define(:shares, :paid, :gain, :gain_mxn, :last, :note, :exits)
 
       def call(user:, asset:)
         portfolio = user.portfolio
@@ -31,7 +31,7 @@ module Trading
 
         Holding.new(shares: position.shares, paid: position.avg_cost, gain: position.total_gain,
                     gain_mxn: Domain::FxDegradation.new.figure { Domain::PositionBreakdown.new(position, currency: "MXN").total.amount },
-                    last: written.first,
+                    last: written.first, note: written.keep.first&.exit_note,
                     exits: portfolio.exit_prices.where(asset: asset).includes(:asset).order(:side).to_a)
       end
     end

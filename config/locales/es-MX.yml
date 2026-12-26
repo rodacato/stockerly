@@ -1009,6 +1009,42 @@ es-MX:
       x_years:
         one: 1 año
         other: "%{count} años"
+  decisions:
+    index:
+      abiertas: Abiertas
+      avisos: Avisos
+      cambiar: Cambiar
+      cambiar_salida: Cambiar el precio de salida de %{symbol}
+      deshacer: Deshacer
+      estaba_en: ". Estaba en %{price} %{currency}"
+      estado:
+        answered: Ya llegó y quedaste en venderla
+        in_words: 'Esto no lo puedo vigilar: te toca a ti.'
+        paused: 'En pausa: mi último precio es viejo'
+        snoozed: Ya llegó. Esperas hasta el %{hasta}
+        to_answer: Ya llegó. Falta tu respuesta
+        to_buy: Yo no compro. Hazlo en tu broker y dímelo aquí.
+        to_sell: Yo no vendo. Hazlo en tu broker y dímelo aquí.
+        watching: Vigilando
+      hecho: Hecho el %{fecha}
+      hiciste:
+        buy: quisiste comprar %{amount} %{currency}
+        exit_removed: quitaste tu salida %{condition}
+        keep: te la quedaste
+        keep_con_salida: te la quedaste, y sales %{condition}
+        sell: quisiste vender %{part}
+        wait: esperaste hasta el %{hasta}
+      historial: Historial
+      intenciones: Son intenciones, no órdenes. Puedes cambiar de idea.
+      ir_a_hoy: Ir a Hoy
+      quedaste_en_comprar: Quedaste en comprar %{amount} %{currency}
+      quitar_salida: Quitar el precio de salida de %{symbol}
+      sin_abiertas: No tienes ninguna. Se escriben desde cada acción, en Hoy.
+      titulo: Mis decisiones
+      ver_avisos: Ver mis avisos
+      ver_reglas: Mis reglas de antes
+      ya_la_compre: Ya la compré
+      ya_la_vendi: Ya la vendí
   discover:
     show:
       calendario_agotado: El calendario de %{horizon} se terminó. Carga el del año
@@ -1792,6 +1828,9 @@ es-MX:
         other: Pagas %{count} años de sus ganancias
       cambiaste: "¿Cambiaste de idea?"
       como_esta: Cómo está
+      compra_deshecha: Listo, esa compra sigue pendiente.
+      compra_hecha: Anotado, ya la compraste. Tus números cambian cuando subas tus
+        compras.
       cripto: No vende nada, así que no hay un negocio que revisar. Vale lo que alguien
         quiera pagar.
       cuanto_comprar: "¿Cuánto, en %{currency}?"
@@ -1843,6 +1882,8 @@ es-MX:
       no_la_tienes: No la tienes.
       numeros: Ver los números
       pagaste: Pagaste %{price} %{currency} en promedio
+      palabras_ayuda: Esto no lo puedo vigilar. Lo guardo en Mis decisiones para que
+        lo revises tú.
       partes:
         all: Toda
         half: La mitad
@@ -1856,6 +1897,7 @@ es-MX:
       precio_viejo: Con este precio no conviene decidir
       precio_viejo_detalle: Es de %{edad}. Revisa primero el precio en tu broker.
       que_haces: "¿Qué piensas hacer?"
+      que_te_haria_salir: "¿Qué más te haría salir? Si quieres"
       quisiste:
         buy: Quieres comprar %{amount} %{currency} más, escrito el %{fecha}
         keep: Te la quedas, escrito el %{fecha}
@@ -1877,6 +1919,7 @@ es-MX:
       sin_escribir: Todavía no escribes por qué la tienes.
       sin_ganancias: Todavía no gana dinero
       sin_salida: No tienes precio de salida.
+      tambien_saldrias: 'También saldrías por esto: %{note}'
       un_renglon: En una línea
       venta_deshecha: Listo, sigue pendiente. Tus precios de salida regresaron.
       venta_hecha: Anotado, ya la vendiste.

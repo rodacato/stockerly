@@ -1,10 +1,10 @@
 module Trading
   module UseCases
-    # The owner says he made the sale at the broker, or takes it back. Selling all
+    # The owner says he did it at the broker, or takes it back. Selling all
     # of it ends both exits; selling part ends only the one that was reached.
     class SettleDecision < SimpleUseCase
       def call(portfolio:, decision_id:, done: true)
-        decision = portfolio.decisions.sell.find(decision_id)
+        decision = portfolio.decisions.where(kind: %i[sell buy]).find(decision_id)
 
         decision.with_lock do
           next if decision.settled_at.present? == done
@@ -17,6 +17,8 @@ module Trading
       private
 
       def settle(portfolio, decision)
+        return decision.update!(settled_at: Time.current) if decision.buy?
+
         exits = portfolio.exit_prices.where(asset_id: decision.asset_id)
         exits = exits.crossed unless decision.part == "all"
         released = exits.map { |exit_price| exit_price.slice(*ExitPrice::MEMORY) }
