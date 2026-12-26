@@ -23,7 +23,7 @@
         <% messages = @conversation&.messages.to_a %>
         <% if suggestions.any? && @question.blank? && messages.blank? %>
           <section id="assistant_suggestions" class="flex flex-col items-start gap-2.5">
-            <p class="font-mono text-[11px] uppercase tracking-widest text-fg-subtle"><%= t(".de_lo_que_ves") %></p>
+            <p class="text-sm text-fg-subtle"><%= @from ? t(".de_lo_que_ves") : t(".para_empezar") %></p>
             <% suggestions.each do |suggestion| %>
               <%= form_with scope: :question, url: assistant_questions_path, data: { turbo_frame: "_top" } do |f| %>
                 <%= f.hidden_field :token, value: @token %>

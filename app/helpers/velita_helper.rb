@@ -46,6 +46,9 @@ module VelitaHelper
 
   def velita_screen = PAGES[controller_path] || main_nav_items.find { |item| item[:active] }&.dig(:key)
 
+  # Where a question about this page starts.
+  def velita_path = assistant_path(from: velita_screen, symbol: content_for(:assistant_symbol).presence, seen: velita_seen_terms.presence)
+
   def assistant_screen_label(key) = t("assistant.pantallas.#{key}", default: :"nav.#{key}")
 
   # The figures Hoy's ? popovers explained on this page, so the drawer only
@@ -54,21 +57,33 @@ module VelitaHelper
 
   # Drawn per screen (D166) and kept to questions the selector can answer:
   # each one retrieves at least one card, or it would open on a blank answer.
-  def assistant_suggestions(from:, symbol:, seen: [])
-    if symbol
-      [ t("assistant.questions.new.sugerencias.activo.rsi", symbol: symbol),
-        t("assistant.questions.new.sugerencias.activo.rango"),
-        t("assistant.questions.new.sugerencias.activo.titulares", symbol: symbol) ]
-    elsif from == "panorama"
+  def assistant_suggestions(from:, symbol:, seen: [], mine: false)
+    own = mine ? own_suggestions(symbol) : []
+    return own + screen_suggestions(from, seen) unless symbol
+
+    (own + [ t("assistant.questions.new.sugerencias.activo.rango"), t("assistant.questions.new.sugerencias.activo.titulares", symbol: symbol),
+            t("assistant.questions.new.sugerencias.activo.rsi", symbol: symbol) ]).first(3)
+  end
+
+  def own_suggestions(symbol)
+    written = Trading::Queries::WrittenDecisions.call(symbol: symbol, user: current_user)
+    questions = []
+    questions << t("assistant.questions.new.sugerencias.mio.como_va") if symbol.nil? && Trading::Queries::OpenHoldings.call(user: current_user).any?
+    questions << (symbol ? t("assistant.questions.new.sugerencias.mio.que_escribi_de", symbol: symbol) : t("assistant.questions.new.sugerencias.mio.que_decidi")) if written[:entries].any?
+    questions << (symbol ? t("assistant.questions.new.sugerencias.mio.que_me_haria_salir_de", symbol: symbol) : t("assistant.questions.new.sugerencias.mio.que_me_haria_salir")) if written[:exits].any?
+    questions
+  end
+
+  def screen_suggestions(from, seen)
+    case from
+    when "panorama"
       by_figure = {
         "vs_cetes" => [ t("assistant.questions.new.sugerencias.panorama.vs_cetes"), t("assistant.questions.new.sugerencias.panorama.cetes") ],
         "earnings" => [ t("assistant.questions.new.sugerencias.panorama.resultados") ]
       }
       by_figure.select { |figure, _| seen.include?(figure) }.values.flatten
-    elsif from == "senales"
-      [ t("assistant.questions.new.sugerencias.senales.semana") ]
-    else
-      []
+    when "senales" then [ t("assistant.questions.new.sugerencias.senales.semana") ]
+    else []
     end
   end
 

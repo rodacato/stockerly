@@ -4,11 +4,11 @@ module Assistant
     # and what the selector reads when the question does not say.
     module Screens
       DESCRIBED = {
-        "panorama" => "Hoy: how the market and the user's holdings did today, and what is coming for them.",
+        "panorama" => "Hoy: what waits for the user's answer, how the market is, and what is coming for their holdings.",
         "senales" => "Señales: the indicator signals of the last week for what the user holds and watches.",
-        "activos" => "Activos: the user's positions and watchlist.",
+        "activos" => "Compras: what the user bought and how it is going.",
         "consolidado" => "Consolidado: the portfolio's value and return over time.",
-        "reglas" => "Reglas: the user's alert rules.",
+        "reglas" => "Decisiones: what the user wrote when they decided, and the exits they set.",
         "discover" => "Descubrir: market movers outside what the user follows.",
         "ajustes" => "Ajustes: settings."
       }.freeze
@@ -17,7 +17,8 @@ module Assistant
         "panorama" => [ [ "market.pulse", {} ], [ "portfolio.events", {} ] ],
         "senales" => [ [ "signals.recent", {} ] ],
         "activos" => [ [ "portfolio.positions", {} ] ],
-        "consolidado" => [ [ "portfolio.positions", {} ] ]
+        "consolidado" => [ [ "portfolio.positions", {} ] ],
+        "reglas" => [ [ "portfolio.decisions", {} ] ]
       }.freeze
 
       def self.described(screen) = DESCRIBED[screen.to_s]

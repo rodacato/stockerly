@@ -209,4 +209,37 @@ RSpec.describe Assistant::Capabilities::Registry do
       expect(card.body).to start_with("NVDA (la tienes) (21 de oct): #{MarketData::Domain::ObservationPhrases.for('rsi_oversold_entered')} · RSI 28")
     end
   end
+
+  describe "what the owner wrote" do
+    subject(:sharing) { described_class.new(holdings: true) }
+
+    let(:user) { User.first || create(:user) }
+    let(:portfolio) { user.portfolio || create(:portfolio, user: user) }
+
+    before do
+      create(:decision, portfolio: portfolio, asset: asset, kind: :keep, reason: "Sus ventas crecen", exit_note: "se va su director", created_at: Time.utc(2026, 10, 5, 18))
+      create(:exit_price, portfolio: portfolio, asset: asset, side: "below", price: 90)
+      create(:decision, portfolio: portfolio, asset: create(:asset, symbol: "KO", name: "Coca-Cola"), kind: :sell, part: "half", reason: "Necesito el dinero")
+    end
+
+    it "reads it in his own words, whole or for one asset" do
+      cards = sharing.call("portfolio.decisions", symbol: "nvda").cards
+      expect(cards.map(&:title)).to eq([ "Tus precios de salida", "Lo que escribiste" ])
+      expect(cards.first.body).to eq("NVIDIA: Saldrías si baja a 90 USD.")
+      expect(cards.last.body).to include("5 de octubre de 2026, NVIDIA: decidiste conservarla. “Sus ventas crecen” También saldrías si: se va su director.")
+      expect(cards.last.body).not_to include("Coca-Cola")
+
+      expect(sharing.call("portfolio.decisions").cards.last.body).to include("Coca-Cola: decidiste vender la mitad. “Necesito el dinero”")
+    end
+
+    it "does not exist while the switch is off, for the planner, the selector or a direct call" do
+      expect(registry.call("portfolio.decisions").reason).to eq(:unknown)
+      expect(Assistant::Domain::Planner.system("NVDA")).not_to include("- portfolio.decisions")
+      expect(Assistant::Domain::Planner.steps('[{"read": "portfolio.decisions"}]')).to eq([])
+
+      question = "¿por qué la tengo y qué me haría salir?"
+      expect(Assistant::Domain::ContextSelector.call(question: question, symbol: "NVDA").map(&:line).join).not_to include("Sus ventas crecen", "90 USD")
+      expect(Assistant::Domain::ContextSelector.call(question: question, symbol: "NVDA", holdings: true).map(&:line).join).to include("Sus ventas crecen", "90 USD")
+    end
+  end
 end

@@ -157,7 +157,7 @@ PR that carries it.
 | [031](./adr/0031-the-assistant-is-an-invoked-surface.md) | The assistant is an invoked surface, grounded in what it retrieved | Accepted 2026-10-21 · scopes 014 · 030 is held for the outlook readings |
 | [032](./adr/0032-an-opt-in-usage-record-that-answers-the-issues.md) | An opt-in usage record, kept to the questions the issues ask | Accepted 2026-10-23 |
 | [033](./adr/0033-the-unit-is-a-decision.md) | The unit of the product is a decision, not a metric | Accepted 2026-12-26 |
-| [034](./adr/0034-a-statement-is-the-way-in.md) | A provider's statement is the way in, and savings are kept as monthly pictures | Proposed 2026-12-26 |
+| [034](./adr/0034-a-statement-is-the-way-in.md) | A provider's statement is the way in, and savings are kept as monthly pictures | Accepted 2026-12-26 |
 
 The numbers 0003–0005 are burned (see below).
 

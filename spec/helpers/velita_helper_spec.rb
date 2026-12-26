@@ -25,11 +25,33 @@ RSpec.describe VelitaHelper, type: :helper do
     end
 
     it "brings the card each suggestion names" do
-      rsi, range, headlines = helper.assistant_suggestions(from: "activos", symbol: "NVDA")
+      range, headlines, rsi = helper.assistant_suggestions(from: "activos", symbol: "NVDA")
 
       expect(kinds(rsi, symbol: "NVDA").map(&:first)).to eq(%w[glossary reading])
       expect(kinds(range, symbol: "NVDA").map(&:first)).to eq(%w[range])
       expect(kinds(headlines, symbol: "NVDA").map(&:first)).to eq(%w[headlines])
+    end
+  end
+
+  describe "about what the owner wrote" do
+    let(:user) { create(:user) }
+    let(:portfolio) { user.portfolio || create(:portfolio, user: user) }
+    let(:asset) { create(:asset, symbol: "NVDA", name: "NVIDIA", current_price: 110) }
+
+    before do
+      without_partial_double_verification { allow(helper).to receive(:current_user).and_return(user) }
+      create(:decision, portfolio: portfolio, asset: asset, kind: :keep, reason: "Crece")
+      create(:exit_price, portfolio: portfolio, asset: asset, side: "below", price: 90)
+    end
+
+    it "brings his own cards, and only while he shares them" do
+      [ nil, "NVDA" ].each do |symbol|
+        wrote, leaves = helper.assistant_suggestions(from: "reglas", symbol: symbol, mine: true)
+        found = [ wrote, leaves ].map { |question| Assistant::Domain::ContextSelector.call(question: question, symbol: symbol, holdings: true).map(&:kind) }
+        expect(found).to all(include("exits", "decisions"))
+      end
+
+      expect(helper.assistant_suggestions(from: "reglas", symbol: "NVDA").join).not_to include("escribí", "salir")
     end
   end
 

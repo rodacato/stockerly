@@ -180,3 +180,23 @@ the subjects he invests in — US and Mexican equities, crypto, CETES, USD/MXN �
   hold that number. The glossary entries that carry such thresholds are the way to make one
   available.
 
+## Amendment, 2026-12-26 — the assistant may read what the owner wrote, behind the same switch
+
+**Context.** The product is now organised around decisions: why he bought, what would make him
+leave, and what he did. An assistant that reads the figures but not the reasons cannot help him
+question his own next move.
+
+**Decision.**
+
+1. **The switch of 2026-10-22 covers one more read:** the reasons, the exit conditions in words,
+   the exit prices and the journal, through `Trading::Queries::WrittenDecisions` as plain data.
+2. **It is asked again.** The switch was turned on for the holdings only, so a migration turns it
+   off once, and its text now names what the owner wrote.
+3. **It questions, and still never recommends.** When the owner doubts, it recalls their own words,
+   says which figure supports or contradicts them, and asks one question back. §3 holds in full.
+
+**Data review.** On top of what the first amendment lists, a turn that reads decisions sends the
+owner's free text, the dates, the amounts and the exit prices to the configured host.
+
+**Alternatives.** *A second switch.* Rejected: two switches for one question ("may it know my
+things?") are harder to answer than one that says all it covers.

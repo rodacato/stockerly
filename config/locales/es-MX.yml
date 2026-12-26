@@ -509,6 +509,13 @@ es-MX:
       cetes: CETES · última subasta de cada plazo
       cetes_plazo: "%{dias} días %{rate}% (%{date})"
       costo: Costo %{amount}
+      decidiste:
+        buy: decidiste comprar %{amount}.
+        buy_dropped: ya no la compraste.
+        exit_removed: quitaste un precio de salida.
+        keep: decidiste conservarla.
+        sell: decidiste vender %{part}.
+        wait: decidiste esperar hasta el %{date}.
       del_portafolio: "%{percent} de tu portafolio"
       despues_del_cierre: después del cierre
       en_dias:
@@ -525,6 +532,7 @@ es-MX:
       hoy: Hoy %{amount} (%{percent})
       la_tienes: "(la tienes)"
       lectura_del: lectura del %{date}
+      lo_que_escribiste: Lo que escribiste
       lo_tuyo_proximo: Lo tuyo en los próximos %{days} días
       mercado: Contexto de mercado
       observaciones: Lo que hicieron los indicadores de %{symbol}
@@ -538,9 +546,11 @@ es-MX:
       rango: Rango de 52 semanas · %{symbol}
       rango_cuerpo: mínimo %{low}, máximo %{high}
       resultados: Resultados de %{symbol}
+      saldrias: Saldrías %{condition}.
       senales:
         one: Señales del último día
         other: Señales de los últimos %{count} días
+      tambien_saldrias: 'También saldrías si: %{note}.'
       tipo_de_cambio: Tipo de cambio USD/MXN
       tipo_de_cambio_del: vigente el %{date}
       titulares: Titulares de %{symbol}, citados tal cual
@@ -548,6 +558,7 @@ es-MX:
       tu_portafolio: Tu portafolio
       tu_posicion: Tu posición en %{label}
       tus_posiciones: Tus posiciones
+      tus_salidas: Tus precios de salida
       ultimo_reporte: 'Último reporte (%{date}): UPA %{actual}'
       ultimo_reporte_vs: 'Último reporte (%{date}): UPA %{actual} contra %{estimated}
         estimada'
@@ -555,6 +566,7 @@ es-MX:
       y_mas:
         one: y 1 más
         other: y %{count} más
+      ya_llego: Ya llegó a ese precio.
     cita: 'Fuente %{number}: %{title}'
     conversations:
       index:
@@ -583,16 +595,17 @@ es-MX:
         enviar: Preguntar
         etiqueta: Tu pregunta
         otra: Pregunta otra cosa
-        pregunta: Pregunta sobre un término
+        pregunta: "¿Qué quieres entender?"
         sobre: Pregunta sobre %{symbol}
       new:
         cerrar: Cerrar
         conectar: Conectar un modelo
         de_lo_que_ves: De lo que estás viendo
         desde: Desde %{pantalla} · %{posiciones}
-        lee_tus_posiciones: lee tus posiciones
+        lee_tus_posiciones: ve lo que tienes y lo que escribiste
         no_es_recomendacion: Es una lectura de datos, no una recomendación.
-        no_ve_tus_posiciones: no ve tus posiciones
+        no_ve_tus_posiciones: no ve lo que tienes ni lo que escribiste
+        para_empezar: Para empezar
         sin_conexion: Para preguntar, primero conecta un modelo que responda.
         sobre: Sobre %{symbol} · %{posiciones}
         sugerencias:
@@ -600,13 +613,19 @@ es-MX:
             rango: "¿Dónde está frente a su rango del año?"
             rsi: "¿Qué significa el RSI de %{symbol}?"
             titulares: "¿Qué titulares hay de %{symbol}?"
+          mio:
+            como_va: "¿Cómo va lo mío?"
+            que_decidi: "¿Qué he decidido últimamente?"
+            que_escribi_de: "¿Qué escribí de %{symbol}?"
+            que_me_haria_salir: "¿Qué me haría salir?"
+            que_me_haria_salir_de: "¿Qué me haría salir de %{symbol}?"
           panorama:
             cetes: "¿Qué es un CETE a 28 días?"
             resultados: "¿Qué es un reporte de resultados?"
             vs_cetes: "¿Qué significa «vs CETES»?"
           senales:
             semana: "¿Qué dicen las señales de esta semana?"
-        titulo: Pregunta
+        titulo: Platícalo
       retry:
         preguntar_de_nuevo: Preguntar de nuevo
       sources:
@@ -2610,11 +2629,12 @@ es-MX:
           naranja: Naranja
           violeta: Violeta
         conexion: Conexión
-        conexion_con_posiciones: A qué modelo le pregunta. Tu pregunta, los datos
-          de mercado que consulta y, cuando la pregunta las necesita, tus posiciones
-          se envían a este host.
-        conexion_desc: A qué modelo le pregunta. Tu pregunta y los datos de mercado
-          que consulta se envían a este host; tus posiciones no.
+        conexion_con_posiciones: A qué modelo le pregunta. Se envían a este host tu
+          pregunta, los datos de mercado que consulta y, cuando hace falta, lo que
+          tienes y lo que escribiste.
+        conexion_desc: A qué modelo le pregunta. Se envían a este host tu pregunta
+          y los datos de mercado que consulta; lo que tienes y lo que escribiste,
+          no.
         estado:
           conectada: Conectada
           no_responde: No responde
@@ -2629,9 +2649,10 @@ es-MX:
           unreachable: No se pudo llegar al host. Revisa la dirección.
         guardar: Guardar
         modelos_hint: Un mismo modelo puede hacer las dos cosas.
-        posiciones: Puede leer tus posiciones
-        posiciones_desc: Cuando una pregunta lo necesita, tus posiciones (símbolo,
-          títulos, valor y ganancia) se envían a %{host}. Apagado, Velita no las ve.
+        posiciones: Puede leer lo que tienes y lo que escribiste
+        posiciones_desc: 'Cuando una pregunta lo necesita, se envía a %{host}: lo
+          que tienes (símbolo, títulos, valor y ganancia), tus precios de salida y
+          lo que escribiste al decidir. Apagado, Velita no ve nada de eso.'
         posiciones_sin_conexion: Para encenderlo, primero conecta un modelo abajo.
         sin_conexion: Sin conexión
         titulo: Asistente

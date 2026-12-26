@@ -20,7 +20,8 @@ module Assistant
         financial term the question asks about. If the question names no symbol and a screen symbol is
         given, the question is about that symbol, unless it asks about the user's own holdings as a
         whole. A question about what the user holds, owns or has gained uses the portfolio reads when
-        they are listed. A question about what is on the user's screen without naming it ("these",
+        they are listed. A question about why they bought or keep something, what would make them
+        leave, or whether to buy or sell, uses portfolio.decisions when it is listed. A question about what is on the user's screen without naming it ("these",
         "here", "which ones") uses the reads that show that screen. Earlier questions, when given, only
         say what a short follow-up refers to. If
         nothing below holds what it needs, reply [].
