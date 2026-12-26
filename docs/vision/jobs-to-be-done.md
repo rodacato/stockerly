@@ -1,6 +1,6 @@
 # Jobs to be Done — Stockerly
 
-> The 8 JTBDs that justify Stockerly's existence. Six were written 2026-05-14; **reviewed against the
+> The 9 JTBDs that justify Stockerly's existence. Six were written 2026-05-14; **reviewed against the
 > 2026-08-20 pivot** ([ADR-0010](../architecture/adr/0010-pivot-to-self-hosted-single-user-tracker.md)),
 > which changed the audience and not these six — JTBD #5 (fast capture) and #6 (readable
 > indicators) were promoted to central, since data-entry friction and indicator illiteracy are two
@@ -10,6 +10,7 @@
 > **JTBD #7 was added 2026-08-29** by the per-symbol news block (#427), which is the first feature since
 > the pivot that mapped to none of the six.
 > **JTBD #8 was added 2026-10-21** for the assistant (ADR-031): understanding a term in place.
+> **JTBD #9 was added 2026-12-26** by ADR-033 and is now the first one: the others serve it.
 
 ---
 
@@ -288,6 +289,24 @@ carries, for the same reason.
 **Blocked by:** the assistant is not built. Phase 1 (one question end to end) waits on this entry.
 
 **Current status:** not delivered. The `?` help on Hoy covers a handful of figures in fixed copy.
+
+---
+
+## JTBD #9 — Decide, and leave it in writing
+
+**Statement:** *When I doubt about something I hold or want to buy, I want the few facts that matter and what I wrote before, so I can decide, write when I would leave, and be told when that moment comes.*
+
+**Required data:** positions and trades, fresh prices, the exit prices and the decision journal.
+
+**App surface:** Hoy, the asset page, the answer to a notice, Decisiones.
+
+**Triggers:** a price written by the owner that is reached, at once. A review date, in a summary.
+
+**Usage metric:** four decisions written in eight weeks, and every crossed price answered.
+
+**Blocked by:** nothing.
+
+**Current status:** in construction (phase 1 of ADR-033).
 
 ---
 

@@ -1,13 +1,21 @@
 # Stockerly — Vision
 
-> Direction set **2026-08-20** (pivot to self-hosted single-user tracker — see [ADR-0010](../architecture/adr/0010-pivot-to-self-hosted-single-user-tracker.md))
+> Direction set **2026-12-26** ([ADR-033](../architecture/adr/0033-the-unit-is-a-decision.md)); audience set 2026-08-20 ([ADR-0010](../architecture/adr/0010-pivot-to-self-hosted-single-user-tracker.md))
 > This folder is the **single source of truth** for why Stockerly exists, who it's for, what it does, and what it doesn't do.
 
 ---
 
 ## North star
 
-> **Stockerly is a self-hosted, single-user asset tracker for one person's investment patrimony — stocks (USD), crypto, and Mexican fixed income (CETES) — with correct multi-currency MXN/USD tracking (historical FX at trade execution). It is built for Adrian as a daily-driver, and packaged from day one so any technically capable person can stand it up with one command and understand what they're seeing without a manual. MXN/MX-first is the differentiator.**
+> **Stockerly es el compañero que te ayuda a entender cómo inviertes y a pensar mejor tu siguiente
+> movimiento. Conoce tus compras, te enseña tus patrones y te cuestiona antes de entrar o salir. La
+> decisión siempre es tuya.**
+
+Stockerly helps one person understand how they invest and think better about their next move. It
+covers US and Mexican stocks, crypto and Mexican fixed income (CETES), with correct MXN/USD figures at
+the exchange rate of each trade. It is self-hosted and single-user: built for Adrian, packaged so any
+technically capable person can run it. The change from tracker to companion is
+[ADR-033](../architecture/adr/0033-the-unit-is-a-decision.md).
 
 **Success is measured by two things:** (1) Adrian opens it every week by choice, and (2) a technical third party can stand it up, load their first asset, and read their first indicator without friction — *without a chore*.
 
@@ -33,6 +41,24 @@ is built. What keeps them from sprawling into the analyst platform the quote ref
 constraint in the same sentence — **one screen, 5–10 minutes, on a phone** (the quote's own words are older; [`audience.md`](./audience.md) holds the measured moment). A block that cannot
 earn a place there inside that time does not ship.
 
+### The screens
+
+| Screen | The question it answers |
+|---|---|
+| **Hoy** | Does anything wait for my answer? |
+| **Una acción** | Do I keep it, sell it or buy more, and what would make me leave? |
+| **Contestar un aviso** | It reached the price I wrote. What do I do? |
+| **Decisiones** | What did I decide, why, and what is being watched? |
+| **Compras** | How have I done, and what am I not seeing? Savings in pesos live here too. |
+| **Platícalo** | Anything about the above, asked in my own words |
+
+Phone first, with a web version of each. Color measures how far something is below its own high, with
+its number beside it, and never means buy or sell. CETES carry no color: held to maturity, they are
+not measured by a fall.
+
+A decision comes back without being looked for: at once when its price is reached, in a summary
+otherwise. "Hoy no tienes que hacer nada" is a complete answer, and it is never said over old prices.
+
 ---
 
 ## Audience
@@ -47,7 +73,7 @@ See [`audience.md`](./audience.md). In summary:
 
 ## Jobs to be Done
 
-See [`jobs-to-be-done.md`](./jobs-to-be-done.md). The 6 JTBDs from 2026-05-14 largely survive the pivot; a seventh was added 2026-08-29 and an eighth 2026-10-21. **JTBD #5 (capture a trade in under 30 seconds) is now central** — the beta died partly on data-entry friction, so frictionless capture is a first-class goal, not a nicety.
+See [`jobs-to-be-done.md`](./jobs-to-be-done.md). The 6 JTBDs from 2026-05-14 largely survive the pivot; a seventh was added 2026-08-29, an eighth 2026-10-21 and a ninth 2026-12-26 (deciding, which the others serve). **JTBD #5 (capture a trade in under 30 seconds) is now central** — the beta died partly on data-entry friction, so frictionless capture is a first-class goal, not a nicety.
 
 ---
 
@@ -99,6 +125,6 @@ Stockerly speaks in **descriptive language, never prescriptively**. Interpreted 
 | [`audience.md`](./audience.md) | The single real user, the packaging target, non-users |
 | [`experts.md`](./experts.md) | The advisory panel, including the user's own seat |
 | [`non-goals.md`](./non-goals.md) | What we explicitly are NOT (audience, scope, market) |
-| [`jobs-to-be-done.md`](./jobs-to-be-done.md) | The 8 JTBDs expanded with data, surfaces, triggers, metrics |
+| [`jobs-to-be-done.md`](./jobs-to-be-done.md) | The 9 JTBDs expanded with data, surfaces, triggers, metrics |
 | [`../research/competitive-trackers-2026-08.md`](../research/competitive-trackers-2026-08.md) | How other self-hosted trackers solve onboarding / indicators / data-entry |
 | [`../architecture/adr/`](../architecture/adr/) | Immutable architecture decisions |
