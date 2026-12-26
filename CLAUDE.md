@@ -210,7 +210,7 @@ No `repositories/` layer — ActiveRecord is used directly as the driven adapter
 
 - **CSS:** Tailwind CSS 4 with a custom theme. The design system lives in `design/` (Pencil-based, source of truth); a visual redesign is underway.
 - **Icons:** Material Symbols Outlined (Google Fonts)
-- **Typography:** Plus Jakarta Sans (headings), Inter (body), JetBrains Mono (financial data)
+- **Typography:** Archivo, served by the app (`app/assets/fonts/`); the system monospace where digits align
 - **Charts:** CSS/SVG inline (conic-gradient donut, SVG sparklines)
 
 ### Layouts

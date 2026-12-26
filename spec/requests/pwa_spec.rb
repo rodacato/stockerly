@@ -93,13 +93,6 @@ RSpec.describe "PWA", type: :request do
       expect(response.body).to include("setAppBadge")
     end
 
-    it "includes font cache for Google Fonts" do
-      get "/service-worker.js"
-
-      expect(response.body).to include("stockerly-fonts")
-      expect(response.body).to include("fonts.googleapis.com")
-    end
-
     it "pre-caches offline page and icons" do
       version = cache_bust_version
 

@@ -9,6 +9,14 @@
  * Consider organizing styles into separate files for maintainability.
  */
 
+@font-face {
+  font-family: "Archivo";
+  font-weight: 400 800;
+  font-stretch: 100% 125%;
+  font-display: swap;
+  src: url("archivo-latin.woff2") format("woff2");
+}
+
 /* An inline SVG carries no font size of its own, so 1em is what lets the
    `text-*` class on the call site decide how big the icon is. */
 .icon { width: 1em; height: 1em; vertical-align: middle; }

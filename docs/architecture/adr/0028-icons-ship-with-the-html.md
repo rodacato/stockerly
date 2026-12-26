@@ -1,6 +1,6 @@
 # ADR-028 — Icons ship inside the HTML, not as a remote ligature font
 
-- **Status:** Accepted · amended 2026-09-22
+- **Status:** Accepted · amended 2026-09-22, 2026-12-26: the text font ships with the app too
 - **Date:** 2026-09-19
 - **Author:** Adrian Castillo
 - **Related:** [ADR-019](./0019-self-contained-by-default.md), [ADR-027](./0027-production-is-the-only-instance-that-spends-quota.md)
