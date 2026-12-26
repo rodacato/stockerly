@@ -25,7 +25,7 @@ RSpec.describe Trading::Domain::SameMoneyElsewhere do
     CetesRateHistory.record(term: "28", date: bought - 3, rate: 9)
     put_in = (10 * 100 * 20) - (5 * 110 * 20)
 
-    expect(rows[:mine].gain).to eq((5 * 120 * 18) - put_in)
+    expect(rows[:mine_with_sales].gain).to eq((5 * 120 * 18) - put_in)
     expect(rows[:index].gain).to eq((((1000 / 500.0) - (550 / 550.0)) * 600 * 18) - put_in)
     month = 1 + (0.09 * 28 / 360)
     expect(rows[:cetes].gain).to be_within(0.01).of((20_000 * month * month) - (11_000 * month) - put_in)
@@ -37,6 +37,6 @@ RSpec.describe Trading::Domain::SameMoneyElsewhere do
 
     expect(rows[:index]).to have_attributes(gain: nil, missing_on: sold)
     expect(rows[:cetes]).to have_attributes(gain: nil, missing_on: bought)
-    expect(rows[:mine].gain).to be_present
+    expect(rows[:mine_with_sales].gain).to be_present
   end
 end

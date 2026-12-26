@@ -22,7 +22,7 @@ RSpec.describe "Reviewing a decision", type: :request do
     decision = decide
     expect(hoy).to include("Hoy no tienes que hacer nada", "Para ver con calma", "Cómo salió lo que decidiste de Nvidia")
 
-    expect(review(decision)).to include("te la quedaste", "“Sus chips”", "100 USD puestos ese día hoy serían: Nvidia 120 USD En el S&P 500 110 USD", "Míralos por separado")
+    expect(review(decision)).to include("te la quedaste", "“Sus chips”", "Estaba en 100 USD y hoy está en 120. 100 USD puestos ese día hoy serían: Nvidia 120 USD En el S&P 500 110 USD", "Míralos por separado")
     patch decision_path(decision)
     expect(hoy).not_to include("Para ver con calma")
     expect(review(decision)).not_to include("Ya la revisé")
@@ -37,7 +37,7 @@ RSpec.describe "Reviewing a decision", type: :request do
 
   it "reads a purchase by its own amount, and a sale by what it would be" do
     expect(review(decide(:buy, amount: 200, settled_at: day.noon))).to include("200 USD puestos ese día", "Nvidia 240 USD", "220 USD")
-    expect(review(decide(:sell, part: "half", settled_at: day.noon))).to include("Por cada 100 USD que vendiste, hoy tendrías: Nvidia 120 USD")
+    expect(review(decide(:sell, part: "half", settled_at: day.noon))).to include("Por cada 100 USD que vendiste, hoy tendrías: Si te la quedabas 120 USD Si lo ponías en el S&P 500 110 USD")
   end
 
   it "reads the price of that day in today's shares after a split" do

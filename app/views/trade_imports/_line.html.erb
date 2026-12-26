@@ -1,0 +1,6 @@
+<li class="flex items-baseline justify-between gap-4 border-b border-border-default py-3">
+  <span><strong class="font-semibold"><%= line.asset.name %></strong>
+    <span class="block text-sm text-fg-subtle"><%= t("trade_imports.preview.linea.#{line.side}", fecha: l(line.on, format: "%-d %b %Y"), shares: plain_shares(line.shares), price: plain_price(line.price), currency: line.currency) %></span>
+    <% if line.repeated %><span class="block text-sm font-semibold"><%= t("trade_imports.preview.se_parece") %></span><% end %></span>
+  <span class="text-right tabular-nums"><%= plain_price(line.shares * line.price) %> <%= line.currency %></span>
+</li>

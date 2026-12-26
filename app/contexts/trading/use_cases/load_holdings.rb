@@ -9,16 +9,19 @@ module Trading
       def call(user:, all_buys: false)
         portfolio = user.portfolio
         positions = portfolio ? portfolio.open_positions.includes(:asset).to_a : []
-        return { empty: true } if positions.empty?
+        last_trade = portfolio&.trades&.kept&.maximum(:executed_at)
+        return { empty: true } unless last_trade || positions.any?
 
         fx = Domain::FxDegradation.new
         buys = portfolio.trades.kept.buys.order(executed_at: :desc, id: :desc)
 
         {
           empty: false,
-          totals: fx.figure { totals(portfolio) },
-          prices_missing: fx.prices_unavailable?,
-          stale: positions.reject { |position| Domain::QuoteFreshness.current?(position.asset) }.map(&:asset),
+          sold_out: positions.empty?,
+          last_trade_on: last_trade&.to_date,
+          totals: (fx.figure { totals(portfolio) } if positions.any?),
+          unpriced: positions.map(&:asset).select { |asset| asset.current_price.nil? },
+          stale: positions.map(&:asset).reject { |asset| asset.current_price.nil? || Domain::QuoteFreshness.current?(asset) },
           elsewhere: Domain::FxDegradation.new.figure([]) { Domain::SameMoneyElsewhere.call(portfolio: portfolio) },
           concentration: Domain::FxDegradation.new.figure([]) { Domain::Concentration.call(portfolio: portfolio, assets: positions.map(&:asset), currency: "USD") },
           buys: buys.limit(all_buys ? nil : LATEST).includes(:asset).map { |trade| Buy.new(trade: trade, percent: since(trade)) },

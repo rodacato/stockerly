@@ -26,6 +26,7 @@ RSpec.describe "Uploading a Bitso statement", type: :request do
 
     expect { preview }.not_to change(Trade, :count)
     expect(response.body).not_to include("Jane Example", "000000000 ")
+    expect(response.body).to include("Encontré 2 compras y 1 venta", "Venta del 19 oct 2026: 0.25 a 160 USD")
     expect(carried.lines.size).to eq(4)
 
     post trade_imports_path, params: { contenido: carried }
@@ -40,6 +41,16 @@ RSpec.describe "Uploading a Bitso statement", type: :request do
 
     expect { preview }.not_to change(Trade, :count)
     expect(response.body).to include("Ya tenías todo lo que trae este archivo")
+  end
+
+  it "warns when a pasted row with no id equals a saved trade, and when nothing was chosen" do
+    csv = "asset_symbol,side,shares,price_per_share,currency,executed_at\nVT,buy,0.5,150,USD,2026-10-05"
+    post trade_imports_path, params: { contenido: csv }
+    post preview_trade_import_path, params: { contenido: csv }
+    expect(response.body).to include("1 se parece a una que ya tienes")
+
+    post preview_trade_import_path, params: { contenido: "" }
+    expect(response.body).to include("Elige un archivo primero")
   end
 
   it "recognises a trade saved from another file, once per line, even after a split" do

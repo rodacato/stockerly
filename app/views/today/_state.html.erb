@@ -12,8 +12,8 @@
   <%= render partial: "decisions/agreed", collection: today[:sales] + today[:purchases], as: :decision, locals: { dismissable: true } %>
 
   <% case today[:state] %>
-  <% when :empty %>
-    <p><%= t("today.show.vacio") %></p>
+  <% when :empty, :sold_out %>
+    <p><%= today[:state] == :empty ? t("today.show.vacio") : t("holdings.index.sin_nada_hoy_nota") %></p>
     <%= link_to t("today.show.importar"), new_trade_import_path, class: button_classes(:primary, :lg, "text-center") %>
     <%= link_to t("today.show.seguir"), search_path, class: button_classes(:secondary, :lg, "text-center") %>
   <% when :unsure %>

@@ -1029,6 +1029,10 @@ es-MX:
         to_upload: Empiezo a vigilarla cuando subas esta compra
         watching: Vigilando
       hecho: Hecho el %{fecha}
+      hecho_de_verdad:
+        buy: decidiste comprar %{amount} %{currency}
+        buy_con_salida: decidiste comprar %{amount} %{currency}, y sales %{condition}
+        sell: decidiste vender %{part}
       hiciste:
         buy: quisiste comprar %{amount} %{currency}
         buy_con_salida: quisiste comprar %{amount} %{currency}, y sales %{condition}
@@ -1048,6 +1052,7 @@ es-MX:
       ver_avisos: Ver mis avisos
       ver_reglas: Mis otras reglas
       ya_la_compre: Ya la compré
+      ya_revisada: Ya la revisaste. Verla otra vez
     show:
       aparte: Un buen porqué puede perder dinero y uno flojo puede ganar. Míralos
         por separado.
@@ -1061,8 +1066,11 @@ es-MX:
       nota: No cuenta dividendos, comisiones ni impuestos.
       paso: Lo que pasó
       pensabas: Lo que pensabas
+      precios: Estaba en %{antes} %{currency} y hoy está en %{hoy}.
       regresar: Volver a Mis decisiones
+      si_iba_al_indice: Si lo ponías en el S&P 500
       si_no_vendias: 'Por cada %{amount} %{currency} que vendiste, hoy tendrías:'
+      si_te_quedabas: Si te la quedabas
       ver_accion: Ir a %{symbol}
       ya_la_revise: Ya la revisé
     update:
@@ -1151,39 +1159,48 @@ es-MX:
       titulo: Ayuda y soporte
   holdings:
     index:
-      cada_una: Ver cada una con su gráfica
+      cada_una: Lo que tienes hoy, con gráficas
       cambio:
         ganando: "%{percent}% más"
         igual: lo mismo
         perdiendo: "%{percent}% menos"
       compra: "%{fecha}, a %{price} %{currency}"
+      corregir: Corregir o borrar una compra
       costo_y_valor: 'Lo que tienes te costó %{cost} USD. Hoy vale %{worth}: %{change}.'
+      falta_cambio: Me falta el tipo de cambio de alguna fecha, así que no puedo decirte
+        cuánto llevas ni compararlo.
       falta_dato: Me falta el dato del %{fecha}
-      falta_precio: Me falta el precio de alguna de tus compras, así que no puedo
-        decirte cuánto llevas.
+      falta_precio: Me falta el precio de %{names}. Mientras, no puedo decirte cuánto
+        llevas ni compararlo.
       fondos_nota: Un fondo trae muchas empresas. No sé cuáles trae cada uno, así
         que puede haber más de lo mismo adentro.
+      hasta: Cuento lo que me has dado hasta el %{fecha}. Lo que tengas en otro lado
+        no está aquí.
       lugar:
         cetes: En CETES
         index: En el S&P 500
         mine: Tus inversiones
+        mine_with_sales: Tus inversiones, con lo que ya vendiste
       mas: Más sobre tus compras
-      mas_numeros: Ver más números
+      mas_numeros: Cómo ha cambiado con el tiempo
       menos_de_uno: Menos de 1%
       otro_lado: El mismo dinero en otro lado
       otro_lado_nota: En pesos, con las mismas fechas y montos, incluido lo que ya
         vendiste. No cuenta dividendos, comisiones ni impuestos, y lo de CETES es
-        aproximado. El S&P 500 son las 500 empresas más grandes de EE. UU. Un solo
-        año no dice cuál es mejor.
+        aproximado. El S&P 500 son las 500 empresas más grandes de EE. UU. Lo que
+        pasó hasta hoy no dice cuál será mejor.
       parte:
         crypto: Cripto
         fixed_income: Renta fija
         funds: Fondos, sin saber qué traen dentro
         unclassified: Sin clasificar
-      precios_viejos: 'Algunos precios son viejos: %{names}. Lo de arriba puede haber
-        cambiado.'
+      precios_viejos: 'Algunos precios son viejos: %{names}. Los números de esta página
+        pueden haber cambiado.'
       recargado: "%{percent}% de lo que tienes es %{sector}"
       repartido: En qué está lo que tienes
+      sin_nada_hoy: Hoy no tienes ninguna inversión
+      sin_nada_hoy_nota: Ya vendiste todo lo que me habías dado. Tu historial sigue
+        aquí.
       titulo: Compras
       una_por_una:
         one: Tu compra
@@ -1987,7 +2004,10 @@ es-MX:
         not_held: Ya no tienes %{symbol}.
         stale_price: El precio de %{symbol} es viejo. Revísalo en tu broker antes
           de decidir.
-      regresar: Volver a Hoy
+      regresar_a:
+        compras: Volver a Compras
+        decisiones: Volver a Mis decisiones
+        hoy: Volver a Hoy
       resto_sin_salida: Quité el precio de salida que ya se cumplió. Lo que te queda
         no lo vigilo hasta que pongas otro.
       sales_a_ese_precio: "%{condition}: %{outcome}."
@@ -2688,6 +2708,11 @@ es-MX:
         other: Ningún cruce con lectura de compra o venta en los últimos %{count}
           días.
       vacio_titulo: Sin señales
+  support:
+    array:
+      last_word_connector: " y "
+      two_words_connector: " y "
+      words_connector: ", "
   time:
     am: a.m.
     formats:
@@ -2740,6 +2765,7 @@ es-MX:
         pending:
           one: Tienes 1 cosa por contestar
           other: Tienes %{count} cosas por contestar
+        sold_out: Hoy no tienes ninguna inversión
         unsure: No sé si hoy tienes algo por contestar
       evento:
         earnings: "%{symbol} presenta sus resultados"
@@ -2803,8 +2829,8 @@ es-MX:
   trade_imports:
     create:
       listo:
-        one: Se importó 1 movimiento.
-        other: Se importaron %{count} movimientos.
+        one: Guardé 1 movimiento. Si tienes otro archivo, súbelo también.
+        other: Guardé %{count} movimientos. Si tienes otro archivo, súbelo también.
       rechazado: No pude importar el archivo. Revísalo y vuelve a intentar.
       vacio: No recibí ningún movimiento.
     new:
@@ -2818,7 +2844,7 @@ es-MX:
         de guardar.
       nada_aun: Nada se guarda hasta que confirmes.
       o_pega: O pega el contenido aquí
-      opcionales: 'Opcionales: fee · currency · external_id · net_amount · fx_rate_at_execution
+      opcionales: 'Opcionales: fee · external_id · net_amount · fx_rate_at_execution
         · splits_applied'
       otro_archivo: Tengo otro archivo o lo quiero pegar
       privado: Del PDF solo tomo tus compras y ventas. No guardo el archivo, tu nombre,
@@ -2836,29 +2862,35 @@ es-MX:
           nada.
       revisando: Leyendo el archivo…
       revisar: Revisar
+      sin_archivo: Elige un archivo primero.
       titulo: Subir mis compras
+      uno_por_mes: Cada reporte trae solo un mes. Súbelos todos, empezando por el
+        más antiguo.
     preview:
       cancelar: Cancelar
-      confirmando: Importando…
+      compras:
+        one: 1 compra
+        other: "%{count} compras"
+      confirmando: Guardando…
       confirmar:
-        one: Importar 1 movimiento
-        other: Importar %{count} movimientos
+        one: Guardar 1 movimiento
+        other: Guardar %{count} movimientos
       duplicados:
-        one: 1 movimiento ya estaba importado. Lo omito.
-        other: "%{count} movimientos ya estaban importados. Los omito."
-      invertido: Invertido
+        one: 1 ya la tenías guardada. No la repito.
+        other: "%{count} ya las tenías guardadas. No las repito."
+      encontre: Encontré %{que}
       ir_a_compras: Ver mis compras
-      movimientos: Movimientos
-      nada_guardado: Nada se ha guardado todavía. Esto es lo que encontré.
-      rango:
-        one: "%{desde} → %{hasta} · 1 símbolo"
-        other: "%{desde} → %{hasta} · %{count} símbolos"
+      linea:
+        buy: 'Compra del %{fecha}: %{shares} a %{price} %{currency}'
+        sell: 'Venta del %{fecha}: %{shares} a %{price} %{currency}'
+      nada_guardado: Todavía no guardo nada. Revisa que esté bien.
+      rango: Del %{desde} al %{hasta}.
       rechazo:
         alternar: Todos / ninguno
-        dar_alta: Darlos de alta en Tracked
-        deslistado: ya no cotiza — darlo de alta congelado
-        en_catalogo: en el catálogo
-        faltan: Faltan en Tracked
+        dar_alta: Agregarlas
+        deslistado: ya no se compra ni se vende en la bolsa
+        en_catalogo: la conozco
+        faltan: Las que no conozco
         invalid_rows:
           one: 'Hay 1 fila que no puedo leer:'
           other: 'Hay %{count} filas que no puedo leer:'
@@ -2873,18 +2905,17 @@ es-MX:
           other: Vendes más títulos de los que tienes en %{count} símbolos. Revisa
             sus ventas o importa primero sus compras.
         parcial:
-          one: Importar solo 1 movimiento
-          other: Importar solo los %{count} movimientos que sí puedo
+          one: Seguir solo con 1 movimiento
+          other: Seguir con los %{count} movimientos que sí conozco
         parcial_cuerpo:
-          one: 'O deja fuera ese símbolo: se quedan sin importar %{count} movimiento
-            y el resto entra completo. Puedes cargarlo después.'
-          other: 'O deja fuera esos %{symbols} símbolos: se quedan sin importar %{count}
-            movimientos y el resto entra completo. Puedes cargarlos después.'
-        porque: 'No los doy de alta solo: el CSV trae el ticker y nada más. Un activo
-          creado así queda sin tipo, sin mercado y sin país, y un dedazo se te vuelve
-          un activo basura que se sincroniza para siempre.'
-        preguntar: le pregunto al proveedor
-        renombrado: "¿otro ticker hoy?"
+          one: 'O deja fuera esa clave: se queda sin guardar %{count} movimiento y
+            el resto entra completo. Puedes subirlo después.'
+          other: 'O deja fuera esas %{symbols} claves: se quedan sin guardar %{count}
+            movimientos y el resto entra completo. Puedes subirlos después.'
+        porque: 'No las agrego sin preguntarte: el archivo solo trae la clave, y si
+          está mal escrita empezaría a seguir otra cosa. Revisa que estén bien.'
+        preguntar: la busco por ti
+        renombrado: "¿Cambió de clave? ¿Cuál es hoy?"
         renombrado_ph: ECHO
         repeated_external_ids:
           one: 'Dos filas comparten el mismo identificador, así que no puedo saber
@@ -2894,7 +2925,7 @@ es-MX:
             si cada uno es un movimiento o varios. Si el archivo lo generó una herramienta,
             vuelve a generarlo; si lo armaste tú, dale un identificador propio a cada
             fila:'
-        titulo: No puedo importar todavía
+        titulo: Todavía no puedo guardarlas
         unapplied_splits:
           one: 'El archivo trae un split que esta instalación todavía no aplica a
             los movimientos que ya tienes. Espera a la próxima sincronización de splits
@@ -2903,15 +2934,28 @@ es-MX:
             los movimientos que ya tienes. Espera a la próxima sincronización de splits
             y vuelve a subirlo:'
         unknown_symbols:
-          one: 1 de tus símbolos no está en tu catálogo. Sin él tu cartera quedaría
-            incompleta sin avisarte, así que no importo nada.
-          other: "%{count} de tus símbolos no están en tu catálogo. Sin ellos tu cartera
-            quedaría incompleta sin avisarte, así que no importo nada."
+          one: No conozco 1 clave de tu archivo. Sin ella tus números quedarían incompletos,
+            así que no guardé nada.
+          other: No conozco %{count} claves de tu archivo. Sin ellas tus números quedarían
+            incompletos, así que no guardé nada.
         unsupported_asset_type:
-          one: 'La renta fija necesita su fecha de vencimiento, y el CSV no la trae:'
-          other: 'La renta fija necesita su fecha de vencimiento, y el CSV no la trae:'
-      simbolos: Símbolos
+          one: 'La renta fija necesita su fecha de vencimiento, y el archivo no la
+            trae:'
+          other: 'La renta fija necesita su fecha de vencimiento, y el archivo no
+            la trae:'
+      repetidos:
+        one: '1 se parece a una que ya tienes: misma acción, mismo día y mismo monto.
+          Si es la misma, no la guardes: contaría doble.'
+        other: "%{count} se parecen a otras que ya tienes: misma acción, mismo día
+          y mismo monto. Si son las mismas, no las guardes: contarían doble."
+      se_parece: Se parece a una que ya tienes
       titulo: Revisión
+      ventas:
+        one: 1 venta
+        other: "%{count} ventas"
+      ver_las_demas:
+        one: Ver 1 más
+        other: Ver %{count} más
       ya_lo_tenias: Ya tenías todo lo que trae este archivo. No agregué nada.
     track_missing:
       alta:

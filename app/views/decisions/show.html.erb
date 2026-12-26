@@ -19,9 +19,10 @@
     <% if @result.missing %>
       <p><%= t(".falta.#{@result.missing}", name: @decision.asset.name) %></p>
     <% else %>
+      <p><%= t(".precios", antes: plain_price(@result.price_then), hoy: plain_price(@result.price_now), currency: @result.currency) %></p>
       <p><%= t(".#{@decision.sell? ? "si_no_vendias" : "desde_entonces"}", amount: plain_price(@result.amount), currency: @result.currency) %></p>
       <dl>
-        <% { @decision.asset.name => @result.asset_worth, t("holdings.index.lugar.index") => @result.index_worth }.each do |place, worth| %>
+        <% result_rows(@decision, @result).each do |place, worth| %>
           <div class="flex items-baseline justify-between gap-4 border-b border-border-default py-3">
             <dt><%= place %></dt>
             <dd class="font-semibold tabular-nums"><%= plain_price(worth.round) %> <%= @result.currency %></dd>
@@ -36,5 +37,5 @@
   <% if @decision.due_for_review? %>
     <%= button_to t(".ya_la_revise"), decision_path(@decision), method: :patch, class: button_classes(:primary, :lg, "w-full") %>
   <% end %>
-  <%= link_to t(".ver_accion", symbol: @decision.asset.symbol), market_asset_path(@decision.asset.symbol), class: "flex min-h-11 items-center self-center underline" %>
+  <%= link_to t(".ver_accion", symbol: @decision.asset.symbol), market_asset_path(@decision.asset.symbol, from: "decisiones"), class: "flex min-h-11 items-center self-center underline" %>
 </div>

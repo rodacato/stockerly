@@ -21,7 +21,7 @@ module Trading
           purchases: purchases,
           reviews: portfolio ? portfolio.decisions.due_for_review.includes(:asset).order(:created_at).to_a : [],
           unsure: rows.reject(&:current),
-          state: state_of(rows, purchases),
+          state: state_of(portfolio, rows, purchases),
           upcoming: Queries::HoldingEvents.call(user: user),
           rows: rows,
           watched: watched(user, rows)
@@ -32,9 +32,9 @@ module Trading
 
       # Calm needs fresh prices: an exit nobody can check is "I do not know" and
       # never "nothing to do" (ADR-033). An old price nothing watches is only named.
-      def state_of(rows, purchases)
+      def state_of(portfolio, rows, purchases)
         return :pending if purchases.any? || rows.any?(&:pending?)
-        return :empty if rows.empty?
+        return portfolio&.trades&.kept&.exists? ? :sold_out : :empty if rows.empty?
 
         blind = rows.reject(&:current)
         blind.any? { |row| row.exits.any? } || blind.size == rows.size ? :unsure : :calm

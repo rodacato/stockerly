@@ -1,0 +1,5 @@
+<%# The native triangle goes with `flex`, so the arrow is drawn; the parent details needs the `group` class. %>
+<summary class="flex min-h-12 cursor-pointer items-center justify-between gap-3 <%= local_assigns[:class_name] %>">
+  <span><%= label %></span>
+  <%= icon_svg "expand_more", class: "shrink-0 text-2xl transition-transform group-open:rotate-180 motion-reduce:transition-none", "aria-hidden": "true" %>
+</summary>

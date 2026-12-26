@@ -17,7 +17,7 @@ module Trading
         flows = ExternalFlows.new(portfolio, currency: PESOS).by_date(first_day..Date.current)
         put_in = flows.values.sum
 
-        [ Row.new(place: :mine, gain: worth - put_in), index_row(portfolio, worth, put_in), cetes_row(flows, put_in) ].compact
+        [ Row.new(place: portfolio.trades.kept.sells.exists? ? :mine_with_sales : :mine, gain: worth - put_in), index_row(portfolio, worth, put_in), cetes_row(flows, put_in) ].compact
       end
 
       def self.index_row(portfolio, worth, put_in)

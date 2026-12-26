@@ -55,6 +55,26 @@ RSpec.describe "Compras", type: :request do
     expect(response.parsed_body.css("details li").size).to eq(22)
   end
 
+  it "keeps the history when everything was sold, without saying it knows nothing" do
+    asset = hold("NVDA", cost: 100, price: 80)
+    position = portfolio.positions.sole
+    create(:trade, portfolio: portfolio, asset: asset, position: position, side: :sell, shares: 10, price_per_share: 90, currency: "USD", fx_rate_at_execution: 20, executed_at: 1.month.ago)
+    position.update!(status: :closed, shares: 0, closed_at: 1.month.ago)
+
+    expect(page).to include("Hoy no tienes ninguna inversión", "Tus inversiones, con lo que ya vendiste", "Tu compra")
+    get dashboard_path
+    expect(response.body).to include("Hoy no tienes ninguna inversión")
+    expect(response.body).not_to include("Todavía no conozco")
+  end
+
+  it "comes back here from a purchase" do
+    hold("NVDA", cost: 100, price: 80)
+    back = Nokogiri::HTML(page && response.body).at_css("details li a")["href"]
+    get back
+
+    expect(response.body).to include("Volver a Compras")
+  end
+
   it "sets the result beside the same money elsewhere, and says what is missing" do
     hold("NVDA", cost: 100, price: 80)
     CetesRateHistory.record(term: "28", date: 3.months.ago.to_date, rate: 9)
@@ -67,7 +87,7 @@ RSpec.describe "Compras", type: :request do
     expect(page).to include("Algunos precios son viejos: NVDA.")
 
     asset.update!(current_price: nil)
-    expect(page).to include("Me falta el precio de alguna de tus compras")
+    expect(page).to include("Me falta el precio de NVDA.")
 
     asset.update!(current_price: 80)
     FxRate.delete_all

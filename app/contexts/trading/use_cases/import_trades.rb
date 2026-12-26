@@ -29,7 +29,8 @@ module Trading
         splits = yield splits_to_record(portfolio, parsed, assets)
         fresh, skipped = partition_already_imported(portfolio, parsed)
         yield refuse_oversold(portfolio, fresh, assets)
-        report = build_report(fresh, skipped, dry_run, rates, user.preferred_currency).merge(dropped: dropped || {})
+        report = build_report(fresh, skipped, dry_run, rates, user.preferred_currency)
+                 .merge(dropped: dropped || {}, lines: Trading::Domain::ImportLines.call(portfolio: portfolio, rows: fresh, assets: assets))
         return Success(report) if dry_run
 
         batch = Batch.new(portfolio: portfolio, rows: fresh, assets: assets, rates: rates, splits: splits)
