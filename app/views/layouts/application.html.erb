@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es-MX" data-theme="lumen" class="<%= content_for(:html_class) %>">
+<html lang="es-MX" data-theme="cartel" class="<%= content_for(:html_class) %>">
   <head>
     <% page_title       = content_for(:title)       || t("brand.title") %>
     <% page_description = content_for(:description) || t("brand.description") %>
@@ -16,7 +16,7 @@
     <meta name="application-name" content="Stockerly">
     <%# The chrome the app runs in, not the brand: this paints the status bar,
         so it tracks bg-surface and the theme the user picked. The manifest
-        keeps #5B6CFF for the splash and the task switcher. %>
+        keeps the primary for the splash and the task switcher. %>
     <meta name="theme-color" content="<%= BrandAssets.color("bg-surface") %>" data-light="<%= BrandAssets.color("bg-surface") %>" data-dark="<%= BrandAssets.color("bg-surface", :dark) %>">
 
     <%# Open Graph / Social Sharing %>
@@ -54,7 +54,7 @@
     <%# `swap` because reading a fallback beats reading nothing. Icons do not
         appear here: they are inline SVG, so no glyph depends on this request
         landing (ADR-0028). %>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500..800&family=Inter:wght@400..700&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
 
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%# Early-paint theme apply — reads the same localStorage key the

@@ -12,5 +12,9 @@
       <%= icon_svg "notifications", class: "text-xl", "aria-hidden": "true" %>
       <%= render "components/notification_badge", unread_count: navbar_unread_count %>
     <% end %>
+    <%= link_to settings_path, "aria-label": t("nav.ajustes"), "aria-current": (current_section_key == "ajustes" ? "page" : nil),
+          class: "flex size-11 items-center justify-center rounded-lg text-fg-subtle transition-colors hover:text-primary" do %>
+      <%= icon_svg "settings", class: "text-xl", "aria-hidden": "true" %>
+    <% end %>
   </div>
 </header>

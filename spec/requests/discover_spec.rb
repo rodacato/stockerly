@@ -97,11 +97,12 @@ RSpec.describe "Descubrir", type: :request do
   end
 
   describe "the nav" do
-    it "is reachable as the fifth destination" do
+    it "is off the menu and still answers at its URL" do
       get dashboard_path
+      expect(response.body).not_to include(%(href="#{discover_path}"))
 
-      expect(response.body).to include(%(href="#{discover_path}"))
-      expect(response.body).to include("Descubrir")
+      get discover_path
+      expect(response).to have_http_status(:ok)
     end
   end
 
