@@ -10,6 +10,10 @@ as context for AI agents.
 > is at zero across every view directory, and the last `.pen` write predates the last `app/views`
 > write by a week. **The kit is a 1:1 mirror again**, which is the rule below.
 
+> **The Pencil files trail the app since ADR-033.** The screens of the decision direction were built in
+> code without an artboard, so `flows/`, the kit's palette and `exports/` still show the look they
+> replaced. Read the app or [`screens/`](screens/) for what exists today.
+
 ## The two rules
 
 1. **The code is the mirror (D78, retiring D8).** The kit and the flows reflect what ships: on
@@ -43,6 +47,7 @@ _Listing verified against the directory 2026-08-27._
 | `DECISIONS.md` | The numbered findings/decisions registry the `.pen` briefs cite |
 | `CHECKLIST.md` | What to run, in order, every time a `.pen` is opened for real work |
 | `exports/` | Canvas PNGs for review — **committed** (they must travel) |
+| `screens/` | Captures of the running app with invented data, for the README and GitHub Pages. `bundle exec rspec script/site/screens.rb` takes them again |
 | `references/` | Local-only device captures — **never commit: real data** (gitignored) |
 
 `CODE_CHANGES.md` (the work order that landed the redesign) and `V2_REMAINING.md` (its punch list

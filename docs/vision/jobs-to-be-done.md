@@ -42,8 +42,9 @@
 - Historical snapshots (`portfolio_snapshots`) for chronological comparison
 
 **App surface:**
-- Panorama (`/dashboard`) — the patrimonio strip, in MXN
-- Consolidado (`/portfolio`) — the total, its history, and the comparisons
+- Hoy (`/dashboard`) — one line: what the owner is up or down, in USD and in MXN
+- Compras (`/holdings`) — the result, and the same money in the S&P 500 and in CETES
+- Consolidado (`/portfolio`), linked from Compras — the total and its history
 
 **Triggers:** none. It's data always visible when opening the app.
 
@@ -57,7 +58,7 @@ threshold met sixty times over is not a threshold.
 
 **Blocked by:** nothing. The P0 is fixed — `ExecuteTrade` takes the currency from the trade or the asset and captures `fx_rate_at_execution` against MXN through `Trading::Domain::ExecutionRate`, and `PortfolioSummary#total_invested` derives cost basis at historical FX (ADR-009).
 
-**Current status:** delivered. The Consolidado (`/portfolio`) shows the total in MXN, its history, and how it compares against CETES; the Panorama's strip carries it daily. `day_gain` subtracts capital flows so a late-recorded purchase no longer reads as a gain (D27).
+**Current status:** delivered. Hoy says the result every day and Compras explains it, both in USD and in MXN. The Consolidado (`/portfolio`) keeps the total and its history. `day_gain` subtracts capital flows so a late-recorded purchase no longer reads as a gain (D27).
 
 ---
 
@@ -74,17 +75,17 @@ threshold met sixty times over is not a threshold.
 - Threshold X (user-configurable; suggested default: -10% for warning, -15% for alert)
 
 **App surface:**
-- Portfolio page — badge on each position that crossed the threshold
-- Dashboard — "Notable observations" section if there are positions below threshold
-- Alerts — in-app notification when a position first crosses the threshold (mandatory cooldown)
+- Asset page (`/market/:symbol`) — how far the owner is from what they paid, in USD and MXN
+- Hoy — first on the screen when a written price is reached
+- An immediate notice, on the channels that are turned on
 
-**Triggers:** EOD job reviews all positions, fires alert when one crosses the threshold downward (no spam if already below).
+**Triggers:** a fresh price that crosses a written exit price.
 
 **Usage metric:** Adrian opens the alert/badge within 24h of generation (proxy: click event). If he consistently ignores them, the JTBD isn't working.
 
 **Blocked by:** nothing. The same P0 fix that unblocked JTBD #1 gives this one its cost basis at historical FX.
 
-**Current status:** the currency fix landed, so the percentage is honest. The asset detail's Mi posición splits the drawdown into what the asset did and what the peso did. An AlertRule variant for "X% from MXN cost basis" is still missing.
+**Current status:** the currency fix landed, so the percentage is honest. The job is now served by the exit price of JTBD #9: a price the owner writes, not a percentage the app suggests. A rule for "X% from MXN cost basis" was never built.
 
 ---
 
@@ -98,8 +99,8 @@ threshold met sixty times over is not a threshold.
 - Calendar (Banxico business days for accuracy)
 
 **App surface:**
-- Dashboard sidebar — "Upcoming events" listing CETES near maturity
-- Asset detail of each CETE — visible countdown
+- Hoy — *Lo que viene*
+- Compras, *Ahorro en pesos* (`/savings`) — what matures and when
 - Alerts — notification at 7d, 3d, 1d before
 
 **Triggers:** Daily cron job; check positions against maturity_date.
@@ -108,7 +109,7 @@ threshold met sixty times over is not a threshold.
 
 **Blocked by:** nothing structural blocks. CETES have been modeled since Phase 13.1 with the Mexican `YieldCalculator`.
 
-**Current status:** working. `NotifyMaturitiesJob` runs daily and the Panorama's Radar keeps a fixed-income position visible when it matures within 30 days, even on a day it did not move.
+**Current status:** working. `NotifyMaturitiesJob` runs daily, and *Ahorro en pesos* reads the maturities from the cetesdirecto statement.
 
 ---
 
@@ -123,8 +124,8 @@ threshold met sixty times over is not a threshold.
 - Match between holding tickers and tickers in earnings calendar
 
 **App surface:**
-- Dashboard "Upcoming events" — earnings on holdings with BMO/AMC + EPS estimate
-- Asset detail (`/market/:symbol`) — the next report date on the *Lo tuyo* card (`market/_mine`); there is no earnings-history tab and no standalone `/earnings` page (D31)
+- Hoy — *Lo que viene*
+- Asset page, behind *Ver los números* — the next report date on the *Lo tuyo* card (`market/_mine`); there is no earnings-history tab and no standalone `/earnings` page (D31)
 - Notification — 2d, 1d before (with details)
 
 **Triggers:** `NotifyEarningsJob` daily, 7am. Matches holdings vs upcoming earnings, deduplicated with `last_triggered_at` per event.
@@ -152,7 +153,8 @@ threshold met sixty times over is not a threshold.
 - Optional notes, optional labels
 
 **App surface:**
-- Activos — the trade sheet at `/trades/new`, presented as a drawer (D11)
+- Subir mis compras (`/trades/import`) — the monthly PDF of Bitso or cetesdirecto, or a CSV
+- The trade sheet at `/trades/new`, for a single purchase (D11)
 
 **Friction points (to measure and reduce):**
 1. Ticker search — should be <300ms with debounce
@@ -164,7 +166,7 @@ threshold met sixty times over is not a threshold.
 
 **Blocked by:** nothing. The sheet auto-fills the Banxico FIX for the date entered, which made the correctness fix and the data-entry win the same field.
 
-**Current status:** delivered as a drawer at `/trades/new` (D11) — native `<dialog>`, sticky total and save, `visualViewport` handling. `executed_at` is now bounded at today, which this section always specified and nothing enforced. The sheet's "Guardar y registrar otro" keeps the drawer open for the next movement (`TradesController#create`, `and_another`).
+**Current status:** delivered twice over: a monthly statement brings every purchase at once, and the drawer at `/trades/new` (D11) takes one — native `<dialog>`, sticky total and save, `visualViewport` handling. `executed_at` is now bounded at today, which this section always specified and nothing enforced. The sheet's "Guardar y registrar otro" keeps the drawer open for the next movement (`TradesController#create`, `and_another`).
 
 ---
 
@@ -182,9 +184,8 @@ threshold met sixty times over is not a threshold.
 - User holdings + watchlist
 
 **App surface:**
-- Asset detail — "Technical analysis" section with current indicators + descriptive interpretation
-- Dashboard — "Notable observations" section when ≥1 relevant asset enters a zone
-- The TrendScore breakdown on the asset detail (the `/market` listing that once carried it was deleted, D31)
+- *Ver los números* (`/market/:symbol/numbers`) — indicators with their interpretation, and the TrendScore breakdown
+- Señales (`/signals`)
 
 **Triggers:**
 - Daily EOD job: recompute indicators, detect transitions (asset entered oversold today / crossed MA50 today)
@@ -202,7 +203,7 @@ threshold met sixty times over is not a threshold.
 and `sma_200` from the closes, and `IndicatorSignals` renders them. Dedup and copy were never the
 problem (`persist_if_fresh` and `MarketHelper::OBSERVATION_PHRASES`).
 
-**Current status:** delivered on three surfaces — the Panorama's "Señales de interés", the asset detail's verdict card, and its "Observaciones recientes". The verdict card reads a state out loud under [ADR-014](../architecture/adr/0014-state-phrases-from-a-closed-catalogue.md); the observations block stays purely descriptive. Threshold tuning is still untouched.
+**Current status:** delivered, and moved behind a link by ADR-033: the numbers page and Señales carry it, and the asset page does not. The verdict card reads a state out loud under [ADR-014](../architecture/adr/0014-state-phrases-from-a-closed-catalogue.md); the observations block stays purely descriptive. Threshold tuning is still untouched.
 
 ---
 
@@ -224,7 +225,7 @@ the detail *before* the event — cannot measure it. Two mechanisms, two metrics
 - `published_at` and `source` per article, both non-null; `url` when the provider sent one
 
 **App surface:**
-- Asset detail (`/market/:symbol`) — a capped block under *Observaciones recientes*, bounded to
+- *Ver los números* (`/market/:symbol/numbers`) — a capped block under *Observaciones recientes*, bounded to
   `MarketData::Queries::RecentNews::WINDOW_DAYS`. No article means no block
 
 **Triggers:** none, deliberately. This is read where the reader already is. It is **not** a
@@ -276,8 +277,8 @@ until they earn their own trigger.
   (`dashboard.ayuda.*`) and Ayuda; not yet for indicators or statement lines
 - An LLM provider the instance owner configures (ADR-031: optional, provider-agnostic)
 
-**App surface:** the assistant drawer from any screen, and the asset detail with the symbol already
-in context (`design/flows/assistant.pen`, D166). Off by default; the instance works without it.
+**App surface:** Platícalo (`/assistant`), one of the four menu items, and the drawer from any screen
+with the symbol already in context (D166). Off by default; the instance works without it.
 
 **Triggers:** none. It is invoked, never pushed (ADR-031).
 
@@ -286,9 +287,9 @@ in context (`design/flows/assistant.pen`, D166). Off by default; the instance wo
 outside AI first, the assistant is retired with its provider settings — the deletion clause #7
 carries, for the same reason.
 
-**Blocked by:** the assistant is not built. Phase 1 (one question end to end) waits on this entry.
+**Blocked by:** nothing.
 
-**Current status:** not delivered. The `?` help on Hoy covers a handful of figures in fixed copy.
+**Current status:** delivered. It answers from the instance's own data, once a model is connected.
 
 ---
 
@@ -306,7 +307,7 @@ carries, for the same reason.
 
 **Blocked by:** nothing.
 
-**Current status:** in construction (phase 1 of ADR-033).
+**Current status:** delivered. The usage metric has not been measured yet.
 
 ---
 

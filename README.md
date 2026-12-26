@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="design/brand/wordmark.png" alt="Stockerly" width="230">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="public/brand/wordmark-dark.png">
+    <img src="public/brand/wordmark-light.png" alt="Stockerly" width="230">
+  </picture>
 </p>
 
 [![CI](https://github.com/rodacato/stockerly/actions/workflows/ci.yml/badge.svg)](https://github.com/rodacato/stockerly/actions/workflows/ci.yml)
@@ -10,66 +13,68 @@
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Open-source, self-hosted **single-user** asset tracker for stocks (USD), crypto, and Mexican fixed
-income (CETES), with correct MXN/USD multi-currency tracking — the FX rate is captured at the
-trade's own date, not at import time. Built with Rails 8, PostgreSQL, Hotwire, and Tailwind CSS 4.
-The interface is **es-MX**; the code, routes and docs are English.
+**Think before you buy or sell.** Stockerly helps one person understand how they invest and think
+their next move through. It knows your purchases, shows you your patterns and questions you before you
+get in or out. The decision is always yours.
 
-See the [project page](https://rodacato.github.io/stockerly/) and
-[editable brand sources](design/brand/README.md). Open source under the MIT license. See
-[ADR-0010](docs/architecture/adr/0010-pivot-to-self-hosted-single-user-tracker.md) for why Stockerly pivoted
-from a multi-user beta to a single-user tracker.
+It covers stocks, crypto and savings in Mexican pesos (CETES), each purchase at the exchange rate of
+its own day. It is **self-hosted and single-user**: one instance, one account, no tiers. The interface
+is in Mexican Spanish; the code, routes and docs are in English.
 
-![Panorama](design/exports/cockpit-panorama-desktop.png)
+[Project page](https://rodacato.github.io/stockerly/en.html) ·
+[Run it](#getting-started) ·
+[Why it works this way](docs/vision/README.md)
 
-> The images in this README are **artboards from the design system**
-> ([`design/`](design/)), not captures of a running instance. A `.pen` file is encrypted JSON, so
-> the PNGs in [`design/exports/`](design/exports/) are what makes a design reviewable. The
-> figures in them are fictional.
+![One decision in four screens: thinking a purchase through, writing the price at which you would leave, a day with nothing to do, and the notice that the price was reached](design/screens/story.webp)
 
-## Features
+> Captures of the running app with invented companies and figures; more on the
+> [project page](https://rodacato.github.io/stockerly/en.html). Take them again with
+> `bundle exec rspec script/site/screens.rb`.
 
-- **Three tiers of asset, not one list** — *Holdings* (what you own), *Watchlist* (what you follow),
-  and *Tracked* (the instance's catalogue, which is what the sync jobs read). Adding to the
-  catalogue happens at `/tracked`, not in an admin console.
-- **Multi-currency that tells the truth** — FX captured at execution (Banxico's fix for the trade's
-  date), FX-weighted cost basis, and an unrealised gain split into *what the asset did* vs *what
-  the peso did* ([ADR-009](docs/architecture/adr/0009-fx-history-strategy.md)). For a MXN investor
-  holding USD assets those are two different stories.
-- **Consolidado** — portfolio value over `1M · 3M · 1A · YTD · MAX`, with a time-weighted return
-  measured over the available snapshot dates, with a reinvested CETES comparison in MXN.
-- **Asset detail** — 5-factor TrendScore (RSI, momentum, MACD, volume trend, EMA crossover),
-  fundamentals, earnings history and financial statements when their source data is available.
-- **Alerts** — price crossings, day-change %, RSI overbought/oversold, volume spikes, dividend
-  ex-dates, BMV holidays and CETES auctions. Per-rule cooldowns.
-- **Trade capture built for the chore it is** — a sheet with ticker autocomplete and the Banxico
-  rate pre-filled for the date you typed, plus CSV import with a dry-run review step and an
-  all-or-nothing refusal when a symbol is unknown.
-- **Descubrir** — market-wide waves, basket-filtered headlines and the macro calendar. Reads
-  outside the instance's own catalogue, so it works before you hold anything.
-- **Two-factor** — TOTP with one-time recovery codes, self-contained, no external identity provider
-  ([ADR-018](docs/architecture/adr/0018-totp-with-recovery-codes.md)).
-- **Multi-provider market data** — gateways (Alpaca, Finnhub, CoinGecko, DataBursatil, Yahoo
-  Finance, Banxico, ExchangeRate, Alternative.me) behind gateway chains with
-  circuit breakers and adaptive scheduling. All optional.
-- **Instance operations** — integration health with rate-limit bars, sync logs with CSV export, a
-  background-job dashboard, an error tracker that runs *inside* the instance
-  ([ADR-020](docs/architecture/adr/0020-internal-error-tracker.md)), and instance settings.
-- **PWA** — installable, with push notifications and a retry page offline. Portfolio HTML is never
-  cached; reading financial figures requires a connection.
+## What it does
+
+- **You decide, and it stays written.** You write why you hold something and the price at which you
+  would leave. It is an intention, not an order.
+- **It tells you when it is time.** A price you wrote that is reached goes first on *Hoy*, and to your
+  email or phone if you turn those notices on. Everything else waits for a summary. When nothing is
+  waiting it says so: *"Hoy no tienes que hacer nada"*.
+- **It asks before you buy.** Your debts, your savings and your time frame, once; and for each purchase,
+  how much it would weigh and what you would lose in a repeat of its worst fall of the year.
+- **It says how you have done.** In dollars and in pesos, against the same money in the S&P 500 and in
+  CETES. The exchange rate is the one of each purchase
+  ([ADR-009](docs/architecture/adr/0009-fx-history-strategy.md)).
+- **What can go wrong.** The risks a US company admits in its own SEC filings, with the original quote.
+  It needs the contact the SEC asks for and an AI model that you connect. Crypto has a fixed list with
+  its sources.
+- **Savings in pesos.** What your cetesdirecto statement says: where the money is, when it matures and
+  whether it beats inflation.
+- **Your purchases, without typing them.** The monthly PDF from Bitso or cetesdirecto, or a CSV from
+  any broker. Of a PDF it keeps only the movements and holdings, never the file, your name or your
+  account numbers.
+- **Platícalo.** An optional assistant that answers from your own data. It sees your positions only if you
+  allow it ([ADR-031](docs/architecture/adr/0031-the-assistant-is-an-invoked-surface.md)).
+- **Color measures a fall, never a recommendation.** It says how far something is below its own high, with
+  the number beside it.
+
+Also inside: price, RSI and calendar alerts, saved links from the browser, two-factor with recovery codes
+([ADR-018](docs/architecture/adr/0018-totp-with-recovery-codes.md)), an error tracker that runs in the
+instance ([ADR-020](docs/architecture/adr/0020-internal-error-tracker.md)) and an installable PWA that
+never caches your figures.
 
 ## Architecture
 
-Pragmatic DDD + Hexagonal Architecture with 6 Bounded Contexts:
+Pragmatic DDD + Hexagonal Architecture with 8 Bounded Contexts:
 
 | Context | Responsibility |
 |---------|---------------|
 | **Identity** | Single-user auth, two-factor, profile, onboarding |
-| **Trading** | Trades, positions, portfolio, watchlist, dashboard |
+| **Trading** | Decisions, exit prices, purchases, savings, imports, watchlist |
 | **Alerts** | Rule management, evaluation, triggering |
-| **Market Data** | External data: prices, fundamentals, earnings, FX |
+| **Market Data** | External data: prices, fundamentals, earnings, FX, company filings |
 | **Administration** | Integrations, sync logs, error tracker, instance settings |
 | **Notifications** | Notification creation and delivery |
+| **Assistant** | Platícalo and the reading of company filings; optional |
+| **Usage** | A record of use that never leaves the instance; off by default |
 
 Writes cross contexts through domain events only; reads follow the customer/supplier pattern in
 [ADR-002](docs/architecture/adr/0002-trading-marketdata-boundary.md). See [CLAUDE.md](CLAUDE.md)
@@ -121,8 +126,9 @@ during the Setup Wizard or later under Integrations, and stored encrypted on the
 | [Banxico](https://www.banxico.org.mx/SieAPIRest/) | Historical FX fixes and CETES rates |
 | [ExchangeRate](https://www.exchangerate-api.com/) | Current FX rates |
 | [Alternative.me](https://alternative.me/crypto/fear-and-greed-index/) | Crypto Fear & Greed sentiment |
+| [SEC EDGAR](https://www.sec.gov/edgar) | Annual and quarterly filings of US companies. No key, but it asks for a contact email, set in Ajustes |
 
-All providers are optional, and some need no key at all (Yahoo Finance, Alternative.me). Yahoo Finance runs through a Python 3 bridge: outside Docker you need Python 3 and `lib/python/requirements.txt` installed (see [GETTING_STARTED.md](GETTING_STARTED.md)). With no keys configured the app still starts, but data comes only from the keyless sources. Rate limits are per-provider settings stored on
+All providers are optional, and some need no key at all (Yahoo Finance, Alternative.me, SEC EDGAR). Yahoo Finance runs through a Python 3 bridge: outside Docker you need Python 3 and `lib/python/requirements.txt` installed (see [GETTING_STARTED.md](GETTING_STARTED.md)). With no keys configured the app still starts, but data comes only from the keyless sources. Rate limits are per-provider settings stored on
 each `Integration` record, not hardcoded, so consult the provider's current terms rather than this
 table.
 
@@ -182,7 +188,7 @@ See [docs/ops/deploy.md](docs/ops/deploy.md) for the complete deployment guide, 
 | [docs/](docs/) | Documentation index (vision, architecture, ops) |
 | [docs/vision/](docs/vision/) | Product north, audience, JTBDs, non-goals |
 | [docs/architecture/](docs/architecture/) | Bounded contexts map + ADRs |
-| [design/](design/) | The design system — Pencil files, ui-kit, brand, exported artboards |
+| [design/](design/) | Brand, captures of the app, and the Pencil files (which trail the current screens) |
 | [docs/ops/github-workflow.md](docs/ops/github-workflow.md) | How work is tracked: the board, issues, PRs |
 | [docs/ops/deploy.md](docs/ops/deploy.md) | Production deployment guide |
 | [CHANGELOG.md](CHANGELOG.md) | Release history |
@@ -193,7 +199,7 @@ See [docs/ops/deploy.md](docs/ops/deploy.md) for the complete deployment guide, 
 
 ## Contributing
 
-Stockerly is a self-hosted single-user tracker, built first as Adrian's daily-driver and packaged
+Stockerly is built first as Adrian's daily-driver and packaged
 so any technically capable person can stand it up. See
 [docs/vision/audience.md](docs/vision/audience.md) for the audience model,
 [docs/ops/github-workflow.md](docs/ops/github-workflow.md) for how work is tracked, and
@@ -201,48 +207,9 @@ so any technically capable person can stand it up. See
 
 If you find a bug or have a question, open an [issue](https://github.com/rodacato/stockerly/issues).
 
-## Gallery
-
-<details>
-<summary>More artboards</summary>
-
-Desktop where the flow has a desktop artboard, mobile where it does not — D4 draws one only
-where the layout genuinely diverges, so `alerts`, `discover` and `settings` have none. The full
-index, artboard by artboard, is in
-[`design/exports/README.md`](design/exports/README.md).
-
-**Cockpit — asset detail and the consolidated view**
-
-![Asset · Análisis](design/exports/cockpit-asset-analisis.png)
-![Consolidado](design/exports/cockpit-consolidado-desktop.png)
-
-**Activos — holdings, trade capture, CSV import**
-
-![Holdings](design/exports/activos-holdings-desktop.png)
-![Registrar movimiento](design/exports/activos-registrar-movimiento-desktop.png)
-![Importar CSV — revisión](design/exports/activos-importar-revision.png)
-
-**Reglas y Descubrir**
-
-![Reglas](design/exports/reglas-lista.png)
-![Descubrir · Olas](design/exports/descubrir-olas.png)
-
-**Onboarding y seguridad**
-
-![Onboarding · Welcome](design/exports/onboarding-welcome-desktop.png)
-![TOTP · Alta](design/exports/auth-totp-alta.png)
-
-**Ajustes**
-
-![Integraciones](design/exports/ajustes-integraciones.png)
-![Estado y mantenimiento](design/exports/ajustes-estado.png)
-![Errores](design/exports/ajustes-errores.png)
-
-</details>
-
 ## Disclaimer
 
-Stockerly shows market information, not investment advice. Prices, fundamentals and FX rates come
+Stockerly helps you think; it is not investment advice and never tells you to buy or sell. Prices, fundamentals and FX rates come
 from third-party providers and can be late or wrong; check anything you act on against your broker.
 
 You run your own instance and you answer for it. It is software you host, not a service anyone

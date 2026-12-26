@@ -4,6 +4,9 @@ PNGs of the artboards, committed on purpose: a `.pen` is a JSON scene graph nobo
 design PR cannot be reviewed by anyone who does not open Pencil. They travel with the branch;
 `references/` (gitignored device captures with real data) is the opposite policy — never mix them.
 
+> These artboards predate ADR-033 and show screens that were replaced. For what the app looks like
+> today, see [`../screens/`](../screens/).
+
 **Regenerating.** From an `execute` call with the flow **open**, `outputPath` is resolved from the
 repo root, not from the `.pen`:
 
