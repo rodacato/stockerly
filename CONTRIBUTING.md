@@ -275,6 +275,24 @@ How a release is cut is [RELEASING.md](RELEASING.md).
   factor ([ADR-018](docs/architecture/adr/0018-totp-with-recovery-codes.md))
 - **No Ransack:** Search uses ActiveRecord scopes with ILIKE
 
+## Reading another provider's statement
+
+The common CSV on the import screen works for any broker. Add an adapter only for a document you
+receive yourself and can check ([ADR-034](docs/architecture/adr/0034-a-statement-is-the-way-in.md)).
+
+1. Write one class in `app/contexts/trading/domain/`, like `BitsoStatement`. `matches?(text)` says
+   whether the document is yours; `trades(text)` returns its trades. The text arrives already
+   extracted from the PDF, laid out as printed.
+2. Refuse, never skip: a line that looks like a movement and cannot be read raises
+   `StatementFormats::Unreadable`. Check what the document lets you check, such as shares by price
+   against the printed amount.
+3. Add it to `StatementFormats::ALL`.
+4. Add a **synthetic** sample to its spec: invented person, account and amounts. A real statement
+   never enters the repository, an issue or a pull request.
+
+`BitsoStatement` is that recipe followed once: it is recognised by its title, each "Trade Entry" line
+becomes a trade, and the importer does the preview, the duplicate check and the saving.
+
 ## Security
 
 Before committing, verify that you are **not** including:
