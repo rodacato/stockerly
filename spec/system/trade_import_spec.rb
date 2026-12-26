@@ -43,7 +43,7 @@ RSpec.describe "Importar movimientos", type: :system, js: true do
     paste("#{header}\nVT,buy,2.0,100.0,2025-12-08,order-1,USD")
     click_button "Importar 1 movimiento"
 
-    expect(page).to have_current_path(portfolio_path)
+    expect(page).to have_current_path(holdings_path)
     expect(Trade.count).to eq(1)
   end
 

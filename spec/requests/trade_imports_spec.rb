@@ -88,7 +88,7 @@ RSpec.describe "Trade imports", type: :request do
         post trade_imports_path, params: { contenido: good }
       }.to change(Trade, :count).by(1)
 
-      expect(response).to redirect_to(portfolio_path)
+      expect(response).to redirect_to(holdings_path)
       expect(flash[:notice]).to include("1 movimiento")
     end
 
@@ -146,7 +146,7 @@ RSpec.describe "Trade imports", type: :request do
     it "imports the rest and leaves the unknown symbol's trades out entirely" do
       post trade_imports_path, params: { contenido: mixed, skip_unknown: "1" }
 
-      expect(response).to redirect_to(portfolio_path)
+      expect(response).to redirect_to(holdings_path)
       expect(Trade.count).to eq(1)
       expect(Trade.first.asset.symbol).to eq("VT")
     end

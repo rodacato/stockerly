@@ -1,0 +1,71 @@
+<% content_for :page_title, t(".titulo") %>
+<% content_for :own_heading, true %>
+
+<div class="mx-auto flex max-w-xl flex-col gap-10">
+  <% if @holdings[:empty] %>
+    <section class="flex flex-col gap-4">
+      <h1 class="text-3xl font-extrabold leading-tight tracking-tight"><%= t("today.show.estado.empty") %></h1>
+      <p><%= t(".vacio") %></p>
+      <%= link_to t("today.show.importar"), new_trade_import_path, class: button_classes(:primary, :lg, "text-center") %>
+    </section>
+  <% else %>
+    <% totals = @holdings[:totals] %>
+    <header class="flex flex-col gap-2">
+      <% if totals %>
+        <h1 class="text-3xl font-extrabold leading-tight tracking-tight"><%= standing_title(totals[:outcome]) %></h1>
+        <p class="font-display text-6xl font-extrabold tabular-nums tracking-tight"><%= signed_whole(totals[:outcome].usd) %> <span class="text-xl font-bold">USD</span></p>
+        <p><%= worth_sentence(totals) %></p>
+        <p><%= pesos_sentence(totals[:outcome]) %></p>
+      <% else %>
+        <h1 class="text-3xl font-extrabold leading-tight tracking-tight"><%= t(".titulo") %></h1>
+        <p><%= @holdings[:prices_missing] ? t(".falta_precio") : t("comun.sin_tc_cuerpo") %></p>
+      <% end %>
+      <% if @holdings[:stale].any? %>
+        <p class="rounded-xl bg-bg-muted p-4 text-sm"><%= t(".precios_viejos", names: @holdings[:stale].map(&:symbol).to_sentence) %></p>
+      <% end %>
+    </header>
+
+    <% if @holdings[:concentration].any? %>
+      <section aria-labelledby="concentracion">
+        <h2 id="concentracion" class="border-b border-fg-default pb-2 text-xl font-bold tracking-tight"><%= concentration_title(@holdings[:concentration]) %></h2>
+        <ul>
+          <% @holdings[:concentration].each do |part| %>
+            <li class="flex items-baseline justify-between gap-4 border-b border-border-default py-3">
+              <span><%= concentration_name(part) %></span>
+              <span class="font-semibold tabular-nums"><%= part.percent < 1 ? t(".menos_de_uno") : "#{part.percent.round}%" %></span>
+            </li>
+          <% end %>
+        </ul>
+        <% if @holdings[:concentration].any? { |part| part.kind == :funds } %><p class="pt-3 text-sm text-fg-subtle"><%= t(".fondos_nota") %></p><% end %>
+      </section>
+    <% end %>
+
+    <section id="compras" class="scroll-mt-20">
+      <details <%= "open" if params[:todas] %>>
+        <summary class="flex min-h-12 cursor-pointer items-center border-b border-fg-default text-xl font-bold tracking-tight"><%= t(".una_por_una", count: @holdings[:buys_count]) %></summary>
+        <p class="pt-3 text-sm text-fg-subtle"><%= t(".una_por_una_nota") %></p>
+        <ul>
+          <% @holdings[:buys].each do |buy| %>
+            <% trade = buy.trade %>
+            <li class="border-b border-border-default">
+              <%= link_to market_asset_path(trade.asset.symbol), class: "flex min-h-12 items-center justify-between gap-4 py-3" do %>
+                <span><strong class="font-semibold"><%= trade.asset.name %></strong>
+                  <span class="block text-sm text-fg-subtle"><%= t(".compra", fecha: l(trade.executed_at.to_date, format: "%-d %b %Y"), price: plain_price(trade.price_per_share), currency: trade.currency) %></span></span>
+                <span class="tabular-nums"><%= since_purchase(buy.percent) %></span>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+        <% if @holdings[:buys].size < @holdings[:buys_count] %>
+          <%= link_to t(".ver_todas"), holdings_path(todas: 1, anchor: "compras"), class: "flex min-h-12 items-center underline" %>
+        <% end %>
+      </details>
+    </section>
+
+    <nav aria-label="<%= t(".mas") %>" class="flex flex-col gap-3">
+      <%= link_to t("today.show.importar"), new_trade_import_path, class: button_classes(:secondary, :lg, "text-center") %>
+      <%= link_to t(".cada_una"), assets_path, class: "flex min-h-11 items-center underline" %>
+      <%= link_to t(".mas_numeros"), portfolio_path, class: "flex min-h-11 items-center underline" %>
+    </nav>
+  <% end %>
+</div>

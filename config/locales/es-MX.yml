@@ -1129,6 +1129,43 @@ es-MX:
     show:
       subtitulo: Por dónde empezar y a dónde llevar un error cuando algo no funciona.
       titulo: Ayuda y soporte
+  holdings:
+    index:
+      cada_una: Ver cada una con su gráfica
+      cambio:
+        ganando: "%{percent}% más"
+        igual: lo mismo
+        perdiendo: "%{percent}% menos"
+      compra: "%{fecha}, a %{price} %{currency}"
+      costo_y_valor: 'Lo que tienes te costó %{cost} USD. Hoy vale %{worth}: %{change}.'
+      falta_precio: Me falta el precio de alguna de tus compras, así que no puedo
+        decirte cuánto llevas.
+      fondos_nota: Un fondo trae muchas empresas. No sé cuáles trae cada uno, así
+        que puede haber más de lo mismo adentro.
+      mas: Más sobre tus compras
+      mas_numeros: Ver más números
+      menos_de_uno: Menos de 1%
+      parte:
+        crypto: Cripto
+        fixed_income: Renta fija
+        funds: Fondos, sin saber qué traen dentro
+        unclassified: Sin clasificar
+      precios_viejos: 'Algunos precios son viejos: %{names}. Lo de arriba puede haber
+        cambiado.'
+      recargado: "%{percent}% de lo que tienes es %{sector}"
+      repartido: En qué está lo que tienes
+      titulo: Compras
+      una_por_una:
+        one: Tu compra
+        other: Tus %{count} compras, una por una
+      una_por_una_nota: El porcentaje dice cuánto ha cambiado el precio desde ese
+        día. No dice si la compra fue buena; para eso está tu porqué.
+      vacio: Sube tus compras y aquí ves cómo te ha ido.
+      van:
+        ganando: Vas ganando
+        igual: Vas igual
+        perdiendo: Vas perdiendo
+      ver_todas: Ver todas
   instrumentos:
     cetes: CETES a %{dias} días
   mantenimiento:

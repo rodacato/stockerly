@@ -64,7 +64,7 @@ RSpec.describe "Navigation", type: :system do
     it "navigates to the four menu destinations" do
       {
         "Hoy"        => dashboard_path,
-        "Compras"    => assets_path,
+        "Compras"    => holdings_path,
         "Decisiones" => decisions_path,
         "Platícalo"  => assistant_path
       }.each do |label, path|
