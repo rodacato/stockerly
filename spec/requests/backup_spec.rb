@@ -75,6 +75,17 @@ RSpec.describe "Mi respaldo", type: :request do
     expect(import.("2026-06-01 1:10").failure).to eq([ :unapplied_splits, [ "NVDA" ] ])
     [ "2099-06-01 1:10", "2026-01-01 1:10", "ayer" ].each { |splits| expect(import.(splits).failure.first).to eq(:invalid_rows) }
 
+    portfolio.positions.find_by(asset: nvda).update!(status: :closed)
+    plan = create(:decision, portfolio: portfolio, asset: nvda, kind: :buy, amount: 200, exit_side: "below", exit_price: 120, created_at: Time.utc(2026, 5, 1))
+    expect(Trading::UseCases::ImportTrades.call(user: user.reload, rows: [ row.merge(splits_applied: "2026-06-01 1:10") ], dry_run: false)).to be_success
+    expect(plan.reload.exit_price).to eq(12)
+    expect(portfolio.positions.open.find_by(asset: nvda).shares).to eq(10)
+  end
+
+  it "says why it refused the file" do
+    login_as(user)
+    row = { asset_symbol: "NVDA", side: "buy", shares: "10", price_per_share: "18", currency: "USD", executed_at: "2026-03-02" }
+
     post preview_trade_import_path, params: { contenido: [ row.keys, row.values ].map { |cells| cells.join(",") }.then { |head, body| "#{head},splits_applied\n#{body},2026-06-01 1:10" } }
     expect(response.body).to include("todavía no aplica")
   end

@@ -125,13 +125,13 @@ module Trading
         end
       end
 
-      # Splits the file's figures already carry and this instance has not applied. Recorded, they are
-      # never applied again; with trades here still in the old shares, the two cannot be mixed.
+      # Splits the file's figures already carry and this instance has not applied. Applied to
+      # what is written here, they never run again; a holding still in the old shares cannot be mixed.
       def splits_to_record(portfolio, parsed, assets)
         named = parsed.flat_map { |row| Trading::Domain::AppliedSplits.parse(row[:splits_applied]).map { |split| split.merge(asset_id: assets.fetch(row[:asset_symbol].upcase).id) } }
                       .uniq { |split| split.values_at(:asset_id, :ex_date) }
         fresh = named.reject { |split| SplitAdjustment.exists?(split.slice(:asset_id, :ex_date)) }
-        behind = fresh.select { |split| portfolio.trades.kept.exists?(asset_id: split[:asset_id], executed_at: ...split[:ex_date]) }
+        behind = fresh.select { |split| portfolio.trades.kept.joins(:position).merge(Position.open).exists?(asset_id: split[:asset_id], executed_at: ...split[:ex_date]) }
         return Success(fresh) if behind.empty?
 
         Failure([ :unapplied_splits, assets.values.select { |asset| behind.pluck(:asset_id).include?(asset.id) }.map(&:symbol).uniq.sort ])
@@ -178,7 +178,7 @@ module Trading
         return if batch.rows.empty?
 
         ActiveRecord::Base.transaction do
-          SplitAdjustment.insert_all(batch.splits, unique_by: %i[asset_id ex_date]) if batch.splits.any? # rubocop:disable Rails/SkipsModelValidations -- a split recorded meanwhile is not an error
+          batch.splits.each { |split| Trading::Domain::SplitAdjuster.new(**split).adjust! }
           batch.rows.group_by { |row| row[:asset_symbol].upcase }.each do |symbol, asset_rows|
             replay_asset(batch, batch.assets.fetch(symbol), asset_rows)
           end

@@ -84,6 +84,10 @@ RSpec.describe "Pensar una compra", type: :request do
     patch market_asset_decision_path("NVDA", portfolio.decisions.buy.where(amount: 100).last)
     2.times { save both }
     expect(portfolio.decisions.open_purchases.pluck(:amount)).to contain_exactly(100, 150, 100, 50)
+
+    patch market_asset_decision_path("GOOG", portfolio.decisions.buy.find_by(asset: goog))
+    save both
+    expect(portfolio.decisions.open_purchases.pluck(:amount)).to contain_exactly(100, 150, 100, 50)
   end
 
   it "answers beside the field for a number that cannot be stored" do
