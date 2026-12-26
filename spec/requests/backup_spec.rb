@@ -34,6 +34,30 @@ RSpec.describe "Mi respaldo", type: :request do
     expect(other.portfolio.positions.sole).to have_attributes(asset: nvda, shares: 0.1.to_d, avg_cost: 180.5.to_d)
   end
 
+  def restore(csv, into:)
+    Trading::UseCases::ImportTrades.call(user: into, rows: Trading::Domain::CsvRows.call(text: csv), dry_run: false)
+  end
+
+  it "adds nothing when it is uploaded where it came from" do
+    login_as(user)
+    download("trades")
+
+    expect { restore(response.body, into: user.reload) }.not_to(change { portfolio.trades.count })
+  end
+
+  it "keeps the rate he typed, and gives splits back as the broker reported them" do
+    portfolio.trades.where(asset: nvda, side: :buy).update_all(shares: 100, price_per_share: 10, fx_rate_at_execution: 19.5)
+    portfolio.trades.where(asset: nvda, side: :sell).delete_all
+    SplitAdjustment.create!(asset: nvda, ex_date: Date.new(2026, 6, 1), ratio_from: 1, ratio_to: 10)
+    login_as(user)
+    download("trades")
+
+    other = create(:user)
+    other.portfolio || create(:portfolio, user: other)
+    restore(response.body, into: other.reload)
+    expect(other.portfolio.trades.sole).to have_attributes(shares: 10, price_per_share: 100, fx_rate_at_execution: 19.5)
+  end
+
   it "carries what no broker can give back, and the fixed income the importer refuses" do
     create(:exit_price, portfolio: portfolio, asset: nvda, price: 135)
     create(:decision, portfolio: portfolio, asset: nvda, reason: "Sigue creciendo")

@@ -128,7 +128,7 @@ module Trading
       # fails the batch instead of silently valuing a December trade at today's
       # rate — which is what a plain resolver call would do.
       def resolve_fx_rates(parsed)
-        pairs = parsed.map { |row| [ currency_of(row), executed_on(row) ] }.uniq
+        pairs = parsed.reject { |row| row[:fx_rate_at_execution] }.map { |row| [ currency_of(row), executed_on(row) ] }.uniq
         rates = {}
         missing = []
 
@@ -142,7 +142,7 @@ module Trading
 
       def partition_already_imported(portfolio, parsed)
         ids = parsed.filter_map { |row| row[:external_id].presence }
-        taken = ids.any? ? portfolio.trades.where(external_id: ids).pluck(:external_id).to_set : Set.new
+        taken = Trading::Domain::TradeIdentity.known(portfolio, ids)
 
         parsed.partition { |row| row[:external_id].blank? || taken.exclude?(row[:external_id]) }
       end
@@ -204,7 +204,7 @@ module Trading
           price_per_share: row[:price_per_share],
           fee: row[:fee] || 0,
           currency: currency,
-          fx_rate_at_execution: batch.rates.fetch([ currency, executed_on(row) ]),
+          fx_rate_at_execution: rate_of(row, batch.rates),
           external_id: row[:external_id].presence,
           executed_at: Time.zone.parse(row[:executed_at])
         )
@@ -272,12 +272,18 @@ module Trading
           date = executed_on(row)
 
           row[:shares] * row[:price_per_share] * Trading::Domain::ExecutionRate.factor(
-            currency: currency, stored: rates[[ currency, date ]], on: date, target: target
+            currency: currency, stored: rate_of(row, rates), on: date, target: target
           )
         end
       end
 
       def earliest_date(rows) = rows.map { |row| executed_on(row) }.min
+
+      def rate_of(row, rates)
+        currency = currency_of(row)
+        Trading::Domain::ExecutionRate.capture(currency: currency, at_date: executed_on(row),
+                                               override: row[:fx_rate_at_execution] || rates.fetch([ currency, executed_on(row) ]))
+      end
 
       def currency_of(row) = row[:currency]
 

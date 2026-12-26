@@ -4,7 +4,7 @@ module MarketData
     # the closes of the last year, in percent. nil with too little history.
     class WorstFall
       def self.call(asset, today: Date.current)
-        closes = PriceSeries.for(asset).between(today - FallsFromHigh::WINDOW, today).pluck(:close)
+        closes = YearCloses.call(asset, today: today)
         return nil if closes.size < FallsFromHigh::MIN_CLOSES
 
         high = closes.first

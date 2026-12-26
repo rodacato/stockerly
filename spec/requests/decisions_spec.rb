@@ -98,12 +98,19 @@ RSpec.describe "Mis decisiones", type: :request do
 
   it "says where a reached price will be heard" do
     write(exit_price: "135")
-    expect(open_list).to include("No te llega al teléfono")
+    expect(open_list).to include("Esta instalación todavía no manda avisos al teléfono")
 
     user.alert_preference&.destroy
     create(:alert_preference, user: user, push: true)
     create(:push_subscription, user: user)
     expect(open_list).to include("Te aviso al teléfono")
+
+    user.push_subscriptions.destroy_all
+    user.alert_preference.update!(urgent_email: true)
+    expect(open_list).to include("Te aviso por correo")
+
+    SiteConfig.set("email_notifications_enabled", "false")
+    expect(open_list).not_to include("Te aviso por correo")
   end
 
   it "dates a Mexican evening on its own day" do

@@ -20,6 +20,7 @@ class PurchasesController < AuthenticatedController
 
     if answers.values.all?
       @portfolio.update!(before_buying: answers)
+      # nosemgrep: avoid-redirect -- Fixed route; the symbols come from the catalogue.
       redirect_to new_purchase_path(symbols: @symbols)
     else
       @missing = true
@@ -57,7 +58,8 @@ class PurchasesController < AuthenticatedController
     @lines = params.permit(lines: {}).to_h.fetch(:lines, {}).transform_values { |line| line.is_a?(Hash) ? line.slice("amount", "exit_price") : {} }
     @symbols = chosen(@lines.keys)
     dry_run ||= !seen?(@lines)
-    result = Trading::UseCases::PlanPurchase.call(portfolio: @portfolio, lines: @lines, params: params.permit(:reason, :exit_note).to_h, dry_run: dry_run)
+    result = Trading::UseCases::PlanPurchase.call(portfolio: @portfolio, lines: @lines, params: params.permit(:reason, :exit_note).to_h,
+                                                    form_key: params[:form_key].to_s, dry_run: dry_run)
     return refuse(result) if result.failure?
     return redirect_to(decisions_path, notice: t("purchases.new.guardada")) unless dry_run
 

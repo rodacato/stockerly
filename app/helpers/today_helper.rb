@@ -43,6 +43,18 @@ module TodayHelper
     t("today.sales", when: row.exits.map { |exit_price| exit_condition(exit_price) }.join(" o "))
   end
 
+  def today_title(today) = t("today.show.estado.#{today[:state]}", count: today.values_at(:pending, :sales, :purchases).sum(&:size))
+
+  # Hoy in one line, for the morning push.
+  def today_brief(today)
+    lines = today[:pending].map { |exit_price| t("today.show.aviso_titulo", name: exit_price.asset.name) }
+    lines += (today[:sales] + today[:purchases]).map { |decision| agreed_sentence(decision) }
+    lines << t("today.show.revisa_broker") if today[:state] == :unsure
+    lines += today[:upcoming].map { |event| "#{upcoming_day(event)}: #{t("today.show.evento.#{event[:kind]}", symbol: event[:symbol])}" }
+    lines << watching_sentence(today[:rows]) if lines.empty?
+    lines.join(" · ")
+  end
+
   def watching_sentence(rows)
     count = rows.sum { |row| row.exits.size }
     count.zero? ? t("today.show.no_vigilo") : t("today.show.vigilo", count: count)
@@ -60,9 +72,10 @@ module TodayHelper
   def notice_channel(user)
     preference = user.alert_preference
     return t("today.canal.telefono") if preference&.push && user.push_subscriptions.any?
-    return t("today.canal.correo") if preference&.urgent_email
+    return t("today.canal.correo") if preference&.urgent_email && SiteConfig.enabled?("email_notifications_enabled", default: true)
 
-    safe_join([ t("today.canal.solo_aqui"), link_to(t("today.canal.activar"), settings_path, class: "underline") ], " ")
+    phone = Notifications::Domain::WebPushDelivery.configured? ? "solo_aqui" : "sin_telefono"
+    safe_join([ t("today.canal.#{phone}"), link_to(t("today.canal.activar"), settings_path(anchor: "avisos"), class: "underline") ], " ")
   end
 
   def exit_condition(exit_price)

@@ -232,4 +232,15 @@ RSpec.describe Trading::Domain::SplitAdjuster do
       expect(position.reload.shares).to eq(0)
     end
   end
+
+  it "rewrites the exits a purchase or a made sale would bring back" do
+    memory = { side: "below", price: "900", set_at: 1.month.ago, crossed_at: nil, crossed_price: nil, snoozed_until: nil }
+    purchase = create(:decision, portfolio: portfolio, asset: asset, kind: :buy, amount: 200, price: 1000, exit_side: "below", exit_price: 900, created_at: 1.month.ago)
+    sale = create(:decision, portfolio: portfolio, asset: asset, kind: :sell, part: "all", settled_at: 1.month.ago, released_exits: [ memory ], created_at: 1.month.ago)
+
+    adjuster(ratio_to: 10).adjust!
+
+    expect(purchase.reload).to have_attributes(exit_price: 90, price: 100, amount: 200)
+    expect(sale.reload.released_exits.sole["price"].to_d).to eq(90)
+  end
 end

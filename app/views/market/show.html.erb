@@ -26,6 +26,7 @@
   <% if sale&.settled_sale? %>
     <section class="flex flex-col gap-3 rounded-xl bg-bg-muted p-4">
       <h2 class="font-bold"><%= t(".dijiste_que_vendiste", part: decision_size(sale)[:part]) %></h2>
+      <% unless sale.sold_all? %><p><%= t(".te_quedan", shares: format_shares(holding.shares * (1 - Decision::PARTS.fetch(sale.part).to_d)), symbol: asset.symbol) %></p><% end %>
       <% if !sale.sold_all? && sale.released_exits.any? %><p><%= t(".resto_sin_salida") %></p><% end %>
       <p><%= t(".venta_pendiente_de_subir") %></p>
       <%= link_to t("today.show.importar"), new_trade_import_path, class: button_classes(:secondary, :lg, "text-center") %>

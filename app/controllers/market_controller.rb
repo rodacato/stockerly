@@ -4,6 +4,7 @@ class MarketController < AuthenticatedController
     return render_unknown(params[:symbol].upcase) unless asset
 
     Usage.record("asset.opened", screen: "activo", from: params[:from].presence || "direct")
+    # nosemgrep: avoid-redirect -- Fixed route; the symbol comes from the catalogue.
     return redirect_to market_asset_numbers_path(asset.symbol) if asset.asset_type_fixed_income?
 
     @view = Trading::UseCases::LoadAssetDecision.call(user: current_user, asset: asset)

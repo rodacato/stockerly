@@ -18,10 +18,11 @@ module Trading
       # What Trading::Domain::CsvRows reads. Fixed income is left to the JSON: the importer refuses it.
       def trades_csv
         CSV.generate do |csv|
-          csv << (Domain::CsvRows::KEYS - [ :net_amount ])
+          csv << %w[asset_symbol side shares price_per_share fee currency executed_at external_id fx_rate_at_execution]
           trades.reject { |trade| trade.asset.asset_type_fixed_income? }.each do |trade|
-            csv << [ trade.asset.symbol, trade.side, plain(trade.shares), plain(trade.price_per_share), plain(trade.fee),
-                     trade.currency, trade.executed_at.iso8601(6), trade.external_id ]
+            ratio = split_ratio_after(trade)
+            csv << [ trade.asset.symbol, trade.side, plain(trade.shares / ratio), plain(trade.price_per_share * ratio), plain(trade.fee),
+                     trade.currency, trade.executed_at.iso8601(6), Domain::TradeIdentity.of(trade), trade.fx_rate_at_execution&.then { |rate| plain(rate) } ]
           end
         end
       end
@@ -34,7 +35,7 @@ module Trading
           exit_prices: rows(@portfolio.exit_prices.includes(:asset).order(:id), ExitPrice::MEMORY),
           decisions: rows(@portfolio.decisions.includes(:asset).order(:id), DECISION),
           watchlist: rows(@user.watchlist_items.includes(:asset).order(:id), %w[entry_price created_at]),
-          splits_applied: rows(SplitAdjustment.includes(:asset).where(asset_id: @portfolio.trades.select(:asset_id)).order(:ex_date), SPLIT),
+          splits_applied: rows(splits.values.flatten, SPLIT),
           plan: @portfolio.plan&.slice(*PLAN),
           before_buying: @portfolio.before_buying
         }
@@ -43,6 +44,13 @@ module Trading
       private
 
       def trades = @trades ||= @portfolio.trades.kept.includes(:asset).order(:executed_at, :id).to_a
+
+      # As the broker reported it: an empty instance finds the splits by itself and applies them again.
+      def split_ratio_after(trade)
+        splits.fetch(trade.asset_id, []).select { |split| trade.executed_at < split.ex_date }.reduce(1.to_d) { |ratio, split| ratio * split.ratio_to / split.ratio_from }
+      end
+
+      def splits = @splits ||= SplitAdjustment.includes(:asset).where(asset_id: @portfolio.trades.select(:asset_id)).order(:ex_date).group_by(&:asset_id)
 
       def rows(records, columns)
         records.map { |record| { symbol: record.asset.symbol }.merge(record.slice(*columns)) }

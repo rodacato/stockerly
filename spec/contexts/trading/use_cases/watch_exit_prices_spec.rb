@@ -33,6 +33,14 @@ RSpec.describe Trading::UseCases::WatchExitPrices do
     expect(exit_price.reload.crossed_price).to eq(130)
   end
 
+  it "does not cross an exit moved while the sync was running" do
+    seen_by_the_sync = ExitPrice.find(exit_price.id)
+    exit_price.move_to!(100)
+
+    expect(seen_by_the_sync.cross!(130.to_d)).to be(false)
+    expect(exit_price.reload.crossed_at).to be_nil
+  end
+
   it "says nothing over an old quote, a missing price or something no longer held" do
     expect(price(0)).to be_empty
 

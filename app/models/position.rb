@@ -14,6 +14,9 @@ class Position < ApplicationRecord
   validates :shares,   presence: true, numericality: { greater_than_or_equal_to: 0 }
   validates :avg_cost, presence: true, numericality: { greater_than: 0 }
 
+  # An exit belongs to the holding (ADR-033), so it ends with it.
+  after_update_commit -> { portfolio.exit_prices.where(asset_id: asset_id).destroy_all }, if: -> { saved_change_to_status? && closed? && closed_at? }
+
   def market_value
     shares * asset.current_price if asset.current_price
   end

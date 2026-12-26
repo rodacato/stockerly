@@ -1,5 +1,5 @@
 <section class="px-4 pb-6 pt-7 sm:rounded-2xl sm:px-6 <%= fall_style(market) %> <%= heading == :h1 ? "-mx-4 -mt-6 sm:mx-0 sm:mt-0" : "-mx-4 sm:mx-0" %>">
-  <%= content_tag heading, t("today.show.mercado.#{market&.band || "sin_dato"}"), class: "max-w-[16ch] font-extrabold leading-tight tracking-tight #{heading == :h1 ? "text-3xl" : "text-xl"}" %>
+  <%= tag.public_send heading, t("today.show.mercado.#{market&.band || "sin_dato"}"), class: "max-w-[16ch] font-extrabold leading-tight tracking-tight #{heading == :h1 ? "text-3xl" : "text-xl"}" %>
   <% if market %>
     <p class="mt-2 flex items-center gap-4">
       <span class="font-display font-extrabold tabular-nums tracking-tight <%= heading == :h1 ? "text-6xl" : "text-4xl" %>"><%= fall_percent(market) %></span>
