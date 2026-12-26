@@ -65,6 +65,56 @@ RSpec.describe "Uploading a Bitso statement", type: :request do
     expect(position.reload.shares).to eq(10)
   end
 
+  it "never takes the next day's equal purchase for this one" do
+    position = create(:position, portfolio: portfolio, asset: vt, shares: 0.5, avg_cost: 150)
+    create(:trade, portfolio: portfolio, asset: vt, position: position, side: :buy, shares: 0.5, price_per_share: 150, currency: "USD", external_id: "order-9", executed_at: Time.utc(2026, 10, 6))
+    FxRateHistory.record(base: "USD", quote: "MXN", date: Date.new(2026, 10, 6), rate: 18)
+    reads([ entries.first, entries.first.sub("10/05", "10/06") ])
+    upload
+
+    expect(portfolio.trades.order(:executed_at).pluck(:executed_at).map(&:to_date)).to eq([ Date.new(2026, 10, 5), Date.new(2026, 10, 6) ])
+  end
+
+  it "knows a trade typed with the printed price, and one from a later file with its own id" do
+    reads([ "10/05/2026   Trade Entry   buy    VT      100.000000000   $150.12   -$15,012.37    $ --" ])
+    upload
+    csv = "asset_symbol,side,shares,price_per_share,currency,executed_at,external_id\nVT,buy,100,150.1237,USD,2026-10-05,order-9"
+    post preview_trade_import_path, params: { contenido: csv }
+
+    expect(response.body).to include("1 se parece a una que ya tienes")
+  end
+
+  it "reads a retired ticker as the asset it became, splits included" do
+    create(:asset, symbol: "ECHO", former_symbols: [ "SATS" ]).then { |echo| SplitAdjustment.create!(asset: echo, ex_date: Date.new(2026, 11, 2), ratio_from: 1, ratio_to: 10) }
+    reads([ entries.first.sub("VT  ", "SATS") ])
+    upload
+
+    expect(portfolio.trades.sole).to have_attributes(shares: 5, price_per_share: 15)
+  end
+
+  it "brings back a deleted trade, saying it was deleted" do
+    reads(entries.first(1))
+    upload
+    Trading::UseCases::DeleteTrade.call(user: user, trade_id: portfolio.trades.sole.id)
+
+    preview
+    expect(response.body).to include("Ya la habías borrado")
+    post trade_imports_path, params: { contenido: carried }
+    expect(portfolio.trades.kept.count).to eq(1)
+    expect(portfolio.positions.open.sole.shares).to eq(0.5)
+  end
+
+  it "names what was left out even when he had the rest" do
+    reads(entries.first(1))
+    upload
+    reads([ entries.first, entries.first.sub("VT  ", "NOPE") ])
+    preview
+    post preview_trade_import_path, params: { contenido: carried, skip_unknown: "1" }
+
+    expect(response.body).to include("Ya tenías lo demás", "NOPE (1)")
+    expect(response.body).not_to include("Ya tenías todo")
+  end
+
   it "refuses the whole file when one trade cannot be read, or its amount does not add up" do
     [ "10/20/2026   Trade Entry   buy    VT      ???   $150.00   -$75.00    $ --",
       "10/20/2026   Trade Entry   buy    VT      0.500000000   $150.00   -$95.00    $ --" ].each do |broken|

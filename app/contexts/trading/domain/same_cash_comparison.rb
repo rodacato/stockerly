@@ -10,10 +10,10 @@ module Trading
       SYMBOL = "SPY"
       QUOTED_IN = "USD"
 
-      Result = Data.define(:mine, :benchmark, :missing_on) do
-        def initialize(mine: nil, benchmark: nil, missing_on: nil) = super
+      Result = Data.define(:mine, :benchmark, :missing_on, :ran_out) do
+        def initialize(mine: nil, benchmark: nil, missing_on: nil, ran_out: false) = super
 
-        def available? = missing_on.nil?
+        def available? = missing_on.nil? && !ran_out
         def difference = mine - benchmark
       end
 
@@ -30,7 +30,7 @@ module Trading
         return Result.new(missing_on: missing_on) if missing_on
 
         units = flows.sum { |date, amount| amount / closes[date] }
-        return nil unless units.positive?
+        return Result.new(ran_out: true) unless units.positive?
 
         benchmark = portfolio.convert(units * closes[today], from: QUOTED_IN, to: currency)
         Result.new(mine: market_value, benchmark: benchmark)

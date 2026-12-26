@@ -5,8 +5,8 @@ module Trading
     class SameMoneyElsewhere
       PESOS = "MXN".freeze
 
-      Row = Data.define(:place, :gain, :missing_on) do
-        def initialize(place:, gain: nil, missing_on: nil) = super
+      Row = Data.define(:place, :gain, :missing_on, :ran_out) do
+        def initialize(place:, gain: nil, missing_on: nil, ran_out: false) = super
       end
 
       def self.call(portfolio:)
@@ -24,7 +24,7 @@ module Trading
         same = SameCashComparison.call(portfolio: portfolio, currency: PESOS, market_value: worth)
         return nil unless same
 
-        same.available? ? Row.new(place: :index, gain: same.benchmark - put_in) : Row.new(place: :index, missing_on: same.missing_on)
+        same.available? ? Row.new(place: :index, gain: same.benchmark - put_in) : Row.new(place: :index, missing_on: same.missing_on, ran_out: same.ran_out)
       end
 
       def self.cetes_row(flows, put_in)
@@ -32,7 +32,8 @@ module Trading
         missing_on = growth.keys.sort.find { |date| growth[date].nil? }
         return Row.new(place: :cetes, missing_on: missing_on) if missing_on
 
-        Row.new(place: :cetes, gain: flows.sum { |date, amount| amount * growth[date] } - put_in)
+        worth = flows.sum { |date, amount| amount * growth[date] }
+        worth.negative? ? Row.new(place: :cetes, ran_out: true) : Row.new(place: :cetes, gain: worth - put_in)
       end
       private_class_method :index_row, :cetes_row
     end

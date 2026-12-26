@@ -33,8 +33,10 @@ module Trading
 
       def totals(portfolio)
         usd, mxn = %w[USD MXN].map { |currency| portfolio.total_unrealized_gain(currency: currency) }
-        worth = portfolio.total_value(currency: "USD")
-        { worth: worth, cost: worth - usd, outcome: Domain::Outcome.for(portfolio, usd: usd, mxn: mxn) }
+        worth, pesos = %w[USD MXN].map { |currency| portfolio.total_value(currency: currency) }
+        cost = worth - usd
+        { worth: worth, cost: cost, dollar: ({ paid: (pesos - mxn) / cost, today: pesos / worth } if cost.positive? && worth.positive?),
+          outcome: Domain::Outcome.for(portfolio, usd: usd, mxn: mxn) }
       end
 
       # In the asset's own currency: how the purchase did, without the dollar's part.

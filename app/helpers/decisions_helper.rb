@@ -7,11 +7,12 @@ module DecisionsHelper
     pending.any?(&:snoozed_until) ? %w[sell keep] : %w[sell wait keep]
   end
 
-  WAYS_BACK = { "compras" => :holdings_path, "decisiones" => :decisions_path }.freeze
-
   def asset_way_back
-    from = params[:from] if WAYS_BACK.key?(params[:from])
-    [ t("market.show.regresar_a.#{from || "hoy"}"), public_send(WAYS_BACK.fetch(from, :dashboard_path)) ]
+    case params[:from]
+    when "compras" then [ t("market.show.regresar_a.compras"), holdings_path(lista: 1, anchor: "compras") ]
+    when "decisiones" then [ t("market.show.regresar_a.decisiones"), decisions_path ]
+    else [ t("market.show.regresar_a.hoy"), dashboard_path ]
+    end
   end
 
   def saved_decision(decision) = t("market.show.guardado.#{decision.kind}", **decision_size(decision))

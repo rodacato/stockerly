@@ -25,7 +25,7 @@ class SendDailyBriefJob < ApplicationJob
 
   def deliver(user)
     today = Trading::UseCases::LoadToday.call(user: user)
-    return 0 if today[:state] == :empty
+    return 0 if today[:state].in?(%i[empty sold_out])
 
     helpers = ApplicationController.helpers
     Notifications::UseCases::PushDailyBrief.call(user: user, title: helpers.today_title(today), body: helpers.today_brief(today).truncate(BODY_LIMIT))

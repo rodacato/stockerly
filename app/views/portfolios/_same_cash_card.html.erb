@@ -13,6 +13,8 @@
       <%= t("portfolios.show.vs_spy_cuerpo", mine: money.(same_cash.mine), benchmark: money.(same_cash.benchmark)) %>
     </p>
     <p class="mt-1 text-xs text-fg-subtle"><%= t("portfolios.show.vs_spy_nota") %></p>
+  <% elsif same_cash.ran_out %>
+    <p class="mt-3 text-sm text-fg-subtle"><%= t("portfolios.show.vs_spy_no_alcanzaba") %></p>
   <% else %>
     <p class="mt-3 text-sm text-fg-subtle">
       <%= t("portfolios.show.vs_spy_sin_precio", date: l(same_cash.missing_on, format: :long)) %>

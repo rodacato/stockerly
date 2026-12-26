@@ -32,7 +32,7 @@ RSpec.describe "Compras", type: :request do
     hold("KO", cost: 50, price: 60, sector: "Consumer Defensive")
 
     text = page
-    expect(text).to include("Vas perdiendo", "−100 USD", "Lo que tienes te costó 1,500 USD. Hoy vale 1,400: 7% menos.", "En pesos pierdes 6,200 MXN.")
+    expect(text).to include("Vas perdiendo", "−100 USD", "Lo que tienes te costó 1,500 USD. Hoy vale 1,400: 7% menos.", "En pesos pierdes 6,200 MXN.", "20.00 pesos en promedio y hoy cuesta 17.00")
     expect(portfolio.open_positions.sum(&:total_gain)).to eq(-100)
   end
 
@@ -72,7 +72,10 @@ RSpec.describe "Compras", type: :request do
     back = Nokogiri::HTML(page && response.body).at_css("details li a")["href"]
     get back
 
-    expect(response.body).to include("Volver a Compras")
+    back = response.parsed_body.at_css("main header a")
+    expect(back.text).to include("Volver a Compras")
+    get back["href"]
+    expect(response.parsed_body.at_css("details")["open"]).not_to be_nil
   end
 
   it "sets the result beside the same money elsewhere, and says what is missing" do
