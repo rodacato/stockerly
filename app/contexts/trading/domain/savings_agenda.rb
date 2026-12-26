@@ -36,7 +36,8 @@ module Trading
       private
 
       def calendar = SavingsCalendar.new(@month)
-      def stated?(purchase, date) = @month.present? && StatedCharges.settled?(@month, purchase, date)
+      def stated?(purchase, date) = @month.present? && stated_charges.settled?(purchase, date)
+      def stated_charges = @stated_charges ||= StatedCharges.new(@month, @purchases)
       def first_asked(purchase) = [ LocalDay.of(purchase.created_at), @today - ASK_FOR ].max
 
       def maturities

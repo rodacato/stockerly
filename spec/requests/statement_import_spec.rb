@@ -258,6 +258,31 @@ RSpec.describe "Uploading a Bitso statement", type: :request do
       expect(portfolio.exit_prices.sole).to have_attributes(side: "above", price: 200)
     end
 
+    [ false, true ].each do |confirmed|
+    it "keeps the exit of what he bought after the sale, confirmed by hand: #{confirmed}" do
+      planned = create(:decision, portfolio: portfolio, asset: nvda, kind: :buy, amount: 300, exit_side: "above", exit_price: 200, created_at: Time.utc(2026, 10, 15, 18))
+      sale = create(:decision, portfolio: portfolio, asset: nvda, kind: :sell, part: "all", created_at: Time.utc(2026, 10, 18, 18))
+      Trading::UseCases::SettleDecision.call(portfolio: portfolio, decision_id: planned.id) if confirmed
+      FxRateHistory.record(base: "USD", quote: "MXN", date: Date.new(2026, 10, 21), rate: 18)
+      reads([ sells(10, "1600.00"), "10/21/2026   Trade Entry   buy    NVDA    2.000000000   $150.00   -$300.00    $ --" ])
+      upload
+
+      expect(sale.reload.settled_at).to be_present
+      expect(portfolio.exit_prices.sole).to have_attributes(side: "above", price: 200)
+    end
+    end
+
+    it "does not count what he had sold before deciding" do
+      position = portfolio.positions.sole
+      create(:trade, portfolio: portfolio, asset: nvda, position: position, side: :sell, shares: 5, price_per_share: 160, currency: "USD", executed_at: Time.utc(2026, 10, 18, 15), created_at: Time.utc(2026, 10, 18, 16))
+      position.update!(shares: 5)
+      sale = create(:decision, portfolio: portfolio, asset: nvda, kind: :sell, part: "half", created_at: Time.utc(2026, 10, 18, 18))
+      reads([ sells(1, "160.00") ])
+      upload
+
+      expect(sale.reload.settled_at).to be_nil
+    end
+
     it "closes a sale completed across two files" do
       sale = create(:decision, portfolio: portfolio, asset: nvda, kind: :sell, part: "half", created_at: Time.utc(2026, 10, 18, 18))
       reads([ sells(3, "480.00") ])
