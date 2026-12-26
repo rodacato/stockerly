@@ -1,4 +1,6 @@
 class ExitPrice < ApplicationRecord
+  MEMORY = %w[side price set_at crossed_at crossed_price snoozed_until].freeze
+
   belongs_to :portfolio
   belongs_to :asset
 
@@ -12,6 +14,9 @@ class ExitPrice < ApplicationRecord
 
   before_validation(on: :create) { self.set_at ||= Time.current }
 
+  def pending? = crossed_at.present? && (snoozed_until.nil? || snoozed_until <= Date.current)
+  def snoozed? = crossed_at.present? && !pending?
+
   def reached_by?(current) = below? ? current <= price : current >= price
 
   # Locked, so two syncs at once record one crossing.
@@ -24,13 +29,13 @@ class ExitPrice < ApplicationRecord
   end
 
   def move_to!(new_price)
-    update!(price: new_price, set_at: Time.current, crossed_at: nil, crossed_price: nil)
+    update!(price: new_price, set_at: Time.current, crossed_at: nil, crossed_price: nil, snoozed_until: nil)
   end
 
   # Before the split was known, the post-split price looked like a crossing.
   def split!(ratio, ex_date)
     self.price = price / ratio
-    assign_attributes(crossed_at: nil, crossed_price: nil) if crossed_at && crossed_at >= ex_date && !reached_by?(crossed_price)
+    assign_attributes(crossed_at: nil, crossed_price: nil, snoozed_until: nil) if crossed_at && crossed_at >= ex_date && !reached_by?(crossed_price)
     save!
   end
 end

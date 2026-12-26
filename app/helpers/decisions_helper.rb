@@ -1,4 +1,12 @@
 module DecisionsHelper
+  # A crossed exit asks for an answer; buying more is not one, and waiting is offered once.
+  def decision_forms(holding)
+    pending = holding.exits.select(&:pending?)
+    return %w[keep sell buy] if pending.empty? || holding.last&.agreed_sale?
+
+    pending.any?(&:snoozed_until) ? %w[sell keep] : %w[sell wait keep]
+  end
+
   def saved_decision(decision) = t("market.show.guardado.#{decision.kind}", **decision_size(decision))
 
   def written_sentence(decision)
@@ -8,6 +16,7 @@ module DecisionsHelper
   def decision_size(decision)
     case decision.kind
     when "sell" then { part: t("market.show.partes.#{decision.part}").downcase_first }
+    when "wait" then { hasta: l(decision.wait_until, format: "%-d de %B") }
     when "buy" then { amount: plain_price(decision.amount), currency: decision.asset.currency }
     else {}
     end

@@ -31,8 +31,13 @@ module TodayHelper
   end
 
   def exits_sentence(row)
+    return t("today.falta_vender") if row.agreed_sale
     return t("today.falta_respuesta") if row.pending?
+    return t("today.ya_vendida") if row.last&.settled_sale?
     return t("today.sin_salida") if row.exits.empty?
+
+    snoozed = row.exits.find(&:snoozed?)
+    return t("today.esperas", hasta: l(snoozed.snoozed_until, format: "%-d %b")) if snoozed
 
     t("today.sales", when: row.exits.map { |exit_price| exit_condition(exit_price) }.join(" o "))
   end

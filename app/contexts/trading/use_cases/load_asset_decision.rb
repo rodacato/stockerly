@@ -27,11 +27,11 @@ module Trading
 
       def holding(portfolio, position)
         asset = position.asset
-        written = portfolio.decisions.where(asset: asset).newest_first
+        written = portfolio.decisions.where(asset: asset).written.newest_first
 
         Holding.new(shares: position.shares, paid: position.avg_cost, gain: position.total_gain,
                     gain_mxn: Domain::FxDegradation.new.figure { Domain::PositionBreakdown.new(position, currency: "MXN").total.amount },
-                    last: written.where.not(kind: :exit_removed).first,
+                    last: written.first,
                     exits: portfolio.exit_prices.where(asset: asset).includes(:asset).order(:side).to_a)
       end
     end

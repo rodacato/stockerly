@@ -1,0 +1,23 @@
+<% asset, holding = view.values_at(:asset, :holding) %>
+<section aria-labelledby="como_esta" class="flex flex-col">
+  <h2 id="como_esta" class="border-b border-fg-default pb-2 text-xl font-bold tracking-tight"><%= t("market.show.como_esta") %></h2>
+  <dl>
+    <% if holding %>
+      <%= render "market/fact", label: t("market.show.etiqueta.contra"), value: tag.strong(holding_result(holding, asset.currency), class: "font-semibold"),
+            note: t("market.show.pagaste", price: plain_price(holding.paid), currency: asset.currency) %>
+    <% end %>
+    <% if asset.asset_type_stock? %>
+      <%= render "market/fact", label: t("market.show.etiqueta.ventas"), value: growth_sentence(view[:growth]) %>
+      <%= render "market/fact", label: t("market.show.etiqueta.que_tan_cara"), value: multiple_sentence(view[:earnings_multiple]) %>
+      <% if view[:next_earnings] %>
+        <%= render "market/fact", label: t("market.show.etiqueta.resultados"), value: l(view[:next_earnings].report_date, format: "%-d de %B") %>
+      <% end %>
+    <% else %>
+      <%= render "market/fact", label: t("market.show.etiqueta.negocio"), value: asset.asset_type_crypto? ? t("market.show.cripto") : t("market.show.fondo") %>
+    <% end %>
+  </dl>
+  <% if asset.asset_type_stock? && view[:business_as_of] %>
+    <p class="pt-2 text-sm text-fg-subtle"><%= t("market.show.fuente", fecha: l(view[:business_as_of].to_date, format: "%-d %b")) %></p>
+  <% end %>
+  <p class="pt-2"><%= link_to t("market.show.numeros"), market_asset_numbers_path(asset.symbol), class: "inline-flex min-h-11 items-center underline" %></p>
+</section>

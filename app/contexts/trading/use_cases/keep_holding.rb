@@ -20,6 +20,7 @@ module Trading
 
         portfolio.transaction do
           set_exit(portfolio, asset, side, price) if price
+          portfolio.exit_prices.crossed.where(asset: asset).destroy_all
           portfolio.decisions.create!(asset: asset, kind: :keep, reason: attrs[:reason], replaces: replaces,
                                       exit_note: attrs[:exit_note].presence, exit_side: side, exit_price: price,
                                       price: asset.current_price)
