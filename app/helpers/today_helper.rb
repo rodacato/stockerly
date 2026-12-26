@@ -53,9 +53,19 @@ module TodayHelper
     lines = today[:pending].map { |exit_price| t("today.show.aviso_titulo", name: exit_price.asset.name) }
     lines += (today[:sales] + today[:purchases]).map { |decision| agreed_sentence(decision) }
     lines << t("today.show.revisa_broker") if today[:state] == :unsure
-    lines += today[:upcoming].map { |event| "#{upcoming_day(event)}: #{t("today.show.evento.#{event[:kind]}", symbol: event[:symbol])}" }
+    lines += today[:upcoming].map { |event| "#{upcoming_day(event)}: #{upcoming_sentence(event)}" }
     lines << watching_sentence(today[:rows]) if lines.empty?
     lines.join(" · ")
+  end
+
+  def upcoming_path(event) = event[:symbol] ? market_asset_path(event[:symbol]) : savings_path
+
+  def upcoming_sentence(event)
+    case event[:kind]
+    when :savings_maturity then t("today.show.evento.savings_maturity", issuers: event[:maturity].issuers.to_sentence, amount: maturity_amount(event[:maturity]))
+    when :charge then t("today.show.evento.charge", issuer: event[:purchase].issuer, amount: pesos(event[:purchase].amount))
+    else t("today.show.evento.#{event[:kind]}", symbol: event[:symbol])
+    end
   end
 
   def watching_sentence(rows)
@@ -89,6 +99,10 @@ module TodayHelper
   end
 
   def upcoming_day(event)
-    event[:days].zero? ? t("today.hoy") : l(event[:date], format: "%-d %b")
+    case event[:days]
+    when 0 then t("today.hoy")
+    when 1 then t("today.manana")
+    else l(event[:date], format: "%-d %b")
+    end
   end
 end

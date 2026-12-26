@@ -39,6 +39,7 @@ module Trading
           watchlist: rows(@user.watchlist_items.includes(:asset).order(:id), %w[entry_price created_at]),
           splits_applied: rows(splits.values.flatten, SPLIT),
           savings: @portfolio.savings_statements.includes(:lots).order(:period_end).map { |month| month.slice(*SAVINGS).merge(lots: month.lots.map { |lot| lot.slice(*LOT) }) },
+          scheduled_purchases: @portfolio.scheduled_purchases.order(:id).map { |purchase| purchase.slice(*%w[issuer amount weekday month_day]) },
           plan: @portfolio.plan&.slice(*PLAN),
           before_buying: @portfolio.before_buying
         }

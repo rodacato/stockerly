@@ -13,6 +13,8 @@ module Trading
         rows = portfolio ? rows_for(portfolio) : []
         purchases = portfolio ? portfolio.decisions.open_purchases.includes(:asset).newest_first.to_a : []
 
+        savings = Domain::SavingsAgenda.new(portfolio) if portfolio
+
         {
           market: MarketData::Queries::MarketFall.call,
           outcome: outcome_of(portfolio, rows),
@@ -22,7 +24,8 @@ module Trading
           reviews: portfolio ? portfolio.decisions.due_for_review.includes(:asset).order(:created_at).to_a : [],
           unsure: rows.reject(&:current),
           state: state_of(portfolio, rows, purchases),
-          upcoming: Queries::HoldingEvents.call(user: user),
+          upcoming: (Queries::HoldingEvents.call(user: user) + (savings&.upcoming || [])).sort_by { |event| event[:date] },
+          savings: { landed: savings&.landed || [], questions: savings&.questions || [] },
           rows: rows,
           watched: watched(user, rows)
         }

@@ -12,6 +12,8 @@
   <% end %>
   <%= render "today/state", today: today, heading: :h2 unless waiting %>
 
+  <% if today[:savings].values.any?(&:any?) %><%= render "today/savings", **today[:savings] %><% end %>
+
   <% if today[:reviews].any? %>
     <section aria-labelledby="hoy_revisar">
       <h2 id="hoy_revisar" class="text-xl font-bold tracking-tight"><%= t(".con_calma") %></h2>
@@ -33,9 +35,9 @@
       <ul>
         <% today[:upcoming].each do |event| %>
           <li class="border-b border-border-default">
-            <%= link_to market_asset_path(event[:symbol]), class: "grid min-h-12 grid-cols-[4.5rem_1fr] gap-3 py-3" do %>
+            <%= link_to upcoming_path(event), class: "grid min-h-12 grid-cols-[4.5rem_1fr] gap-3 py-3" do %>
               <span class="text-sm leading-6 text-fg-subtle"><%= upcoming_day(event) %></span>
-              <span class="font-semibold"><%= t(".evento.#{event[:kind]}", symbol: event[:symbol]) %></span>
+              <span class="font-semibold"><%= upcoming_sentence(event) %></span>
             <% end %>
           </li>
         <% end %>

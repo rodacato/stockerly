@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_210000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -338,6 +338,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_200000) do
     t.index ["fetched_at"], name: "index_fx_rates_on_fetched_at"
   end
 
+  create_table "inflation_readings", force: :cascade do |t|
+    t.date "month", null: false
+    t.decimal "annual_rate", precision: 8, scale: 4, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["month"], name: "index_inflation_readings_on_month", unique: true
+  end
+
   create_table "integrations", force: :cascade do |t|
     t.string "api_key_encrypted"
     t.datetime "calls_reset_at"
@@ -535,6 +543,27 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_200000) do
     t.index ["portfolio_id"], name: "index_savings_statements_on_portfolio_id"
   end
 
+  create_table "scheduled_charges", force: :cascade do |t|
+    t.bigint "scheduled_purchase_id", null: false
+    t.date "due_on", null: false
+    t.boolean "happened", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["scheduled_purchase_id", "due_on"], name: "index_scheduled_charges_on_scheduled_purchase_id_and_due_on", unique: true
+  end
+
+  create_table "scheduled_purchases", force: :cascade do |t|
+    t.bigint "portfolio_id", null: false
+    t.string "issuer", null: false
+    t.decimal "amount", precision: 15, scale: 2, null: false
+    t.integer "weekday"
+    t.integer "month_day"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["portfolio_id"], name: "index_scheduled_purchases_on_portfolio_id"
+    t.check_constraint "(weekday IS NULL) <> (month_day IS NULL)", name: "scheduled_purchases_one_rhythm"
+  end
+
   create_table "site_config_changes", force: :cascade do |t|
     t.bigint "admin_id", null: false
     t.datetime "created_at", null: false
@@ -718,6 +747,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_200000) do
   add_foreign_key "push_subscriptions", "users"
   add_foreign_key "savings_lots", "savings_statements"
   add_foreign_key "savings_statements", "portfolios"
+  add_foreign_key "scheduled_charges", "scheduled_purchases"
+  add_foreign_key "scheduled_purchases", "portfolios"
   add_foreign_key "site_config_changes", "users", column: "admin_id"
   add_foreign_key "split_adjustments", "assets"
   add_foreign_key "stock_splits", "assets"
