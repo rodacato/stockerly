@@ -27,13 +27,14 @@ ignore_unused:
   # AssetState.phrase_key rather than written literally — the scanner cannot see
   # them by design. asset_state_spec asserts every state resolves in both
   # readings, which is a stronger guarantee than the scan it replaces.
-  # The offline and social assets resolve this catalogue in bin/brand-assets.
+  # The offline, error and social assets resolve this catalogue in bin/brand-assets.
   # The Hoy verdict and its items are keyed by the TodayBrief state and the item
   # kind; dashboard_hoy_spec renders every state and kind.
   - dashboard.hoy.veredicto.*
   - dashboard.ayuda.*
   - dashboard.hoy_item.*
   - brand.offline.*
+  - brand.errors.*
   - brand.social.headline
   - brand.social.headline_second
   - brand.social.detail

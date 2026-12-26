@@ -184,7 +184,7 @@ RSpec.describe "PWA", type: :request do
       body = response.body.dup.force_encoding(Encoding::UTF_8)
       expect(body).to include("Sin conexión")
       expect(body).to include('aria-label="Stockerly"')
-      expect(body).to include("no se guarda para consultarlo sin red")
+      expect(body).to include("No guardo tus números para verlos sin red.")
     end
   end
 
