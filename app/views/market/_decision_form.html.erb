@@ -29,7 +29,7 @@
 
   <div class="flex flex-col gap-2">
     <%= form.label :reason, t("market.show.por_que"), class: "font-semibold" %>
-    <%= form.text_field :reason, value: params[:reason], placeholder: t("market.show.un_renglon"), maxlength: 500, autocomplete: "off", "aria-describedby": "reason_error", "aria-invalid": (true if errors&.key?(:reason)), class: field_classes(:lg) %>
+    <%= form.text_field :reason, value: params[:reason], placeholder: t("market.show.un_renglon"), maxlength: 500, autocomplete: "off", "aria-describedby": "reason_error", "aria-invalid": (true if errors&.key?(:reason)), data: ({ controller: "first-error" } if errors&.keys&.first == :reason), class: field_classes(:lg) %>
     <%= render "market/field_error", id: "reason_error", message: decision_error(errors, :reason) %>
   </div>
 
@@ -41,7 +41,7 @@
          data-exit-price-wins-value="<%= t("market.show.si_llega", outcome: t("market.show.ganarias", amount: "{amount}", currency: asset.currency)) %>">
       <%= form.label :exit_price, "#{t("market.show.a_que_precio")} (#{asset.currency})", class: "font-semibold" %>
       <%= form.text_field :exit_price, value: params[:exit_price], inputmode: "decimal", autocomplete: "off", "aria-describedby": "exit_price_error exit_price_help", "aria-invalid": (true if errors&.key?(:exit_price)),
-            data: { exit_price_target: "input", action: "exit-price#queue" }, class: field_classes(:lg) %>
+            data: { exit_price_target: "input", action: "exit-price#queue", controller: ("first-error" if errors&.keys&.first == :exit_price) }, class: field_classes(:lg) %>
       <p role="status" data-exit-price-target="output" class="font-semibold empty:hidden"></p>
       <%= render "market/field_error", id: "exit_price_error", message: decision_error(errors, :exit_price) %>
       <% if holding.exits.any?(&:crossed_at) %><p><%= t("market.show.se_quita") %></p><% end %>
@@ -51,7 +51,7 @@
     </div>
     <div class="flex flex-col gap-2">
       <%= form.label :exit_note, t("market.show.que_te_haria_salir"), class: "font-semibold" %>
-      <%= form.text_field :exit_note, value: params.fetch(:exit_note, holding.note), placeholder: t("market.show.un_renglon"), maxlength: 500, autocomplete: "off", "aria-describedby": "exit_note_help", class: field_classes(:lg) %>
+      <%= form.text_area :exit_note, value: params.fetch(:exit_note, holding.note), rows: 3, placeholder: t("market.show.un_renglon"), maxlength: 500, autocomplete: "off", "aria-describedby": "exit_note_help", class: field_classes(:lg) %>
       <p id="exit_note_help" class="text-sm text-fg-subtle"><%= t("market.show.palabras_ayuda") %></p>
     </div>
   <% end %>

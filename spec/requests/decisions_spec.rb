@@ -46,7 +46,7 @@ RSpec.describe "Mis decisiones", type: :request do
     expect(open_list).to include("Si cambian a quien la dirige")
 
     get market_asset_path("NVDA", decidir: "keep")
-    expect(response.parsed_body.at_css("#exit_note")["value"]).to eq("Si cambian a quien la dirige")
+    expect(response.parsed_body.at_css("#exit_note").text.strip).to eq("Si cambian a quien la dirige")
 
     write(exit_note: "")
     expect(open_list).not_to include("Si cambian a quien la dirige")
@@ -98,7 +98,7 @@ RSpec.describe "Mis decisiones", type: :request do
 
   it "says where a reached price will be heard" do
     write(exit_price: "135")
-    expect(open_list).to include("Esta instalación todavía no manda avisos al teléfono")
+    expect(open_list).to include("tienes apagados los avisos urgentes por correo")
 
     user.alert_preference&.destroy
     create(:alert_preference, user: user, push: true)

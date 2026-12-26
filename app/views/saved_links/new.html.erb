@@ -21,7 +21,7 @@
       <% %w[url title quote].each do |key| %><%= form.hidden_field key, value: @link[key], id: nil %><% end %>
       <div class="flex flex-col gap-2">
         <%= form.label :symbol, t(".de_cual"), class: "font-semibold" %>
-        <%= form.select :symbol, grouped_options_for_select(@choices, params[:symbol]), { prompt: t(".elige") }, required: true, "aria-describedby": "symbol_error", "aria-invalid": (true if @errors&.key?(:symbol)), class: field_classes(:lg) %>
+        <%= form.select :symbol, grouped_options_for_select(@choices, @chosen), { prompt: t(".elige") }, required: true, "aria-describedby": "symbol_error", "aria-invalid": (true if @errors&.key?(:symbol)), class: field_classes(:lg) %>
         <%= render "market/field_error", id: "symbol_error", message: (t(".elige_una") if @errors&.key?(:symbol)) %>
       </div>
       <%= form.submit t("market.show.guardar"), class: button_classes(:primary, :lg, "w-full") %>

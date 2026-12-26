@@ -28,7 +28,7 @@ module Trading
       end
 
       def unwritten(portfolio)
-        held = portfolio.open_positions.pluck(:asset_id).uniq
+        held = portfolio.open_positions.joins(:asset).where.not(assets: { asset_type: :fixed_income }).distinct.pluck(:asset_id)
         missing = held.size - portfolio.decisions.reasons.where(asset_id: held).distinct.count(:asset_id)
         Lesson.new(kind: :unwritten, data: { count: missing, total: held.size }) if missing.positive?
       end

@@ -7,32 +7,26 @@ module MarketData
 
       def call(asset:, gateway: Gateways::SecEdgarGateway.new)
         check = ReportCheck.find_or_create_by!(asset: asset)
-        filed = reports(asset, check, gateway)
+        filed = gateway.cik_of(asset.symbol).bind { |cik| gateway.reports_of(cik) }
+        check.update!(checked_at: Time.current, listed: false) if filed in Dry::Monads::Failure[ :not_listed, _ ]
         return filed if filed.failure?
 
-        fresh = yield store(asset, filed.value!, gateway)
-        check.update!(checked_at: Time.current, listed: true, **(fresh.positive? ? { attempts: 0 } : {}))
+        failed = store(asset, check, filed.value!, gateway)
+        check.update!(checked_at: Time.current, listed: true) if failed.nil?
         publish(Events::ReportsFiled.new(asset_id: asset.id)) if to_read?(asset, check)
-        Success(fresh)
+        failed || Success(asset.symbol)
       end
 
       private
 
-      def reports(asset, check, gateway)
-        found = gateway.cik_of(asset.symbol)
-        check.update!(checked_at: Time.current, listed: false) if found in Dry::Monads::Failure[ :not_listed, _ ]
-        found.bind { |cik| gateway.reports_of(cik) }
-      end
-
-      def store(asset, filed, gateway)
+      # One that cannot be downloaded does not hold back the others; it is asked for again tomorrow.
+      def store(asset, check, filed, gateway)
         known = CompanyReport.where(asset: asset).pluck(:accession)
-        fresh = filed.reject { |report| known.include?(report[:accession]) }
-
-        fresh.each do |report|
-          html = yield gateway.document(report[:url])
-          CompanyReport.create!(asset: asset, risk_text: Domain::RiskSection.call(html), **report)
+        tried = filed.reject { |report| known.include?(report[:accession]) }.map do |report|
+          gateway.document(report[:url]).fmap { |html| CompanyReport.create!(asset: asset, risk_text: Domain::RiskSection.call(html), **report) }
         end
-        Success(fresh.size)
+        check.update!(attempts: 0, read_accession: nil) if tried.any?(&:success?)
+        tried.find(&:failure?)
       end
 
       def to_read?(asset, check)

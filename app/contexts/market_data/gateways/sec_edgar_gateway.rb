@@ -16,6 +16,8 @@ module MarketData
       LARGEST = 25.megabytes
       # They allow ten requests a second.
       PAUSE = 0.2
+      # Quarterly reports read from a company that has no annual one yet.
+      NEWLY_LISTED = 3
 
       def self.contact = SiteConfig.get(CONTACT_KEY).presence
 
@@ -32,14 +34,15 @@ module MarketData
         end
       end
 
-      # The last annual report and the quarterly ones after it, newest first.
+      # The last annual report and the quarterly ones after it, newest first. A company listed here
+      # and based elsewhere files other forms, which is Failure(:not_listed) too.
       def reports_of(cik)
-        get_json(format(SUBMISSIONS_URL, cik.rjust(10, "0"))).fmap do |body|
+        get_json(format(SUBMISSIONS_URL, cik.rjust(10, "0"))).bind do |body|
           recent = body.dig("filings", "recent").to_h
           rows = recent.values_at("form", "accessionNumber", "filingDate", "primaryDocument").then { |columns| columns.all? ? columns.transpose : [] }
           filed = rows.filter_map { |form, accession, on, document| report(cik, form, accession, on, document) if form.in?([ CompanyReport::ANNUAL, CompanyReport::QUARTERLY ]) }
           annual = filed.index { |report| report[:form] == CompanyReport::ANNUAL }
-          annual ? filed.first(annual + 1) : []
+          filed.empty? ? Failure([ :not_listed, cik ]) : Success(filed.first(annual ? annual + 1 : NEWLY_LISTED))
         end
       end
 

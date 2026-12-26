@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es-MX" data-theme="cartel" class="<%= content_for(:html_class) %>">
   <head>
-    <% page_title       = content_for(:title)       || t("brand.title") %>
+    <% page_title       = content_for(:title) || (safe_join([ content_for(:page_title), " | Stockerly" ]) if content_for?(:page_title)) || t("brand.title") %>
     <% page_description = content_for(:description) || t("brand.description") %>
     <meta charset="utf-8">
     <title><%= page_title %></title>

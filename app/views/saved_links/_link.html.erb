@@ -1,8 +1,8 @@
 <li class="flex flex-col gap-1 border-b border-border-default py-3">
-  <%= link_to link.name, link.url, target: "_blank", rel: "noopener noreferrer", class: "break-words font-semibold underline" %>
+  <%= link_to link.name, web_address(link), target: "_blank", rel: "noopener noreferrer", class: "break-words font-semibold underline" %>
   <% if link.quote.present? %><p class="break-words">“<%= link.quote %>”</p><% end %>
   <div class="flex items-center justify-between gap-3">
     <p class="text-sm text-fg-subtle"><%= link.host %>, <%= l(LocalDay.of(link.created_at), format: "%-d %b %Y") %></p>
-    <%= button_to t("market.show.quitar"), saved_link_path(link), method: :delete, "aria-label": t("saved_links.lista.quitar", name: link.name), class: "min-h-11 shrink-0 underline" %>
+    <%= button_to t("market.show.quitar"), saved_link_path(link), method: :delete, form: { data: { turbo_confirm: t("saved_links.lista.confirmar") } }, "aria-label": t("saved_links.lista.quitar", name: link.name), class: "min-h-11 shrink-0 underline" %>
   </div>
 </li>

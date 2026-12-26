@@ -1,10 +1,11 @@
 module MarketData
   module Domain
     # The part of a report titled "Item 1A. Risk Factors", as plain text. The title also appears
-    # in the index and in cross references, so the longest stretch that starts with it is the one.
+    # in the index and in cross references, so the longest stretch that starts with it is the one. Many print
+    # it again at the top of every page, which does not end it.
     module RiskSection
       STARTS = /^\s*item\s*1a\b/i
-      ENDS = /^\s*item\s*(?:1b|1c|2|5|6)\b/i
+      ENDS = /^\s*item\s*(?!1a\b)\d{1,2}[a-c]?\b/i
       LONGEST = 120_000
       BLOCKS = "p, div, tr, li, h1, h2, h3, h4, h5, h6, br".freeze
 
@@ -12,7 +13,7 @@ module MarketData
         lines = text_of(html).lines
         starts = lines.each_index.select { |index| lines[index].match?(STARTS) }
         stretches = starts.map do |from|
-          to = ((from + 1)...lines.size).find { |index| lines[index].match?(ENDS) || lines[index].match?(STARTS) } || lines.size
+          to = ((from + 1)...lines.size).find { |index| lines[index].match?(ENDS) } || lines.size
           lines[from...to].join
         end
         stretches.max_by(&:size).to_s.squeeze("\n").strip.first(LONGEST)

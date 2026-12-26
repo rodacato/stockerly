@@ -2,7 +2,7 @@ module Notifications
   module Handlers
     # Interrupts the user by email the moment a rule fires — but only for users
     # who asked for it, and only for fired rules. Earnings and maturity notices
-    # have a date, not an urgency: they ride the daily digest.
+    # have a date, not an urgency: they ride the daily summary.
     class SendUrgentEmail
       def self.async? = true
 

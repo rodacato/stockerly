@@ -216,8 +216,9 @@ risks on its page, under these conditions.
    figure in it must be in that quote. One that fails is dropped, not repaired. It shows which
    report it came from, its date and a link.
 3. **It never says what to do.** Text that tells the owner to buy, sell, keep or avoid is dropped.
-4. **What is missing is said.** A fund, a company that files elsewhere, no contact, no model, or a
-   report that could not be checked lately: each has its sentence.
+4. **What is missing is said.** A fund, a company that files elsewhere or is not held, no contact,
+   no model, a newer report not read yet, or one that could not be checked lately: each has its
+   sentence.
 5. **The contexts stay apart.** MarketData fetches and stores the reports and the sheet; the
    assistant hears `ReportsFiled`, reads, and answers with `RisksRead`. It still writes nothing but
    its conversations, and deleting it leaves the link to each report.
@@ -227,5 +228,5 @@ risks on its page, under these conditions.
 **Data review.** The reports are public, but which ones are read tells the provider which companies
 the owner holds. So nothing is sent while the sharing switch is off.
 
-**Cost.** Each company is read once per new report, at most three times if the reply is unusable,
+**Cost.** Each company is read once per new report, at most three times if the reply is unusable or fails,
 and five new companies a day.

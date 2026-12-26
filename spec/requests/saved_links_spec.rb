@@ -20,6 +20,7 @@ RSpec.describe "Guardar desde el navegador", type: :request do
       expect { get new_saved_link_path(read) }.not_to change(SavedLink, :count)
       expect(text).to include("Acme <b>pierde</b> un cliente", "Perdió a su \"mayor\" cliente", "Guardar lo que leíste")
       expect(response.parsed_body.css("main b")).to be_empty
+      expect(response.parsed_body.at_css("option[selected]")["value"]).to eq("ACME")
 
       2.times { save }
       expect(SavedLink.sole).to have_attributes(portfolio: portfolio, asset: asset, **read)
@@ -97,7 +98,11 @@ RSpec.describe "Guardar desde el navegador", type: :request do
   end
 
   it "leaves out of the session what does not fit in it" do
-    get new_saved_link_path(url: "https://a.test/#{"x" * 900}", title: "ñ" * 300, quote: "🙂" * 1000)
+    get new_saved_link_path(url: "https://a.test/?#{"&" * 300}", title: "ñ" * 300, quote: "🙂\"\n" * 330)
+    expect(response).to redirect_to(login_path)
+    get new_saved_link_path(url: "https://a.test/?#{"&" * 1900}")
+    expect(response).to redirect_to(login_path)
+    get new_saved_link_path(url: "https://a.test/#{"x" * 900}", title: "ñ" * 300, quote: "🙂\"\n" * 330)
     log_in
     expect(response.location).to include("https%3A%2F%2Fa.test")
     follow_redirect!

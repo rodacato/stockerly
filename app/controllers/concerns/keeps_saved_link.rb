@@ -3,20 +3,24 @@
 module KeepsSavedLink
   extend ActiveSupport::Concern
 
-  ROOM = 2000
+  ROOM = 1800
 
   private
 
   def keep_link(typed)
     room = ROOM
     session[:saved_link] = %w[url title quote].each_with_object({}) do |key, kept|
-      text = key == "url" ? typed[key].to_s : typed[key].to_s.truncate_bytes(room, omission: "")
-      next if text.blank? || text.bytesize > room
+      text = typed[key].to_s
+      text = text.chop until key == "url" || weight(text) <= room
+      next if text.blank? || weight(text) > room
 
       kept[key] = text
-      room -= text.bytesize
+      room -= weight(text)
     end
   end
+
+  # What it takes inside the cookie, where some characters are written with several.
+  def weight(text) = text.to_json.bytesize
 
   def reset_session_keeping_link
     link = session[:saved_link]

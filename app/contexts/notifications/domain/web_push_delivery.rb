@@ -4,6 +4,8 @@ module Notifications
     # message. An instance with no VAPID keys is the normal case for a
     # self-hoster who never set them up, so that reads as "off", not an error.
     class WebPushDelivery
+      UNREACHABLE = [ SocketError, SystemCallError, Timeout::Error, OpenSSL::SSL::SSLError ].freeze
+
       def self.configured?
         public_key.present? && private_key.present?
       end
@@ -34,7 +36,7 @@ module Notifications
         false
       # Anything else — a rejected key pair, a push service having a bad day —
       # is logged and dropped rather than left to retry the whole queue.
-      rescue WebPush::Error => e
+      rescue WebPush::Error, *UNREACHABLE => e
         Rails.logger.warn("[web_push] #{subscription.id} rejected: #{e.message}")
         false
       end

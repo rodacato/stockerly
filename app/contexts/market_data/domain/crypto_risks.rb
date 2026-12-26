@@ -7,6 +7,9 @@ module MarketData
       CUSTODY = { source: "custodia", on: Date.new(2025, 12, 12),
                   url: "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins/crypto-asset-custody-basics-retail-investors-investor-bulletin-0" }.freeze
 
+      # The others are true every day, or come too late to leave.
+      REASONS_TO_LEAVE = %w[volatil plataforma].freeze
+
       ALL = { "volatil" => LAW, "sin_respaldo" => LAW, "plataforma" => CUSTODY, "irreversible" => LAW, "claves" => CUSTODY }.freeze
     end
   end

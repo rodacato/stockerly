@@ -14,6 +14,8 @@ module Assistant
 
         publish(Events::RisksRead.new(asset_id: asset_id, risks: Domain::RiskReading.risks(ask(connection, company), company[:reports].pluck(:text))))
       rescue Gateways::AnthropicMessages::Error => e
+        # It may have been charged already, so it counts as one of the tries.
+        publish(Events::RisksRead.new(asset_id: asset_id, risks: []))
         Failure([ :provider_error, e.message ])
       end
 
