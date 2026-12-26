@@ -273,8 +273,11 @@ RSpec.describe "Uploading a Bitso statement", type: :request do
       upload
       expect([ sale, plan ].map { |decision| decision.reload.settled_at }).to all(be_nil)
 
-      [ plan, sale ].each { |decision| Trading::UseCases::SettleDecision.call(portfolio: portfolio, decision_id: decision.id) }
-      expect(portfolio.exit_prices.reload.sole).to have_attributes(side: "above", price: 200)
+      settle = ->(decision) { Trading::UseCases::SettleDecision.call(portfolio: portfolio, decision_id: decision.id) }
+      settle.(plan)
+      portfolio.exit_prices.find_by!(side: "above").move_to!(210)
+      settle.(sale)
+      expect(portfolio.exit_prices.reload.sole).to have_attributes(side: "above", price: 210)
     end
 
     it "closes the sale although he had bought that morning, before deciding" do
