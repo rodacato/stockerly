@@ -165,6 +165,15 @@ RSpec.describe "Uploading a Bitso statement", type: :request do
       expect(check).not_to include("Vanguard 500")
     end
 
+    it "names what the statement no longer lists though its purchase was typed by hand" do
+      position = create(:position, portfolio: portfolio, asset: vt, shares: 0.5, avg_cost: 150)
+      create(:trade, portfolio: portfolio, asset: vt, position: position, side: :buy, shares: 0.5, price_per_share: 150, currency: "USD", executed_at: Time.utc(2026, 10, 5, 15))
+      create(:asset, symbol: "KO", name: "Coca-Cola")
+      reads(held(KO: "0.000000000") + entries.first(1))
+      preview
+      expect(response.body).to include("Tu reporte dice 0 y aquí tendrías 0.5")
+    end
+
     it "counts the statement in today's shares, and stays quiet over a list it cannot read" do
       SplitAdjustment.create!(asset: vt, ex_date: Date.new(2026, 11, 2), ratio_from: 1, ratio_to: 10)
       reads(held(VT: "0.750000000") + entries)
@@ -235,6 +244,28 @@ RSpec.describe "Uploading a Bitso statement", type: :request do
       reads([ sells(5, "800.00") ])
       upload
 
+      expect(sale.reload.settled_at).to be_present
+    end
+
+    it "closes the sale of everything even if he bought again, and leaves the later purchase its exit" do
+      sale = create(:decision, portfolio: portfolio, asset: nvda, kind: :sell, part: "all", created_at: Time.utc(2026, 10, 18, 18))
+      again = create(:decision, portfolio: portfolio, asset: nvda, kind: :buy, amount: 300, exit_side: "above", exit_price: 200, created_at: Time.utc(2026, 10, 20, 18))
+      FxRateHistory.record(base: "USD", quote: "MXN", date: Date.new(2026, 10, 21), rate: 18)
+      reads([ sells(10, "1600.00"), "10/21/2026   Trade Entry   buy    NVDA    2.000000000   $150.00   -$300.00    $ --" ])
+      upload
+
+      expect([ sale, again ].map { |decision| decision.reload.settled_at }).to all(be_present)
+      expect(portfolio.exit_prices.sole).to have_attributes(side: "above", price: 200)
+    end
+
+    it "closes a sale completed across two files" do
+      sale = create(:decision, portfolio: portfolio, asset: nvda, kind: :sell, part: "half", created_at: Time.utc(2026, 10, 18, 18))
+      reads([ sells(3, "480.00") ])
+      upload
+      expect(sale.reload.settled_at).to be_nil
+
+      reads([ sells(3, "480.00"), sells(2, "320.00") ])
+      upload
       expect(sale.reload.settled_at).to be_present
     end
 

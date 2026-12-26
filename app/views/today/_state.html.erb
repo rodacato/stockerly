@@ -19,12 +19,11 @@
     <%= link_to t("today.show.seguir"), search_path, class: button_classes(:secondary, :lg, "text-center") %>
   <% when :savings %>
     <% if today.values_at(:upcoming, :landed).all?(&:empty?) %><p><%= t("today.show.ahorro.nada") %> <%= link_to t("today.show.ahorro.ver"), savings_path, class: "underline" %></p><% end %>
-  <% when :unsure %>
-    <p><%= t("today.show.revisa_broker") %></p>
   <% when :calm %>
     <p><%= watching_sentence(today[:rows]) %></p>
   <% end %>
 
+  <% if unwatched?(today) %><p><%= t("today.show.revisa_broker") %></p><% end %>
   <% if today[:unsure].any? %>
     <ul class="flex flex-col gap-1 rounded-xl bg-bg-muted p-4 text-sm">
       <% today[:unsure].each do |row| %>

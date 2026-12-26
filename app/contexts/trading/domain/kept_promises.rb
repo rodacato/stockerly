@@ -7,16 +7,20 @@ module Trading
       ENOUGH_BOUGHT = BigDecimal("0.5")
       ENOUGH_SOLD = BigDecimal("0.9")
 
-      attr_reader :purchases, :sales
+      Move = Data.define(:on, :side, :shares) do
+        def signed = side == "buy" ? shares : -shares
+      end
 
       def initialize(portfolio, lines)
         @portfolio = portfolio
         @lines = lines
-        @purchases = bought(portfolio.decisions.open_purchases.includes(:asset).order(:id))
-        @sales = portfolio.decisions.answers.latest_per_asset.includes(:asset).select { |decision| decision.agreed_sale? && sold?(decision) }
+        purchases = bought(portfolio.decisions.open_purchases.includes(:asset).order(:id))
+        sales = portfolio.decisions.answers.latest_per_asset.includes(:asset).select { |decision| decision.agreed_sale? && sold?(decision) }
+        @all = (purchases + sales).sort_by(&:created_at)
       end
 
-      def all = purchases + sales
+      # In the order he decided: a sale ends the exits of its time, not those of a later purchase.
+      attr_reader :all
 
       private
 
@@ -37,16 +41,41 @@ module Trading
         nil
       end
 
+      # What he sold in an earlier file counts, and what he bought back afterwards does not.
       def sold?(decision)
-        mine = @lines.select { |line| line.asset == decision.asset }
-        sold = near(mine, decision).select { |line| line.side == "sell" }.sum(&:shares)
-        kept = held(decision.asset) + mine.sum { |line| line.side == "buy" ? line.shares : -line.shares }
-        return sold.positive? && kept <= Position::SHARE_RESIDUE if decision.part == "all"
+        return false if near(@lines, decision).none? { |line| line.side == "sell" }
 
-        sold.positive? && sold >= (kept + sold) * Decision::PARTS.fetch(decision.part) * ENOUGH_SOLD
+        day = LocalDay.of(decision.created_at)
+        moves = moves_since(decision.asset, day)
+        holding = shares_on(decision.asset, day)
+        window = moves.select { |move| move.on <= day + WITHIN }
+        window = window[..(window.rindex { |move| move.side == "sell" })]
+        return emptied?(holding, window) if decision.part == "all"
+
+        bought, sold = %w[buy sell].map { |side| window.select { |move| move.side == side }.sum(&:shares) }
+        sold >= (holding + bought) * Decision::PARTS.fetch(decision.part) * ENOUGH_SOLD
       end
 
-      def held(asset) = @portfolio.open_positions.where(asset: asset).sum(:shares)
+      def emptied?(holding, moves)
+        moves.any? do |move|
+          holding += move.signed
+          move.side == "sell" && holding <= Position::SHARE_RESIDUE
+        end
+      end
+
+      def moves_since(asset, day)
+        lines = @lines.select { |line| line.asset == asset && line.on >= day }.map { |line| Move.new(on: line.on, side: line.side, shares: line.shares) }
+        (saved_since(asset, day) + lines).sort_by { |move| [ move.on, move.side ] }
+      end
+
+      def saved_since(asset, day)
+        @portfolio.trades.kept.where(asset: asset, executed_at: day.beginning_of_day..).map { |trade| Move.new(on: trade.executed_at.to_date, side: trade.side, shares: trade.shares) }
+      end
+
+      def shares_on(asset, day)
+        before = @lines.select { |line| line.asset == asset && line.on < day }.sum { |line| line.side == "buy" ? line.shares : -line.shares }
+        @portfolio.open_positions.where(asset: asset).sum(:shares) - saved_since(asset, day).sum(&:signed) + before
+      end
 
       def near(lines, decision)
         day = LocalDay.of(decision.created_at)

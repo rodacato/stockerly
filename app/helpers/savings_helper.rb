@@ -5,6 +5,11 @@ module SavingsHelper
 
   def maturity_amount(maturity) = maturity.exact ? pesos(maturity.amount) : t("savings.show.cerca_de", amount: pesos(maturity.amount))
 
+  def maturity_notes(maturities, month)
+    [ (t("savings.show.pagan_cetes") if maturities.any?(&:exact)),
+      (t("savings.show.valian_otros", fecha: l(month.period_end, format: "%-d de %B")) unless maturities.all?(&:exact)) ].compact
+  end
+
   def issuer_note(issuer) = KNOWN_ISSUERS.include?(issuer) ? t("savings.show.que_es.#{issuer.downcase}") : t("savings.show.que_es.otro")
 
   def rhythm_name(purchase)

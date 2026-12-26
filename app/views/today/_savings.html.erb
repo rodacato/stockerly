@@ -1,7 +1,7 @@
 <section aria-labelledby="hoy_ahorro" class="flex flex-col gap-4">
   <h2 id="hoy_ahorro" class="text-xl font-bold tracking-tight"><%= t("savings.show.titulo") %></h2>
   <% landed.each do |maturity| %>
-    <p><%= t("today.show.ahorro.vencio", fecha: l(maturity.on, format: "%-d de %B"), amount: maturity_amount(maturity), issuers: maturity.issuers.to_sentence) %>
+    <p><%= landed_sentence(maturity) %>
       <%= link_to t("today.show.ahorro.ver"), savings_path, class: "underline" %></p>
   <% end %>
 </section>

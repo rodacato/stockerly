@@ -30,7 +30,7 @@
     <% if @savings[:maturities].any? %>
       <section aria-labelledby="vence">
         <h2 id="vence" class="border-b border-fg-default pb-2 text-xl font-bold tracking-tight"><%= t(".lo_que_vence") %></h2>
-        <p class="pt-2 text-sm text-fg-subtle"><%= t(".lo_que_pagan") %></p>
+        <p class="pt-2 text-sm text-fg-subtle"><%= maturity_notes(@savings[:maturities], month).join(" ") %></p>
         <ul><%= render partial: "savings/maturity", collection: @savings[:maturities].first(4) %></ul>
         <% if @savings[:maturities].size > 4 %>
           <details class="group">
