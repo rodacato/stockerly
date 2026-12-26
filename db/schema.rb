@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_27_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_27_010000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -37,6 +37,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_000000) do
     t.boolean "urgent_email", default: false, null: false
     t.bigint "user_id", null: false
     t.boolean "daily_push", default: false, null: false
+    t.date "brief_sent_on"
     t.index ["user_id"], name: "index_alert_preferences_on_user_id", unique: true
   end
 

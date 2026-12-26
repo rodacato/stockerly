@@ -14,7 +14,7 @@ RSpec.describe SendDailyBriefJob, type: :job do
   end
 
   def opt_in(daily_push: true)
-    create(:alert_preference, user: user, daily_push: daily_push)
+    create(:alert_preference, user: user, daily_push: daily_push, email_digest: false)
     create(:push_subscription, user: user)
   end
 
@@ -39,8 +39,19 @@ RSpec.describe SendDailyBriefJob, type: :job do
     described_class.perform_now
 
     expect(Notifications::Domain::WebPushDelivery).to have_received(:call)
-      .with(hash_including(title: "Hoy no tienes que hacer nada", body: "No has puesto precios de salida, así que no vigilo ninguno.", path: "/dashboard", tag: "daily-brief"))
-    expect(SystemLog.where(task_name: "Daily Brief").last.error_message).to eq("1 install(s) reached")
+      .with(hash_including(title: "Hoy no tienes que hacer nada", body: "No has puesto precios de salida, así que no vigilo ninguno. · Hoy no tengo el dato del mercado", path: "/dashboard", tag: "daily-brief"))
+    expect(SystemLog.where(task_name: "Daily Brief").last.error_message).to eq("1 summary(ies) sent")
+  end
+
+  it "says how what he holds is doing, when it can be told" do
+    opt_in
+    create(:fx_rate, base_currency: "USD", quote_currency: "MXN", rate: 20)
+    held = create(:asset, symbol: "ACME", currency: "USD", current_price: 15)
+    position = create(:position, portfolio: portfolio, asset: held, shares: 10, avg_cost: 10)
+    create(:trade, portfolio: portfolio, asset: held, position: position, side: :buy, shares: 10, price_per_share: 10, currency: "USD", fx_rate_at_execution: 20, executed_at: 2.months.ago)
+    described_class.perform_now
+
+    expect(Notifications::Domain::WebPushDelivery).to have_received(:call).with(hash_including(body: include("Ganas 50 USD contra lo que pagaste.")))
   end
 
   it "carries what is worth a look, in the catalogue's words" do
@@ -52,7 +63,7 @@ RSpec.describe SendDailyBriefJob, type: :job do
     described_class.perform_now
 
     expect(Notifications::Domain::WebPushDelivery).to have_received(:call)
-      .with(hash_including(title: "Hoy no tienes que hacer nada", body: "6 nov: WALMEX presenta sus resultados"))
+      .with(hash_including(title: "Hoy no tienes que hacer nada", body: start_with("6 nov: WALMEX presenta sus resultados")))
   end
 
   it "does not call it a quiet day while an exit waits for an answer" do
@@ -71,7 +82,7 @@ RSpec.describe SendDailyBriefJob, type: :job do
     portfolio.scheduled_purchases.create!(issuer: "CETES", amount: 500, month_day: 5)
     described_class.perform_now
     expect(Notifications::Domain::WebPushDelivery).to have_received(:call)
-      .with(hash_including(title: "Hoy no tienes que hacer nada", body: "Mañana: Te cobran 500 MXN para CETES"))
+      .with(hash_including(title: "Hoy no tienes que hacer nada", body: start_with("Mañana: Te cobran 500 MXN para CETES")))
 
     travel_to(Time.zone.local(2026, 11, 6, 12))
     described_class.perform_now
@@ -87,11 +98,71 @@ RSpec.describe SendDailyBriefJob, type: :job do
     expect(Notifications::Domain::WebPushDelivery).to have_received(:call).with(hash_including(body: start_with("El 3 de noviembre te tocaba recibir 1,000 MXN")))
 
     hold
+    user.alert_preference.release_brief
     create(:exit_price, portfolio: portfolio, asset: Asset.sole, price: 75)
     Asset.sole.update!(price_updated_at: 20.days.ago)
     portfolio.scheduled_purchases.create!(issuer: "CETES", amount: 500, month_day: 3, created_at: 10.days.ago)
     described_class.perform_now
     expect(Notifications::Domain::WebPushDelivery).to have_received(:call).with(hash_including(title: "Tienes 1 cosa por contestar", body: include(I18n.t("today.show.revisa_broker").first(30))))
+  end
+
+  describe "at most one a day" do
+    include ActiveJob::TestHelper
+
+    def emails = perform_enqueued_jobs { described_class.perform_now }.then { ActionMailer::Base.deliveries }
+
+    before { ActionMailer::Base.deliveries.clear }
+
+    it "sends one however many times it runs, and again the next day" do
+      opt_in
+      hold
+      2.times { described_class.perform_now }
+      expect(Notifications::Domain::WebPushDelivery).to have_received(:call).once
+
+      travel_to(1.day.from_now)
+      described_class.perform_now
+      expect(Notifications::Domain::WebPushDelivery).to have_received(:call).twice
+    end
+
+    it "goes by email only when no phone gets it" do
+      create(:alert_preference, user: user, daily_push: true, email_digest: true)
+      create(:push_subscription, user: user)
+      hold
+      expect(emails).to be_empty
+
+      user.alert_preference.release_brief
+      allow(Notifications::Domain::WebPushDelivery).to receive(:call).and_return(false)
+      expect(emails.sole).to have_attributes(subject: "Hoy no tienes que hacer nada", to: [ user.email ])
+      expect(emails.sole.text_part.body.to_s.force_encoding("UTF-8")).to include("no vigilo ninguno", "Hoy no tengo el dato del mercado")
+    end
+
+    it "is tried again when nothing got through" do
+      opt_in
+      hold
+      allow(Notifications::Domain::WebPushDelivery).to receive(:call).and_return(false)
+      described_class.perform_now
+
+      expect(user.alert_preference.reload.brief_sent_on).to be_nil
+    end
+  end
+
+  it "says so instead of calm when every price is old" do
+    opt_in
+    hold
+    Asset.sole.update!(price_updated_at: 20.days.ago)
+    described_class.perform_now
+
+    expect(Notifications::Domain::WebPushDelivery).to have_received(:call).with(hash_including(title: "No sé si hoy tienes algo por contestar"))
+  end
+
+  it "is the week's on Sunday: one thing his purchases show and what is coming" do
+    opt_in
+    hold
+    create(:trade, portfolio: portfolio, asset: Asset.sole, position: Position.sole, side: :buy, shares: 100, price_per_share: 60, currency: "MXN", executed_at: 1.month.ago)
+    travel_to(Time.zone.local(2026, 11, 8, 14))
+    described_class.perform_now
+
+    expect(Notifications::Domain::WebPushDelivery).to have_received(:call).with(hash_including(title: "Tu semana", path: "/holdings", body: include("no tiene", "por qué")))
   end
 
   it "says nothing to someone with nothing tracked yet" do
@@ -104,7 +175,7 @@ RSpec.describe SendDailyBriefJob, type: :job do
 
   it "skips whoever did not ask, and whoever has no install" do
     hold
-    create(:alert_preference, user: user, daily_push: true)
+    create(:alert_preference, user: user, daily_push: true, email_digest: false)
 
     described_class.perform_now
     expect(Notifications::Domain::WebPushDelivery).not_to have_received(:call)

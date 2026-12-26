@@ -2204,9 +2204,6 @@ es-MX:
       avisos_enviados:
         one: 1 aviso enviado
         other: "%{count} avisos enviados"
-      resumenes_enviados:
-        one: 1 resumen enviado
-        other: "%{count} resúmenes enviados"
     reglas:
       bmv_cerrado:
         one: 'BMV cerrado en 1 día: %{name}.'
@@ -2777,8 +2774,9 @@ es-MX:
       datos_cuerpo: Tus movimientos, posiciones y reglas viven en la base de datos
         de esta instancia. Nadie los sincroniza a ningún lado.
       datos_titulo: Tus datos
-      digest: Resumen diario por correo
-      digest_desc: Un solo correo a las 18:30 CDMX con lo que pasó.
+      digest: Resumen por correo
+      digest_desc: Cada mañana, lo que Hoy diría; los domingos, tu semana. Si ya te
+        llega al teléfono, no lo mando también por correo.
       dos_pasos: Verificación en dos pasos
       dos_pasos_activa:
         one: Activa · te queda 1 código de recuperación
@@ -2811,9 +2809,9 @@ es-MX:
       registros_desc: Sincronizaciones y avisos de los últimos 90 días
       respaldo: Mi respaldo
       respaldo_desc: Descarga tus compras y lo que has escrito
-      resumen_hoy: Resumen de Hoy en el teléfono
-      resumen_hoy_desc: Cada mañana a las 8:00 CDMX, lo que Hoy diría. Necesita los
-        avisos en el teléfono activados.
+      resumen_hoy: Resumen en el teléfono
+      resumen_hoy_desc: Cada mañana a las 8:00 CDMX, lo que Hoy diría; los domingos,
+        tu semana. Necesita los avisos en el teléfono activados.
       tema: Apariencia y región
       tema_claro: Claro
       tema_control: Tema
@@ -2936,6 +2934,19 @@ es-MX:
     salida:
       above: si sube a %{price} %{currency}
       below: si baja a %{price} %{currency}
+    semana:
+      nada_viene: No tengo nada anotado para los próximos días.
+      otro_lado: 'Lo que llevas: %{mine}. Con las mismas fechas y montos en el S&P
+        500: %{index}.'
+      pie_correo: Abre Stockerly para ver el detalle. Nada aquí es una recomendación.
+        Puedes apagar este resumen en Ajustes.
+      recargado: "%{percent}% de lo que tienes es %{sector}. Si a ese sector le va
+        mal o bien, casi todo se mueve junto."
+      sin_porque:
+        one: Una de tus %{total} inversiones no tiene escrito por qué la tienes.
+        other: "%{count} de tus %{total} inversiones no tienen escrito por qué las
+          tienes."
+      titulo: Tu semana
     show:
       ahorro:
         nada: Hoy no hay nada que avisarte de tu ahorro en pesos.

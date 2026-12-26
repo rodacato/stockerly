@@ -7,13 +7,12 @@ class AlertMailer < ApplicationMailer
   # afford a switch that locks its owner out.
   after_action :respect_notification_setting
 
-  # One email a day with everything the app noticed. Descriptive per ADR-0001:
-  # it reports what happened, it does not suggest what to do about it.
-  def daily_digest(user, notifications)
-    @user = user
-    @notifications = notifications
+  # The day's or the week's summary, for whoever does not get it on the phone.
+  def summary(user, title, lines)
+    @title = title
+    @lines = lines
 
-    mail(to: user.email, subject: "Tu resumen de hoy · #{pluralize_es(notifications.size, 'aviso', 'avisos')}")
+    mail(to: user.email, subject: title)
   end
 
   # Sent the moment a rule fires, for users who asked to be interrupted.
@@ -25,10 +24,6 @@ class AlertMailer < ApplicationMailer
   end
 
   private
-
-  def pluralize_es(count, singular, plural)
-    "#{count} #{count == 1 ? singular : plural}"
-  end
 
   def respect_notification_setting
     return if SiteConfig.enabled?("email_notifications_enabled", default: true)

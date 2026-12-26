@@ -160,12 +160,6 @@ production:
     class: EvaluateDateBasedAlertsJob
     schedule: "30 7 * * * America/Mexico_City"
 
-  # 18:30 CDMX. Mexico dropped DST in 2022, so CST (UTC-6) holds year-round
-  # and 00:30 UTC is always 18:30 in Mexico City.
-  send_daily_digest:
-    class: SendDailyDigestJob
-    schedule: "30 0 * * *"
-
   send_daily_brief:
     class: SendDailyBriefJob
     schedule: "0 8 * * * America/Mexico_City"
