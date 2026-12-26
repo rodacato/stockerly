@@ -31,7 +31,7 @@ module Trading
 
         Holding.new(shares: position.shares, paid: position.avg_cost, gain: position.total_gain,
                     gain_mxn: Domain::FxDegradation.new.figure { Domain::PositionBreakdown.new(position, currency: "MXN").total.amount },
-                    last: written.first, note: written.keep.first&.exit_note,
+                    last: written.first, note: written.words_owner.first&.exit_note,
                     exits: portfolio.exit_prices.where(asset: asset).includes(:asset).order(:side).to_a)
       end
     end

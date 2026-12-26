@@ -15,6 +15,8 @@ RSpec.describe "Mis decisiones", type: :request do
   def journal = section("historial")
   def write(**params) = post(market_asset_decisions_path("NVDA"), params: { kind: "keep", reason: "Sigue creciendo" }.merge(params))
 
+  def buy = create(:decision, portfolio: portfolio, asset: asset, kind: :buy, amount: 200, price: 150)
+
   it "says there is nothing open, and where decisions are written" do
     expect(open_list).to include("No tienes ninguna.", "Ir a Hoy")
     expect(open_list).not_to include("Vigilando")
@@ -40,7 +42,7 @@ RSpec.describe "Mis decisiones", type: :request do
 
   it "keeps those words until another keep rewrites them" do
     write(exit_note: "Si cambian a quien la dirige")
-    write(kind: "buy", amount: "200")
+    buy
     expect(open_list).to include("Si cambian a quien la dirige")
 
     get market_asset_path("NVDA", decidir: "keep")
@@ -72,7 +74,7 @@ RSpec.describe "Mis decisiones", type: :request do
   end
 
   it "confirms a purchase and undoes it from the journal" do
-    write(kind: "buy", amount: "200")
+    buy
     expect(open_list).to include("Quedaste en comprar 200 USD", "Ya la compré")
 
     purchase = portfolio.decisions.buy.sole

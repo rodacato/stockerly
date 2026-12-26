@@ -1025,10 +1025,13 @@ es-MX:
         to_answer: Ya llegó. Falta tu respuesta
         to_buy: Yo no compro. Hazlo en tu broker y dímelo aquí.
         to_sell: Yo no vendo. Hazlo en tu broker y dímelo aquí.
+        to_upload: Empiezo a vigilarla cuando subas esta compra
         watching: Vigilando
       hecho: Hecho el %{fecha}
       hiciste:
         buy: quisiste comprar %{amount} %{currency}
+        buy_con_salida: quisiste comprar %{amount} %{currency}, y sales %{condition}
+        buy_dropped: cambiaste de idea y no la compraste
         exit_removed: quitaste tu salida %{condition}
         keep: te la quedaste
         keep_con_salida: te la quedaste, y sales %{condition}
@@ -1044,7 +1047,6 @@ es-MX:
       ver_avisos: Ver mis avisos
       ver_reglas: Mis reglas de antes
       ya_la_compre: Ya la compré
-      ya_la_vendi: Ya la vendí
   discover:
     show:
       calendario_agotado: El calendario de %{horizon} se terminó. Carga el del año
@@ -1828,6 +1830,7 @@ es-MX:
         other: Pagas %{count} años de sus ganancias
       cambiaste: "¿Cambiaste de idea?"
       como_esta: Cómo está
+      compra_cancelada: Listo, ya no está pendiente.
       compra_deshecha: Listo, esa compra sigue pendiente.
       compra_hecha: Anotado, ya la compraste. Tus números cambian cuando subas tus
         compras.
@@ -1868,8 +1871,6 @@ es-MX:
       fuente: Último reporte de la empresa, leído el %{fecha}.
       ganarias: ganarías %{amount} %{currency} contra lo que pagaste
       guardado:
-        buy: 'Guardado: quieres comprar %{amount} %{currency} más. Yo no compro: hazlo
-          en tu broker.'
         keep: 'Guardado: te la quedas.'
         sell: 'Guardado: quieres vender %{part}. Yo no vendo: hazlo en tu broker.'
         wait: 'Guardado: esperas. Te pregunto otra vez en Hoy el %{hasta}.'
@@ -1900,6 +1901,7 @@ es-MX:
       que_te_haria_salir: "¿Qué más te haría salir? Si quieres"
       quisiste:
         buy: Quieres comprar %{amount} %{currency} más, escrito el %{fecha}
+        buy_dropped: Cambiaste de idea y no compraste más, escrito el %{fecha}
         keep: Te la quedas, escrito el %{fecha}
         sell: Quieres vender %{part}, escrito el %{fecha}
         wait: Esperas hasta el %{hasta}, escrito el %{fecha}
@@ -2299,6 +2301,55 @@ es-MX:
       actualizado: Perfil actualizado.
       contrasena_cambiada: Contraseña cambiada correctamente.
       contrasena_incorrecta: La contraseña actual no es correcta.
+  purchases:
+    new:
+      aqui_no_se_compra: Escribes por qué, cuánto y qué te haría salir. Aquí no se
+        compra nada.
+      buscar: Buscar
+      buscar_ejemplo: AAPL o Apple
+      buscar_label: Buscar otra que sigo
+      cambiar_respuestas: Cambiar mis respuestas
+      cuando_empieza: Lo que escribas para salir empieza a contar cuando me digas
+        que ya la compraste.
+      efecto:
+        caida: Si cae como en su peor racha del año (−%{percent}%), esta compra perdería
+          %{amount} %{currency}.
+        peso: Sería %{percent}% de todo lo que tienes.
+        pesos: Son unos %{amount} MXN.
+        promedio: Tu precio promedio pasaría de %{from} a %{to} %{currency}.
+      elegir_otras: Elegir otras
+      elige_una: Elige al menos una.
+      guardada: 'Guardado. Yo no compro: hazlo en tu broker y dime aquí cuando esté.'
+      hoy_en: Hoy en %{price} %{currency}
+      nota:
+        debt: Dijiste que tienes una deuda cara.
+        horizon: Dijiste que necesitas este dinero en menos de un año.
+        savings: Dijiste que no tienes tres meses de gastos guardados.
+      otra: Otra que no tengo
+      otra_cuenta: Volver a calcular
+      seguir: Seguir
+      sin_resultados: No encontré «%{q}» entre las que sigues.
+      titulo: Pensar una compra
+      total: En total, unos %{amount} MXN.
+      ver_que_cambia: Ver qué cambia
+      ya_tengo: Más de lo que ya tengo
+      ya_tiene_salida: 'Ya tiene precio de salida: sales %{when}. Se queda igual.'
+    questions:
+      antes: Antes de comprar
+      faltan: Contesta las tres para seguir.
+      pregunta:
+        debt: "¿Tienes deudas caras, como la tarjeta de crédito?"
+        horizon: "¿Cuándo vas a necesitar este dinero?"
+        savings: "¿Tienes guardados tres meses de tus gastos?"
+      respuesta:
+        debt_no: 'No'
+        debt_yes: Sí
+        horizon_long: En más de cinco años
+        horizon_middle: Entre uno y cinco años
+        horizon_short: En menos de un año
+        savings_no: 'No'
+        savings_yes: Sí
+      tres: Tres preguntas. Las guardo para no repetirlas.
   pwa:
     manifest:
       registrar: Registrar movimiento

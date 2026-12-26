@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_160000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -201,6 +201,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_150000) do
     t.date "wait_until"
     t.datetime "settled_at"
     t.jsonb "released_exits", default: [], null: false
+    t.uuid "purchase_key"
     t.index ["asset_id"], name: "index_decisions_on_asset_id"
     t.index ["portfolio_id", "asset_id", "created_at"], name: "index_decisions_on_portfolio_id_and_asset_id_and_created_at"
     t.index ["portfolio_id"], name: "index_decisions_on_portfolio_id"
@@ -464,6 +465,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_150000) do
     t.date "inception_date"
     t.datetime "updated_at", null: false
     t.bigint "user_id", null: false
+    t.jsonb "before_buying", default: {}, null: false
     t.index ["user_id"], name: "index_portfolios_on_user_id", unique: true
   end
 

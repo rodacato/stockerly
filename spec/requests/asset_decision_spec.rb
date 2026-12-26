@@ -58,16 +58,14 @@ RSpec.describe "Deciding on an asset", type: :request do
     expect(response.parsed_body.css("input[type=radio][checked]")).to be_empty
   end
 
-  it "writes down a sale and a purchase it will not make" do
+  it "writes down a sale it will not make, and sends a purchase to be thought through" do
     hold
     decide(kind: "sell", reason: "Pesa mucho", part: "half")
     follow_redirect!
     expect(response.body).to include("quieres vender la mitad. Yo no vendo")
     expect(text).to include("Quieres vender la mitad, escrito el")
 
-    decide(kind: "buy", reason: "Bajó sin noticias", amount: "1,250")
-    follow_redirect!
-    expect(text).to include("Quieres comprar 1,250 USD más")
+    expect(response.parsed_body.at_css("nav a[href*=purchases]").text).to eq("Comprar más")
     expect(portfolio.reload.trades.count).to eq(1)
   end
 
@@ -80,8 +78,6 @@ RSpec.describe "Deciding on an asset", type: :request do
 
     decide(kind: "sell", reason: "Pesa mucho")
     expect(text).to include("Elige cuánto venderías")
-    decide(kind: "buy", reason: "Bajó", amount: "0")
-    expect(text).to include("La cantidad no es un precio")
     expect(portfolio.decisions).to be_empty
   end
 
@@ -91,7 +87,7 @@ RSpec.describe "Deciding on an asset", type: :request do
     expect(page(decidir: "keep")).to include("Con este precio no conviene decidir", "Es de hace 5 días.")
     expect(response.parsed_body.css("form[action$='/decisions']")).to be_empty
 
-    [ { kind: "keep" }, { kind: "sell", part: "all" }, { kind: "buy", amount: "100" } ].each do |params|
+    [ { kind: "keep" }, { kind: "sell", part: "all" } ].each do |params|
       decide(reason: "Porque sí", **params)
       expect(flash[:alert]).to include("El precio de NVDA es viejo")
     end

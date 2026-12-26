@@ -21,7 +21,7 @@ module Trading
         latest = portfolio.decisions.latest_per_asset.includes(:asset).index_by(&:asset_id)
         exits = portfolio.exit_prices.where(asset: held).includes(:asset).order(:side).group_by(&:asset)
 
-        items = agreed(latest.values, held) + held.flat_map { |asset| watched(exits.fetch(asset, []), latest[asset.id]) } + in_words(portfolio, held, latest)
+        items = agreed(latest.values, held) + held.flat_map { |asset| watched(exits.fetch(asset, []), latest[asset.id]) } + in_words(portfolio, held, latest) + unowned(portfolio, held)
         items.sort_by { |item| [ %i[to_sell to_buy to_answer].include?(item.state) ? 0 : 1, item.asset.symbol ] }
       end
 
@@ -45,9 +45,18 @@ module Trading
         Domain::QuoteFreshness.current?(exit_price.asset) ? :watching : :paused
       end
 
+      # An exit on something not held yet starts when its purchase is uploaded.
+      def unowned(portfolio, held)
+        portfolio.decisions.latest_per_asset.includes(:asset).select { |decision| decision.settled_purchase? && held.exclude?(decision.asset) }
+                 .filter_map do |decision|
+          exit_price = portfolio.exit_prices.find_by(asset: decision.asset, set_at: decision.settled_at)
+          Item.new(asset: decision.asset, state: :to_upload, exit_price: exit_price, decision: decision) if exit_price
+        end
+      end
+
       # Only another "keep" rewrites the words: waiting or buying more leaves them.
       def in_words(portfolio, held, latest)
-        portfolio.decisions.keep.latest_per_asset.includes(:asset)
+        portfolio.decisions.words_owner.latest_per_asset.includes(:asset)
                  .select { |decision| decision.exit_note.present? && held.include?(decision.asset) && !latest[decision.asset_id].settled_sale? }
                  .map { |decision| Item.new(asset: decision.asset, state: :in_words, exit_price: nil, decision: decision) }
       end

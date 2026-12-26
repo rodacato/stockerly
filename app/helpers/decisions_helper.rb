@@ -40,8 +40,8 @@ module DecisionsHelper
 
   def entry_sentence(decision)
     size = decision_size(decision)
-    size = { condition: exit_condition(decision) } if decision.exit_price
-    kind = decision.keep? && decision.exit_price ? "keep_con_salida" : decision.kind
+    size[:condition] = exit_condition(decision) if decision.exit_price
+    kind = decision.exit_price && (decision.keep? || decision.buy?) ? "#{decision.kind}_con_salida" : decision.kind
     t("decisions.index.hiciste.#{kind}", **size)
   end
 

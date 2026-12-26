@@ -1,0 +1,23 @@
+<%= form_with url: new_purchase_path, method: :get, class: "flex flex-col gap-6" do |form| %>
+  <% listed = (@held + Array(@found)).uniq %>
+  <% if @held.any? %>
+    <fieldset class="flex flex-col gap-2">
+      <legend class="pb-2 text-xl font-bold"><%= t("purchases.new.ya_tengo") %></legend>
+      <% @held.each do |asset| %><%= render "purchases/option", asset: asset, checked: @symbols.include?(asset.symbol) %><% end %>
+    </fieldset>
+  <% end %>
+
+  <fieldset class="flex flex-col gap-2">
+    <legend class="pb-2 text-xl font-bold"><%= t("purchases.new.otra") %></legend>
+    <% Asset.where(symbol: @symbols - listed.map(&:symbol)).order(:symbol).each do |asset| %><%= render "purchases/option", asset: asset, checked: true %><% end %>
+    <% Array(@found).each do |asset| %><%= render "purchases/option", asset: asset, checked: @symbols.include?(asset.symbol) %><% end %>
+    <% if @found&.empty? %><p role="status"><%= t("purchases.new.sin_resultados", q: params[:q]) %></p><% end %>
+    <div class="flex gap-2">
+      <%= form.text_field :q, value: params[:q], "aria-label": t("purchases.new.buscar_label"), placeholder: t("purchases.new.buscar_ejemplo"), autocomplete: "off", class: field_classes(:lg, "min-w-0 flex-1") %>
+      <%= form.button t("purchases.new.buscar"), type: "submit", name: nil, class: button_classes(:secondary, :lg) %>
+    </div>
+  </fieldset>
+
+  <% if params[:q] == "" && @symbols.empty? %><p role="alert" class="font-semibold text-negative-fg"><%= t("purchases.new.elige_una") %></p><% end %>
+  <%= form.button t("purchases.new.seguir"), type: "submit", name: "q", value: "", class: button_classes(:primary, :lg, "w-full") %>
+<% end %>

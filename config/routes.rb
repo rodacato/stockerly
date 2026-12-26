@@ -80,6 +80,7 @@ Rails.application.routes.draw do
     get "market/:symbol/numbers",        to: "market#numbers",        as: :market_asset_numbers
     post "market/:symbol/decisions",     to: "asset_decisions#create", as: :market_asset_decisions
     post "market/:symbol/decisions/:id",     to: "asset_decisions#settle", as: :market_asset_decision
+    patch "market/:symbol/decisions/:id",  to: "asset_decisions#drop"
     delete "market/:symbol/decisions/:id",   to: "asset_decisions#unsettle"
     delete "market/:symbol/exits/:id",   to: "asset_decisions#destroy_exit", as: :market_asset_exit
     get "market/:symbol/statements_tab", to: "market#statements_tab", as: :market_asset_statements_tab
@@ -114,6 +115,12 @@ Rails.application.routes.draw do
   # written by an endpoint no view ever posted to, and no artboard draws them.
   resources :positions, only: [ :index ]
   resources :decisions, only: [ :index ]
+  resources :purchases, only: [ :new, :create ] do
+    collection do
+      post :answer
+      post :preview
+    end
+  end
   # Declared before `resources :trades` so /trades/import is never read as a
   # member route. Preview and commit are separate verbs on purpose: the preview
   # writes nothing, and confirming is its own deliberate act (#401).
