@@ -247,49 +247,33 @@ RSpec.describe "Uploading a Bitso statement", type: :request do
       expect(sale.reload.settled_at).to be_present
     end
 
-    it "closes the sale of everything even if he bought again, and leaves the later purchase its exit" do
+    it "leaves the sale to him, exits untouched, when he bought again, planned to, or confirmed it by hand" do
+      FxRateHistory.record(base: "USD", quote: "MXN", date: Date.new(2026, 10, 21), rate: 18)
       sale = create(:decision, portfolio: portfolio, asset: nvda, kind: :sell, part: "all", created_at: Time.utc(2026, 10, 18, 18))
-      again = create(:decision, portfolio: portfolio, asset: nvda, kind: :buy, amount: 300, exit_side: "above", exit_price: 200, created_at: Time.utc(2026, 10, 20, 18))
-      FxRateHistory.record(base: "USD", quote: "MXN", date: Date.new(2026, 10, 21), rate: 18)
       reads([ sells(10, "1600.00"), "10/21/2026   Trade Entry   buy    NVDA    2.000000000   $150.00   -$300.00    $ --" ])
-      upload
+      preview
+      expect(response.body).not_to include("Al guardar también cierro")
 
-      expect([ sale, again ].map { |decision| decision.reload.settled_at }).to all(be_present)
-      expect(portfolio.exit_prices.sole).to have_attributes(side: "above", price: 200)
-    end
-
-    [ false, true ].each do |confirmed|
-    it "keeps the exit of what he bought after the sale, confirmed by hand: #{confirmed}" do
-      planned = create(:decision, portfolio: portfolio, asset: nvda, kind: :buy, amount: 300, exit_side: "above", exit_price: 200, created_at: Time.utc(2026, 10, 15, 18))
-      sale = create(:decision, portfolio: portfolio, asset: nvda, kind: :sell, part: "all", created_at: Time.utc(2026, 10, 18, 18))
-      Trading::UseCases::SettleDecision.call(portfolio: portfolio, decision_id: planned.id) if confirmed
-      FxRateHistory.record(base: "USD", quote: "MXN", date: Date.new(2026, 10, 21), rate: 18)
-      reads([ sells(10, "1600.00"), "10/21/2026   Trade Entry   buy    NVDA    2.000000000   $150.00   -$300.00    $ --" ])
-      upload
-
-      expect(sale.reload.settled_at).to be_present
-      expect(portfolio.exit_prices.sole).to have_attributes(side: "above", price: 200)
-    end
-    end
-
-    it "ends the exit of a purchase made before the sale, even if he bought again without a plan" do
-      create(:decision, portfolio: portfolio, asset: nvda, kind: :buy, amount: 300, exit_side: "above", exit_price: 200, created_at: Time.utc(2026, 10, 4, 18))
-      create(:decision, portfolio: portfolio, asset: nvda, kind: :sell, part: "all", created_at: Time.utc(2026, 10, 18, 18))
-      FxRateHistory.record(base: "USD", quote: "MXN", date: Date.new(2026, 10, 21), rate: 18)
-      buys = %w[10/05/2026 10/21/2026].map { |on| "#{on}   Trade Entry   buy    NVDA    2.000000000   $150.00   -$300.00    $ --" }
-      reads([ buys.first, sells(12, "1920.00"), buys.last ])
-      upload
-
-      expect(portfolio.positions.open.where(asset: nvda).sum(:shares)).to eq(2)
-      expect(portfolio.exit_prices.where(asset: nvda)).to be_empty
-    end
-
-    it "ends, by hand, the exit of an old purchase confirmed after deciding to sell" do
       plan = create(:decision, portfolio: portfolio, asset: nvda, kind: :buy, amount: 300, exit_side: "above", exit_price: 200, created_at: Time.utc(2026, 10, 15, 18))
-      sale = create(:decision, portfolio: portfolio, asset: nvda, kind: :sell, part: "all", created_at: Time.utc(2026, 10, 18, 18))
-      [ plan, sale ].each { |decision| Trading::UseCases::SettleDecision.call(portfolio: portfolio, decision_id: decision.id) }
+      reads([ sells(10, "1600.00") ])
+      preview
+      expect(response.body).not_to include("Al guardar también cierro")
 
-      expect(portfolio.exit_prices.reload).to be_empty
+      Trading::UseCases::SettleDecision.call(portfolio: portfolio, decision_id: plan.id)
+      upload
+      expect(sale.reload.settled_at).to be_nil
+      expect(portfolio.exit_prices.reload.map(&:price)).to include(200)
+    end
+
+    it "closes a sale completed across two files" do
+      sale = create(:decision, portfolio: portfolio, asset: nvda, kind: :sell, part: "half", created_at: Time.utc(2026, 10, 18, 18))
+      reads([ sells(3, "480.00") ])
+      upload
+      expect(sale.reload.settled_at).to be_nil
+
+      reads([ sells(3, "480.00"), sells(2, "320.00") ])
+      upload
+      expect(sale.reload.settled_at).to be_present
     end
 
     it "does not count what he had sold before deciding" do
