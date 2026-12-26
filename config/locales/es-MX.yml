@@ -556,10 +556,11 @@ es-MX:
       rango_cuerpo: mínimo %{low}, máximo %{high}
       resultados: Resultados de %{symbol}
       saldrias: Saldrías %{condition}.
+      salias: Ese día dijiste que saldrías %{condition}.
       senales:
         one: Señales del último día
         other: Señales de los últimos %{count} días
-      tambien_saldrias: 'También saldrías si: %{note}.'
+      tambien_dijiste: 'Ese día dijiste que también saldrías si: %{note}.'
       tipo_de_cambio: Tipo de cambio USD/MXN
       tipo_de_cambio_del: vigente el %{date}
       titulares: Titulares de %{symbol}, citados tal cual
@@ -2018,6 +2019,7 @@ es-MX:
       error:
         amount: Escribe la cantidad con números, por ejemplo 200
         days: Elige cuánto esperas
+        exit_note: 'Es muy largo: %{message}.'
         exit_price: El precio %{message}
         part: Elige cuánto venderías
         reason: Tu porqué %{message}
@@ -2995,6 +2997,7 @@ es-MX:
       above: si sube a %{price} %{currency}
       below: si baja a %{price} %{currency}
     semana:
+      avisos: Tienes avisos sin leer
       nada_viene: No tengo nada anotado para los próximos días.
       otro_lado:
         igual: Con las mismas fechas y montos en el S&P 500, llevarías más o menos

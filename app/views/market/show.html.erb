@@ -96,6 +96,6 @@
   <% end %>
 
   <%= render "market/facts", view: @view, compact: true if waiting && mode.nil? %>
-  <%= render "market/risks", sheet: @risks, asset: asset, note: holding&.note, usable: mode.nil? && holding && @view[:current] && forms.include?("keep") if @risks %>
+  <%= render "market/risks", sheet: @risks, asset: asset, usable: mode.nil? && holding && @view[:current] && forms.include?("keep") if @risks %>
   <%= link_to t("saved_links.lista.guardar_otra"), bookmark_saved_links_path, class: "flex min-h-11 items-center self-start underline" if holding && mode.nil? %>
 </div>

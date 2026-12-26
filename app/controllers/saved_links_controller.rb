@@ -25,6 +25,7 @@ class SavedLinksController < AuthenticatedController
   def destroy
     link = current_user.portfolio.saved_links.find(params.expect(:id))
     link.destroy!
+    # nosemgrep: avoid-redirect -- Fixed route; the symbol comes from the catalogue.
     redirect_to market_asset_path(link.asset.symbol), notice: t(".quitado")
   end
 

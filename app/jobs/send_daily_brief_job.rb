@@ -25,10 +25,9 @@ class SendDailyBriefJob < ApplicationJob
 
   def deliver(user)
     today = Trading::UseCases::LoadToday.call(user: user)
-    return 0 if today[:state].in?(%i[empty sold_out])
-
     preference = user.alert_preference
     summary = summary_of(user, today)
+    return 0 if summary[:lines].empty?
     return 0 unless preference.claim_brief(LocalDay.today)
 
     sent = false
@@ -42,10 +41,15 @@ class SendDailyBriefJob < ApplicationJob
 
   def summary_of(user, today)
     helpers = ApplicationController.helpers
-    notices = Notifications::Queries::UnreadNotices.call(user: user)
+    notices = Notifications::Queries::UnreadNotices.call(user: user, told: reports_of_his(user))
+    return { title: I18n.t("today.semana.avisos"), lines: notices, path: "/notifications" } if today[:state].in?(%i[empty sold_out])
     return { title: helpers.today_title(today), lines: helpers.today_lines(today, notices), path: "/dashboard" } unless LocalDay.today.sunday?
 
     { title: I18n.t("today.semana.titulo"), lines: helpers.week_lines(today, Trading::UseCases::LoadWeekLesson.call(user: user), notices), path: "/holdings" }
+  end
+
+  def reports_of_his(user)
+    EarningsEvent.where(asset_id: user.portfolio&.open_positions&.select(:asset_id)).select(:id)
   end
 
   def by_phone?(user, summary)

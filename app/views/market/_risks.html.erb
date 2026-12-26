@@ -17,7 +17,7 @@
               <% if risk.quote %><p class="text-sm"><%= t("market.riesgos.cita") %>: <q lang="en"><%= risk.quote.squish %></q></p><% end %>
               <p class="text-sm text-fg-subtle"><%= link_to t("market.riesgos.ver_reporte", reporte: risk.source, fecha: l(risk.on, format: "%-d %b %Y")), risk.url, target: "_blank", rel: "noopener noreferrer", class: "inline-flex min-h-11 items-center underline" %></p>
               <% if usable && risk.reason_to_leave %>
-                <p><%= link_to t("market.riesgos.usar"), market_asset_path(asset.symbol, decidir: "keep", exit_note: exit_note_with(note, risk.title), anchor: "decidir_seccion"), class: "inline-flex min-h-11 items-center underline" %></p>
+                <p><%= link_to t("market.riesgos.usar"), market_asset_path(asset.symbol, decidir: "keep", riesgo: risk.key, anchor: "decidir_seccion"), class: "inline-flex min-h-11 items-center underline" %></p>
               <% end %>
             </div>
           </details>

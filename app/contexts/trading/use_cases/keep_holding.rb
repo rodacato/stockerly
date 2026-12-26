@@ -12,7 +12,7 @@ module Trading
 
       private
 
-      def typed(params) = params.to_h.transform_values { |text| text.to_s.strip }
+      def typed(params) = params.to_h.transform_values { |text| text.to_s.gsub("\r\n", "\n").strip }
 
       def save(portfolio, asset, attrs, replaces)
         price = Domain::TypedPrice.parse(attrs[:exit_price])

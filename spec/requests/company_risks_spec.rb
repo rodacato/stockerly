@@ -86,9 +86,39 @@ RSpec.describe "Qué puede salir mal", type: :request do
     contact
     connect
     files([ "10-K", "42-26-1", "2026-02-10", annual ])
-    model = stub_request(:post, "https://api.anthropic.com/v1/messages").to_return(status: 500, body: "{}")
+    cut = { type: "message_delta", delta: { stop_reason: "max_tokens" } }.to_json
+    model = stub_request(:post, "https://api.anthropic.com/v1/messages").to_return(headers: { "Content-Type" => "text/event-stream" }, body: "data: #{cut}\n\n")
     5.times { sync }
     expect(model).to have_been_requested.times(3)
+  end
+
+  it "does not use up the tries on a provider that refused, which charges nothing" do
+    contact
+    connect
+    files([ "10-K", "42-26-1", "2026-02-10", annual ])
+    stub_request(:post, "https://api.anthropic.com/v1/messages").to_return(status: 401, body: "{}")
+    4.times { sync }
+    answers([ "Falla su proveedor", annual ])
+    sync
+    expect(shown).to include("Falla su proveedor")
+  end
+
+  it "asks for a few readings per run, however many reports are waiting" do
+    waiting = Array.new(7) do |i|
+      create(:asset, symbol: "W#{i}", currency: "USD").tap do |held|
+        held.company_reports.create!(form: "10-K", accession: "1", url: "https://www.sec.gov/x", filed_on: Date.new(2026, 2, 10))
+        ReportCheck.create!(asset: held)
+      end
+    end
+    expect(MarketData::UseCases::RequestRiskReadings.call(assets: waiting)).to eq(5)
+  end
+
+  it "says so when what would make him leave is too long" do
+    contact
+    post market_asset_decisions_path("ACME"), params: { kind: "keep", reason: "Crece", exit_note: "x" * 501 }
+    expect(response.parsed_body.at_css("#exit_note_error").text).to include("muy largo")
+    post market_asset_decisions_path("ACME"), params: { kind: "keep", reason: "Crece", exit_note: "x\r\n" * 250 }
+    expect(portfolio.decisions.sole.exit_note.size).to eq(499)
   end
 
   it "says a newer report is not summarised yet, over the risks it already had" do

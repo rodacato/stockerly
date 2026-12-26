@@ -11,7 +11,7 @@ module KeepsSavedLink
     room = ROOM
     session[:saved_link] = %w[url title quote].each_with_object({}) do |key, kept|
       text = typed[key].to_s
-      text = text.chop until key == "url" || weight(text) <= room
+      text = text.chop until key == "url" || text.empty? || weight(text) <= room
       next if text.blank? || weight(text) > room
 
       kept[key] = text

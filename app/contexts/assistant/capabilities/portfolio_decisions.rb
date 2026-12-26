@@ -31,8 +31,8 @@ module Assistant
       def entry_line(entry)
         parts = [ "#{long_date(entry[:on])}, #{entry[:name]}: #{decided(entry)}" ]
         parts << "“#{entry[:reason]}”" if entry[:reason].present?
-        parts << I18n.t("assistant.cards.tambien_saldrias", note: entry[:exit_note]) if entry[:exit_note].present?
-        parts << leaves(entry[:exit_side], entry[:exit_price], entry[:currency]) if entry[:exit_price] && !entry[:kind].in?(%w[exit_removed])
+        parts << I18n.t("assistant.cards.tambien_dijiste", note: entry[:exit_note]) if entry[:exit_note].present?
+        parts << leaves(entry[:exit_side], entry[:exit_price], entry[:currency], key: "salias") if entry[:exit_price] && !entry[:kind].in?(%w[exit_removed])
         parts.join(" ")
       end
 
@@ -47,8 +47,9 @@ module Assistant
         end
       end
 
-      def leaves(side, price, currency)
-        I18n.t("assistant.cards.saldrias", condition: helpers.t("today.salida.#{side}", price: helpers.plain_price(price), currency: currency))
+      # An old entry keeps the price of its day; the ones in force are in their own card.
+      def leaves(side, price, currency, key: "saldrias")
+        I18n.t("assistant.cards.#{key}", condition: helpers.t("today.salida.#{side}", price: helpers.plain_price(price), currency: currency))
       end
     end
   end

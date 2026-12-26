@@ -9,6 +9,7 @@ class MarketController < AuthenticatedController
 
     @view = Trading::UseCases::LoadAssetDecision.call(user: current_user, asset: asset)
     @risks = MarketData::Queries::RiskSheet.call(asset, held: @view[:holding].present?)
+    @risk = @risks.risks.find { |risk| risk.key == params[:riesgo] }
     @mode = AssetDecisionsController::FORMS.find { |form| form == params[:decidir] }
   end
 

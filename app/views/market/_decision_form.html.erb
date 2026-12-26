@@ -51,7 +51,8 @@
     </div>
     <div class="flex flex-col gap-2">
       <%= form.label :exit_note, t("market.show.que_te_haria_salir"), class: "font-semibold" %>
-      <%= form.text_area :exit_note, value: params.fetch(:exit_note, holding.note), rows: 3, placeholder: t("market.show.un_renglon"), maxlength: 500, autocomplete: "off", "aria-describedby": "exit_note_help", class: field_classes(:lg) %>
+      <%= form.text_area :exit_note, value: params.fetch(:exit_note) { @risk ? exit_note_with(holding.note, @risk.title) : holding.note }, rows: 3, data: ({ controller: "first-error" } if errors&.keys&.first == :exit_note), "aria-invalid": (true if errors&.key?(:exit_note)), placeholder: t("market.show.un_renglon"), maxlength: 500, autocomplete: "off", "aria-describedby": "exit_note_error exit_note_help", class: field_classes(:lg) %>
+      <%= render "market/field_error", id: "exit_note_error", message: decision_error(errors, :exit_note) %>
       <p id="exit_note_help" class="text-sm text-fg-subtle"><%= t("market.show.palabras_ayuda") %></p>
     </div>
   <% end %>
