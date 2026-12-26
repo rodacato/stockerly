@@ -26,6 +26,9 @@ module MarketData
       "364" => "SF43945"
     }.freeze
 
+    # "Inflación anual": the general consumer index against the same month a year before.
+    INFLATION_SERIES = "SP30578"
+
     # Measured, not guessed. Asking from 1970 returned 1978-01-19 for the 91-day
     # series and nothing earlier for any of them: 28 begins 1982-09-02, 182 on
     # 1984-09-13, 364 on 1990-11-15. An earlier floor buys no rows.
@@ -58,6 +61,19 @@ module MarketData
       return result if result.failure?
 
       parse_fixes(result.value!)
+    end
+
+    # Yearly inflation by month, oldest first.
+    # Returns Success([{ month:, rate: }, ...])
+    def fetch_annual_inflation(from:, to: Date.current)
+      result = get_json("series/#{INFLATION_SERIES}/datos/#{format_date(from)}/#{format_date(to)}")
+      return result if result.failure?
+
+      readings = Array(result.value!.dig("bmx", "series", 0, "datos")).filter_map do |dato|
+        rate = Float(dato["dato"].to_s.delete(","), exception: false)
+        { month: parse_date(dato["fecha"]).beginning_of_month, rate: rate } if rate
+      end
+      readings.any? ? Success(readings) : Failure([ :not_found, "No inflation data" ])
     end
 
     # Auction results for a term across a date range, oldest first. Same shape

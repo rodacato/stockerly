@@ -138,6 +138,11 @@ production:
     class: SyncCetesHistoryJob
     schedule: "30 10 * * 1"
 
+  # One figure a month, on no fixed day: a daily look finds it the day it appears.
+  sync_inflation:
+    class: SyncInflationJob
+    schedule: "45 13 * * * America/Mexico_City"
+
   # The server clock is UTC; the zone is named so the morning is Mexico City's.
   notify_earnings:
     class: NotifyEarningsJob

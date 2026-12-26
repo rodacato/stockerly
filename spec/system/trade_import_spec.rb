@@ -21,7 +21,7 @@ RSpec.describe "Importar movimientos", type: :system, js: true do
 
   def paste(csv)
     visit new_trade_import_path
-    find("details summary").click
+    find("summary", text: "Tengo otro archivo").click
     find("textarea").set(csv)
     click_button "Revisar"
   end
@@ -70,7 +70,7 @@ RSpec.describe "Importar movimientos", type: :system, js: true do
 
     visit new_trade_import_path
 
-    find("details summary").click
+    find("summary", text: "Tengo otro archivo").click
     find("textarea").set("#{header}\nVT,buy,2.0,100.0,2025-12-08,order-1,USD")
     click_button "Revisar"
 

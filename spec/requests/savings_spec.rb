@@ -70,6 +70,82 @@ RSpec.describe "Ahorro en pesos", type: :request do
     expect { post savings_statements_path, params: { mes_leido: signed } }.not_to change(SavingsStatement, :count)
   end
 
+  describe "what it says about the money" do
+    it "beats inflation or not, and says so when the figure is missing or old" do
+      load
+      get savings_path
+      expect(text).to include("Me falta el dato de inflación", "Tu UDIBONO paga la inflación más cerca de 3.7%")
+
+      InflationReading.create!(month: Date.new(2026, 8, 1), annual_rate: 4)
+      expect(get(savings_path).then { text }).to include("Me falta el dato de inflación")
+
+      InflationReading.create!(month: Date.new(2026, 11, 1), annual_rate: 3.8)
+      expect(get(savings_path).then { text }).to include("pagan cerca de 6.6% al año. Hasta noviembre, los precios subieron 3.8% en un año. Por ahora le ganan")
+
+      InflationReading.last.update!(annual_rate: 7)
+      expect(get(savings_path).then { text }).to include("Por ahora no le ganan")
+    end
+
+    it "says what matured since, and which month he can load now" do
+      load
+      travel_to(Time.zone.local(2027, 1, 8, 18))
+      login_as(user)
+      get savings_path
+
+      expect(text).to include("ya vencieron cerca de 1,500 MXN", "Ya puedes subir el de diciembre")
+    end
+  end
+
+  describe "in Hoy" do
+    def hoy = get(dashboard_path).then { text }
+
+    it "announces what matures within a week, on Mexico City's day" do
+      load
+      expect(hoy).to include("Vence tu ahorro en CETES: 1,000 MXN")
+
+      travel_to(Time.utc(2026, 12, 4, 3))
+      expect(hoy).to include("Vence tu ahorro en CETES")
+      travel_to(Time.utc(2026, 12, 4, 7))
+      expect(hoy).not_to include("Vence tu ahorro")
+      expect(text).to include("El 3 de diciembre vencieron 1,000 MXN en CETES", "pueden estar en BONDDIA")
+      travel_to(Time.utc(2026, 12, 20))
+      expect(hoy).not_to include("vencieron")
+    end
+
+    it "warns the day before a charge, asks afterwards, and stops once answered or stated" do
+      post scheduled_purchases_path, params: { issuer: "CETES", amount: "1,500", cuando: "w4" }
+      expect(hoy).not_to include("Te cobran")
+
+      travel_to(Time.zone.local(2026, 12, 2, 18))
+      expect(hoy).to include("Mañana", "Te cobran 1,500 MXN para CETES")
+      travel_to(Time.zone.local(2026, 12, 4, 18))
+      expect(hoy).to include("¿Pasó el cargo de 1,500 MXN para CETES del jueves 3 de diciembre?")
+
+      purchase = portfolio.scheduled_purchases.sole
+      patch scheduled_purchase_path(purchase), params: { due_on: "2026-12-03", happened: "0" }
+      expect(purchase.charges.sole).not_to be_happened
+      expect(hoy).not_to include("¿Pasó el cargo")
+
+      travel_to(Time.zone.local(2026, 12, 11, 18))
+      expect(hoy).to include("del jueves 10 de diciembre")
+      portfolio.savings_statements.create!(provider: "cetesdirecto", period_start: Date.new(2026, 12, 1), period_end: Date.new(2026, 12, 31), opening_total: 0, closing_total: 0, cash: 0, deposited: 0, withdrawn: 0)
+      expect(hoy).not_to include("¿Pasó el cargo")
+    end
+
+    it "takes no charge that was never due, nor half a schedule" do
+      post scheduled_purchases_path, params: { issuer: "CETES", amount: "0", cuando: "w4" }
+      post scheduled_purchases_path, params: { issuer: "CETES", amount: "10", cuando: "nunca" }
+      expect(ScheduledPurchase.count).to eq(0)
+
+      purchase = portfolio.scheduled_purchases.create!(issuer: "UDIBONO", amount: 900, month_day: 31)
+      expect(purchase.due_in(Date.new(2027, 2, 1)..Date.new(2027, 3, 31))).to eq([ Date.new(2027, 2, 28), Date.new(2027, 3, 31) ])
+      %w[2026-12-03 2026-12-31 ayer].each do |day|
+        patch scheduled_purchase_path(purchase), params: { due_on: day, happened: "1" }
+        expect(response).to have_http_status(:not_found)
+      end
+    end
+  end
+
   it "leaves with the backup" do
     load
     expect(Trading::Queries::Backup.new(user).to_h[:savings].sole).to include("closing_total" => 3010, lots: a_collection_including(a_hash_including("issuer" => "UDIBONO")))

@@ -2475,17 +2475,37 @@ es-MX:
       aviso: Hay una versión nueva lista.
   savings:
     show:
+      a_mano: Los CETES que anotaste a mano están en Lo que tienes hoy
+      agregar: Agregar una compra automática
       al_dia: Es lo que había el %{fecha}, según tu estado de cuenta.
+      automatica: "%{amount} en %{issuer}"
+      automaticas: Tus compras automáticas
+      automaticas_vacio: Si dejaste compras programadas en cetesdirecto, anótalas.
+        Te aviso un día antes y luego te pregunto si pasaron.
       borrar: Borrar
       borrar_mes: Borrar %{mes}
+      cada_mes: Cada mes, el día %{dia}
+      cada_semana: Cada %{dia}
       cerca_de: cerca de %{amount}
+      contra_inflacion: "¿Le gana a la inflación?"
+      cuando: "¿Cuándo te cobran?"
+      cuanto: "¿Cuántos pesos?"
       en_que_esta: En qué está
       gano: En %{mes} ganó %{amount}, sin contar lo que metiste o sacaste.
+      guardar: Guardar
+      le_gana: Tus CETES y BONDDIA pagan cerca de %{rate} al año. Hasta %{mes}, los
+        precios subieron %{inflation} en un año. Por ahora le ganan, antes de impuestos.
       lo_que_vence: Lo que vence
       meses:
         one: El mes que has subido
         other: Los %{count} meses que has subido
+      no_compro: Yo no compro ni programo nada. Solo te lo recuerdo.
+      no_le_gana: Tus CETES y BONDDIA pagan cerca de %{rate} al año. Hasta %{mes},
+        los precios subieron %{inflation} en un año. Por ahora no le ganan.
       perdio: En %{mes} bajó %{amount}, sin contar lo que metiste o sacaste.
+      por_mes: Cada mes
+      por_semana: Cada semana
+      que_compras: "¿Qué compras?"
       que_es:
         bonddia: Un fondo que gana un poco cada día. Lo puedes sacar cualquier día
           hábil y su tasa cambia.
@@ -2494,16 +2514,25 @@ es-MX:
         otro: No tengo una explicación de este instrumento.
         udibono: Le prestas al gobierno y te paga la inflación más un poco. Si vendes
           antes de la fecha, puedes recibir menos.
+      quitar: Quitar
+      quitar_cual: Quitar %{issuer}, %{cuando}
       seguro: "¿Borrar %{mes}? Lo puedes volver a subir."
+      sin_inflacion: Me falta el dato de inflación más reciente, así que no puedo
+        compararla con tus CETES y BONDDIA.
       sin_nada: Todavía no conozco tu ahorro en pesos
       sin_nada_cuerpo: Sube tu estado de cuenta de cetesdirecto y te digo cuánto tienes,
         en qué está y cuándo vence.
+      sobre_inflacion: Tu UDIBONO paga la inflación más cerca de %{rate} al año, si
+        lo guardas hasta la fecha.
       subir: Subir mi estado de cuenta
       subir_otro: Subir otro mes
       titulo: Tu ahorro en pesos
       ver_mas_fechas:
         one: Ver 1 fecha más
         other: Ver %{count} fechas más
+      ya_esta: Ya puedes subir el de %{mes}
+      ya_vencio: Desde ese día ya vencieron cerca de %{amount}. No sé dónde quedaron
+        hasta que subas el siguiente mes.
   savings_statements:
     create:
       guardado: Guardé %{mes}.
@@ -2519,6 +2548,15 @@ es-MX:
       titulo: Revisión
       vence: Vence el %{fecha}
       ya_estaba: Ya tenías %{mes}. Si lo guardas, reemplazo ese mes; no se suma.
+  scheduled_purchases:
+    create:
+      guardado: Listo. Te aviso un día antes.
+      incompleto: Me falta cuántos pesos son o cuándo te cobran.
+    destroy:
+      borrado: Listo, ya no te la recuerdo. Si quieres cancelarla, hazlo en cetesdirecto.
+    update:
+      no_paso: Anotado. Revisa en cetesdirecto por qué no pasó.
+      paso: Anotado.
   search:
     results:
       buscar_en_yahoo: Buscar «%{query}» en Yahoo Finance
@@ -2798,12 +2836,20 @@ es-MX:
     falta_vender: Quedaste en venderla
     ganas: Ganas %{amount} %{currency}
     hoy: Hoy
+    manana: Mañana
     pierdes: Pierdes %{amount} %{currency}
     sales: Sales %{when}
     salida:
       above: si sube a %{price} %{currency}
       below: si baja a %{price} %{currency}
     show:
+      ahorro:
+        'no': No pasó
+        paso: "¿Pasó el cargo de %{amount} para %{issuer} del %{fecha}?"
+        si: Sí pasó
+        vencio: 'El %{fecha} vencieron %{amount} en %{issuers}. Revisa en cetesdirecto
+          dónde quedaron: pueden estar en BONDDIA.'
+        ver: Ver mi ahorro
       aviso_detalle: Pusiste %{price} %{currency}. Llegó a %{crossed} y hoy está en
         %{now}.
       aviso_titulo: "%{name} llegó a tu precio de salida"
@@ -2824,8 +2870,10 @@ es-MX:
         sold_out: Hoy no tienes ninguna inversión
         unsure: No sé si hoy tienes algo por contestar
       evento:
+        charge: Te cobran %{amount} para %{issuer}
         earnings: "%{symbol} presenta sus resultados"
         maturity: Vence %{symbol}
+        savings_maturity: 'Vence tu ahorro en %{issuers}: %{amount}'
       importar: Subir mis compras
       lo_que_viene: Lo que viene
       mercado:

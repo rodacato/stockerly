@@ -9,13 +9,17 @@
     <section class="flex flex-col gap-4">
       <h1 class="text-3xl font-extrabold leading-tight tracking-tight"><%= t(".sin_nada") %></h1>
       <p><%= t(".sin_nada_cuerpo") %></p>
+      <% if @savings[:typed] %><p><%= link_to t(".a_mano"), assets_path, class: "underline" %></p><% end %>
       <%= link_to t(".subir"), new_trade_import_path(de: "cetesdirecto"), class: button_classes(:primary, :lg, "text-center") %>
     </section>
+    <%= render "savings/scheduled", purchases: @savings[:scheduled] %>
   <% else %>
     <header class="flex flex-col gap-2">
       <h1 class="text-3xl font-extrabold leading-tight tracking-tight"><%= t(".titulo") %></h1>
       <p class="font-display text-6xl font-extrabold tabular-nums tracking-tight"><%= number_with_delimiter(month.closing_total.round) %> <span class="text-xl font-bold">MXN</span></p>
       <p><%= t(".al_dia", fecha: l(month.period_end, format: "%-d de %B de %Y")) %> <%= month_sentence(month) %></p>
+      <% if @savings[:matured].positive? %><p><%= t(".ya_vencio", amount: pesos(@savings[:matured])) %></p><% end %>
+      <% if @savings[:next_month] %><p class="font-semibold"><%= link_to t(".ya_esta", mes: l(@savings[:next_month], format: "%B")), new_trade_import_path(de: "cetesdirecto"), class: "underline" %></p><% end %>
     </header>
 
     <% if @savings[:maturities].any? %>
@@ -31,6 +35,13 @@
       </section>
     <% end %>
 
+    <% if (sentences = inflation_sentences(@savings[:inflation])).any? %>
+      <section aria-labelledby="inflacion" class="flex flex-col gap-2">
+        <h2 id="inflacion" class="border-b border-fg-default pb-2 text-xl font-bold tracking-tight"><%= t(".contra_inflacion") %></h2>
+        <% sentences.each do |sentence| %><p><%= sentence %></p><% end %>
+      </section>
+    <% end %>
+
     <section aria-labelledby="que_es">
       <h2 id="que_es" class="border-b border-fg-default pb-2 text-xl font-bold tracking-tight"><%= t(".en_que_esta") %></h2>
       <ul>
@@ -42,6 +53,8 @@
         <% end %>
       </ul>
     </section>
+
+    <%= render "savings/scheduled", purchases: @savings[:scheduled] %>
 
     <section class="flex flex-col gap-3">
       <%= link_to t(".subir_otro"), new_trade_import_path(de: "cetesdirecto"), class: button_classes(:secondary, :lg, "text-center") %>

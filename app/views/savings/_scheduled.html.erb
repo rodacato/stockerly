@@ -1,0 +1,25 @@
+<section id="cargos" aria-labelledby="cargos_titulo" class="flex scroll-mt-20 flex-col gap-3">
+  <h2 id="cargos_titulo" class="border-b border-fg-default pb-2 text-xl font-bold tracking-tight"><%= t("savings.show.automaticas") %></h2>
+  <% if purchases.empty? %><p><%= t("savings.show.automaticas_vacio") %></p><% end %>
+  <ul>
+    <% purchases.each do |purchase| %>
+      <li class="flex items-center justify-between gap-4 border-b border-border-default py-2">
+        <span><%= t("savings.show.automatica", issuer: purchase.issuer, amount: pesos(purchase.amount)) %> <span class="block text-sm text-fg-subtle"><%= rhythm_name(purchase) %></span></span>
+        <%= button_to t("savings.show.quitar"), scheduled_purchase_path(purchase), method: :delete, "aria-label": t("savings.show.quitar_cual", issuer: purchase.issuer, cuando: rhythm_name(purchase).downcase_first), class: "min-h-11 underline" %>
+      </li>
+    <% end %>
+  </ul>
+  <details class="group rounded-2xl bg-bg-muted px-4">
+    <%= render "components/fold_summary", label: t("savings.show.agregar"), class_name: "text-sm font-semibold" %>
+    <%= form_with url: scheduled_purchases_path, class: "flex flex-col gap-3 pb-4" do |f| %>
+      <%= f.label :issuer, t("savings.show.que_compras"), class: "text-sm font-semibold" %>
+      <%= f.select :issuer, ScheduledPurchase::ISSUERS, {}, class: field_classes(:md) %>
+      <%= f.label :amount, t("savings.show.cuanto"), class: "text-sm font-semibold" %>
+      <%= f.text_field :amount, inputmode: "decimal", required: true, class: field_classes(:md) %>
+      <%= f.label :cuando, t("savings.show.cuando"), class: "text-sm font-semibold" %>
+      <%= f.select :cuando, grouped_options_for_select(rhythm_options), {}, class: field_classes(:md) %>
+      <p class="text-sm text-fg-subtle"><%= t("savings.show.no_compro") %></p>
+      <%= f.submit t("savings.show.guardar"), class: button_classes(:secondary, :lg, "w-full cursor-pointer") %>
+    <% end %>
+  </details>
+</section>

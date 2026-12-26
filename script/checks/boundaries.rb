@@ -28,14 +28,14 @@ module Checks
       "identity"       => %w[OtpRecoveryCode],
       "market_data"    => %w[
         AssetFundamental AssetPriceHistory CetesRateHistory Dividend EarningsEvent
-        FearGreedReading FinancialStatement MarketHoliday MarketIndex MarketIndexHistory
+        FearGreedReading FinancialStatement InflationReading MarketHoliday MarketIndex MarketIndexHistory
         NewsArticle StockSplit TechnicalObservation TechnicalReading TrendScore
       ],
       "notifications"  => %w[Notification PushSubscription],
       "usage"          => %w[AppOpen UsageEvent],
       "trading"        => %w[
-        Decision DividendPayment ExitPrice Plan Portfolio PortfolioSnapshot Position SavingsLot SavingsStatement
-        SplitAdjustment Trade WatchlistItem
+        Decision DividendPayment ExitPrice Plan Portfolio PortfolioSnapshot Position
+        SavingsLot SavingsStatement ScheduledCharge ScheduledPurchase SplitAdjustment Trade WatchlistItem
       ]
     }.freeze
 

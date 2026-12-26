@@ -117,6 +117,7 @@ Rails.application.routes.draw do
   resources :decisions, only: [ :index, :show, :update ]
   resources :holdings, only: [ :index ]
   resource  :savings, only: [ :show ], controller: "savings"
+  resources :scheduled_purchases, only: [ :create, :update, :destroy ]
   resources :savings_statements, only: [ :create, :destroy ]
   resources :purchases, only: [ :new, :create ] do
     collection do

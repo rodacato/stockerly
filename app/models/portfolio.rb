@@ -9,6 +9,7 @@ class Portfolio < ApplicationRecord
   has_many   :exit_prices,        dependent: :destroy
   has_many   :decisions,          dependent: :destroy
   has_many   :savings_statements, dependent: :destroy
+  has_many   :scheduled_purchases, dependent: :destroy
 
   # How far back a historical figure may reach for the rate that settles it.
   # The longest legitimate hole in Banxico's FIX is Jueves and Viernes Santo
