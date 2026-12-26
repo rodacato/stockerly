@@ -22,10 +22,15 @@ module Trading
 
       private
 
-      # A sale can be recorded after the next purchase was already confirmed.
+      # A sale can be recorded after the next purchase was already confirmed, but not
+      # after that purchase was uploaded: then it belongs to what was sold.
       def of_a_later_purchase?(exit_price)
-        last_sale = @position.trades.kept.sells.maximum(:executed_at)
-        last_sale && exit_price.set_at > last_sale && @position.portfolio.decisions.buy.exists?(asset_id: exit_price.asset_id, settled_at: exit_price.set_at)
+        set_at = exit_price.set_at
+        return false unless @position.portfolio.decisions.buy.exists?(asset_id: exit_price.asset_id, settled_at: set_at)
+
+        trades = @position.trades.kept
+        last_sale = trades.sells.maximum(:executed_at)
+        last_sale.present? && set_at > last_sale && !trades.buys.exists?(executed_at: LocalDay.of(set_at).beginning_of_day..)
       end
     end
   end

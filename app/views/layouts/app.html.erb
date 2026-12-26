@@ -26,7 +26,7 @@
             :own_heading and renders that h1 itself; the rest get this one, and
             two h1s on one page stays the defect it was. %>
         <% unless content_for?(:own_heading) || content_for?(:header_bar) %>
-          <h1 class="sr-only lg:sr-only">
+          <h1 class="sr-only lg:hidden">
             <%= content_for(:page_title) || t("nav.#{current_section_key}") %>
           </h1>
         <% end %>

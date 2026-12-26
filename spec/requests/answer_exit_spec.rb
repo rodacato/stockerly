@@ -75,6 +75,14 @@ RSpec.describe "Answering a crossed exit price", type: :request do
     expect(nvda).not_to include("Dijiste que ya vendiste")
   end
 
+  it "keeps asking for the sale when only an old one is uploaded" do
+    answer(kind: "sell", part: "half")
+    post market_asset_decision_path("NVDA", portfolio.decisions.sell.sole)
+    create(:trade, portfolio: portfolio, asset: asset, position: portfolio.positions.sole, side: :sell, shares: 1, price_per_share: 130, currency: "USD", executed_at: 1.year.ago)
+
+    expect(nvda).to include("Dijiste que ya vendiste")
+  end
+
   it "says what waiting and selling would mean, and keeps the reason he has it" do
     AssetPriceHistory.insert_all!(Array.new(60) { |n| { asset_id: asset.id, date: (60 - n).days.ago.to_date, interval: "1d", close: n == 20 ? 200 : 100, source: "t", fetched_at: Time.current } })
     create(:decision, portfolio: portfolio, asset: asset, kind: :keep, reason: "Sus chips", created_at: 1.month.ago)
