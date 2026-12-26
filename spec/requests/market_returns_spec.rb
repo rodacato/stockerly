@@ -25,7 +25,7 @@ RSpec.describe "Market Rendimiento block", type: :request do
   it "shows what the position made over each window, in money" do
     hold_since(400, price_from: 100, price_to: 140)
 
-    get market_asset_path(asset.symbol)
+    get market_asset_numbers_path(asset.symbol)
 
     expect(response.body).to include("Rendimiento")
     expect(response.body).to include("1 día", "1 sem", "1 mes", "3 meses", "1 año")
@@ -34,7 +34,7 @@ RSpec.describe "Market Rendimiento block", type: :request do
   it "does not offer a window older than the position" do
     hold_since(10, price_from: 100, price_to: 110)
 
-    get market_asset_path(asset.symbol)
+    get market_asset_numbers_path(asset.symbol)
 
     expect(response.body).to include("1 día", "1 sem")
     expect(response.body).not_to include("3 meses")
@@ -43,7 +43,7 @@ RSpec.describe "Market Rendimiento block", type: :request do
   it "stays away entirely when nothing is held" do
     create(:asset_price_history, asset: asset, date: Date.current, close: 100)
 
-    get market_asset_path(asset.symbol)
+    get market_asset_numbers_path(asset.symbol)
 
     expect(response.body).not_to include("Rendimiento")
   end
@@ -57,7 +57,7 @@ RSpec.describe "Market Rendimiento block", type: :request do
     FxRate.delete_all
     FxRateHistory.delete_all
 
-    get market_asset_path(asset.symbol)
+    get market_asset_numbers_path(asset.symbol)
 
     expect(response).to have_http_status(:ok)
     expect(response.body).to include(I18n.t("comun.sin_tc_titulo"))
@@ -68,7 +68,7 @@ RSpec.describe "Market Rendimiento block", type: :request do
   it "leads with pesos, not with the percentage the header already shows" do
     hold_since(400, price_from: 100, price_to: 140)
 
-    get market_asset_path(asset.symbol)
+    get market_asset_numbers_path(asset.symbol)
 
     expect(response.body).to match(/[+−]USD/)
   end

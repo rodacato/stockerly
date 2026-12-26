@@ -28,7 +28,7 @@ module MarketHelper
   def chart_range_options(asset, active)
     MarketData::UseCases::LoadAssetDetail::RANGES.keys.map do |key|
       [ t("market.precio.rango.#{CHART_RANGE_KEYS.fetch(key)}"),
-        market_asset_path(asset.symbol, range: key),
+        market_asset_numbers_path(asset.symbol, range: key),
         active == key ]
     end
   end

@@ -9,10 +9,12 @@ RSpec.describe "The asset detail for a symbol with a dot", type: :request do
   before { login_as(user) }
 
   it "opens the detail page" do
-    get market_asset_path(asset.symbol)
+    [ market_asset_path(asset.symbol), market_asset_numbers_path(asset.symbol) ].each do |path|
+      get path
 
-    expect(response).to have_http_status(:ok)
-    expect(response.body).to include("WALMEX.MX")
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("WALMEX.MX")
+    end
   end
 
   it "opens the lazy tab and the link a view builds for it" do

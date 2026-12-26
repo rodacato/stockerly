@@ -15,7 +15,7 @@ RSpec.describe "Market lazy-loaded tabs", type: :request do
         fiscal_date_ending: Date.new(2024, 6, 30), fiscal_year: 2024,
         data: { "total_revenue" => "245000000000" })
 
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include('id="asset_statements_tab"')

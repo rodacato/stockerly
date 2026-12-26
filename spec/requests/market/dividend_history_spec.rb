@@ -14,14 +14,14 @@ RSpec.describe "Market asset dividend history", type: :request do
       end
 
       it "displays dividend history table" do
-        get market_asset_path(asset.symbol)
+        get market_asset_numbers_path(asset.symbol)
 
         expect(response).to have_http_status(:ok)
         expect(response.body).to include("Historial de dividendos")
       end
 
       it "shows amount per share values with the native currency prefix" do
-        get market_asset_path(asset.symbol)
+        get market_asset_numbers_path(asset.symbol)
 
         expect(response.body).to match(/USD\s+0\.2400/)
         expect(response.body).to match(/USD\s+0\.2200/)
@@ -30,7 +30,7 @@ RSpec.describe "Market asset dividend history", type: :request do
 
     context "without dividend data" do
       it "does not render dividend history section" do
-        get market_asset_path(asset.symbol)
+        get market_asset_numbers_path(asset.symbol)
 
         expect(response.body).not_to include("Historial de dividendos")
       end

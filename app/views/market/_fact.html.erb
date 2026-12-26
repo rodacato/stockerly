@@ -1,0 +1,7 @@
+<div class="grid grid-cols-[8rem_1fr] gap-3 border-b border-border-default py-3">
+  <dt class="text-sm text-fg-subtle"><%= label %></dt>
+  <dd>
+    <%= value %>
+    <% if local_assigns[:note] %><span class="block text-sm text-fg-subtle"><%= note %></span><% end %>
+  </dd>
+</div>

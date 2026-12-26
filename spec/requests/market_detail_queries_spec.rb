@@ -19,7 +19,7 @@ RSpec.describe "Market Asset Detail — query budget", type: :request do
            metrics: { "fifty_two_week_high" => "180.0", "fifty_two_week_low" => "120.0" })
     create(:technical_reading, asset: asset)
     5.downto(1) { |n| create(:asset_price_history, asset: asset, date: n.days.ago.to_date, close: 140 + n) }
-    get market_asset_path(asset.symbol) # warm the schema cache
+    get market_asset_numbers_path(asset.symbol) # warm the schema cache
   end
 
   def count_queries
@@ -39,7 +39,7 @@ RSpec.describe "Market Asset Detail — query budget", type: :request do
   # fetch. 26 since ADR-032: recording asset.opened reads the usage switch, the
   # one boolean per declared point the ADR accepts.
   it "loads the detail within its query budget" do
-    queries = count_queries { get market_asset_path(asset.symbol) }
+    queries = count_queries { get market_asset_numbers_path(asset.symbol) }
 
     expect(response).to have_http_status(:ok)
     expect(queries).to be <= 26

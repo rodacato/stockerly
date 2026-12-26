@@ -11,7 +11,7 @@ RSpec.describe "Market Asset Metric Tooltips", type: :request do
   before { login_as(user) }
 
   describe "tooltip markup" do
-    before { get market_asset_path(asset.symbol) }
+    before { get market_asset_numbers_path(asset.symbol) }
 
     it "renders metric-tooltip Stimulus controller on cards" do
       expect(response.body).to include('data-controller="metric-tooltip"')

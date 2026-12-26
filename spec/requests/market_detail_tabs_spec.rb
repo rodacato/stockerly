@@ -14,7 +14,7 @@ RSpec.describe "Market Asset Detail Tabs", type: :request do
       create(:asset_fundamental, asset: asset, period_label: "OVERVIEW",
         metrics: { "pe_ratio" => "31.25", "ev_ebitda" => "22.10", "market_cap" => "3230000000000" })
 
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include(I18n.t("market.metricas.pe_ratio.nombre"))
@@ -26,7 +26,7 @@ RSpec.describe "Market Asset Detail Tabs", type: :request do
       create(:asset_fundamental, asset: asset, period_label: "OVERVIEW",
         metrics: { "return_on_equity" => "1.57", "profit_margin" => "0.246" })
 
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include(I18n.t("market.metricas.roe.nombre"))
@@ -34,7 +34,7 @@ RSpec.describe "Market Asset Detail Tabs", type: :request do
     end
 
     it "renders the es-MX empty state when no fundamentals" do
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("Sin datos fundamentales")

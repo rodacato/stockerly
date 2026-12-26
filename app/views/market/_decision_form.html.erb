@@ -1,0 +1,46 @@
+<%= form_with url: market_asset_decisions_path(asset.symbol), class: "flex flex-col gap-5" do |form| %>
+  <%= form.hidden_field :kind, value: mode, id: nil %>
+
+  <% if mode == "sell" %>
+    <fieldset class="flex flex-col gap-2">
+      <legend class="pb-2 font-semibold"><%= t("market.show.cuanto_vender") %></legend>
+      <% Decision::PARTS.each_key do |part| %>
+        <label class="flex min-h-12 items-center gap-3 rounded-lg border border-border-strong px-4">
+          <%= form.radio_button :part, part, checked: params[:part] == part, class: "size-5 accent-fg-default" %>
+          <%= t("market.show.partes.#{part}") %>
+        </label>
+      <% end %>
+      <%= render "market/field_error", id: "part_error", message: decision_error(errors, :part) %>
+    </fieldset>
+  <% elsif mode == "buy" %>
+    <div class="flex flex-col gap-2">
+      <%= form.label :amount, t("market.show.cuanto_comprar", currency: asset.currency), class: "font-semibold" %>
+      <%= form.text_field :amount, value: params[:amount], inputmode: "decimal", autocomplete: "off", "aria-describedby": "amount_error", class: field_classes(:lg) %>
+      <%= render "market/field_error", id: "amount_error", message: decision_error(errors, :amount) %>
+    </div>
+  <% end %>
+
+  <div class="flex flex-col gap-2">
+    <%= form.label :reason, t("market.show.por_que"), class: "font-semibold" %>
+    <%= form.text_field :reason, value: params[:reason], placeholder: t("market.show.un_renglon"), maxlength: 500, autocomplete: "off", "aria-describedby": "reason_error", class: field_classes(:lg) %>
+    <%= render "market/field_error", id: "reason_error", message: decision_error(errors, :reason) %>
+  </div>
+
+  <% if mode == "keep" %>
+    <div class="flex flex-col gap-2" data-controller="exit-price"
+         data-exit-price-current-value="<%= asset.current_price %>" data-exit-price-paid-value="<%= holding.paid %>" data-exit-price-shares-value="<%= holding.shares %>"
+         data-exit-price-today-value="<%= t("market.show.precio_hoy") %>"
+         data-exit-price-loses-value="<%= t("market.show.si_llega", outcome: t("market.show.perderias", amount: "{amount}", currency: asset.currency)) %>"
+         data-exit-price-wins-value="<%= t("market.show.si_llega", outcome: t("market.show.ganarias", amount: "{amount}", currency: asset.currency)) %>">
+      <%= form.label :exit_price, "#{t("market.show.a_que_precio")} (#{asset.currency})", class: "font-semibold" %>
+      <%= form.text_field :exit_price, value: params[:exit_price], inputmode: "decimal", autocomplete: "off", "aria-describedby": "exit_price_error exit_price_help",
+            data: { exit_price_target: "input", action: "exit-price#show" }, class: field_classes(:lg) %>
+      <p role="status" data-exit-price-target="output" class="font-semibold empty:hidden"></p>
+      <%= render "market/field_error", id: "exit_price_error", message: decision_error(errors, :exit_price) %>
+      <p id="exit_price_help" class="text-sm text-fg-subtle"><%= t("market.show.precio_ayuda") %></p>
+    </div>
+  <% end %>
+
+  <%= form.submit t("market.show.guardar"), class: button_classes(:primary, :lg, "w-full") %>
+  <%= link_to t("market.show.ahora_no"), market_asset_path(asset.symbol), class: "flex min-h-11 items-center self-center underline" %>
+<% end %>

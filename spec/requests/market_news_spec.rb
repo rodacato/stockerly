@@ -12,7 +12,7 @@ RSpec.describe "Market Asset Detail — news", type: :request do
     create(:news_article, related_ticker: "AAPL", title: "Apple beats on services revenue",
                           source: "Bloomberg", published_at: 2.hours.ago)
 
-    get market_asset_path(asset.symbol)
+    get market_asset_numbers_path(asset.symbol)
 
     expect(response.body).to include(I18n.t("market.news.titulo"))
     expect(response.body).to include("Apple beats on services revenue")
@@ -21,7 +21,7 @@ RSpec.describe "Market Asset Detail — news", type: :request do
 
   # Nothing happened is not a screen.
   it "omits the block entirely when the asset has no recent articles" do
-    get market_asset_path(asset.symbol)
+    get market_asset_numbers_path(asset.symbol)
 
     expect(response).to have_http_status(:ok)
     expect(response.body).not_to include(I18n.t("market.news.titulo"))
@@ -31,7 +31,7 @@ RSpec.describe "Market Asset Detail — news", type: :request do
     create(:news_article, related_ticker: "AAPL", title: "Three weeks ago and unrelated",
                           published_at: 21.days.ago)
 
-    get market_asset_path(asset.symbol)
+    get market_asset_numbers_path(asset.symbol)
 
     expect(response.body).not_to include("Three weeks ago and unrelated")
     expect(response.body).not_to include(I18n.t("market.news.titulo"))
@@ -42,7 +42,7 @@ RSpec.describe "Market Asset Detail — news", type: :request do
     create(:news_article, related_ticker: "FB", title: "Filed under the old ticker",
                           published_at: 1.day.ago)
 
-    get market_asset_path("META")
+    get market_asset_numbers_path("META")
 
     expect(response.body).to include("Filed under the old ticker")
   end

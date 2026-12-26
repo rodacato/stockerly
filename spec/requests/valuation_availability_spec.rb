@@ -29,7 +29,7 @@ RSpec.describe "Valuation availability", type: :request do
   end
 
   it "keeps the position tab readable without inventing a total loss" do
-    get market_asset_path(asset.symbol)
+    get market_asset_numbers_path(asset.symbol)
 
     expect(response).to have_http_status(:ok)
     expect(response.body).to include(I18n.t("market.position_summary.sin_precio"))
@@ -39,11 +39,11 @@ RSpec.describe "Valuation availability", type: :request do
 
   it "distinguishes stale quotes from a provider error" do
     asset.update!(current_price: 100, price_updated_at: 1.hour.ago)
-    get market_asset_path(asset.symbol)
+    get market_asset_numbers_path(asset.symbol)
     expect(response.body).to include(I18n.t("components.asset_price.desactualizado", minutes: Asset::STALE_AFTER.in_minutes.to_i))
 
     asset.update!(last_sync_error: "Synthetic provider failure")
-    get market_asset_path(asset.symbol)
+    get market_asset_numbers_path(asset.symbol)
     expect(response.body).to include(I18n.t("components.asset_price.error_proveedor"))
     expect(response.body).not_to include(I18n.t("components.asset_price.desactualizado", minutes: Asset::STALE_AFTER.in_minutes.to_i))
   end

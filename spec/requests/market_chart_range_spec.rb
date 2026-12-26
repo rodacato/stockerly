@@ -24,18 +24,18 @@ RSpec.describe "Market chart range", type: :request do
 
   describe "the range control" do
     it "defaults to the range the artboard leads with" do
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
-      expect(response.body).to include(market_asset_path(asset.symbol, range: "1A"))
+      expect(response.body).to include(market_asset_numbers_path(asset.symbol, range: "1A"))
       expect(response.body).to include('aria-current="page"')
       expect(active_range).to eq("3M")
     end
 
     it "narrows the series when a shorter range is asked for" do
-      get market_asset_path(asset.symbol, range: "1S")
+      get market_asset_numbers_path(asset.symbol, range: "1S")
       short = series_points(response.body)
 
-      get market_asset_path(asset.symbol, range: "1A")
+      get market_asset_numbers_path(asset.symbol, range: "1A")
       long = series_points(response.body)
 
       expect(short).to be < long
@@ -43,23 +43,23 @@ RSpec.describe "Market chart range", type: :request do
     end
 
     it "plots the whole series for Máx" do
-      get market_asset_path(asset.symbol, range: "MAX")
+      get market_asset_numbers_path(asset.symbol, range: "MAX")
 
       expect(series_points(response.body)).to eq(731)
     end
 
     it "falls back to the default rather than erroring on an unknown range" do
-      get market_asset_path(asset.symbol, range: "; DROP TABLE")
+      get market_asset_numbers_path(asset.symbol, range: "; DROP TABLE")
 
       expect(response).to have_http_status(:ok)
       expect(active_range).to eq("3M")
     end
 
     it "offers every range the use case knows, and no other" do
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       MarketData::UseCases::LoadAssetDetail::RANGES.each_key do |key|
-        expect(response.body).to include(market_asset_path(asset.symbol, range: key))
+        expect(response.body).to include(market_asset_numbers_path(asset.symbol, range: key))
       end
     end
   end
@@ -74,21 +74,21 @@ RSpec.describe "Market chart range", type: :request do
     end
 
     it "carries Bollinger and RSI on the ranges those indicators describe" do
-      get market_asset_path(asset.symbol, range: "3M")
+      get market_asset_numbers_path(asset.symbol, range: "3M")
 
       expect(chart_layers(response.body)).to contain_exactly("bollinger", "rsi")
       expect(response.body).to include(I18n.t("market.chart_layers.bollinger"))
     end
 
     it "carries neither on Máx, and offers no checkbox for what it cannot draw" do
-      get market_asset_path(asset.symbol, range: "MAX")
+      get market_asset_numbers_path(asset.symbol, range: "MAX")
 
       expect(chart_layers(response.body)).to be_empty
       expect(response.body).not_to include('data-layer="bollinger"')
     end
 
     it "puts the RSI in its own pane, because an index is not a price" do
-      get market_asset_path(asset.symbol, range: "3M")
+      get market_asset_numbers_path(asset.symbol, range: "3M")
 
       node = response.parsed_body.at_css("[data-chart-series-value]")
       rsi = JSON.parse(node["data-chart-series-value"]).find { |series| series["layer"] == "rsi" }
@@ -99,7 +99,7 @@ RSpec.describe "Market chart range", type: :request do
 
   describe "the O/H/L/C/Vol strip" do
     it "reads the latest bar, not the range's aggregate" do
-      get market_asset_path(asset.symbol, range: "1M")
+      get market_asset_numbers_path(asset.symbol, range: "1M")
 
       expect(response.body).to include("110.00")
       expect(response.body).to include("90.00")
@@ -107,10 +107,10 @@ RSpec.describe "Market chart range", type: :request do
     end
 
     it "does not change with the range, because the latest bar does not" do
-      get market_asset_path(asset.symbol, range: "1S")
+      get market_asset_numbers_path(asset.symbol, range: "1S")
       short = response.body[/<dl.*?<\/dl>/m]
 
-      get market_asset_path(asset.symbol, range: "MAX")
+      get market_asset_numbers_path(asset.symbol, range: "MAX")
       long = response.body[/<dl.*?<\/dl>/m]
 
       expect(short).to eq(long)
@@ -120,7 +120,7 @@ RSpec.describe "Market chart range", type: :request do
     # proves is the two halves that make it possible: a row of figures for every
     # bar the chart plots, and a cell for the crosshair to write each one into.
     it "ships one row of figures per plotted bar" do
-      get market_asset_path(asset.symbol, range: "1M")
+      get market_asset_numbers_path(asset.symbol, range: "1M")
 
       node = response.parsed_body.at_css("[data-chart-bars-value]")
       bars = JSON.parse(node["data-chart-bars-value"])
@@ -132,7 +132,7 @@ RSpec.describe "Market chart range", type: :request do
     # The controller wraps the card rather than the plot, because the strip sits
     # beside the range control and the crosshair has to reach both.
     it "keeps the strip and the plot under one controller" do
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
       card = response.parsed_body.at_css("[data-controller='chart']")
 
       expect(card.css("[data-chart-target='stat']").size).to eq(MarketHelper::OHLC_KEYS.size)

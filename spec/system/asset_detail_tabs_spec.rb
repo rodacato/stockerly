@@ -14,7 +14,7 @@ RSpec.describe "Asset detail tabs", type: :system, js: true do
     fill_in "Correo electrónico", with: "tabs@test.com"
     fill_in "Contraseña", with: "password123"
     click_button "Iniciar sesión"
-    visit market_asset_path(asset.symbol)
+    visit market_asset_numbers_path(asset.symbol)
   end
 
   def tab(label) = find("[role='tab']", text: label)
@@ -22,7 +22,7 @@ RSpec.describe "Asset detail tabs", type: :system, js: true do
   # sm:w-fit shrinks the strip to its content, and a two-word label broke onto a second line.
   it "keeps each label on one line on a wide screen" do
     page.current_window.resize_to(1280, 900)
-    visit market_asset_path(asset.symbol)
+    visit market_asset_numbers_path(asset.symbol)
 
     heights = page.evaluate_script("[...document.querySelectorAll('[role=tab]')].map((tab) => tab.getBoundingClientRect().height)")
     expect(heights).to all(be < 50)

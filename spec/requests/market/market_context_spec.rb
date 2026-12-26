@@ -16,7 +16,7 @@ RSpec.describe "Market detail — market context", type: :request do
     it "draws an index that rose in the gain colour" do
       create(:market_index, symbol: "SPX", name: "S&P 500", change_percent: 1.2)
 
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(index_chip).to include("text-positive-fg")
       expect(index_chip).to include("+1.2%")
@@ -25,7 +25,7 @@ RSpec.describe "Market detail — market context", type: :request do
     it "draws an index that fell in the loss colour" do
       create(:market_index, symbol: "SPX", name: "S&P 500", change_percent: -1.2)
 
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(index_chip).to include("text-negative-fg")
       expect(index_chip).to include("−1.2%")
@@ -34,7 +34,7 @@ RSpec.describe "Market detail — market context", type: :request do
     it "leaves an index that did not move uncoloured" do
       create(:market_index, symbol: "SPX", name: "S&P 500", change_percent: 0)
 
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(index_chip).to include("text-fg-subtle")
       expect(index_chip).not_to include("text-positive-fg")

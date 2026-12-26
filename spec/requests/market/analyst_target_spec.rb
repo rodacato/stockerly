@@ -21,7 +21,7 @@ RSpec.describe "Market asset analyst target price", type: :request do
       end
 
       it "displays analyst price target with positive diff" do
-        get market_asset_path(asset.symbol)
+        get market_asset_numbers_path(asset.symbol)
 
         expect(response).to have_http_status(:ok)
         expect(response.body).to include("Precio objetivo de analistas")
@@ -44,7 +44,7 @@ RSpec.describe "Market asset analyst target price", type: :request do
       end
 
       it "displays the neutral target-diff label with a negative value" do
-        get market_asset_path(asset.symbol)
+        get market_asset_numbers_path(asset.symbol)
 
         expect(response.body).to include("Diferencia")
         expect(response.body).to match(/-\d+(\.\d+)?%/)
@@ -53,7 +53,7 @@ RSpec.describe "Market asset analyst target price", type: :request do
 
     context "without analyst target data" do
       it "does not render the analyst target card" do
-        get market_asset_path(asset.symbol)
+        get market_asset_numbers_path(asset.symbol)
 
         expect(response.body).not_to include("Precio objetivo de analistas")
       end

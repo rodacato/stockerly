@@ -14,7 +14,7 @@ RSpec.describe "Crypto fundamentals reach the screen", type: :request do
   end
 
   it "shows nothing before the sync has run" do
-    get market_asset_path(btc.symbol)
+    get market_asset_numbers_path(btc.symbol)
 
     expect(response.body).not_to include(I18n.t("market.metricas.circulating_supply.nombre"))
   end
@@ -22,7 +22,7 @@ RSpec.describe "Crypto fundamentals reach the screen", type: :request do
   it "renders the coin's supply once the sync has run" do
     SyncCryptoFundamentalsJob.perform_now
 
-    get market_asset_path(btc.symbol)
+    get market_asset_numbers_path(btc.symbol)
 
     expect(response).to have_http_status(:ok)
     expect(response.body).to include(I18n.t("market.metricas.circulating_supply.nombre"))
