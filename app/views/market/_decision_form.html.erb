@@ -52,6 +52,11 @@
       <% if holding.exits.any?(&:crossed_at) %><p><%= t("market.show.se_quita") %></p><% end %>
       <p id="exit_price_help" class="text-sm text-fg-subtle"><%= t("market.show.precio_ayuda") %></p>
     </div>
+    <div class="flex flex-col gap-2">
+      <%= form.label :exit_note, t("market.show.que_te_haria_salir"), class: "font-semibold" %>
+      <%= form.text_field :exit_note, value: params.fetch(:exit_note, holding.note), placeholder: t("market.show.un_renglon"), maxlength: 500, autocomplete: "off", "aria-describedby": "exit_note_help", class: field_classes(:lg) %>
+      <p id="exit_note_help" class="text-sm text-fg-subtle"><%= t("market.show.palabras_ayuda") %></p>
+    </div>
   <% end %>
 
   <%= form.submit t("market.show.guardar"), class: button_classes(:primary, :lg, "w-full") %>

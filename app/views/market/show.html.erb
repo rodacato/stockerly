@@ -54,7 +54,7 @@
       <% if holding.last %>
         <p>“<%= holding.last.reason %>”</p>
         <p class="text-sm text-fg-subtle"><%= written_sentence(holding.last) %></p>
-        <% if holding.last.exit_note.present? %><p><%= holding.last.exit_note %></p><% end %>
+        <% if holding.note.present? %><p><%= t(".tambien_saldrias", note: holding.note) %></p><% end %>
       <% else %>
         <p><%= t(".sin_escribir") %></p>
       <% end %>

@@ -1,0 +1,31 @@
+<% content_for :page_title, t(".titulo") %>
+<% content_for :own_heading, true %>
+
+<div class="mx-auto flex max-w-xl flex-col gap-10">
+  <header class="flex flex-col gap-2">
+    <h1 class="text-3xl font-extrabold leading-tight tracking-tight"><%= t(".titulo") %></h1>
+    <p><%= t(".intenciones") %></p>
+  </header>
+
+  <section aria-labelledby="abiertas">
+    <h2 id="abiertas" class="border-b border-fg-default pb-2 text-xl font-bold tracking-tight"><%= t(".abiertas") %></h2>
+    <% if @decisions[:open].any? %>
+      <ul><%= render partial: "decisions/open_item", collection: @decisions[:open], as: :item %></ul>
+    <% else %>
+      <p class="py-4"><%= t(".sin_abiertas") %></p>
+      <%= link_to t(".ir_a_hoy"), dashboard_path, class: button_classes(:secondary, :lg, "block text-center") %>
+    <% end %>
+  </section>
+
+  <% if @decisions[:journal].any? %>
+    <section aria-labelledby="historial">
+      <h2 id="historial" class="border-b border-fg-default pb-2 text-xl font-bold tracking-tight"><%= t(".historial") %></h2>
+      <ul><%= render partial: "decisions/entry", collection: @decisions[:journal], as: :decision %></ul>
+    </section>
+  <% end %>
+
+  <nav aria-label="<%= t(".avisos") %>" class="flex flex-col border-t border-fg-default">
+    <%= link_to t(".ver_avisos"), notifications_path, class: "flex min-h-12 items-center border-b border-border-default" %>
+    <%= link_to t(".ver_reglas"), alerts_path, class: "flex min-h-12 items-center border-b border-border-default" %>
+  </nav>
+</div>

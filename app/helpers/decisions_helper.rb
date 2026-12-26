@@ -29,6 +29,22 @@ module DecisionsHelper
     result_sentence("USD" => holding.gain, "MXN" => holding.gain_mxn)
   end
 
+  def open_sentence(item)
+    case item.state
+    when :to_sell then t("today.show.venta_titulo", name: item.asset.name, part: decision_size(item.decision)[:part])
+    when :to_buy then t("decisions.index.quedaste_en_comprar", **decision_size(item.decision))
+    when :in_words then item.decision.exit_note
+    else t("today.sales", when: exit_condition(item.exit_price))
+    end
+  end
+
+  def entry_sentence(decision)
+    size = decision_size(decision)
+    size = { condition: exit_condition(decision) } if decision.exit_price
+    kind = decision.keep? && decision.exit_price ? "keep_con_salida" : decision.kind
+    t("decisions.index.hiciste.#{kind}", **size)
+  end
+
   def growth_sentence(growth)
     return t("market.show.dato_falta") if growth.nil?
 

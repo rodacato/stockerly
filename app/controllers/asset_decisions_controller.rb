@@ -20,21 +20,23 @@ class AssetDecisionsController < AuthenticatedController
   end
 
   def settle
-    Trading::UseCases::SettleDecision.call(portfolio: current_user.portfolio, decision_id: params[:id])
-    redirect_to market_asset_path(@asset.symbol), notice: t("market.show.venta_hecha")
+    decision = Trading::UseCases::SettleDecision.call(portfolio: current_user.portfolio, decision_id: params[:id])
+    go_back notice: decision.buy? ? t("market.show.compra_hecha") : t("market.show.venta_hecha")
   end
 
   def unsettle
-    Trading::UseCases::SettleDecision.call(portfolio: current_user.portfolio, decision_id: params[:id], done: false)
-    redirect_to market_asset_path(@asset.symbol), notice: t("market.show.venta_deshecha")
+    decision = Trading::UseCases::SettleDecision.call(portfolio: current_user.portfolio, decision_id: params[:id], done: false)
+    go_back notice: decision.buy? ? t("market.show.compra_deshecha") : t("market.show.venta_deshecha")
   end
 
   def destroy_exit
     Trading::UseCases::RemoveExitPrice.call(portfolio: current_user.portfolio, exit_price_id: params[:id])
-    redirect_to market_asset_path(@asset.symbol), notice: t("market.show.salida_quitada")
+    go_back notice: t("market.show.salida_quitada")
   end
 
   private
+
+  def go_back(notice:) = redirect_back_or_to(market_asset_path(@asset.symbol), notice: notice)
 
   def set_asset = @asset = Asset.find_by!(symbol: params.expect(:symbol).upcase)
 

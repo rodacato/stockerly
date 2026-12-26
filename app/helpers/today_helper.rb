@@ -43,7 +43,8 @@ module TodayHelper
   end
 
   def exit_condition(exit_price)
-    t("today.salida.#{exit_price.side}", price: plain_price(exit_price.price), currency: exit_price.asset.currency)
+    side, price = exit_price.is_a?(Decision) ? [ exit_price.exit_side, exit_price.exit_price ] : [ exit_price.side, exit_price.price ]
+    t("today.salida.#{side}", price: plain_price(price), currency: exit_price.asset.currency)
   end
 
   def upcoming_day(event)

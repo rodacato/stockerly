@@ -17,5 +17,6 @@ class Decision < ApplicationRecord
   scope :latest_per_asset, -> { written.select("DISTINCT ON (decisions.asset_id) decisions.*").order(:asset_id, created_at: :desc, id: :desc) }
 
   def agreed_sale? = sell? && settled_at.nil?
+  def agreed_purchase? = buy? && settled_at.nil?
   def settled_sale? = sell? && settled_at.present?
 end

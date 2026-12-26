@@ -113,6 +113,7 @@ Rails.application.routes.draw do
   # Historial. `update` went with the four-tab table: `notes` and `labels` were
   # written by an endpoint no view ever posted to, and no artboard draws them.
   resources :positions, only: [ :index ]
+  resources :decisions, only: [ :index ]
   # Declared before `resources :trades` so /trades/import is never read as a
   # member route. Preview and commit are separate verbs on purpose: the preview
   # writes nothing, and confirming is its own deliberate act (#401).
