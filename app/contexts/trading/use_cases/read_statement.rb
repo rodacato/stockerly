@@ -15,15 +15,20 @@ module Trading
         format = Domain::StatementFormats.of(text)
         return Failure([ :unknown_statement, nil ]) unless format
 
-        format.kind == :savings ? Success([ :savings, format.savings(text) ]) : read_trades(portfolio, format.trades(text))
+        format.kind == :savings ? Success([ :savings, format.savings(text) ]) : read_trades(portfolio, format, text)
       rescue Domain::StatementFormats::Unreadable
         Failure([ :unreadable, nil ])
       end
 
       private
 
-      def read_trades(portfolio, trades)
-        trades.empty? ? Failure([ :no_trades, nil ]) : Success([ :trades, csv(portfolio, trades) ])
+      def read_trades(portfolio, format, text)
+        trades = format.trades(text)
+        return Failure([ :no_trades, nil ]) if trades.empty?
+
+        holdings = format.holdings(text)
+        check = Domain::StatementCheck.new(portfolio, holdings: holdings, on: format.closes_on(text)) if holdings
+        Success([ :trades, csv(portfolio, trades), check ])
       end
 
       def text_of(pdf) = PythonRunner.call("pdf_text.py", input: pdf).fmap { |read| read.fetch("pages").join("\n") }

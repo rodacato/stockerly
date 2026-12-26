@@ -2486,6 +2486,12 @@ es-MX:
       borrar_mes: Borrar %{mes}
       cada_mes: Cada mes, el día %{dia}
       cada_semana: Cada %{dia}
+      cargo_falta: "%{amount} para %{issuer}, del %{fecha}"
+      cargos_completos: Tus compras automáticas de %{mes} aparecen todas en tu estado
+        de cuenta.
+      cargos_faltan: 'En tu estado de cuenta de %{mes} no aparecen:'
+      cargos_nota: Puede que el cargo no haya pasado o que hayas cambiado la compra.
+        Revísalo en cetesdirecto.
       cerca_de: cerca de %{amount}
       contra_inflacion: "¿Le gana a la inflación?"
       cuando: "¿Cuándo te cobran?"
@@ -2931,6 +2937,17 @@ es-MX:
       ya_no_disponibles: Los códigos solo se muestran una vez. Podrás generar unos
         nuevos desde Ajustes.
   trade_imports:
+    check:
+      cuadra: Con estos movimientos, tus acciones cuadran con las que dice tu reporte.
+      falta: Tu reporte dice %{stated} y aquí tendrías %{recorded}. Puede faltar una
+        compra.
+      nota: Compara lo que dice tu reporte al cierre del mes con lo que tienes anotado.
+        Suele faltar un reporte anterior. No corrijo nada por ti.
+      sobra: Tu reporte dice %{stated} y aquí tendrías %{recorded}. Puede faltar una
+        venta o haber una compra repetida.
+      titulo:
+        one: Hay 1 que no cuadra
+        other: Hay %{count} que no cuadran
     create:
       listo:
         one: Guardé 1 movimiento. Si tienes otro archivo, súbelo también.
@@ -2978,6 +2995,7 @@ es-MX:
         más antiguo.
     preview:
       cancelar: Cancelar
+      cierro: 'Al guardar también cierro lo que tenías pendiente: %{que}.'
       compras:
         one: 1 compra
         other: "%{count} compras"

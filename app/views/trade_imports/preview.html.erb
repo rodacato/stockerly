@@ -88,6 +88,7 @@
     <div class="flex flex-col gap-4" role="status">
       <p class="text-lg font-bold"><%= @report[:dropped].any? ? t(".tenias_lo_demas") : t(".ya_lo_tenias") %></p>
       <%= render "trade_imports/left_out", dropped: @report[:dropped] %>
+      <%= render "trade_imports/check", differences: @differences %>
       <%= link_to t(".ir_a_compras"), holdings_path, class: button_classes(:primary, :lg, "text-center") %>
     </div>
   <% else %>
@@ -112,6 +113,11 @@
         <ul><%= render partial: "trade_imports/line", collection: lines.drop(10) %></ul>
       </details>
     <% end %>
+
+    <% @report[:kept_promises].each do |decision| %>
+      <p><%= t(".cierro", que: agreed_sentence(decision).downcase_first) %></p>
+    <% end %>
+    <%= render "trade_imports/check", differences: @differences %>
 
     <%= form_with url: trade_imports_path, class: "flex flex-col items-center gap-2 pt-1",
                   data: { turbo_submits_with: t(".confirmando") } do |f| %>

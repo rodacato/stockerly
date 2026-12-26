@@ -1,0 +1,15 @@
+<% if differences&.empty? %>
+  <p class="rounded-xl bg-bg-muted p-4"><%= t("trade_imports.check.cuadra") %></p>
+<% elsif differences %>
+  <section aria-labelledby="no_cuadra" class="flex flex-col gap-2 rounded-xl bg-bg-muted p-4">
+    <h3 id="no_cuadra" class="font-bold"><%= t("trade_imports.check.titulo", count: differences.size) %></h3>
+    <p class="text-sm"><%= t("trade_imports.check.nota") %></p>
+    <ul><%= render partial: "trade_imports/difference", collection: differences.first(3) %></ul>
+    <% if differences.size > 3 %>
+      <details class="group border-t border-border-default">
+        <%= render "components/fold_summary", label: t("trade_imports.preview.ver_las_demas", count: differences.size - 3), class_name: "text-sm font-semibold" %>
+        <ul><%= render partial: "trade_imports/difference", collection: differences.drop(3) %></ul>
+      </details>
+    <% end %>
+  </section>
+<% end %>

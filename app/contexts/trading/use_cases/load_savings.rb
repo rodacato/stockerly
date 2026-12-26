@@ -12,7 +12,8 @@ module Trading
 
         calendar = Domain::SavingsCalendar.new(latest)
         { month: latest, months: months, scheduled: scheduled, maturities: calendar.ahead, matured: calendar.behind.sum(&:amount), kinds: kinds(latest),
-          inflation: Domain::SavingsAgainstInflation.call(latest.lots), next_month: next_month(latest) }
+          inflation: Domain::SavingsAgainstInflation.call(latest.lots), next_month: next_month(latest),
+          charges: Domain::StatedCharges.new(latest, scheduled) }
       end
 
       private

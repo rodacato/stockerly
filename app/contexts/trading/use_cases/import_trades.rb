@@ -31,10 +31,11 @@ module Trading
         yield refuse_oversold(portfolio, fresh, assets)
         report = build_report(fresh, skipped, dry_run, rates, user.preferred_currency)
                  .merge(dropped: dropped || {}, lines: Trading::Domain::ImportLines.call(portfolio: portfolio, rows: fresh, assets: assets, file_ids: parsed.pluck(:external_id).to_set))
+        report[:kept_promises] = Trading::Domain::KeptPromises.in(portfolio, report[:lines])
         return Success(report) if dry_run
 
         batch = Batch.new(portfolio: portfolio, rows: fresh, assets: assets, rates: rates, splits: splits)
-        commit(batch)
+        commit(batch, report[:kept_promises])
         after_commit(batch, user)
 
         Success(report)
@@ -157,7 +158,7 @@ module Trading
       # A batch whose every row was already imported is the normal outcome of
       # confirming twice, not an error — there is simply nothing to open a
       # transaction for.
-      def commit(batch)
+      def commit(batch, kept_promises)
         return if batch.rows.empty?
 
         ActiveRecord::Base.transaction do
@@ -169,6 +170,7 @@ module Trading
           end
 
           backdate_inception(batch)
+          kept_promises.each { |decision| SettleDecision.call(portfolio: batch.portfolio, decision_id: decision.id) }
         end
       end
 

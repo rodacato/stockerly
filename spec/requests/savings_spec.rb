@@ -96,6 +96,15 @@ RSpec.describe "Ahorro en pesos", type: :request do
     end
   end
 
+  it "says which automatic purchases the statement does not show" do
+    load
+    portfolio.scheduled_purchases.create!(issuer: "CETES", amount: 496, month_day: 3)
+    expect(get(savings_path).then { text }).to include("Tus compras automáticas de noviembre aparecen todas")
+
+    portfolio.scheduled_purchases.create!(issuer: "UDIBONO", amount: 900, month_day: 10)
+    expect(get(savings_path).then { text }).to include("En tu estado de cuenta de noviembre no aparecen: 900 MXN para UDIBONO, del 10 de noviembre")
+  end
+
   describe "in Hoy" do
     def hoy = get(dashboard_path).then { text }
 

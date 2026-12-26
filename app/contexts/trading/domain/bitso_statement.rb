@@ -3,7 +3,8 @@ module Trading
     # The trades of Bitso's monthly statement, from the text of its PDF. One fixed
     # layout: a trade line it cannot read refuses the file, never skips the trade.
     class BitsoStatement
-      TITLE = /Monthly Statement\s+Period:\s+[A-Z]+ - \d{4}/
+      TITLE = /Monthly Statement\s+Period:\s+(?<month>[A-Z]+) - (?<year>\d{4})/
+      HOLDING = /\A\s*(?<symbol>[A-Z][A-Z.]*)\s+(?:\S.*?\s{2,})?(?<shares>[\d,]+\.\d+)\s+\$[\d,.]+\s+\$[\d,.]+\s/
       ENTRY = "Trade Entry".freeze
       TRADE = %r{\A\s*(?<month>\d\d)/(?<day>\d\d)/(?<year>\d{4})\s+Trade Entry\s+(?<side>buy|sell)\s+(?<symbol>[A-Z][A-Z.]*)\s+(?:\S.*?\s{2,})?(?<shares>[\d,]+(?:\.\d+)?)\s+\$(?<price>[\d,.]+)\s+-?\$(?<amount>[\d,.]+)\s+\$\s?(?<fee>--|[\d,.]+)\s*\z}
       LONGEST_LINE = 500
@@ -23,6 +24,21 @@ module Trading
         end
       rescue Date::Error, Regexp::TimeoutError
         raise StatementFormats::Unreadable
+      end
+
+      # What he held at the close of the month, or nil when the document does not list it whole.
+      def self.holdings(text)
+        section = text[/^\s*Holdings\s*$.*?(?=^\s*(?:Income|Fees|Transaction)\s*$)/m]
+        return nil unless section
+
+        rows = section.each_line(chomp: true).select { |line| line.size <= LONGEST_LINE && line.match?(/\A\s*[A-Z][A-Z.]*\s.*\$/) }
+        read = rows.map { |line| line.match(HOLDING) }
+        read.map { |row| [ row[:symbol], row[:shares].delete(",").to_d ] }.to_h if read.all?
+      end
+
+      def self.closes_on(text)
+        title = text.match(TITLE)
+        Date.strptime("#{title[:month]} #{title[:year]}", "%B %Y").end_of_month
       end
 
       def self.from(read, on, number)

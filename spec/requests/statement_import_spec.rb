@@ -135,6 +135,64 @@ RSpec.describe "Uploading a Bitso statement", type: :request do
     expect(response.body).not_to include("Ya tenías todo")
   end
 
+  describe "against what the statement says he held" do
+    def held(**shares)
+      rows = shares.map { |symbol, count| "#{symbol}   Some Company Inc   #{count}   $150.00   $75.00   $145.00   -$2.50   $72.50" }
+      [ "Holdings", "Symbol   Description   Quantity   Market Price   Market Value", "*Cash   USD   $ --   $ --   $1.0", *rows, "Income", "Transaction" ]
+    end
+
+    it "says in one line that it matches" do
+      reads(held(VT: "0.750000000") + entries)
+      preview
+      expect(response.body).to include("tus acciones cuadran")
+
+      post trade_imports_path, params: { contenido: carried }
+      preview
+      expect(response.body).to include("Ya tenías todo", "tus acciones cuadran")
+    end
+
+    it "lists only what differs, and changes nothing" do
+      create(:asset, symbol: "KO", name: "Coca-Cola")
+      nvda = create(:asset, symbol: "NVDA", name: "Nvidia")
+      create(:trade, portfolio: portfolio, asset: nvda, side: :buy, shares: 2, price_per_share: 100, currency: "USD", executed_at: Time.utc(2026, 9, 1))
+      reads(held(VT: "0.750000000", KO: "3.000000000") + entries)
+
+      expect { preview }.not_to change(Trade, :count)
+      check = response.parsed_body.at_css("section[aria-labelledby=no_cuadra]").text.squish
+      expect(check).to include("Hay 2 que no cuadran", "Coca-Cola Tu reporte dice 3 y aquí tendrías 0", "Nvidia Tu reporte dice 0 y aquí tendrías 2")
+      expect(check).not_to include("Vanguard", vt.name)
+    end
+
+    it "counts the statement in today's shares, and stays quiet over a list it cannot read" do
+      SplitAdjustment.create!(asset: vt, ex_date: Date.new(2026, 11, 2), ratio_from: 1, ratio_to: 10)
+      reads(held(VT: "0.750000000") + entries)
+      preview
+      expect(response.body).to include("tus acciones cuadran")
+
+      reads(held(VT: "???") + entries)
+      preview
+      expect(response.body).not_to include("cuadra")
+    end
+  end
+
+  it "closes the purchase and the sale he said he would make, telling him first" do
+    nvda = create(:asset, symbol: "NVDA", name: "Nvidia")
+    held = create(:position, portfolio: portfolio, asset: nvda, shares: 2, avg_cost: 100)
+    create(:trade, portfolio: portfolio, asset: nvda, position: held, side: :buy, shares: 2, price_per_share: 100, currency: "USD", executed_at: Time.utc(2026, 9, 1))
+    buy = create(:decision, portfolio: portfolio, asset: vt, kind: :buy, amount: 75, created_at: Time.utc(2026, 10, 4, 18))
+    late = create(:decision, portfolio: portfolio, asset: vt, kind: :buy, amount: 50, created_at: Time.utc(2026, 10, 20, 18))
+    sale = create(:decision, portfolio: portfolio, asset: nvda, kind: :sell, part: "all", created_at: Time.utc(2026, 10, 18, 18))
+    reads([ entries.first, "10/19/2026   Trade Entry   sell   NVDA    2.000000000   $160.00   $320.00     $ --" ])
+    preview
+
+    expect(response.body.scan("Al guardar también cierro").size).to eq(2)
+    expect([ buy, sale, late ].map { |decision| decision.reload.settled_at }).to all(be_nil)
+
+    post trade_imports_path, params: { contenido: carried }
+    expect([ buy, sale ].map { |decision| decision.reload.settled_at }).to all(be_present)
+    expect(late.reload.settled_at).to be_nil
+  end
+
   it "refuses the whole file when one trade cannot be read, or its amount does not add up" do
     [ "10/20/2026   Trade Entry   buy    VT      ???   $150.00   -$75.00    $ --",
       "10/20/2026   Trade Entry   buy    VT      0.500000000   $150.00   -$95.00    $ --",

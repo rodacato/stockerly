@@ -14,6 +14,7 @@ class TradeImportsController < AuthenticatedController
     case Trading::UseCases::ImportTrades.call(user: current_user, rows: rows, dry_run: true, skip_unknown: skip_unknown?)
     in Dry::Monads::Success(report)
       @report = report
+      @differences = @check&.differences(report[:lines])
       render :preview
     in Dry::Monads::Failure[ reason, details ]
       @reason = reason
@@ -127,7 +128,9 @@ class TradeImportsController < AuthenticatedController
     return decode(content) unless content.start_with?("%PDF-")
 
     case Trading::UseCases::ReadStatement.call(portfolio: current_user.portfolio, pdf: content)
-    in Dry::Monads::Success[ :trades, csv ] then csv
+    in Dry::Monads::Success[ :trades, csv, check ]
+      @check = check
+      csv
     in Dry::Monads::Success[ :savings, month ]
       @savings = month
       ""
