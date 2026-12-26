@@ -45,8 +45,14 @@ RSpec.describe Trading::UseCases::DeleteTrade do
   end
 
   describe "30-day delete guard" do
+    it "still deletes an old trade that was saved today" do
+      trade.update_column(:executed_at, 1.year.ago)
+
+      expect(described_class.call(user: user, trade_id: trade.id)).to be_success
+    end
+
     it "rejects deletion of trades older than 30 days" do
-      trade.update_column(:executed_at, 31.days.ago)
+      trade.update_columns(executed_at: 31.days.ago, created_at: 31.days.ago)
 
       result = described_class.call(user: user, trade_id: trade.id)
 

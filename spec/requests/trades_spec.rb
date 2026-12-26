@@ -163,7 +163,7 @@ RSpec.describe "Trades", type: :request do
     end
 
     it "rejects update on old trade" do
-      trade.update_column(:executed_at, 31.days.ago)
+      trade.update_columns(executed_at: 31.days.ago, created_at: 31.days.ago)
 
       patch trade_path(trade), params: { trade: { shares: "15" } }
 
@@ -199,7 +199,7 @@ RSpec.describe "Trades", type: :request do
     end
 
     it "rejects deletion of old trade" do
-      trade.update_column(:executed_at, 31.days.ago)
+      trade.update_columns(executed_at: 31.days.ago, created_at: 31.days.ago)
 
       delete trade_path(trade)
 

@@ -1,7 +1,7 @@
 module Trading
   module UseCases
     class UpdateTrade < ApplicationUseCase
-      MAX_EDIT_AGE_DAYS = 30
+      MAX_EDIT_AGE_DAYS = Trade::MODIFICATION_WINDOW.in_days.to_i
       # fx_rate_at_execution is stored at this scale; a capture is compared at it.
       FX_RATE_SCALE = 8
 
@@ -13,7 +13,7 @@ module Trading
         portfolio = user.portfolio
         return Failure([ :not_found, "Portfolio not found" ]) unless portfolio
         return Failure([ :unauthorized, "Not authorized to edit this trade" ]) unless trade.portfolio_id == portfolio.id
-        return Failure([ :too_old, "Cannot edit trades older than #{MAX_EDIT_AGE_DAYS} days" ]) if too_old?(trade)
+        return Failure([ :too_old, "Cannot edit trades older than #{MAX_EDIT_AGE_DAYS} days" ]) if trade.past_modification_window?
 
         previous_values = extract_previous(trade, attrs)
         return Failure([ :leaves_negative, "A later sale needs these shares" ]) unless update_and_resync(trade, attrs)
@@ -55,9 +55,6 @@ module Trading
         attrs
       end
 
-      def too_old?(trade)
-        trade.executed_at < MAX_EDIT_AGE_DAYS.days.ago
-      end
 
       def extract_previous(trade, attrs)
         changes = {}

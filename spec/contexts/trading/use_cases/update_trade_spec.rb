@@ -61,7 +61,7 @@ RSpec.describe Trading::UseCases::UpdateTrade do
 
   describe "30-day edit guard" do
     it "rejects edits to trades older than 30 days" do
-      trade.update_column(:executed_at, 31.days.ago)
+      trade.update_columns(executed_at: 31.days.ago, created_at: 31.days.ago)
 
       result = described_class.call(user: user, params: { trade_id: trade.id, shares: 15.0 })
 
