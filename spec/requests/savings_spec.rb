@@ -34,6 +34,8 @@ RSpec.describe "Ahorro en pesos", type: :request do
     expect(month.purchases.size).to eq(2)
     expect([ month, *month.lots ].map(&:attributes).to_json).not_to match(/Ana|XXXX|Inventada|SVD/)
 
+    expect(response).to redirect_to(savings_path)
+    expect(flash.notice).to eq("Guardé noviembre de 2026.")
     get savings_path
     expect(text).to include("3,010 MXN", "Es lo que había el 30 de noviembre de 2026", "En noviembre ganó 20 MXN", "3 de diciembre de 2026 CETES 1,000 MXN", "30 de agosto de 2029 UDIBONO cerca de 515 MXN", "De lo demás, es lo que valía el 30 de noviembre")
   end
@@ -154,6 +156,15 @@ RSpec.describe "Ahorro en pesos", type: :request do
       scheduled(issuer: "CETES", amount: 500, month_day: 11)
       scheduled(issuer: "CETES", amount: 500, month_day: 10, created_at: Time.utc(2026, 11, 20))
       expect(shown).to include("trae una compra por cada cargo")
+    end
+
+    it "does not ask about a charge moved to the last day of the month, nor for one he said failed" do
+      month(Date.new(2026, 11, 1), Date.new(2026, 11, 30), [ "CETES", "2026-11-30", 492 ], [ "UDIBONO", "2026-11-27", 850 ])
+      scheduled(issuer: "CETES", amount: 500, month_day: 1)
+      failed, _made = [ 26, 27 ].map { |day| scheduled(issuer: "UDIBONO", amount: 900, month_day: day) }
+      failed.charges.create!(due_on: Date.new(2026, 11, 26), happened: false)
+      travel_to(Time.zone.local(2026, 12, 2, 18))
+      expect(get(dashboard_path).then { text }).not_to include("¿Pasó el cargo")
     end
 
     it "asks in Hoy about one of two charges when only one purchase shows" do

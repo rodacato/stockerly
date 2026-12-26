@@ -272,6 +272,26 @@ RSpec.describe "Uploading a Bitso statement", type: :request do
     end
     end
 
+    it "ends the exit of a purchase made before the sale, even if he bought again without a plan" do
+      create(:decision, portfolio: portfolio, asset: nvda, kind: :buy, amount: 300, exit_side: "above", exit_price: 200, created_at: Time.utc(2026, 10, 4, 18))
+      create(:decision, portfolio: portfolio, asset: nvda, kind: :sell, part: "all", created_at: Time.utc(2026, 10, 18, 18))
+      FxRateHistory.record(base: "USD", quote: "MXN", date: Date.new(2026, 10, 21), rate: 18)
+      buys = %w[10/05/2026 10/21/2026].map { |on| "#{on}   Trade Entry   buy    NVDA    2.000000000   $150.00   -$300.00    $ --" }
+      reads([ buys.first, sells(12, "1920.00"), buys.last ])
+      upload
+
+      expect(portfolio.positions.open.where(asset: nvda).sum(:shares)).to eq(2)
+      expect(portfolio.exit_prices.where(asset: nvda)).to be_empty
+    end
+
+    it "ends, by hand, the exit of an old purchase confirmed after deciding to sell" do
+      plan = create(:decision, portfolio: portfolio, asset: nvda, kind: :buy, amount: 300, exit_side: "above", exit_price: 200, created_at: Time.utc(2026, 10, 15, 18))
+      sale = create(:decision, portfolio: portfolio, asset: nvda, kind: :sell, part: "all", created_at: Time.utc(2026, 10, 18, 18))
+      [ plan, sale ].each { |decision| Trading::UseCases::SettleDecision.call(portfolio: portfolio, decision_id: decision.id) }
+
+      expect(portfolio.exit_prices.reload).to be_empty
+    end
+
     it "does not count what he had sold before deciding" do
       position = portfolio.positions.sole
       create(:trade, portfolio: portfolio, asset: nvda, position: position, side: :sell, shares: 5, price_per_share: 160, currency: "USD", executed_at: Time.utc(2026, 10, 18, 15), created_at: Time.utc(2026, 10, 18, 16))

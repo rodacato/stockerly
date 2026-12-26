@@ -14,12 +14,13 @@ module Trading
       def initialize(portfolio, lines)
         @portfolio = portfolio
         @lines = lines
+        @bought_on = {}
         purchases = bought(portfolio.decisions.open_purchases.includes(:asset).order(:id))
         sales = portfolio.decisions.answers.latest_per_asset.includes(:asset).select { |decision| decision.agreed_sale? && sold?(decision) }
-        @all = sales + purchases
+        @all = (purchases + sales).sort_by { |decision| [ done_on(decision), decision.kind ] }
       end
 
-      # Sales first: they end the old exits, and then a purchase can start its own.
+      # In the order the trades happened: a sale ends the exits of what was bought before it.
       attr_reader :all
 
       private
@@ -28,6 +29,7 @@ module Trading
         left = @lines.select { |line| line.side == "buy" }
         decisions.select do |decision|
           taken = enough_for(decision, left)
+          @bought_on[decision] = taken.last.on if taken
           taken&.each { |line| left.delete_at(left.index(line)) }
         end
       end
@@ -40,6 +42,8 @@ module Trading
         end
         nil
       end
+
+      def done_on(decision) = @bought_on[decision] || near(@lines, decision).select { |line| line.side == "sell" }.map(&:on).max
 
       # What he sold in an earlier file counts, and what he bought back afterwards does not.
       def sold?(decision)

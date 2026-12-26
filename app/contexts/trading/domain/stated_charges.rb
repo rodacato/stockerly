@@ -24,7 +24,8 @@ module Trading
         @until = month.period_end - SETTLES.last
         @from = previous ? previous.period_end - SETTLES.last + 1 : month.period_start
         @made = [ previous, month ].compact.flat_map(&:purchases)
-        dates = (previous || month).period_start..month.period_end
+        dates = (previous || month).period_start..(month.period_end - SETTLES.first)
+        @failed = ScheduledCharge.where(scheduled_purchase: scheduled, happened: false).pluck(:scheduled_purchase_id, :due_on).to_set
         @charges = scheduled.flat_map { |purchase| charges_of(purchase, dates) }.sort_by(&:due_on)
       end
 
@@ -43,8 +44,11 @@ module Trading
 
       # Each purchase answers for one charge, and as many charges as possible get theirs.
       def matched
-        @matched ||= @charges.each_with_object({}) { |charge, taken| place(charge, taken, Set.new) }.values.to_set
+        @matched ||= @charges.partition { |charge| !failed?(charge) }.flatten(1).each_with_object({}) { |charge, taken| place(charge, taken, Set.new) }.values.to_set
       end
+
+      # One he said did not go through takes a purchase only if nobody else needs it.
+      def failed?(charge) = @failed.include?([ charge.purchase.id, charge.due_on ])
 
       def place(charge, taken, tried)
         candidates(charge).any? do |index|
