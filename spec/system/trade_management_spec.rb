@@ -49,7 +49,7 @@ RSpec.describe "Trade management", type: :system do
   end
 
   it "hides action buttons for old trades" do
-    trade.update_column(:executed_at, 31.days.ago)
+    trade.update_columns(executed_at: 31.days.ago, created_at: 31.days.ago)
     visit positions_path
 
     expect(page).not_to have_css("[data-icon='edit']")

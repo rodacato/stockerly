@@ -1,7 +1,7 @@
 module Trading
   module UseCases
     class DeleteTrade < ApplicationUseCase
-      MAX_DELETE_AGE_DAYS = 30
+      MAX_DELETE_AGE_DAYS = Trade::MODIFICATION_WINDOW.in_days.to_i
 
       def call(user:, trade_id:)
         trade = Trade.find_by(id: trade_id)
@@ -11,7 +11,7 @@ module Trading
         return Failure([ :not_found, "Portfolio not found" ]) unless portfolio
         return Failure([ :unauthorized, "Not authorized to delete this trade" ]) unless trade.portfolio_id == portfolio.id
         return Failure([ :already_discarded, "Trade already deleted" ]) if trade.discarded?
-        return Failure([ :too_old, "Cannot delete trades older than #{MAX_DELETE_AGE_DAYS} days" ]) if too_old?(trade)
+        return Failure([ :too_old, "Cannot delete trades older than #{MAX_DELETE_AGE_DAYS} days" ]) if trade.past_modification_window?
 
         return Failure([ :leaves_negative, "A later sale needs these shares" ]) unless discard_and_resync(trade)
 
@@ -39,10 +39,6 @@ module Trading
         end
         trade.reload unless committed
         committed
-      end
-
-      def too_old?(trade)
-        trade.executed_at < MAX_DELETE_AGE_DAYS.days.ago
       end
     end
   end
