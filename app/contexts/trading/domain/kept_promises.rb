@@ -2,7 +2,8 @@ module Trading
   module Domain
     # The purchases and sales he said he would make that the trades of a file show done. Closing a
     # sale stops watching its exits, so it is closed only when nothing is in doubt: he sold what he
-    # said, and bought none of it since. Otherwise it stays open for him to close.
+    # said, and bought none of it since. Otherwise it stays open for him to close, and so does a
+    # purchase of the same asset, whose exit could not start beside the old ones.
     class KeptPromises
       WITHIN = 10
       ENOUGH_BOUGHT = BigDecimal("0.5")
@@ -13,14 +14,15 @@ module Trading
       def initialize(portfolio, lines)
         @portfolio = portfolio
         @lines = lines
-        @all = bought + portfolio.decisions.answers.latest_per_asset.includes(:asset).select { |decision| decision.agreed_sale? && sold?(decision) }
+        @agreed_sales = portfolio.decisions.answers.latest_per_asset.includes(:asset).select(&:agreed_sale?)
+        @all = bought + @agreed_sales.select { |decision| sold?(decision) }
       end
 
       private
 
       def bought
         left = @lines.select { |line| line.side == "buy" }
-        @portfolio.decisions.open_purchases.includes(:asset).order(:id).select do |decision|
+        @portfolio.decisions.open_purchases.includes(:asset).order(:id).where.not(asset: @agreed_sales.map(&:asset)).select do |decision|
           enough_for(decision, left)&.each { |line| left.delete_at(left.index(line)) }
         end
       end
@@ -48,7 +50,7 @@ module Trading
         plans = @portfolio.decisions.buy.where(asset: decision.asset)
 
         @lines.any? { |line| line.asset == decision.asset && line.side == "buy" && line.on >= day } ||
-          @portfolio.trades.kept.buys.exists?(asset: decision.asset, executed_at: day.beginning_of_day..) ||
+          @portfolio.trades.kept.buys.exists?(asset: decision.asset, executed_at: day.beginning_of_day.., created_at: decision.created_at..) ||
           plans.merge(Decision.open_purchases).or(plans.where(settled_at: decision.created_at..)).exists?
       end
 

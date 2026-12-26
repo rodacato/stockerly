@@ -32,11 +32,14 @@ module Trading
       def settle_sale(decision, exits, done)
         return give_back(decision, exits) unless done
 
-        ended = decision.part == "all" ? exits : exits.crossed
+        ended = decision.part == "all" ? exits.where.not(set_at: later_purchases(decision)) : exits.crossed
         released = ended.map { |exit_price| exit_price.slice(*ExitPrice::MEMORY) }
         ended.destroy_all
         decision.update!(settled_at: Time.current, released_exits: released)
       end
+
+      # What he bought after deciding to sell keeps the exit it came with.
+      def later_purchases(sale) = sale.portfolio.decisions.buy.where(asset_id: sale.asset_id, settled_at: sale.created_at..).select(:settled_at)
 
       def give_back(decision, exits)
         taken = exits.pluck(:side)
