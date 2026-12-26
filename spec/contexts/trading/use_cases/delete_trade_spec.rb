@@ -45,6 +45,19 @@ RSpec.describe Trading::UseCases::DeleteTrade do
   end
 
   describe "30-day delete guard" do
+    it "joins what was bought since when undoing an old sale reopens the holding" do
+      portfolio.positions.destroy_all
+      old = create(:position, portfolio: portfolio, asset: asset, shares: 0, avg_cost: 10, status: :closed, closed_at: 2.months.ago)
+      newer = create(:position, portfolio: portfolio, asset: asset, shares: 5, avg_cost: 20)
+      leg = ->(position, side, shares, at) { create(:trade, portfolio: portfolio, asset: asset, position: position, side: side, shares: shares, price_per_share: 10, executed_at: at) }
+      leg.(old, :buy, 10, 4.months.ago)
+      sale = leg.(old, :sell, 10, 3.months.ago)
+      leg.(newer, :buy, 5, 1.month.ago)
+
+      expect(described_class.call(user: user, trade_id: sale.id)).to be_success
+      expect(portfolio.positions.open.sole).to have_attributes(id: old.id, shares: 15)
+    end
+
     it "still deletes an old trade that was saved today" do
       trade.update_column(:executed_at, 1.year.ago)
 

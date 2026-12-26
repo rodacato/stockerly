@@ -5,22 +5,24 @@ module Trading
     class TradeLikeness
       HALF_CENT = BigDecimal("0.005")
       SAVED_PRICE_STEP = BigDecimal("0.0001")
+      MOST = BigDecimal("0.01")
 
       # Takes the match out of the list, so two equal purchases in a day stay two.
-      def self.take(saved, asset_id:, side:, on:, shares:, price:)
+      def self.take(saved, asset_id:, side:, at:, shares:, price:)
         alike = saved.select { |trade| trade.asset_id == asset_id && trade.side == side && amount_fits?(trade, shares, price) }
-        found = alike.find { |trade| trade.executed_at.to_date == on } || alike.find { |trade| timed?(trade) && LocalDay.of(trade.executed_at) == on }
+        found = alike.find { |trade| trade.executed_at.to_date == at.to_date } || alike.find { |trade| (days(trade.executed_at) & days(at)).any? }
         found && saved.delete(found)
       end
 
       def self.amount_fits?(trade, shares, price)
-        drift = ((trade.shares * trade.price_per_share) - (shares * price)).abs
-        drift <= ([ shares * HALF_CENT, trade.shares * SAVED_PRICE_STEP ].max + (HALF_CENT * 4))
+        amount = shares * price
+        rounding = [ shares * HALF_CENT, trade.shares * SAVED_PRICE_STEP ].max
+        ((trade.shares * trade.price_per_share) - amount).abs <= [ rounding, amount * MOST ].min + (HALF_CENT * 4)
       end
 
-      # A trade saved with only its date sits at midnight UTC, which is the day before in Mexico.
-      def self.timed?(trade) = trade.executed_at != trade.executed_at.beginning_of_day
-      private_class_method :amount_fits?, :timed?
+      # One saved with only its date sits at midnight UTC, which is the day before in Mexico.
+      def self.days(at) = at == at.beginning_of_day ? [ at.to_date ] : [ at.to_date, LocalDay.of(at) ]
+      private_class_method :amount_fits?, :days
     end
   end
 end

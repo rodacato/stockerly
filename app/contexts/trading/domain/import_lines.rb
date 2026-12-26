@@ -8,15 +8,19 @@ module Trading
       end
 
       def self.call(portfolio:, rows:, assets:, file_ids:)
-        saved = portfolio.trades.kept.where(asset: assets.values).order(:executed_at, :id).reject { |trade| file_ids.include?(TradeIdentity.of(trade)) }
-        deleted = portfolio.trades.discarded.where(external_id: rows.pluck(:external_id).compact_blank).pluck(:external_id).to_set
+        trades = portfolio.trades.where(asset: assets.values).order(:executed_at, :id).to_a
+        deleted, saved = trades.partition(&:discarded?)
+        saved = saved.reject { |trade| file_ids.include?(TradeIdentity.of(trade)) }
 
         rows.map do |row|
           asset = assets.fetch(row[:asset_symbol].upcase)
-          trade = { side: row[:side], on: Time.zone.parse(row[:executed_at]).to_date, shares: row[:shares], price: row[:price_per_share] }
-          repeated = TradeLikeness.take(saved, asset_id: asset.id, **trade)
-          note = if repeated then :repeated elsif deleted.include?(row[:external_id]) then :deleted end
-          Line.new(asset: asset, currency: row[:currency], note: note, **trade)
+          at = Time.zone.parse(row[:executed_at])
+          trade = { side: row[:side], shares: row[:shares], price: row[:price_per_share] }
+          look = { asset_id: asset.id, at: at, **trade }
+          note = if TradeLikeness.take(saved, **look) then :repeated
+          elsif deleted.any? { |gone| TradeIdentity.of(gone) == row[:external_id] } || TradeLikeness.take(deleted, **look) then :deleted
+          end
+          Line.new(asset: asset, on: at.to_date, currency: row[:currency], note: note, **trade)
         end
       end
     end

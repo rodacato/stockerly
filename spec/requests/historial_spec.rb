@@ -29,6 +29,17 @@ RSpec.describe "Historial", type: :request do
       expect(response.body).not_to include("Valores en MXN")
     end
 
+    it "keeps in sight an old trade that can still be corrected" do
+      old = create(:trade, portfolio: portfolio, asset: asset, executed_at: 2.years.ago)
+      create_list(:trade, 50, portfolio: portfolio, asset: asset, executed_at: 1.month.ago, created_at: 2.months.ago)
+      get positions_path
+      expect(response.body).to include("trade_#{old.id}")
+
+      old.update_columns(created_at: 2.months.ago)
+      get positions_path
+      expect(response.body).not_to include("trade_#{old.id}")
+    end
+
     it "shows an empty state per section rather than one for the page" do
       portfolio
       get positions_path

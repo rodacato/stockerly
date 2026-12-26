@@ -80,6 +80,7 @@ class Position < ApplicationRecord
   # After a trade is added, edited or discarded the position is re-derived from
   # its trades rather than adjusted in place, so the two agree by construction.
   def resync_from_trades!
+    Trading::Domain::NewerHolding.new(self).join! if closed? && shares_from_trades.positive?
     recalculate_avg_cost!
 
     remaining = shares_from_trades
