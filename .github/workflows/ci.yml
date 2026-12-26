@@ -136,7 +136,10 @@ jobs:
       - name: Resolve the Python requirements the way the image builds them
         run: |
           python -m venv --upgrade-deps /tmp/gate
-          /tmp/gate/bin/pip install --dry-run --require-hashes --only-binary=:all: -r lib/python/requirements.txt
+          /tmp/gate/bin/pip install --require-hashes --only-binary=:all: -r lib/python/requirements.txt
+
+      - name: Read a synthetic statement with them
+        run: /tmp/gate/bin/python lib/python/pdf_text.py < spec/fixtures/files/bitso_statement.pdf | grep -q "Trade Entry"
 
   lint:
     runs-on: ubuntu-latest

@@ -84,6 +84,11 @@
     <% end %>
 
     <%= link_to t(".rechazo.otro_archivo"), new_trade_import_path, class: "text-center text-sm font-semibold text-fg-subtle" %>
+  <% elsif @report[:imported].zero? %>
+    <div class="flex flex-col gap-4" role="status">
+      <p class="text-lg font-bold"><%= t(".ya_lo_tenias") %></p>
+      <%= link_to t(".ir_a_compras"), holdings_path, class: button_classes(:primary, :lg, "text-center") %>
+    </div>
   <% else %>
     <p class="flex items-center gap-2 rounded-lg bg-primary-muted px-3 py-2.5 text-xs text-primary-fg" role="status">
       <%= icon_svg "visibility", class: "text-sm" %>

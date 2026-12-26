@@ -21,6 +21,7 @@ RSpec.describe "Importar movimientos", type: :system, js: true do
 
   def paste(csv)
     visit new_trade_import_path
+    find("details summary").click
     find("textarea").set(csv)
     click_button "Revisar"
   end
@@ -37,6 +38,13 @@ RSpec.describe "Importar movimientos", type: :system, js: true do
 
     expect(page).to have_content("No puedo importar todavía")
     expect(page).to have_content("NOPE")
+  end
+
+  it "says which file was chosen" do
+    visit new_trade_import_path
+    attach_file "archivo", Rails.root.join("spec/fixtures/files/bitso_statement.pdf"), make_visible: true
+
+    expect(page).to have_content("bitso_statement.pdf")
   end
 
   it "imports for real from the summary" do
@@ -62,6 +70,7 @@ RSpec.describe "Importar movimientos", type: :system, js: true do
 
     visit new_trade_import_path
 
+    find("details summary").click
     find("textarea").set("#{header}\nVT,buy,2.0,100.0,2025-12-08,order-1,USD")
     click_button "Revisar"
 

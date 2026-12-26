@@ -16,11 +16,12 @@ class PythonRunner
   # here reaches a shell, so a space cannot split one argv entry into two.
   SAFE_ARGUMENT = /\A[A-Za-z0-9.^\-_=* ]{1,32}\z/
 
-  def self.call(script, *args, timeout: DEFAULT_TIMEOUT)
-    new.call(script, *args, timeout: timeout)
+  # `input` reaches the script on stdin, for what must not become a file or an argument.
+  def self.call(script, *args, input: nil, timeout: DEFAULT_TIMEOUT)
+    new.call(script, *args, input: input, timeout: timeout)
   end
 
-  def call(script, *args, timeout: DEFAULT_TIMEOUT)
+  def call(script, *args, input: nil, timeout: DEFAULT_TIMEOUT)
     path = SCRIPT_DIR.join(script)
     return Failure([ :not_supported, "No such script: #{script}" ]) unless path.exist?
 
@@ -28,13 +29,13 @@ class PythonRunner
     invalid = arguments.reject { |arg| arg.match?(SAFE_ARGUMENT) }
     return Failure([ :invalid_request, "Unsafe argument: #{invalid.first}" ]) if invalid.any?
 
-    execute(path.to_s, arguments, timeout)
+    execute(path.to_s, arguments, input, timeout)
   end
 
   private
 
-  def execute(path, arguments, timeout)
-    stdout, stderr, status = capture(path, arguments, timeout)
+  def execute(path, arguments, input, timeout)
+    stdout, stderr, status = capture(path, arguments, input, timeout)
     return Failure([ :timeout, "#{File.basename(path)} exceeded #{timeout}s" ]) if status.nil?
     return failure_from(stderr) unless status.success?
 
@@ -45,20 +46,30 @@ class PythonRunner
     Failure([ :not_supported, "Python is not available in this environment" ])
   end
 
-  def capture(path, arguments, timeout)
+  def capture(path, arguments, input, timeout)
     # nosemgrep: dangerous-exec -- No shell: each argument is its own argv entry and matches SAFE_ARGUMENT.
     Open3.popen3(python_bin, path, *arguments) do |stdin, out, err, wait_thr|
-      stdin.close
       readers = [ Thread.new { out.read }, Thread.new { err.read } ]
+      writer = Thread.new { feed(stdin, input) }
 
       if wait_thr.join(timeout).nil?
         Process.kill("KILL", wait_thr.pid)
-        readers.each(&:kill)
+        [ *readers, writer ].each(&:kill)
         next [ nil, nil, nil ]
       end
 
       [ readers[0].value, readers[1].value, wait_thr.value ]
     end
+  end
+
+  # A script that ends without reading all of it closes the pipe first.
+  def feed(stdin, input)
+    stdin.binmode
+    stdin.write(input) if input
+  rescue Errno::EPIPE
+    nil
+  ensure
+    stdin.close
   end
 
   # The script reports its own failure kind, so a missing symbol stays distinct
