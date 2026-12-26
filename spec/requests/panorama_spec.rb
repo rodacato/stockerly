@@ -107,7 +107,7 @@ RSpec.describe "Panorama", type: :request do
 
       get panorama_path
 
-      expect(response.body).not_to include(I18n.t("comun.accion.buy"))
+      expect(response.parsed_body.at_css("main").text).not_to include(I18n.t("comun.accion.buy"))
       expect(response.body).to include(I18n.t("dashboard.show.senales_vacio"))
     end
 

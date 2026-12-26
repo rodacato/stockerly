@@ -1,7 +1,7 @@
 # One number behind every brand-asset URL. The layout, the manifest and the
 # service worker read it here so a logo change can't invalidate only two.
 module BrandAssets
-  VERSION = 6
+  VERSION = 7
   ROOT = File.expand_path("../../..", __dir__)
 
   def self.svg_body(name)
@@ -16,6 +16,6 @@ module BrandAssets
   end
 
   def self.color(role, mode = :light)
-    palette(mode).fetch(role)
+    palette(mode).fetch(role) { palette.fetch(role) }
   end
 end

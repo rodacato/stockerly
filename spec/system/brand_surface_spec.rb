@@ -91,7 +91,7 @@ RSpec.describe "Lumen financial surfaces", type: :system, js: true do
     expect(cached_paths).not_to include("/dashboard", "/panorama", "/portfolio", "/assets")
     page.driver.browser.page.command("Network.emulateNetworkConditions", offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0)
     visit dashboard_path
-    expect(page).to have_text("Patrimonio no disponible sin red")
+    expect(page).to have_text("Estás sin conexión")
     expect(page).to have_link("Volver a intentar", href: dashboard_path)
   ensure
     page.driver.browser.page.command("Network.emulateNetworkConditions", offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1)

@@ -702,22 +702,49 @@ es-MX:
       inactividad: Cerramos tu sesión por inactividad.
     volver: Volver a iniciar sesión
   brand:
-    description: Tracker self-hosted de patrimonio invertido para una persona. Acciones,
-      cripto y renta fija MX, con seguimiento en MXN y USD.
-    mail_footer: Stockerly · Tu patrimonio invertido en MXN y USD.
+    description: Te ayuda a entender cómo inviertes y a pensar mejor tu siguiente
+      movimiento. Acciones, cripto y ahorro en pesos, en tu propio servidor.
+    errors:
+      home: Ir al inicio
+      pages:
+        e400:
+          body: No pude entender esa petición. Vuelve a intentarlo desde el inicio.
+          title: Algo llegó mal
+        e404:
+          body: Esta página no existe o cambió de lugar.
+          title: Página no encontrada
+        e406:
+          body: Stockerly necesita un navegador moderno para funcionar. Actualiza
+            el tuyo o abre la app en otro.
+          title: Tu navegador no es compatible
+        e422:
+          body: 'No se guardó el cambio. Suele pasar cuando tu sesión ya expiró: recarga
+            e inténtalo otra vez.'
+          title: No se pudo procesar el cambio
+        e429:
+          body: Hiciste esa acción demasiadas veces seguidas. Espera un momento antes
+            de volver a intentarlo.
+          title: Demasiados intentos
+        e500:
+          body: Tuve un problema técnico. Intenta de nuevo en un momento.
+          report: "¿Sigue fallando? Repórtalo en"
+          title: Algo falló de mi lado
+      reload: Recargar
+      today: Ir a Hoy
+    mail_footer: Stockerly · La decisión siempre es tuya.
     offline:
-      body: El patrimonio requiere conexión y no se guarda para consultarlo sin red.
-        Revisa tu conexión y vuelve a intentar.
-      heading: Patrimonio no disponible sin red
+      body: Necesito conexión para mostrarte tus inversiones. No guardo tus números
+        para verlos sin red.
+      heading: Estás sin conexión
       retry: Volver a intentar
       title: Stockerly — Sin conexión
     social:
-      alt: Stockerly. Tu patrimonio invertido en MXN y USD. Self-hosted para una persona.
-      detail: Acciones, cripto y renta fija MX · seguimiento multi-divisa
-      headline: Tu patrimonio invertido.
-      headline_second: En MXN y USD.
+      alt: Stockerly. Piensa antes de comprar o vender. La decisión es tuya.
+      detail: Acciones, cripto y ahorro en pesos · MXN / USD
+      headline: Piensa antes de comprar o vender.
+      headline_second: La decisión es tuya.
       packaging: Self-hosted · una sola cuenta · código abierto
-    title: Stockerly — Tu patrimonio invertido
+    title: Stockerly — Entiende cómo inviertes
   components:
     asset_price:
       actualizado: Cotización del %{date} · CDMX

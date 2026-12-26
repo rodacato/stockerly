@@ -12,7 +12,7 @@ RSpec.describe "Static error pages", type: :request do
       body = response.body.dup.force_encoding(Encoding::UTF_8)
       expect(body).to include("Demasiados intentos")
       expect(body).to include("Espera un momento antes de volver a intentarlo.")
-      expect(body).to include("stockerly")
+      expect(body).to include('aria-label="Stockerly"')
     end
 
     it "offers no reload action, because retrying is what triggered it" do

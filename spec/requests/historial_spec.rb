@@ -33,11 +33,11 @@ RSpec.describe "Historial", type: :request do
       old = create(:trade, portfolio: portfolio, asset: asset, executed_at: 2.years.ago)
       create_list(:trade, 50, portfolio: portfolio, asset: asset, executed_at: 1.month.ago)
       get positions_path
-      expect(response.body).not_to include("trade_#{old.id}")
+      expect(response.body).not_to include(%("trade_#{old.id}"))
       expect(response.body).to include("Ver los 51 movimientos")
 
       get positions_path(todos: 1)
-      expect(response.body).to include("trade_#{old.id}")
+      expect(response.body).to include(%("trade_#{old.id}"))
       expect(response.body).not_to include("Ver los 51")
     end
 
