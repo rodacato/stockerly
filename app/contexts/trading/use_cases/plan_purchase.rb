@@ -6,12 +6,13 @@ module Trading
       Line = Data.define(:asset, :amount, :exit_price)
 
       # `lines` is symbol => { amount:, exit_price: }, as typed.
-      def call(portfolio:, lines:, params:, dry_run: false)
+      # `form_key` names one form: sending the same thing twice from it saves it once.
+      def call(portfolio:, lines:, params:, form_key: nil, dry_run: false)
         assets = yield priced(lines.keys)
         attrs, split = yield checked(params, lines, assets)
         return Success(split) if dry_run
 
-        Success(save(portfolio, attrs, split))
+        Success(save(portfolio, attrs, split, purchase_key(form_key, attrs, split)))
       end
 
       private
@@ -35,14 +36,16 @@ module Trading
       end
 
       def line_from(asset, line)
-        Line.new(asset: asset, amount: Domain::TypedPrice.parse(line[:amount]), exit_price: Domain::TypedPrice.parse(line[:exit_price]))
+        Line.new(asset: asset, amount: Domain::TypedPrice.parse(line[:amount], scale: 2), exit_price: Domain::TypedPrice.parse(line[:exit_price]))
       end
 
       def strip(typed) = typed.to_h.symbolize_keys.transform_values { |text| text.to_s.strip }
 
-      def save(portfolio, attrs, split)
-        key = SecureRandom.uuid
+      def purchase_key(form_key, attrs, split)
+        Digest::UUID.uuid_v5(Digest::UUID::OID_NAMESPACE, [ form_key.presence || SecureRandom.uuid, attrs, split.map { |line| [ line.asset.id, line.amount, line.exit_price ] } ].to_json)
+      end
 
+      def save(portfolio, attrs, split, key)
         portfolio.transaction do
           split.map do |line|
             price = line.asset.current_price
@@ -51,6 +54,8 @@ module Trading
                                         exit_side: side, exit_price: line.exit_price, price: price, purchase_key: key)
           end
         end
+      rescue ActiveRecord::RecordNotUnique
+        portfolio.decisions.where(purchase_key: key).to_a
       end
     end
   end

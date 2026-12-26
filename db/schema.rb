@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_160000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_170000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -205,6 +205,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_160000) do
     t.index ["asset_id"], name: "index_decisions_on_asset_id"
     t.index ["portfolio_id", "asset_id", "created_at"], name: "index_decisions_on_portfolio_id_and_asset_id_and_created_at"
     t.index ["portfolio_id"], name: "index_decisions_on_portfolio_id"
+    t.index ["purchase_key", "asset_id"], name: "index_decisions_on_purchase_key_and_asset_id", unique: true, where: "(purchase_key IS NOT NULL)"
     t.index ["replaces_id"], name: "index_decisions_on_replaces_id"
   end
 

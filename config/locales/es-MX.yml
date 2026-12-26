@@ -1890,7 +1890,8 @@ es-MX:
       pagaste: Pagaste %{price} %{currency} en promedio
       palabras_ayuda: Esto no lo puedo vigilar. Lo guardo en Mis decisiones para que
         lo revises tú.
-      parte_detalle: "%{shares} %{symbol}, unos %{value} %{currency}. En esa parte %{outcome}."
+      parte_detalle: "%{shares} %{symbol}, unos %{value} %{currency}. En esa parte
+        %{outcome}."
       partes:
         all: Toda
         half: La mitad
@@ -1931,6 +1932,7 @@ es-MX:
       sin_ganancias: Todavía no gana dinero
       sin_salida: No tienes precio de salida.
       tambien_saldrias: 'También saldrías por esto: %{note}'
+      te_quedan: Según lo que me dijiste, te quedan %{shares} %{symbol}.
       un_renglon: En una línea
       vacio_queda: Hoy sales %{when}. Si lo dejas vacío, se queda igual.
       venta_deshecha: Listo, sigue pendiente. Tus precios de salida regresaron.
@@ -2327,7 +2329,7 @@ es-MX:
       efecto:
         caida: Si cae como en su peor racha de los últimos 12 meses (−%{percent}%),
           esta compra perdería %{amount} %{currency}.
-        peso: Sería %{percent}% de lo que tienes aquí.
+        peso: Con esta compra, %{symbol} sería %{percent}% de lo que tienes aquí.
         pesos: Son unos %{amount} MXN.
         promedio: Tu precio promedio pasaría de %{from} a %{to} %{currency}.
       elegir_otras: Elegir otras
@@ -2545,7 +2547,8 @@ es-MX:
       trabajos_desc: 'Mission Control: colas, reintentos y fallos'
       unica_cuenta: única cuenta
       urgente: Avisos urgentes por correo
-      urgente_desc: Un correo aparte al disparar una regla.
+      urgente_desc: Un correo aparte cuando una llega a tu precio de salida o se cumple
+        una regla.
       uso: Uso
       uso_apagado: Apagado
       uso_desc: Qué se usa, qué sugerencias se toman y cuánto tarda registrar
@@ -2629,6 +2632,8 @@ es-MX:
     canal:
       activar: Activar avisos
       correo: Te aviso por correo cuando llegue.
+      sin_telefono: Cuando llegue lo verás en Hoy. Esta instalación todavía no manda
+        avisos al teléfono, pero sí por correo.
       solo_aqui: Cuando llegue lo verás en Hoy. No te llega al teléfono porque tus
         avisos están apagados.
       telefono: Te aviso al teléfono cuando llegue.
@@ -2741,7 +2746,7 @@ es-MX:
         o pegando su contenido. Antes de guardar nada te muestro qué encontré.
       nada_aun: Nada se guarda hasta que confirmes.
       o_pega: o pega el contenido
-      opcionales: 'Opcionales: fee · currency · external_id · net_amount'
+      opcionales: 'Opcionales: fee · currency · external_id · net_amount · fx_rate_at_execution'
       revisando: Leyendo el archivo…
       revisar: Revisar
       titulo: Importar movimientos

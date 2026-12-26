@@ -8,7 +8,7 @@ module Trading
       end
 
       rule(:amount) do
-        key.failure(:not_a_price) unless Domain::TypedPrice.parse(value)&.positive?
+        key.failure(:not_a_price) unless Domain::TypedPrice.parse(value, scale: 2)&.positive?
       end
 
       rule(:exit_price) do

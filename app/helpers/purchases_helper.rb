@@ -15,7 +15,7 @@ module PurchasesHelper
   def effect_sentences(effect, asset)
     [
       effect.worst_fall && t("purchases.new.efecto.caida", percent: effect.worst_fall.round, amount: number_with_precision(effect.at_worst, precision: 0, delimiter: ","), currency: asset.currency),
-      effect.weight && t("purchases.new.efecto.peso", percent: effect.weight.round),
+      effect.weight && t("purchases.new.efecto.peso", symbol: asset.symbol, percent: effect.weight.round),
       effect.pesos && t("purchases.new.efecto.pesos", amount: number_with_precision(effect.pesos, precision: 0, delimiter: ",")),
       effect.paid && t("purchases.new.efecto.promedio", from: plain_price(effect.paid), to: plain_price(effect.new_paid), currency: asset.currency)
     ].compact

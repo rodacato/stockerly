@@ -22,7 +22,7 @@ class ExitPrice < ApplicationRecord
   # Locked, so two syncs at once record one crossing.
   def cross!(current)
     with_lock do
-      next false if crossed_at
+      next false if crossed_at || !reached_by?(current)
 
       update!(crossed_at: Time.current, crossed_price: current)
     end
@@ -33,9 +33,9 @@ class ExitPrice < ApplicationRecord
   end
 
   # Before the split was known, the post-split price looked like a crossing.
-  def split!(ratio, ex_date)
+  def rescale(ratio, ex_date)
     self.price = price / ratio
     assign_attributes(crossed_at: nil, crossed_price: nil, snoozed_until: nil) if crossed_at && crossed_at >= ex_date && !reached_by?(crossed_price)
-    save!
+    self
   end
 end

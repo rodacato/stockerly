@@ -1,5 +1,5 @@
 <section aria-labelledby="hoy_estado" class="flex flex-col gap-4">
-  <%= content_tag heading, t("today.show.estado.#{today[:state]}", count: today.values_at(:pending, :sales, :purchases).sum(&:size)), id: "hoy_estado",
+  <%= tag.public_send heading, today_title(today), id: "hoy_estado",
         class: "font-bold tracking-tight #{heading == :h1 ? "text-3xl leading-tight" : "text-2xl"}" %>
 
   <% today[:pending].each do |exit_price| %>

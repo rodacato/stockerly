@@ -28,6 +28,7 @@ export default class extends Controller {
   // Same reading as Trading::Domain::TypedPrice: "90,5" is ninety and a half.
   parse(text) {
     const typed = text.replace(/usd|mxn|\$|\s/gi, "")
-    return Number(/,\d{3}(?!\d)/.test(typed) ? typed.replace(/,/g, "") : typed.replace(",", "."))
+    const grouped = /^[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/.test(typed)
+    return Number(grouped ? typed.replace(/,/g, "") : typed.replace(",", "."))
   }
 }

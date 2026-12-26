@@ -19,6 +19,7 @@ module Trading
           adjust_trades!
           adjust_positions!
           adjust_exit_prices!
+          adjust_decisions!
         end
       rescue ActiveRecord::RecordNotUnique
         nil
@@ -54,7 +55,21 @@ module Trading
       end
 
       def adjust_exit_prices!
-        ExitPrice.where(asset_id: @asset_id, set_at: ...@ex_date).find_each { |exit_price| exit_price.split!(@ratio, @ex_date) }
+        ExitPrice.where(asset_id: @asset_id, set_at: ...@ex_date).find_each { |exit_price| exit_price.rescale(@ratio, @ex_date).save! }
+      end
+
+      # Exits that are not live yet, or could be given back: those of a purchase and of a sale made.
+      def adjust_decisions!
+        written = Decision.where(asset_id: @asset_id, created_at: ...@ex_date)
+        written.buy.find_each do |purchase|
+          purchase.update!(price: purchase.price&./(@ratio), exit_price: purchase.exit_price&./(@ratio))
+        end
+        Decision.where(asset_id: @asset_id).sell.settled.find_each { |sale| sale.update!(released_exits: sale.released_exits.map { |memory| rescaled(memory) }) }
+      end
+
+      def rescaled(memory)
+        exit_price = ExitPrice.new(memory)
+        exit_price.set_at < @ex_date ? exit_price.rescale(@ratio, @ex_date).slice(*ExitPrice::MEMORY) : memory
       end
 
       # A split neither buys nor sells, so the position's lifecycle is not its

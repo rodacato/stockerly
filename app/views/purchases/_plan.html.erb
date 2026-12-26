@@ -9,7 +9,8 @@
 <% if @errors %><p role="alert" tabindex="-1" autofocus class="rounded-xl border-2 border-negative p-4 font-semibold"><%= t("purchases.new.revisa") %></p><% end %>
 <% if @changed %><p role="alert" class="rounded-xl border-2 border-fg-default p-4 font-semibold"><%= t("purchases.new.cambio") %></p><% end %>
 
-<%= form_with url: @effects ? purchases_path : preview_purchases_path, data: { turbo: false }, class: "flex flex-col gap-6" do |form| %>
+<%= form_with url: @effects ? purchases_path : preview_purchases_path, authenticity_token: form_authenticity_token, data: { turbo: false }, class: "flex flex-col gap-6" do |form| %>
+  <%= hidden_field_tag :form_key, SecureRandom.uuid, id: nil %>
   <%= hidden_field_tag :seen, amounts_key(@lines), id: nil if @effects %>
   <div class="flex flex-col gap-2">
     <%= form.label :reason, t("market.show.por_que"), class: "font-semibold" %>

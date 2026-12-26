@@ -60,7 +60,7 @@ RSpec.describe "Answering a crossed exit price", type: :request do
     expect(sides).to eq(%w[above])
     expect(hoy).to include("Hoy no tienes que hacer nada", "Sales si sube a 250 USD")
     expect(hoy).not_to include("ya la vendiste")
-    expect(nvda).to include("Dijiste que ya vendiste: la mitad", "Lo que te queda no lo vigilo", "Subir mis compras")
+    expect(nvda).to include("Dijiste que ya vendiste: la mitad", "te quedan 1 NVDA", "Lo que te queda no lo vigilo", "Subir mis compras")
 
     delete market_asset_decision_path("NVDA", sale)
     expect(portfolio.exit_prices.below.sole).to have_attributes(price: 135, crossed_price: 134)

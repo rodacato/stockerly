@@ -30,7 +30,7 @@ RSpec.describe SendDailyBriefJob, type: :job do
     described_class.perform_now
 
     expect(Notifications::Domain::WebPushDelivery).to have_received(:call)
-      .with(hash_including(title: "Todo en orden.", path: "/dashboard", tag: "daily-brief"))
+      .with(hash_including(title: "Hoy no tienes que hacer nada", body: "No has puesto precios de salida, así que no vigilo ninguno.", path: "/dashboard", tag: "daily-brief"))
     expect(SystemLog.where(task_name: "Daily Brief").last.error_message).to eq("1 install(s) reached")
   end
 
@@ -43,7 +43,18 @@ RSpec.describe SendDailyBriefJob, type: :job do
     described_class.perform_now
 
     expect(Notifications::Domain::WebPushDelivery).to have_received(:call)
-      .with(hash_including(title: "Hay 1 cosa de lo tuyo para mirar hoy.", body: "WALMEX reporta resultados"))
+      .with(hash_including(title: "Hoy no tienes que hacer nada", body: "6 nov: WALMEX presenta sus resultados"))
+  end
+
+  it "does not call it a quiet day while an exit waits for an answer" do
+    opt_in
+    hold
+    create(:exit_price, portfolio: portfolio, asset: Asset.sole, price: 75, crossed_at: 1.hour.ago, crossed_price: 74)
+
+    described_class.perform_now
+
+    expect(Notifications::Domain::WebPushDelivery).to have_received(:call)
+      .with(hash_including(title: "Tienes 1 cosa por contestar", body: include("llegó a tu precio de salida")))
   end
 
   it "says nothing to someone with nothing tracked yet" do
@@ -69,7 +80,7 @@ RSpec.describe SendDailyBriefJob, type: :job do
 
   it "logs the failure and re-raises" do
     opt_in
-    allow(Trading::UseCases::AssemblePanorama).to receive(:call).and_raise(StandardError, "boom")
+    allow(Trading::UseCases::LoadToday).to receive(:call).and_raise(StandardError, "boom")
 
     expect { described_class.perform_now }.to raise_error(StandardError, "boom")
     expect(SystemLog.where(task_name: "Daily Brief").last.severity).to eq("error")

@@ -53,9 +53,39 @@ RSpec.describe "Pensar una compra", type: :request do
 
     post preview_purchases_path, params: lines(NVDA: [ "300", "" ], GOOG: [ "100", "" ])
 
-    expect(text).to include("Son unos 6,000 MXN.", "Tu precio promedio pasaría de 180 a 165 USD.", "Sería 86% de lo que tienes aquí.",
+    expect(text).to include("Son unos 6,000 MXN.", "Tu precio promedio pasaría de 180 a 165 USD.", "Con esta compra, NVDA sería 86% de lo que tienes aquí.",
                             "(−50%), esta compra perdería 150 USD.", "En total, unos 8,000 MXN.")
     expect(portfolio.decisions).to be_empty
+  end
+
+  it "calculates again with the token of the form it showed" do
+    answered
+    ActionController::Base.allow_forgery_protection = true
+    get new_purchase_path(symbols: %w[NVDA])
+    token = -> { response.parsed_body.at_css("main form input[name=authenticity_token]")["value"] }
+    2.times { post preview_purchases_path, params: lines(NVDA: [ "300", "" ]).merge(authenticity_token: token.call) }
+
+    expect(response).to have_http_status(:ok)
+  ensure
+    ActionController::Base.allow_forgery_protection = false
+  end
+
+  it "saves once what one form sends twice, and again what it sends changed" do
+    answered
+    once = lines(NVDA: [ "100", "" ]).merge(form_key: "abc")
+    2.times { save once }
+    expect(portfolio.decisions.buy.count).to eq(1)
+
+    save lines(NVDA: [ "150", "" ]).merge(form_key: "abc")
+    expect(portfolio.decisions.buy.count).to eq(2)
+  end
+
+  it "answers beside the field for a number that cannot be stored" do
+    answered
+    post preview_purchases_path, params: lines(NVDA: [ "0.001", "0.00001" ])
+
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(text).to include("Escribe la cantidad con números", "El precio no se entiende")
   end
 
   it "never saves an amount whose effect he has not seen" do
