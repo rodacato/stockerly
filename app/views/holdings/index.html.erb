@@ -2,6 +2,8 @@
 <% content_for :own_heading, true %>
 
 <div class="mx-auto flex max-w-xl flex-col gap-10">
+  <%= render "holdings/tabs", current: :holdings %>
+
   <% if @holdings[:empty] %>
     <section class="flex flex-col gap-4">
       <h1 class="text-3xl font-extrabold leading-tight tracking-tight"><%= t("today.show.estado.empty") %></h1>

@@ -1,0 +1,30 @@
+<% content_for :page_title, t(".titulo") %>
+<% content_for :header_bar do %>
+  <%= render "components/header_bar", title: t(".titulo"), back_path: new_trade_import_path %>
+<% end %>
+<% mes = l(@savings[:period_end], format: "%B de %Y") %>
+
+<div class="mx-auto flex w-full max-w-lg flex-col gap-6">
+  <header class="flex flex-col gap-2">
+    <h2 class="text-2xl font-extrabold tracking-tight"><%= t(".encontre", mes: mes, amount: pesos(@savings[:closing_total])) %></h2>
+    <p class="font-semibold" role="status"><%= t("trade_imports.preview.nada_guardado") %></p>
+    <% if @known %><p class="rounded-xl bg-bg-muted p-4"><%= t(".ya_estaba", mes: mes) %></p><% end %>
+  </header>
+
+  <ul class="border-t border-fg-default">
+    <% @savings[:lots].each do |lot| %>
+      <li class="flex items-baseline justify-between gap-4 border-b border-border-default py-3">
+        <span><strong class="font-semibold"><%= lot[:issuer] %></strong>
+          <span class="block text-sm text-fg-subtle"><%= lot[:matures_on] ? t(".vence", fecha: l(lot[:matures_on], format: "%-d %b %Y")) : t(".sin_fecha") %></span></span>
+        <span class="tabular-nums"><%= pesos(lot[:value]) %></span>
+      </li>
+    <% end %>
+  </ul>
+  <p class="text-sm text-fg-subtle"><%= t(".privado") %></p>
+
+  <%= form_with url: savings_statements_path, class: "flex flex-col items-center gap-2", data: { turbo_submits_with: t("trade_imports.preview.confirmando") } do |f| %>
+    <%= f.hidden_field :mes_leido, value: SavingsStatementsController.sign(@savings, current_user) %>
+    <%= f.submit t(".guardar", mes: l(@savings[:period_end], format: "%B")), class: button_classes(:primary, :lg, "w-full cursor-pointer") %>
+    <%= link_to t("trade_imports.preview.cancelar"), new_trade_import_path, class: "flex min-h-11 items-center underline" %>
+  <% end %>
+</div>

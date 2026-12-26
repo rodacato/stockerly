@@ -116,6 +116,8 @@ Rails.application.routes.draw do
   resources :positions, only: [ :index ]
   resources :decisions, only: [ :index, :show, :update ]
   resources :holdings, only: [ :index ]
+  resource  :savings, only: [ :show ], controller: "savings"
+  resources :savings_statements, only: [ :create, :destroy ]
   resources :purchases, only: [ :new, :create ] do
     collection do
       post :answer

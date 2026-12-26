@@ -1,0 +1,62 @@
+<% content_for :page_title, t(".titulo") %>
+<% content_for :own_heading, true %>
+<% month = @savings[:month] %>
+
+<div class="mx-auto flex max-w-xl flex-col gap-10">
+  <%= render "holdings/tabs", current: :savings %>
+
+  <% if month.nil? %>
+    <section class="flex flex-col gap-4">
+      <h1 class="text-3xl font-extrabold leading-tight tracking-tight"><%= t(".sin_nada") %></h1>
+      <p><%= t(".sin_nada_cuerpo") %></p>
+      <%= link_to t(".subir"), new_trade_import_path(de: "cetesdirecto"), class: button_classes(:primary, :lg, "text-center") %>
+    </section>
+  <% else %>
+    <header class="flex flex-col gap-2">
+      <h1 class="text-3xl font-extrabold leading-tight tracking-tight"><%= t(".titulo") %></h1>
+      <p class="font-display text-6xl font-extrabold tabular-nums tracking-tight"><%= number_with_delimiter(month.closing_total.round) %> <span class="text-xl font-bold">MXN</span></p>
+      <p><%= t(".al_dia", fecha: l(month.period_end, format: "%-d de %B de %Y")) %> <%= month_sentence(month) %></p>
+    </header>
+
+    <% if @savings[:maturities].any? %>
+      <section aria-labelledby="vence">
+        <h2 id="vence" class="border-b border-fg-default pb-2 text-xl font-bold tracking-tight"><%= t(".lo_que_vence") %></h2>
+        <ul><%= render partial: "savings/maturity", collection: @savings[:maturities].first(4) %></ul>
+        <% if @savings[:maturities].size > 4 %>
+          <details class="group">
+            <%= render "components/fold_summary", label: t(".ver_mas_fechas", count: @savings[:maturities].size - 4), class_name: "font-semibold" %>
+            <ul><%= render partial: "savings/maturity", collection: @savings[:maturities].drop(4) %></ul>
+          </details>
+        <% end %>
+      </section>
+    <% end %>
+
+    <section aria-labelledby="que_es">
+      <h2 id="que_es" class="border-b border-fg-default pb-2 text-xl font-bold tracking-tight"><%= t(".en_que_esta") %></h2>
+      <ul>
+        <% @savings[:kinds].each do |kind| %>
+          <li class="flex flex-col gap-1 border-b border-border-default py-3">
+            <span class="flex items-baseline justify-between gap-4"><strong class="font-semibold"><%= kind[:issuer] %></strong><span class="tabular-nums"><%= pesos(kind[:value]) %></span></span>
+            <span class="text-sm text-fg-subtle"><%= issuer_note(kind[:issuer]) %></span>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+
+    <section class="flex flex-col gap-3">
+      <%= link_to t(".subir_otro"), new_trade_import_path(de: "cetesdirecto"), class: button_classes(:secondary, :lg, "text-center") %>
+      <details class="group">
+        <%= render "components/fold_summary", label: t(".meses", count: @savings[:months].size), class_name: "font-semibold" %>
+        <ul>
+          <% @savings[:months].each do |loaded| %>
+            <li class="flex items-center justify-between gap-4 border-b border-border-default py-2">
+              <span class="first-letter:uppercase"><%= l(loaded.period_end, format: "%B de %Y") %></span>
+              <%= button_to t(".borrar"), savings_statement_path(loaded), method: :delete, "aria-label": t(".borrar_mes", mes: l(loaded.period_end, format: "%B de %Y")),
+                    class: "min-h-11 underline", form: { data: { turbo_confirm: t(".seguro", mes: l(loaded.period_end, format: "%B de %Y")) } } %>
+            </li>
+          <% end %>
+        </ul>
+      </details>
+    </section>
+  <% end %>
+</div>

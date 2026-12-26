@@ -2,8 +2,8 @@ require "csv"
 
 module Trading
   module UseCases
-    # A provider's PDF becomes the common CSV the importer already knows. Only the
-    # trades leave this class: the name, the address and the account stay in the PDF.
+    # A provider's PDF becomes the common CSV the importer already knows, or a month of
+    # savings. The name, the address and the account never leave the text (ADR-034).
     class ReadStatement < ApplicationUseCase
       COLUMNS = %i[asset_symbol side shares price_per_share fee currency executed_at external_id splits_applied].freeze
       LIMIT = 5.megabytes
@@ -12,15 +12,19 @@ module Trading
         return Failure([ :too_long, nil ]) if pdf.bytesize > LIMIT
 
         text = yield text_of(pdf)
-        return Failure([ :unknown_statement, nil ]) unless Domain::BitsoStatement.matches?(text)
+        format = Domain::StatementFormats.of(text)
+        return Failure([ :unknown_statement, nil ]) unless format
 
-        trades = Domain::BitsoStatement.trades(text)
-        trades.empty? ? Failure([ :no_trades, nil ]) : Success(csv(portfolio, trades))
-      rescue Domain::BitsoStatement::Unreadable
+        format.kind == :savings ? Success([ :savings, format.savings(text) ]) : read_trades(portfolio, format.trades(text))
+      rescue Domain::StatementFormats::Unreadable
         Failure([ :unreadable, nil ])
       end
 
       private
+
+      def read_trades(portfolio, trades)
+        trades.empty? ? Failure([ :no_trades, nil ]) : Success([ :trades, csv(portfolio, trades) ])
+      end
 
       def text_of(pdf) = PythonRunner.call("pdf_text.py", input: pdf).fmap { |read| read.fetch("pages").join("\n") }
 

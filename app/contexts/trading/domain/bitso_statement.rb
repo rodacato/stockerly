@@ -9,25 +9,25 @@ module Trading
       LONGEST_LINE = 500
       CENT = BigDecimal("0.01")
 
-      Unreadable = Class.new(StandardError)
       Trade = Data.define(:on, :side, :symbol, :shares, :price, :amount, :fee, :number)
 
+      def self.kind = :trades
       def self.matches?(text) = text.match?(TITLE)
 
       def self.trades(text)
         counted = Hash.new(0)
         text.each_line(chomp: true).select { |line| line.include?(ENTRY) }.map do |line|
-          read = (line.match(TRADE) if line.size <= LONGEST_LINE) || raise(Unreadable)
+          read = (line.match(TRADE) if line.size <= LONGEST_LINE) || raise(StatementFormats::Unreadable)
           on = Date.new(read[:year].to_i, read[:month].to_i, read[:day].to_i)
           from(read, on, counted[[ on, read[:symbol] ]] += 1)
         end
       rescue Date::Error, Regexp::TimeoutError
-        raise Unreadable
+        raise StatementFormats::Unreadable
       end
 
       def self.from(read, on, number)
         shares, price, amount, fee = read.values_at(:shares, :price, :amount, :fee).map { |text| text.delete(",").to_d }
-        raise Unreadable unless shares.positive? && price.positive? && ((shares * price) - amount).abs <= (shares * CENT / 2) + CENT
+        raise StatementFormats::Unreadable unless shares.positive? && price.positive? && ((shares * price) - amount).abs <= (shares * CENT / 2) + CENT
 
         Trade.new(on: on, side: read[:side], symbol: read[:symbol], shares: shares, price: price, amount: amount, fee: fee, number: number)
       end

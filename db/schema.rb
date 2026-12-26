@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_190000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_200000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -504,6 +504,37 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_190000) do
     t.index ["user_id"], name: "index_push_subscriptions_on_user_id"
   end
 
+  create_table "savings_lots", force: :cascade do |t|
+    t.bigint "savings_statement_id", null: false
+    t.string "issuer", null: false
+    t.string "series", null: false
+    t.date "matures_on"
+    t.decimal "titles", precision: 18, scale: 4, null: false
+    t.decimal "price", precision: 18, scale: 8, null: false
+    t.decimal "value", precision: 15, scale: 2, null: false
+    t.decimal "rate", precision: 8, scale: 4, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["savings_statement_id"], name: "index_savings_lots_on_savings_statement_id"
+  end
+
+  create_table "savings_statements", force: :cascade do |t|
+    t.bigint "portfolio_id", null: false
+    t.string "provider", null: false
+    t.date "period_start", null: false
+    t.date "period_end", null: false
+    t.decimal "opening_total", precision: 15, scale: 2, null: false
+    t.decimal "closing_total", precision: 15, scale: 2, null: false
+    t.decimal "cash", precision: 15, scale: 2, null: false
+    t.decimal "deposited", precision: 15, scale: 2, null: false
+    t.decimal "withdrawn", precision: 15, scale: 2, null: false
+    t.jsonb "purchases", default: [], null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["portfolio_id", "provider", "period_end"], name: "index_savings_statements_on_month", unique: true
+    t.index ["portfolio_id"], name: "index_savings_statements_on_portfolio_id"
+  end
+
   create_table "site_config_changes", force: :cascade do |t|
     t.bigint "admin_id", null: false
     t.datetime "created_at", null: false
@@ -685,6 +716,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_190000) do
   add_foreign_key "positions", "assets"
   add_foreign_key "positions", "portfolios"
   add_foreign_key "push_subscriptions", "users"
+  add_foreign_key "savings_lots", "savings_statements"
+  add_foreign_key "savings_statements", "portfolios"
   add_foreign_key "site_config_changes", "users", column: "admin_id"
   add_foreign_key "split_adjustments", "assets"
   add_foreign_key "stock_splits", "assets"
