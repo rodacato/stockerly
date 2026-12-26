@@ -20,7 +20,7 @@ RSpec.describe "The asset detail's Mi posición tab", type: :request do
   end
 
   it "shows no second tab for an asset you only watch" do
-    get market_asset_path(asset.symbol)
+    get market_asset_numbers_path(asset.symbol)
 
     expect(response).to have_http_status(:ok)
     expect(response.body).not_to include(I18n.t("posicion.tab_posicion"))
@@ -29,7 +29,7 @@ RSpec.describe "The asset detail's Mi posición tab", type: :request do
   it "opens the tab once you hold it" do
     hold
 
-    get market_asset_path(asset.symbol)
+    get market_asset_numbers_path(asset.symbol)
 
     expect(response.body).to include(I18n.t("posicion.tab_posicion"))
     expect(response.body).to include(I18n.t("posicion.tu_posicion"))
@@ -39,7 +39,7 @@ RSpec.describe "The asset detail's Mi posición tab", type: :request do
   it "splits the gain between the asset and the peso" do
     hold
 
-    get market_asset_path(asset.symbol)
+    get market_asset_numbers_path(asset.symbol)
 
     expect(response.body).to include(I18n.t("posicion.del_activo"))
     expect(response.body).to include(I18n.t("posicion.del_peso"))
@@ -51,7 +51,7 @@ RSpec.describe "The asset detail's Mi posición tab", type: :request do
     create(:trade, portfolio: portfolio, position: position, asset: mxn, side: :buy, shares: 100,
                    price_per_share: 60, currency: "MXN", executed_at: 10.days.ago)
 
-    get market_asset_path(mxn.symbol)
+    get market_asset_numbers_path(mxn.symbol)
 
     expect(response.body).to include(I18n.t("posicion.tu_posicion"))
     expect(response.body).not_to include(I18n.t("posicion.del_peso"))
@@ -61,7 +61,7 @@ RSpec.describe "The asset detail's Mi posición tab", type: :request do
     FxRate.delete_all
     hold
 
-    get market_asset_path(asset.symbol)
+    get market_asset_numbers_path(asset.symbol)
 
     expect(response).to have_http_status(:ok)
     expect(response.body).to include(I18n.t("posicion.sin_desglose"))
@@ -73,7 +73,7 @@ RSpec.describe "The asset detail's Mi posición tab", type: :request do
       hold
       60.downto(0) { |i| create(:asset_price_history, asset: asset, date: i.days.ago.to_date, close: 100 + (i % 9)) }
 
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(response.body).to include(I18n.t("posicion.retrospectiva_titulo"))
       expect(response.body).not_to match(/buen timing|mal timing|acertaste/i)
@@ -83,7 +83,7 @@ RSpec.describe "The asset detail's Mi posición tab", type: :request do
       hold
       create(:asset_price_history, asset: asset, date: Date.current, close: 120)
 
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(response.body).not_to include(I18n.t("posicion.retrospectiva_titulo"))
     end
@@ -92,7 +92,7 @@ RSpec.describe "The asset detail's Mi posición tab", type: :request do
     it "is a shortcut into the sell sheet with the share count already filled" do
       hold(shares: 40)
 
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(response.body).to include("Cerrar posición")
       expect(response.body).to include("side=sell", "shares=40")

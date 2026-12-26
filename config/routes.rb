@@ -62,7 +62,8 @@ Rails.application.routes.draw do
   post "welcome",     to: "welcome#complete", as: :complete_welcome
   get  "help",        to: "help#show",        as: :help
 
-  get "dashboard",           to: "dashboard#show"
+  get "dashboard",           to: "today#show"
+  get "panorama",            to: "dashboard#show"
   post "help-opens/:figure", to: "help_opens#create", as: :help_opens
   post "usage-events/:name", to: "usage_events#create", as: :usage_events, constraints: { name: /[a-z_.]+/ }
   resource :plan, only: [ :show, :update ], path: "settings/plan"
@@ -76,6 +77,12 @@ Rails.application.routes.draw do
   # A symbol may carry a dot (IVVPESO.MX); the default segment would read ".MX" as a format.
   constraints symbol: %r{[^/]+} do
     get "market/:symbol",                to: "market#show",           as: :market_asset
+    get "market/:symbol/numbers",        to: "market#numbers",        as: :market_asset_numbers
+    post "market/:symbol/decisions",     to: "asset_decisions#create", as: :market_asset_decisions
+    post "market/:symbol/decisions/:id",     to: "asset_decisions#settle", as: :market_asset_decision
+    patch "market/:symbol/decisions/:id",  to: "asset_decisions#drop"
+    delete "market/:symbol/decisions/:id",   to: "asset_decisions#unsettle"
+    delete "market/:symbol/exits/:id",   to: "asset_decisions#destroy_exit", as: :market_asset_exit
     get "market/:symbol/statements_tab", to: "market#statements_tab", as: :market_asset_statements_tab
     get "market/:symbol/tradingview",    to: "market#tradingview",    as: :market_asset_tradingview
     # The fundamentals sync used to fire from the GET above (CKP-7). It is a
@@ -107,6 +114,13 @@ Rails.application.routes.draw do
   # Historial. `update` went with the four-tab table: `notes` and `labels` were
   # written by an endpoint no view ever posted to, and no artboard draws them.
   resources :positions, only: [ :index ]
+  resources :decisions, only: [ :index ]
+  resources :purchases, only: [ :new, :create ] do
+    collection do
+      post :answer
+      post :preview
+    end
+  end
   # Declared before `resources :trades` so /trades/import is never read as a
   # member route. Preview and commit are separate verbs on purpose: the preview
   # writes nothing, and confirming is its own deliberate act (#401).
@@ -136,6 +150,7 @@ Rails.application.routes.draw do
     get    "password",     to: "settings#password",             as: :edit_password
     delete "trading-data", to: "settings#destroy_trading_data", as: :trading_data
     delete "account",      to: "settings#destroy_account",      as: :account
+    resource :backup, only: [ :show, :create ], controller: "settings/backups"
     resource :assistant, only: [ :show, :update ], controller: "settings/assistants" do
       patch :verify
       patch :velita

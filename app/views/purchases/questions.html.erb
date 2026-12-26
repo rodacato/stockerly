@@ -1,0 +1,28 @@
+<% content_for :page_title, t("purchases.new.titulo") %>
+<% content_for :own_heading, true %>
+
+<div class="mx-auto flex max-w-xl flex-col gap-8">
+  <header class="flex flex-col gap-2">
+    <h1 class="text-3xl font-extrabold leading-tight tracking-tight"><%= t(".antes") %></h1>
+    <p><%= t(".tres") %></p>
+  </header>
+
+  <%= form_with url: answer_purchases_path, class: "flex flex-col gap-6" do |form| %>
+    <% @symbols.each do |symbol| %><%= hidden_field_tag "symbols[]", symbol, id: nil %><% end %>
+    <% PurchasesController::QUESTIONS.each do |question, options| %>
+      <% missing = @missing && params[question].blank? %>
+      <fieldset class="flex flex-col gap-2" <%= "aria-describedby=#{question}_missing" if missing %>>
+        <legend class="pb-2 font-semibold"><%= t(".pregunta.#{question}") %></legend>
+        <%= render "market/field_error", id: "#{question}_missing", message: (t(".falta_esta") if missing) %>
+        <% options.each do |option| %>
+          <label class="flex min-h-12 items-center gap-3 rounded-lg border border-border-strong px-4">
+            <%= form.radio_button question, option, checked: (params[question] || @portfolio.before_buying[question]) == option, class: "size-5 accent-fg-default" %>
+            <%= t(".respuesta.#{question}_#{option}") %>
+          </label>
+        <% end %>
+      </fieldset>
+    <% end %>
+    <% if @missing %><p role="alert" class="font-semibold text-negative-fg"><%= t(".faltan") %></p><% end %>
+    <%= form.submit t("purchases.new.seguir"), class: button_classes(:primary, :lg, "w-full") %>
+  <% end %>
+</div>

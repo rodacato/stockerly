@@ -29,7 +29,7 @@ RSpec.describe "Navigation", type: :system do
       click_button "Iniciar sesión"
 
       expect(page).to have_current_path(dashboard_path)
-      expect(page).to have_content("Panorama")
+      expect(page).to have_content("Hoy")
     end
 
     it "logs out and lands on login (via root redirect)" do
@@ -61,18 +61,23 @@ RSpec.describe "Navigation", type: :system do
       click_button "Iniciar sesión"
     end
 
-    it "navigates to the five shell destinations" do
+    it "navigates to the four menu destinations" do
       {
-        "Panorama"  => dashboard_path,
-        "Activos"   => assets_path,
-        "Reglas"    => alerts_path,
-        "Descubrir" => discover_path,
-        "Ajustes"   => settings_path
+        "Hoy"        => dashboard_path,
+        "Compras"    => assets_path,
+        "Decisiones" => decisions_path,
+        "Platícalo"  => assistant_path
       }.each do |label, path|
         visit dashboard_path
         click_link label, match: :first
         expect(page).to have_current_path(path)
       end
+    end
+
+    it "reaches Settings from the top bar" do
+      visit dashboard_path
+      find("a[href='#{settings_path}']", match: :first).click
+      expect(page).to have_current_path(settings_path)
     end
 
     it "reaches the notification inbox from the bell" do
@@ -81,10 +86,6 @@ RSpec.describe "Navigation", type: :system do
       expect(page).to have_current_path(notifications_path)
     end
 
-    # The nav went from six entries to four, then to five when Descubrir
-    # landed (D31). /market, /earnings and /news stay
-    # routable but lose their entry point until their own slice decides where
-    # they belong — deliberate, so a spec pins it instead of it looking like rot.
     it "no longer offers market, earnings or news in the nav" do
       visit dashboard_path
 

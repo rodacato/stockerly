@@ -12,10 +12,10 @@ RSpec.describe "Cockpit › Señales", type: :request do
   end
 
   describe "GET /signals" do
-    it "keeps Panorama lit, the screen its Ver todas link leaves from" do
+    it "keeps Hoy lit, the screen its Ver todas link leaves from" do
       get "/signals"
 
-      expect(Capybara.string(response.body)).to have_css("a[aria-current='page']", text: "Panorama")
+      expect(Capybara.string(response.body)).to have_css("a[aria-current='page']", text: "Hoy")
     end
 
     it "lifts the Panorama's three-row, three-day cap" do
@@ -116,7 +116,7 @@ RSpec.describe "Cockpit › Señales", type: :request do
   end
 
   it "is reachable from the Panorama, which no longer hides the door" do
-    get dashboard_path
+    get panorama_path
 
     expect(response.body).to include("/signals")
   end

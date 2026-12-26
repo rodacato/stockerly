@@ -1,0 +1,32 @@
+<section aria-labelledby="hoy_estado" class="flex flex-col gap-4">
+  <%= tag.public_send heading, today_title(today), id: "hoy_estado",
+        class: "font-bold tracking-tight #{heading == :h1 ? "text-3xl leading-tight" : "text-2xl"}" %>
+
+  <% today[:pending].each do |exit_price| %>
+    <article class="flex flex-col gap-3 rounded-xl border-2 border-fg-default p-4">
+      <h3 class="text-lg font-bold"><%= t("today.show.aviso_titulo", name: exit_price.asset.name) %></h3>
+      <p><%= reached_sentence(exit_price) %></p>
+      <%= link_to t("today.show.contestar", symbol: exit_price.asset.symbol), market_asset_path(exit_price.asset.symbol), class: button_classes(:primary, :lg, "text-center") %>
+    </article>
+  <% end %>
+  <%= render partial: "decisions/agreed", collection: today[:sales] + today[:purchases], as: :decision, locals: { dismissable: true } %>
+
+  <% case today[:state] %>
+  <% when :empty %>
+    <p><%= t("today.show.vacio") %></p>
+    <%= link_to t("today.show.importar"), new_trade_import_path, class: button_classes(:primary, :lg, "text-center") %>
+    <%= link_to t("today.show.seguir"), search_path, class: button_classes(:secondary, :lg, "text-center") %>
+  <% when :unsure %>
+    <p><%= t("today.show.revisa_broker") %></p>
+  <% when :calm %>
+    <p><%= watching_sentence(today[:rows]) %></p>
+  <% end %>
+
+  <% if today[:unsure].any? %>
+    <ul class="flex flex-col gap-1 rounded-xl bg-bg-muted p-4 text-sm">
+      <% today[:unsure].each do |row| %>
+        <li><strong class="font-semibold"><%= row.asset.name %></strong>: <%= t("today.show.precio_viejo", edad: relative_age(row.asset.price_updated_at, blank: t("today.show.nunca"))) %><%= " #{exits_sentence(row)}." if row.exits.any? %></li>
+      <% end %>
+    </ul>
+  <% end %>
+</section>

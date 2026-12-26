@@ -18,6 +18,8 @@ module Trading
           record_adjustment!
           adjust_trades!
           adjust_positions!
+          adjust_exit_prices!
+          adjust_decisions!
         end
       rescue ActiveRecord::RecordNotUnique
         nil
@@ -48,8 +50,36 @@ module Trading
       # overwriting each other: the second waits, then re-reads what the first left.
       def adjust_positions!
         Position.where(asset_id: @asset_id).find_each do |position|
-          position.with_lock { rewrite(position) }
+          position.with_lock do
+            rewrite(position)
+            position.update!(ended_exits: position.ended_exits.map { |memory| rescaled(memory) })
+          end
         end
+      end
+
+      def adjust_exit_prices!
+        ExitPrice.where(asset_id: @asset_id, set_at: ...@ex_date).find_each { |exit_price| exit_price.rescale(@ratio, @ex_date).save! }
+      end
+
+      # Exits that are not live yet, or could be given back: those of a purchase and of a sale made.
+      def adjust_decisions!
+        written = Decision.where(asset_id: @asset_id, created_at: ...@ex_date)
+        written.buy.find_each do |purchase|
+          rescale_confirmed_exit(purchase)
+          purchase.update!(price: purchase.price&./(@ratio), exit_price: purchase.exit_price&./(@ratio))
+        end
+        Decision.where(asset_id: @asset_id).sell.settled.find_each { |sale| sale.update!(released_exits: sale.released_exits.map { |memory| rescaled(memory) }) }
+      end
+
+      # Confirmed after the ex-date but before the split was known: it was written in the old shares.
+      def rescale_confirmed_exit(purchase)
+        ExitPrice.where(asset_id: @asset_id, portfolio_id: purchase.portfolio_id, side: purchase.exit_side, set_at: purchase.settled_at)
+                 .where(set_at: @ex_date..).find_each { |exit_price| exit_price.rescale(@ratio, @ex_date).save! }
+      end
+
+      def rescaled(memory)
+        exit_price = ExitPrice.new(memory)
+        exit_price.set_at < @ex_date ? exit_price.rescale(@ratio, @ex_date).slice(*ExitPrice::MEMORY) : memory
       end
 
       # A split neither buys nor sells, so the position's lifecycle is not its

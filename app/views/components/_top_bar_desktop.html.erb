@@ -3,9 +3,9 @@
     <%# The h1 the 2.0 screens gave up when their titles moved into this bar.
         Hidden below lg, where the layout emits an sr-only one instead — the
         mobile TopBar is logo + bell and carries no title. %>
-    <h1 class="font-display text-xl font-bold tracking-tight text-fg-default">
-      <%= content_for(:page_title) || t("nav.#{main_nav_items.find { |i| i[:active] }&.dig(:key) || "panorama"}") %>
-    </h1>
+    <%= tag.public_send (content_for?(:own_heading) ? :p : :h1), class: "font-display text-xl font-bold tracking-tight text-fg-default" do %>
+      <%= content_for(:page_title) || t("nav.#{current_section_key}") %>
+    <% end %>
     <% if content_for?(:page_subtitle) %>
       <p class="font-mono text-[11px] uppercase tracking-wider text-fg-subtle"><%= yield :page_subtitle %></p>
     <% end %>
@@ -33,6 +33,10 @@
     <%= link_to notifications_path, "aria-label": t("nav.abrir_avisos"), class: "relative flex size-11 items-center justify-center rounded-lg text-fg-subtle transition-colors hover:bg-bg-muted hover:text-primary" do %>
       <%= icon_svg "notifications", class: "text-xl", "aria-hidden": "true" %>
       <%= render "components/notification_badge", unread_count: navbar_unread_count %>
+    <% end %>
+    <%= link_to settings_path, "aria-label": t("nav.ajustes"), "aria-current": (current_section_key == "ajustes" ? "page" : nil),
+          class: "flex size-11 items-center justify-center rounded-lg text-fg-subtle transition-colors hover:bg-bg-muted hover:text-primary" do %>
+      <%= icon_svg "settings", class: "text-xl", "aria-hidden": "true" %>
     <% end %>
   </div>
 </header>

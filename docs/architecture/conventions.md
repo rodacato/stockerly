@@ -131,7 +131,7 @@ Views and components reference **roles** — `--color-primary`, `--color-bg-surf
 `--color-fg-subtle` — never a raw hex and never a value. Token names never change meaning; only
 their values are theme-scoped.
 
-Two independent axes: `data-theme` names the **palette** (today: `lumen`), and light/dark is the
+Two independent axes: `data-theme` names the **palette** (today: `cartel`), and light/dark is the
 **mode**. Do not overload one attribute with both. See
 [ADR-012](adr/0012-token-contract-and-themes.md).
 

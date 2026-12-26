@@ -17,7 +17,7 @@ RSpec.describe "Hoy on the dashboard", type: :request do
   def mxn_asset(**attrs) = create(:asset, :stock, currency: "MXN", **attrs)
 
   it "tells a first-run user there is nothing to orient yet, and offers the first trade" do
-    get dashboard_path
+    get panorama_path
 
     expect(response.body).to include("Aún no hay nada que orientar.")
     expect(response.body).to include(I18n.t("dashboard.hoy.primera_vez_titulo"))
@@ -27,7 +27,7 @@ RSpec.describe "Hoy on the dashboard", type: :request do
   it "says everything is in order only over current quotes with nothing to look at" do
     hold(mxn_asset(symbol: "WALMEX", current_price: 70))
 
-    get dashboard_path
+    get panorama_path
 
     expect(response.body).to include("Todo en orden.")
     expect(response.body).to include(I18n.t("dashboard.hoy.calma"))
@@ -36,7 +36,7 @@ RSpec.describe "Hoy on the dashboard", type: :request do
   it "never says everything is in order over a quote that is too old" do
     hold(mxn_asset(symbol: "WALMEX", current_price: 70, price_updated_at: 6.days.ago))
 
-    get dashboard_path
+    get panorama_path
 
     expect(response.body).to include("Sin cotizaciones al día.")
     expect(response.body).not_to include("Todo en orden.")
@@ -53,7 +53,7 @@ RSpec.describe "Hoy on the dashboard", type: :request do
     create(:watchlist_item, user: user, asset: watched)
     create(:alert_rule, user: user, asset_symbol: "NEAR", threshold_value: 103)
 
-    get dashboard_path
+    get panorama_path
 
     expect(response.body).to include("Hay 3 cosas de lo tuyo para mirar hoy.")
     expect(response.body).to include("CETES28 vence en 3 días")
@@ -73,7 +73,7 @@ RSpec.describe "Hoy on the dashboard", type: :request do
     hold(later)
     create(:earnings_event, asset: later, report_date: 6.days.from_now.to_date)
 
-    get dashboard_path
+    get panorama_path
 
     expect(response.body).to include("META y TSLA reportan resultados")
     expect(response.body).to include("MSFT reporta resultados")
@@ -86,7 +86,7 @@ RSpec.describe "Hoy on the dashboard", type: :request do
     it "wears the brand surface over current quotes" do
       hold(mxn_asset(symbol: "WALMEX", current_price: 70))
 
-      get dashboard_path
+      get panorama_path
 
       expect(hoy_header(response.body)).to include("bg-primary-fg")
     end
@@ -96,7 +96,7 @@ RSpec.describe "Hoy on the dashboard", type: :request do
       hold(held)
       create(:earnings_event, asset: held, report_date: 2.days.from_now.to_date)
 
-      get dashboard_path
+      get panorama_path
 
       expect(hoy_header(response.body)).to include("bg-primary-fg")
     end
@@ -104,14 +104,14 @@ RSpec.describe "Hoy on the dashboard", type: :request do
     it "stays neutral over a quote that is too old, so no calm blue vouches for it" do
       hold(mxn_asset(symbol: "WALMEX", current_price: 70, price_updated_at: 6.days.ago))
 
-      get dashboard_path
+      get panorama_path
 
       expect(hoy_header(response.body)).not_to include("bg-primary-fg")
       expect(hoy_header(response.body)).to include("text-warning-fg")
     end
 
     it "stays neutral on a first run" do
-      get dashboard_path
+      get panorama_path
 
       expect(hoy_header(response.body)).not_to include("bg-primary-fg")
     end
@@ -122,7 +122,7 @@ RSpec.describe "Hoy on the dashboard", type: :request do
     hold(walmex)
     create(:technical_observation, asset: walmex)
 
-    get dashboard_path
+    get panorama_path
     hoy = response.body[/<section[^>]*aria-labelledby="hoy-veredicto".*?<\/section>/m]
 
     expect(response.body).to match(/compra/i)
@@ -142,7 +142,7 @@ RSpec.describe "Hoy on the dashboard", type: :request do
       create(:watchlist_item, user: user, asset: mxn_asset(symbol: "NEAR", current_price: 100))
       create(:alert_rule, user: user, asset_symbol: "NEAR", threshold_value: 103)
 
-      get dashboard_path
+      get panorama_path
 
       expect(figures_with_help(response.body)).to include("veredicto", "patrimonio", "earnings", "maturity", "target")
     end
@@ -154,7 +154,7 @@ RSpec.describe "Hoy on the dashboard", type: :request do
       portfolio.snapshots.create!(date: 1.day.ago.to_date, currency: "MXN", total_value: 1_100)
       CetesRateHistory.record(term: "28", date: 2.years.ago.to_date, rate: 10.0)
 
-      get dashboard_path
+      get panorama_path
 
       expect(figures_with_help(response.body)).to include("vs_cetes")
       expect(response.body).to include(I18n.t("dashboard.hoy.vs_cetes_rotulo"))
@@ -163,7 +163,7 @@ RSpec.describe "Hoy on the dashboard", type: :request do
     it "explains each one in the catalogue's own words, without advice" do
       hold(mxn_asset(symbol: "WALMEX", current_price: 70))
 
-      get dashboard_path
+      get panorama_path
 
       %w[veredicto patrimonio].each do |figure|
         expect(response.body).to include(I18n.t("dashboard.ayuda.#{figure}.cuerpo"))
@@ -184,7 +184,7 @@ RSpec.describe "Hoy on the dashboard", type: :request do
     it "offers the first step quietly when there is no plan, and does not call a verdict on it" do
       hold(mxn_asset(symbol: "WALMEX", current_price: 70))
 
-      get dashboard_path
+      get panorama_path
 
       expect(response.body).to include(I18n.t("dashboard.hoy.plan.sin_plan_titulo"))
       expect(response.body).to include(%(href="#{plan_path}"))
@@ -195,7 +195,7 @@ RSpec.describe "Hoy on the dashboard", type: :request do
       plan(monthly_contribution: 0)
       hold(mxn_asset(symbol: "WALMEX", current_price: 70))
 
-      get dashboard_path
+      get panorama_path
 
       expect(response.body).to include(I18n.t("dashboard.hoy.dentro_del_plan"))
       expect(response.body).to include(I18n.t("dashboard.hoy.plan.titulo"))
@@ -206,7 +206,7 @@ RSpec.describe "Hoy on the dashboard", type: :request do
       plan(stocks_share: 25, crypto_share: 0, fixed_income_share: 75)
       hold(mxn_asset(symbol: "WALMEX", current_price: 70))
 
-      get dashboard_path
+      get panorama_path
 
       expect(response.body).to include("Acciones y ETF: 100% vs 25% de tu plan")
       expect(response.body).to include("75 puntos arriba de lo que planeaste")
@@ -218,12 +218,12 @@ RSpec.describe "Hoy on the dashboard", type: :request do
       hold(mxn_asset(symbol: "WALMEX", current_price: 70))
 
       travel_to(Time.zone.local(2026, 10, 15, 12)) do
-        get dashboard_path
+        get panorama_path
         expect(response.body).to include(I18n.t("dashboard.hoy_item.contribution.titulo"))
       end
 
       travel_to(Time.zone.local(2026, 10, 5, 12)) do
-        get dashboard_path
+        get panorama_path
         expect(response.body).not_to include(I18n.t("dashboard.hoy_item.contribution.titulo"))
       end
     end
@@ -232,7 +232,7 @@ RSpec.describe "Hoy on the dashboard", type: :request do
       plan
       hold(mxn_asset(symbol: "WALMEX", current_price: 70, price_updated_at: 6.days.ago))
 
-      get dashboard_path
+      get panorama_path
 
       expect(response.body).not_to include(I18n.t("dashboard.hoy.plan.titulo"))
       expect(response.body).not_to include(I18n.t("dashboard.hoy.dentro_del_plan"))
@@ -246,7 +246,7 @@ RSpec.describe "Hoy on the dashboard", type: :request do
       travel_to(Time.zone.local(2026, 10, 26, 12)) do
         hold(usd_asset(symbol: "AAPL", current_price: 100))
 
-        get dashboard_path
+        get panorama_path
 
         expect(response.body).to include("Fed · FOMC en 2 días")
         expect(response.body).to include("fecha tentativa")
@@ -258,7 +258,7 @@ RSpec.describe "Hoy on the dashboard", type: :request do
       travel_to(Time.zone.local(2026, 10, 26, 12)) do
         hold(mxn_asset(symbol: "WALMEX", current_price: 70))
 
-        get dashboard_path
+        get panorama_path
 
         expect(response.body).not_to include("Fed · FOMC")
       end
@@ -269,7 +269,7 @@ RSpec.describe "Hoy on the dashboard", type: :request do
         login_as(user)
         hold(mxn_asset(symbol: "WALMEX", current_price: 70))
 
-        get dashboard_path
+        get panorama_path
 
         expect(response.body).to include("Banxico · decisión de tasa en 2 días")
       end
@@ -280,7 +280,7 @@ RSpec.describe "Hoy on the dashboard", type: :request do
         login_as(user)
         hold(mxn_asset(symbol: "WALMEX", current_price: 70))
 
-        get dashboard_path
+        get panorama_path
 
         expect(response.body).not_to include("decisión de tasa en")
       end
@@ -293,7 +293,7 @@ RSpec.describe "Hoy on the dashboard", type: :request do
       create(:news_article, related_ticker: "WALMEX", title: "Walmex reports steady quarter", source: "Reuters", published_at: 2.hours.ago)
       create(:news_article, related_ticker: "TSLA", title: "Tesla unveils something", published_at: 1.hour.ago)
 
-      get dashboard_path
+      get panorama_path
 
       expect(response.body).to include(I18n.t("dashboard.show.titulares_titulo"))
       expect(response.body).to include("Walmex reports steady quarter")
@@ -304,7 +304,7 @@ RSpec.describe "Hoy on the dashboard", type: :request do
     it "shows no block when nothing was published" do
       hold(mxn_asset(symbol: "WALMEX", current_price: 70))
 
-      get dashboard_path
+      get panorama_path
 
       expect(response.body).not_to include(I18n.t("dashboard.show.titulares_titulo"))
     end
@@ -316,7 +316,7 @@ RSpec.describe "Hoy on the dashboard", type: :request do
       abandoned = mxn_asset(symbol: "IVVPESO", current_price: 50, price_updated_at: 200.days.ago)
       create(:watchlist_item, user: user, asset: abandoned)
 
-      get dashboard_path
+      get panorama_path
 
       expect(response.body).to include("Todo en orden.")
       expect(response.body).not_to include("Sin cotizaciones al día.")
@@ -329,7 +329,7 @@ RSpec.describe "Hoy on the dashboard", type: :request do
       create(:watchlist_item, user: user, asset: abandoned)
       create(:alert_rule, user: user, asset_symbol: "IVVPESO", threshold_value: 103)
 
-      get dashboard_path
+      get panorama_path
 
       expect(response.body).not_to include("falta 3.0% para tu objetivo")
     end
@@ -337,7 +337,7 @@ RSpec.describe "Hoy on the dashboard", type: :request do
     it "still says there are no current quotes when nothing held or watched is current" do
       create(:watchlist_item, user: user, asset: mxn_asset(symbol: "IVVPESO", current_price: 50, price_updated_at: 200.days.ago))
 
-      get dashboard_path
+      get panorama_path
 
       expect(response.body).to include("Sin cotizaciones al día.")
     end
@@ -346,7 +346,7 @@ RSpec.describe "Hoy on the dashboard", type: :request do
       hold(mxn_asset(symbol: "WALMEX", current_price: 70, price_updated_at: 6.days.ago))
       create(:watchlist_item, user: user, asset: mxn_asset(symbol: "FRESH", current_price: 10))
 
-      get dashboard_path
+      get panorama_path
 
       expect(response.body).to include("Sin cotizaciones al día.")
     end

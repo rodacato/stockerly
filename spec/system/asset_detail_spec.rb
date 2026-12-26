@@ -22,7 +22,7 @@ RSpec.describe "Asset detail (adaptive by type)", type: :system do
     let!(:apple) { create(:asset, name: "Apple Inc.", symbol: "AAPL", asset_type: :stock, currency: "USD", current_price: 227.44, exchange: "NASDAQ", country: "US") }
 
     it "renders the 2.0 header: back link, name, price and type" do
-      visit market_asset_path(apple.symbol)
+      visit market_asset_numbers_path(apple.symbol)
 
       expect(page).to have_content("AAPL")
       expect(page).to have_content("Apple Inc.")
@@ -31,7 +31,7 @@ RSpec.describe "Asset detail (adaptive by type)", type: :system do
     end
 
     it "exposes the es-MX watchlist CTA" do
-      visit market_asset_path(apple.symbol)
+      visit market_asset_numbers_path(apple.symbol)
 
       # The CTA became an icon button; Capybara only matches aria-label when
       # enable_aria_label is on, so this asserts the attribute directly.
@@ -45,7 +45,7 @@ RSpec.describe "Asset detail (adaptive by type)", type: :system do
         period_type: :annual, fiscal_date_ending: Date.new(2024, 9, 28),
         fiscal_year: 2024, data: { "total_revenue" => "394328000000" })
 
-      visit market_asset_path(apple.symbol)
+      visit market_asset_numbers_path(apple.symbol)
 
       expect(page).to have_content(I18n.t("market.fundamentals_block.titulo"))
       expect(page).to have_content(I18n.t("market.statements_tab.titulo"))
@@ -58,7 +58,7 @@ RSpec.describe "Asset detail (adaptive by type)", type: :system do
     let!(:voo) { create(:asset, :etf, name: "Vanguard S&P 500 ETF", symbol: "VOO", currency: "USD", current_price: 540.12) }
 
     it "renders the ETF chip and omits the sections it has no data for" do
-      visit market_asset_path(voo.symbol)
+      visit market_asset_numbers_path(voo.symbol)
 
       expect(page).to have_content("VOO")
       expect(page).to have_content("ETF")
@@ -67,7 +67,7 @@ RSpec.describe "Asset detail (adaptive by type)", type: :system do
     end
 
     it "shows the es-MX empty state when no fundamentals are available" do
-      visit market_asset_path(voo.symbol)
+      visit market_asset_numbers_path(voo.symbol)
 
       expect(page).to have_content("Sin datos fundamentales")
     end
@@ -82,7 +82,7 @@ RSpec.describe "Asset detail (adaptive by type)", type: :system do
     end
 
     it "renders the Cripto chip and never the financial-statement sections" do
-      visit market_asset_path(btc.symbol)
+      visit market_asset_numbers_path(btc.symbol)
 
       expect(page).to have_content("Cripto")
       expect(page).to have_content(I18n.t("market.fundamentals_block.titulo"))
@@ -91,7 +91,7 @@ RSpec.describe "Asset detail (adaptive by type)", type: :system do
     end
 
     it "shows the CoinGecko data source caption (es-MX)" do
-      visit market_asset_path(btc.symbol)
+      visit market_asset_numbers_path(btc.symbol)
 
       expect(page).to have_content("Fuente: CoinGecko")
     end
@@ -104,7 +104,7 @@ RSpec.describe "Asset detail (adaptive by type)", type: :system do
     end
 
     it "renders the yield card instead of tabs (MXN throughout)" do
-      visit market_asset_path(cete.symbol)
+      visit market_asset_numbers_path(cete.symbol)
 
       expect(page).to have_content("CETES 28d")
       expect(page).to have_content("CETE")
@@ -116,7 +116,7 @@ RSpec.describe "Asset detail (adaptive by type)", type: :system do
     end
 
     it "shows the Banxico source caption and CETES-Directo subcopy" do
-      visit market_asset_path(cete.symbol)
+      visit market_asset_numbers_path(cete.symbol)
 
       expect(page).to have_content("Banxico")
       expect(page).to have_content("Cetes Directo")
@@ -144,7 +144,7 @@ RSpec.describe "Asset detail (adaptive by type)", type: :system do
       end
 
       it "renders the description, the Ficha heading and the key facts" do
-        visit market_asset_path(walmex.symbol)
+        visit market_asset_numbers_path(walmex.symbol)
 
         expect(page).to have_content("Acerca de la empresa")
         expect(page).to have_content("Wal-Mart de México opera Bodega Aurrera")
@@ -173,7 +173,7 @@ RSpec.describe "Asset detail (adaptive by type)", type: :system do
       end
 
       it "renders the Ficha block with the ETF's descriptive fields" do
-        visit market_asset_path(voo.symbol)
+        visit market_asset_numbers_path(voo.symbol)
 
         expect(page).to have_content("Acerca de la empresa")
         expect(page).to have_content("ETF que replica el índice S&P 500")
@@ -190,7 +190,7 @@ RSpec.describe "Asset detail (adaptive by type)", type: :system do
       end
 
       it "shows the alt copy 'Acerca del activo' instead of the company facts" do
-        visit market_asset_path(btc.symbol)
+        visit market_asset_numbers_path(btc.symbol)
 
         expect(page).to have_content("Acerca del activo")
         expect(page).to have_content("criptoactivo")
@@ -206,7 +206,7 @@ RSpec.describe "Asset detail (adaptive by type)", type: :system do
       end
 
       it "renders no Acerca de la empresa / Ficha block at all (yield card replaces tabs)" do
-        visit market_asset_path(cete.symbol)
+        visit market_asset_numbers_path(cete.symbol)
 
         expect(page).not_to have_content("Acerca de la empresa")
         expect(page).not_to have_content("Acerca del activo")
@@ -218,7 +218,7 @@ RSpec.describe "Asset detail (adaptive by type)", type: :system do
       let!(:apple) { create(:asset, name: "Apple Inc.", symbol: "AAPL", asset_type: :stock, currency: "USD", current_price: 227.44) }
 
       it "renders the Ficha-not-available fallback copy in es-MX" do
-        visit market_asset_path(apple.symbol)
+        visit market_asset_numbers_path(apple.symbol)
 
         expect(page).to have_content("Ficha no disponible para este activo")
       end
@@ -234,7 +234,7 @@ RSpec.describe "Asset detail (adaptive by type)", type: :system do
     end
 
     it "renders the es-MX panel with descriptive copy and a tag column" do
-      visit market_asset_path(apple.symbol)
+      visit market_asset_numbers_path(apple.symbol)
 
       expect(page).to have_content(I18n.t("market.recent_observations.seccion"))
       expect(page).to have_content("entró en zona de sobreventa")

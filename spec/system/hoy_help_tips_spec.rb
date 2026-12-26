@@ -18,7 +18,7 @@ RSpec.describe "Hoy help tips", type: :system, js: true do
     fill_in "Correo electrónico", with: "hoy@test.com"
     fill_in "Contraseña", with: "password123"
     click_button "Iniciar sesión"
-    visit dashboard_path
+    visit panorama_path
   end
 
   it "keeps the CETES comparison's button off the value it explains" do

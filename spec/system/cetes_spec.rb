@@ -27,7 +27,7 @@ RSpec.describe "CETES detail page", type: :system do
   end
 
   it "displays the yield card with annualized rate" do
-    visit market_asset_path(cetes.symbol)
+    visit market_asset_numbers_path(cetes.symbol)
 
     expect(page).to have_content("CETES a 28 días")
     expect(page).to have_content("CETE")
@@ -36,14 +36,14 @@ RSpec.describe "CETES detail page", type: :system do
   end
 
   it "shows the maturity progress band and days remaining" do
-    visit market_asset_path(cetes.symbol)
+    visit market_asset_numbers_path(cetes.symbol)
 
     expect(page).to have_content("Avance al vencimiento")
     expect(page).to have_content("20 días restantes")
   end
 
   it "shows the investment calculator with MXN figures" do
-    visit market_asset_path(cetes.symbol)
+    visit market_asset_numbers_path(cetes.symbol)
 
     expect(page).to have_content("Simulación de inversión")
     expect(page).to have_content("Inversión inicial")

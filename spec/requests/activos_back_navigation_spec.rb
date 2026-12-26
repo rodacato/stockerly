@@ -21,16 +21,16 @@ RSpec.describe "Activos sub-screens › way back", type: :request do
       get screen
 
       expect(page_body).to have_css(back_link_to(assets_path)), screen
-      expect(page_body).to have_no_css("header a[aria-label='Ir al Panorama']"), screen
+      expect(page_body).to have_no_css("header a[aria-label='Ir a Hoy']"), screen
     end
   end
 
   it "keeps the tab the sub-screens belong to lit" do
     get new_trade_import_path
-    expect(page_body).to have_css("a[aria-current='page']", text: "Activos")
+    expect(page_body).to have_css("a[aria-current='page']", text: "Compras")
 
     get totp_enrollment_path
-    expect(page_body).to have_css("a[aria-current='page']", text: "Ajustes")
+    expect(page_body).to have_css("a[aria-current='page'][aria-label='Ajustes']")
   end
 
   it "leads the import review back to the file picker" do

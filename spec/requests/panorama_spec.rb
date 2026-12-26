@@ -13,7 +13,7 @@ RSpec.describe "Panorama", type: :request do
       asset = with_day_change(mxn_asset(symbol: "WALMEX", current_price: 70), 1.5)
       create(:position, portfolio: portfolio, asset: asset, shares: 100, avg_cost: 60, status: :open)
 
-      get dashboard_path
+      get panorama_path
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("PATRIMONIO · MXN")
@@ -26,14 +26,14 @@ RSpec.describe "Panorama", type: :request do
       asset = with_day_change(mxn_asset(symbol: "AMXL", current_price: 15), 1.0)
       create(:position, portfolio: portfolio, asset: asset, shares: 1_000, avg_cost: 12, status: :open)
 
-      get dashboard_path
+      get panorama_path
 
       expect(response.body).to include("PATRIMONIO · MXN")
       expect(response.body).to match(/>\s*MXN 15,000\s*</)
     end
 
     it "carries an h1 for the screen at each breakpoint" do
-      get dashboard_path
+      get panorama_path
 
       expect(response.body.scan(/<h1[\s>]/).size).to eq(2)
       expect(response.body).to include(I18n.t("dashboard.show.titulo"))
@@ -50,20 +50,20 @@ RSpec.describe "Panorama", type: :request do
     end
 
     it "renders instead of raising" do
-      get dashboard_path
+      get panorama_path
 
       expect(response).to have_http_status(:ok)
     end
 
     it "says it cannot consolidate rather than inventing a rate" do
-      get dashboard_path
+      get panorama_path
 
       expect(response.body).to include(I18n.t("comun.sin_tc_titulo"))
       expect(response.body).not_to include("PATRIMONIO · MXN")
     end
 
     it "still shows the radar, because only the consolidation is impossible" do
-      get dashboard_path
+      get panorama_path
 
       expect(response.body).to include("AAPL")
       expect(response.body).to include("USD 500")
@@ -84,7 +84,7 @@ RSpec.describe "Panorama", type: :request do
     it "shows the verb, the phrase that produced it and the indicator" do
       observe("rsi_oversold_entered")
 
-      get dashboard_path
+      get panorama_path
 
       expect(response.body).to include(I18n.t("comun.accion.buy"))
       expect(response.body).to include("entró en zona de sobreventa")
@@ -96,7 +96,7 @@ RSpec.describe "Panorama", type: :request do
     it "states the window the readings come from" do
       observe("rsi_overbought_entered", at: 2.days.ago)
 
-      get dashboard_path
+      get panorama_path
 
       expect(response.body).to include("Observaciones de los últimos 3 días")
       expect(response.body).not_to include("Oportunidades de compra y venta hoy")
@@ -105,7 +105,7 @@ RSpec.describe "Panorama", type: :request do
     it "shows no verb for an observation type that carries none" do
       observe("rsi_oversold_exited")
 
-      get dashboard_path
+      get panorama_path
 
       expect(response.body).not_to include(I18n.t("comun.accion.buy"))
       expect(response.body).to include(I18n.t("dashboard.show.senales_vacio"))
@@ -114,14 +114,14 @@ RSpec.describe "Panorama", type: :request do
     it "dates a reading that is not from today rather than passing it off as now" do
       observe("rsi_overbought_entered", at: 2.days.ago)
 
-      get dashboard_path
+      get panorama_path
 
       expect(response.body).to include(I18n.t("comun.accion.sell"))
       expect(response.body).to include("hace 2 días")
     end
 
     it "says the day was quiet when nothing was observed" do
-      get dashboard_path
+      get panorama_path
 
       expect(response.body).to include(I18n.t("dashboard.show.senales_vacio"))
     end
@@ -129,7 +129,7 @@ RSpec.describe "Panorama", type: :request do
     # The quiet day used to be a card of its own, because the kit's empty state
     # only came in the size a whole screen wants.
     it "says it in the kit's empty state rather than a card of its own" do
-      get dashboard_path
+      get panorama_path
 
       quiet = response.body[/<div[^>]*>\s*<svg[^>]*>.*?#{Regexp.escape(I18n.t("dashboard.show.senales_vacio"))}/m]
       expect(quiet).to include("border-dashed")
@@ -142,7 +142,7 @@ RSpec.describe "Panorama", type: :request do
     it "carries a visible heading, in the treatment the other two columns use" do
       create(:fear_greed_reading, index_type: "crypto", value: 68, fetched_at: Time.current)
 
-      get dashboard_path
+      get panorama_path
 
       expect(response.body).to match(
         %r{<h2 class="font-display text-lg font-bold tracking-tight text-fg-default">\s*#{I18n.t("dashboard.show.carrusel")}\s*</h2>}
@@ -153,7 +153,7 @@ RSpec.describe "Panorama", type: :request do
       create(:fear_greed_reading, index_type: "crypto", value: 68, fetched_at: 2.days.ago.midday)
       create(:fear_greed_reading, index_type: "crypto", value: 72, fetched_at: Time.current)
 
-      get dashboard_path
+      get panorama_path
 
       expect(response.body).to include(ERB::Util.html_escape(I18n.t("dashboard.show.fear_greed_crypto")))
       expect(response.body).to include(">72<")
@@ -170,12 +170,12 @@ RSpec.describe "Panorama", type: :request do
                                                     current_price: 100.0), 1.25)
       create(:watchlist_item, user: user, asset: asset)
 
-      get dashboard_path
+      get panorama_path
       expect(response.body).to include("USD 100.00")
 
       asset.update!(current_price: 150.0)
 
-      get dashboard_path
+      get panorama_path
       expect(response.body).to include("USD 150.00")
     end
 
@@ -185,7 +185,7 @@ RSpec.describe "Panorama", type: :request do
       asset = with_day_change(mxn_asset(symbol: "WALMEX", current_price: 70), 1.5)
       create(:position, portfolio: portfolio, asset: asset, shares: 100, avg_cost: 60, status: :open)
 
-      get dashboard_path
+      get panorama_path
 
       expect(response.body).to match(%r{text-sm font-bold text-positive-fg">\s*\+1\.5%\s*</p>})
       expect(response.body).to match(%r{text-xs text-fg-subtle">\s*MXN 70\.00\s*</p>})
@@ -195,7 +195,7 @@ RSpec.describe "Panorama", type: :request do
       asset = with_day_change(mxn_asset(symbol: "WALMEX", current_price: 70), 1.5)
       create(:position, portfolio: portfolio, asset: asset, shares: 100, avg_cost: 60, status: :open)
 
-      get dashboard_path
+      get panorama_path
       radar = response.body.split(I18n.t("dashboard.show.radar_titulo")).last
 
       expect(radar).to match(/100 títulos · MXN 7,000/)
@@ -209,7 +209,7 @@ RSpec.describe "Panorama", type: :request do
       asset = with_day_change(mxn_asset(symbol: "WALMEX", current_price: 70), 1.5)
       create(:position, portfolio: portfolio, asset: asset, shares: 100, avg_cost: 60, status: :open)
 
-      get dashboard_path
+      get panorama_path
       radar = response.body.split(I18n.t("dashboard.show.radar_titulo")).last
 
       expect(radar).to include(I18n.t("dashboard.show.radar_subtitulo"))
@@ -223,7 +223,7 @@ RSpec.describe "Panorama", type: :request do
                                                       current_price: 182.50), -2.0)
       create(:watchlist_item, user: user, asset: watched)
 
-      get dashboard_path
+      get panorama_path
       radar = response.body.split(I18n.t("dashboard.show.radar_titulo")).last
 
       expect(radar).to match(%r{text-xs text-fg-subtle">\s*MXN 70\.00\s*</p>})
@@ -247,7 +247,7 @@ RSpec.describe "Panorama", type: :request do
                                                     current_price: 182.50), -2.0)
       create(:watchlist_item, user: user, asset: asset)
 
-      get dashboard_path
+      get panorama_path
 
       expect(response.body).to match(%r{text-sm font-bold text-negative-fg">\s*−2\.0%\s*</p>})
       expect(response.body).to match(%r{text-xs text-fg-subtle">\s*USD 182\.50\s*</p>})
@@ -271,7 +271,7 @@ RSpec.describe "Panorama", type: :request do
       asset = with_day_change(mxn_asset(symbol: "WALMEX", current_price: 70), 1.5)
       create(:position, portfolio: portfolio, asset: asset, shares: 100, avg_cost: 60, status: :open)
 
-      get dashboard_path
+      get panorama_path
 
       expect(response.body).to match(%r{text-sm font-bold text-positive-fg">\s*\+1\.5%\s*</p>})
     end
@@ -287,7 +287,7 @@ RSpec.describe "Panorama", type: :request do
       movido = with_day_change(mxn_asset(symbol: "MOVIDO", current_price: 100), 2.0)
       [ recien, movido ].each { |asset| create(:watchlist_item, user: user, asset: asset) }
 
-      get dashboard_path
+      get panorama_path
       radar = response.body.split(I18n.t("dashboard.show.radar_titulo")).last
 
       expect(radar).to include("MOVIDO")
@@ -301,7 +301,7 @@ RSpec.describe "Panorama", type: :request do
       quiet = with_day_change(mxn_asset(symbol: "QUIET", current_price: 100), 1.0)
       [ loud, quiet ].each { |asset| create(:watchlist_item, user: user, asset: asset) }
 
-      get dashboard_path
+      get panorama_path
       radar = response.body.split(I18n.t("dashboard.show.radar_titulo")).last
 
       expect(radar.scan(/LOUD|QUIET/).uniq).to eq(%w[LOUD QUIET])
@@ -315,13 +315,13 @@ RSpec.describe "Panorama", type: :request do
       create(:position, portfolio: portfolio, asset: cetes, shares: 100, avg_cost: 9.5,
                         status: :open, maturity_date: 3.days.from_now.to_date)
 
-      get dashboard_path
+      get panorama_path
 
       expect(response.body).to match(%r{text-sm font-bold text-warning-fg">\s*vence en 3 días\s*</p>})
     end
 
     it "invites a first trade when there is nothing to watch" do
-      get dashboard_path
+      get panorama_path
 
       expect(response.body).to include(I18n.t("dashboard.show.radar_vacio"))
       expect(response.body).to include(I18n.t("assets.index.vacio_cartera_cuerpo"))
@@ -330,7 +330,7 @@ RSpec.describe "Panorama", type: :request do
     # The invitation was prose with nothing to press, on a screen whose only
     # other two links lead to screens that are also empty.
     it "gives the first-trade invitation something to press" do
-      get dashboard_path
+      get panorama_path
 
       expect(response.body).to include(I18n.t("trades.new.titulo"))
       expect(response.body).to include(%(href="#{new_trade_path}"))
@@ -341,7 +341,7 @@ RSpec.describe "Panorama", type: :request do
       still = mxn_asset(symbol: "STILL", current_price: 10)
       create(:position, portfolio: portfolio, asset: still, shares: 10, avg_cost: 10, status: :open)
 
-      get dashboard_path
+      get panorama_path
 
       expect(response.body).to include(I18n.t("dashboard.show.radar_vacio"))
       expect(response.body).not_to include(I18n.t("assets.index.vacio_cartera_cuerpo"))
@@ -357,7 +357,7 @@ RSpec.describe "Panorama", type: :request do
     before do
       asset = mxn_asset(symbol: "HELD", current_price: 10)
       create(:position, portfolio: portfolio, asset: asset, shares: 100, avg_cost: 8, status: :open)
-      get dashboard_path
+      get panorama_path
     end
 
     it "sends the patrimonio strip to the Consolidado" do
@@ -384,7 +384,7 @@ RSpec.describe "Panorama", type: :request do
       asset = create(:asset, :stock, symbol: "AAPL", currency: "USD", current_price: 100)
       create(:position, portfolio: portfolio, asset: asset, shares: 5, avg_cost: 80, status: :open)
 
-      get dashboard_path
+      get panorama_path
 
       expect(response.body).not_to include(I18n.t("dashboard.show.destino"))
     end
@@ -396,7 +396,7 @@ RSpec.describe "Panorama", type: :request do
       create(:position, portfolio: portfolio, asset: held, shares: 100, avg_cost: 10, status: :open)
       portfolio.snapshots.create!(date: Date.yesterday, currency: "MXN", total_value: total)
 
-      get dashboard_path
+      get panorama_path
     end
 
     it "draws a day that did not move as neutral, not as a gain" do
@@ -433,7 +433,7 @@ RSpec.describe "Panorama", type: :request do
         price_per_share: 10, executed_at: Date.yesterday.to_s
       })
 
-      get dashboard_path
+      get panorama_path
 
       expect(response.body).to match(%r{>\s*0\.0% · vs. registro de ayer})
       expect(response.body).not_to include("+20.0% · vs. registro de ayer")

@@ -14,6 +14,8 @@ class Position < ApplicationRecord
   validates :shares,   presence: true, numericality: { greater_than_or_equal_to: 0 }
   validates :avg_cost, presence: true, numericality: { greater_than: 0 }
 
+  before_update -> { closed? ? holding_exits.end! : holding_exits.give_back! }, if: :will_save_change_to_status?
+
   def market_value
     shares * asset.current_price if asset.current_price
   end
@@ -82,13 +84,15 @@ class Position < ApplicationRecord
 
     remaining = shares_from_trades
     if remaining.zero?
-      update!(status: :closed, shares: remaining, closed_at: Time.current)
+      update!(status: :closed, shares: remaining, closed_at: (closed_at if closed?) || Time.current)
     else
       update!(shares: remaining, status: :open, closed_at: nil)
     end
   end
 
   private
+
+  def holding_exits = Trading::Domain::HoldingExits.new(self)
 
   # A sale takes shares out at the average they carry and leaves it as it is;
   # a buy averages against what is still held. Sold out, the next buy starts over.

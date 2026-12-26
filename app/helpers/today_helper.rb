@@ -1,0 +1,91 @@
+module TodayHelper
+  FALL_STYLES = {
+    near: "bg-fall-near text-fall-near-fg",
+    mild: "bg-fall-mild text-fall-mild-fg",
+    sharp: "bg-fall-sharp text-fall-sharp-fg",
+    deep: "bg-fall-deep text-fall-deep-fg"
+  }.freeze
+
+  def fall_style(fall) = FALL_STYLES.fetch(fall&.band, "bg-bg-muted text-fg-subtle")
+
+  def fall_percent(fall)
+    return t("today.sin_dato") unless fall
+
+    rounded = fall.percent.round
+    rounded.zero? ? "0%" : "−#{rounded}%"
+  end
+
+  def plain_price(amount) = number_with_precision(amount, precision: 2, delimiter: ",", strip_insignificant_zeros: true)
+
+  def plain_gain(amount, currency)
+    return t("today.sin_precio") if amount.nil?
+
+    size = { amount: number_with_precision(amount.abs, precision: 0, delimiter: ","), currency: currency }
+    amount.negative? ? t("today.pierdes", **size) : t("today.ganas", **size)
+  end
+
+  # The dollar is named when it moved the peso figure, or the two do not add up to the reader.
+  def outcome_sentence(outcome)
+    pesos = t("today.en_pesos", outcome: plain_gain(outcome.mxn, "MXN").downcase_first)
+    pesos = "#{pesos} #{t("today.dolar.#{outcome.dollar}")}" if outcome.dollar
+    "#{t("today.contra_lo_pagado", outcome: plain_gain(outcome.usd, "USD"))} #{pesos}"
+  end
+
+  def exits_sentence(row)
+    return t("today.falta_vender") if row.agreed_sale
+    return t("today.falta_respuesta") if row.pending?
+    return t("today.ya_vendida") if row.sold
+    return t("today.sin_salida") if row.exits.empty?
+
+    snoozed = row.exits.find(&:snoozed?)
+    return t("today.esperas", hasta: l(snoozed.snoozed_until, format: "%-d %b")) if snoozed
+
+    t("today.sales", when: row.exits.map { |exit_price| exit_condition(exit_price) }.join(" o "))
+  end
+
+  def today_title(today) = t("today.show.estado.#{today[:state]}", count: today.values_at(:pending, :sales, :purchases).sum(&:size))
+
+  # Hoy in one line, for the morning push.
+  def today_brief(today)
+    lines = today[:pending].map { |exit_price| t("today.show.aviso_titulo", name: exit_price.asset.name) }
+    lines += (today[:sales] + today[:purchases]).map { |decision| agreed_sentence(decision) }
+    lines << t("today.show.revisa_broker") if today[:state] == :unsure
+    lines += today[:upcoming].map { |event| "#{upcoming_day(event)}: #{t("today.show.evento.#{event[:kind]}", symbol: event[:symbol])}" }
+    lines << watching_sentence(today[:rows]) if lines.empty?
+    lines.join(" · ")
+  end
+
+  def watching_sentence(rows)
+    count = rows.sum { |row| row.exits.size }
+    count.zero? ? t("today.show.no_vigilo") : t("today.show.vigilo", count: count)
+  end
+
+  def reached_sentence(exit_price)
+    asset = exit_price.asset
+    size = { price: plain_price(exit_price.price), currency: asset.currency, crossed: plain_price(exit_price.crossed_price) }
+    return t("today.show.aviso_detalle", now: plain_price(asset.current_price), **size) if Trading::Domain::QuoteFreshness.current?(asset)
+
+    t("today.show.aviso_viejo", edad: relative_age(asset.price_updated_at, blank: t("today.show.nunca")), **size)
+  end
+
+  # Where a reached price will actually be heard, given the switches he has on.
+  def notice_channel(user)
+    preference = user.alert_preference
+    phone = Notifications::Domain::WebPushDelivery.configured?
+    email = SiteConfig.enabled?("email_notifications_enabled", default: true)
+    return t("today.canal.telefono") if phone && preference&.push && user.push_subscriptions.any?
+    return t("today.canal.correo") if email && preference&.urgent_email
+    return t("today.canal.sin_avisos") unless phone || email
+
+    safe_join([ t("today.canal.#{phone ? "solo_aqui" : "sin_telefono"}"), link_to(t("today.canal.activar"), settings_path(anchor: "avisos"), class: "underline") ], " ")
+  end
+
+  def exit_condition(exit_price)
+    side, price = exit_price.is_a?(Decision) ? [ exit_price.exit_side, exit_price.exit_price ] : [ exit_price.side, exit_price.price ]
+    t("today.salida.#{side}", price: plain_price(price), currency: exit_price.asset.currency)
+  end
+
+  def upcoming_day(event)
+    event[:days].zero? ? t("today.hoy") : l(event[:date], format: "%-d %b")
+  end
+end

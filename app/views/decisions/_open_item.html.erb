@@ -1,0 +1,24 @@
+<li class="flex flex-col gap-2 border-b border-border-default py-4">
+  <h3 class="font-bold"><%= link_to item.asset.name, market_asset_path(item.asset.symbol), class: "hover:underline" %></h3>
+  <p><%= open_sentence(item) %></p>
+  <p class="text-sm <%= "font-semibold" unless item.state == :watching %>"><%= t("decisions.index.estado.#{item.state}", hasta: (l(item.exit_price.snoozed_until, format: "%-d de %B") if item.state == :snoozed)) %></p>
+  <div class="flex flex-wrap gap-3">
+    <% case item.state %>
+    <% when :to_buy %>
+      <%= button_to t("decisions.index.ya_la_compre"), market_asset_decision_path(item.asset.symbol, item.decision), "aria-label": "#{t("decisions.index.ya_la_compre")}: #{item.asset.symbol}", class: button_classes(:primary, :md) %>
+      <%= button_to t("today.show.cambie_de_idea"), market_asset_decision_path(item.asset.symbol, item.decision), method: :patch, "aria-label": "#{t("today.show.cambie_de_idea")}: #{item.asset.symbol}", class: button_classes(:secondary, :md) %>
+    <% when :to_sell %>
+      <%= button_to t("market.show.ya_la_vendi"), market_asset_decision_path(item.asset.symbol, item.decision), "aria-label": "#{t("market.show.ya_la_vendi")}: #{item.asset.symbol}", class: button_classes(:primary, :md) %>
+      <%= link_to t("today.show.cambie_de_idea"), market_asset_path(item.asset.symbol, anchor: "decidir_seccion"), "aria-label": "#{t("today.show.cambie_de_idea")}: #{item.asset.symbol}", class: button_classes(:secondary, :md) %>
+    <% when :to_answer %>
+      <%= link_to t("today.show.contestar", symbol: item.asset.symbol), market_asset_path(item.asset.symbol), class: button_classes(:primary, :md) %>
+    <% when :to_upload %>
+      <%= link_to t("today.show.importar"), new_trade_import_path, class: button_classes(:secondary, :md) %>
+    <% when :in_words %>
+      <%= link_to t("decisions.index.cambiar"), market_asset_path(item.asset.symbol, decidir: "keep"), class: button_classes(:secondary, :md) %>
+    <% when :watching, :paused, :snoozed %>
+      <%= link_to t("decisions.index.cambiar"), market_asset_path(item.asset.symbol, decidir: "keep"), "aria-label": t("decisions.index.cambiar_salida", symbol: item.asset.symbol), class: button_classes(:secondary, :md) %>
+      <%= button_to t("market.show.quitar"), market_asset_exit_path(item.asset.symbol, item.exit_price), method: :delete, "aria-label": t("decisions.index.quitar_salida", symbol: item.asset.symbol), class: button_classes(:secondary, :md) %>
+    <% end %>
+  </div>
+</li>

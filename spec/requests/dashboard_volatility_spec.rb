@@ -8,7 +8,7 @@ RSpec.describe "Volatility on the dashboard", type: :request do
   it "shows the VIX under its own name, with its level, date and the IPC caveat" do
     create(:market_index, symbol: "VIX", name: "VIX", value: 17.43)
 
-    get dashboard_path
+    get panorama_path
 
     expect(response.body).to include(I18n.t("dashboard.show.volatilidad"))
     expect(response.body).to include("17.4")
@@ -20,7 +20,7 @@ RSpec.describe "Volatility on the dashboard", type: :request do
   it "explains itself with a ? and counts it as a known figure" do
     create(:market_index, symbol: "VIX", name: "VIX", value: 17.43)
 
-    get dashboard_path
+    get panorama_path
     expect(response.body).to include(ERB::Util.html_escape(I18n.t("dashboard.ayuda.volatilidad.cuerpo")))
 
     post help_opens_path("volatilidad")
@@ -30,7 +30,7 @@ RSpec.describe "Volatility on the dashboard", type: :request do
   it "shows nothing for a reading that is too old" do
     create(:market_index, symbol: "VIX", name: "VIX", value: 17.43).update_columns(updated_at: 6.days.ago)
 
-    get dashboard_path
+    get panorama_path
 
     expect(response.body).not_to include(I18n.t("dashboard.show.volatilidad"))
   end

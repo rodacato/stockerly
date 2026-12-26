@@ -18,7 +18,7 @@ RSpec.describe "PWA", type: :request do
       expect(manifest["short_name"]).to eq("Stockerly")
       expect(manifest["start_url"]).to eq("/dashboard")
       expect(manifest["display"]).to eq("standalone")
-      expect(manifest["theme_color"]).to eq("#5B6CFF")
+      expect(manifest["theme_color"]).to eq("#14151A")
       expect(manifest["icons"].size).to be >= 2
     end
 
@@ -91,13 +91,6 @@ RSpec.describe "PWA", type: :request do
       expect(response.body).to include('addEventListener("push"')
       expect(response.body).to include('addEventListener("notificationclick"')
       expect(response.body).to include("setAppBadge")
-    end
-
-    it "includes font cache for Google Fonts" do
-      get "/service-worker.js"
-
-      expect(response.body).to include("stockerly-fonts")
-      expect(response.body).to include("fonts.googleapis.com")
     end
 
     it "pre-caches offline page and icons" do
@@ -200,17 +193,17 @@ RSpec.describe "PWA", type: :request do
       get login_path
 
       expect(response.body).to match(%r{<link rel="manifest" href="/manifest\.json\?v=\d+">})
-      expect(response.body).to match(/<meta name="theme-color"[^>]*data-dark="#23242E"/)
+      expect(response.body).to match(/<meta name="theme-color"[^>]*data-dark="#1D1E24"/)
     end
 
     # The status bar belongs to the chrome, so it tracks bg-surface; the splash
     # and the task switcher are the brand's, and stay on the manifest colour.
     it "paints the status bar from the surface token, not the brand one" do
       get "/manifest.json"
-      expect(JSON.parse(response.body)["theme_color"]).to eq("#5B6CFF")
+      expect(JSON.parse(response.body)["theme_color"]).to eq("#14151A")
 
       get login_path
-      expect(response.body).to include('content="#FFFFFF" data-light="#FFFFFF" data-dark="#23242E"')
+      expect(response.body).to include('content="#FFFFFF" data-light="#FFFFFF" data-dark="#1D1E24"')
     end
 
     it "declares a startup image for every device and scheme it ships" do

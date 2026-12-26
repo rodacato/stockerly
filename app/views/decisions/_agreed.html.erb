@@ -1,0 +1,13 @@
+<%# Something he said he would do at the broker and has not said is done. %>
+<% symbol = decision.asset.symbol %>
+<% done = decision.sell? ? t("market.show.ya_la_vendi") : t("decisions.index.ya_la_compre") %>
+<article class="flex flex-col gap-3 rounded-xl border-2 border-fg-default p-4">
+  <h2 class="text-lg font-bold"><%= agreed_sentence(decision) %></h2>
+  <p><%= decision.sell? ? t("today.show.venta_detalle") : t("decisions.index.estado.to_buy") %></p>
+  <%= button_to done, market_asset_decision_path(symbol, decision), "aria-label": "#{done}: #{symbol}", class: button_classes(:primary, :lg, "w-full") %>
+  <% if decision.buy? %>
+    <%= button_to t("today.show.cambie_de_idea"), market_asset_decision_path(symbol, decision), method: :patch, "aria-label": "#{t("today.show.cambie_de_idea")}: #{symbol}", class: button_classes(:secondary, :lg, "w-full") %>
+  <% elsif dismissable %>
+    <%= link_to t("today.show.cambie_de_idea"), market_asset_path(symbol, anchor: "decidir_seccion"), "aria-label": "#{t("today.show.cambie_de_idea")}: #{symbol}", class: button_classes(:secondary, :lg, "text-center") %>
+  <% end %>
+</article>

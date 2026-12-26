@@ -39,7 +39,7 @@ RSpec.describe "Watchlist management", type: :system do
     page.driver.post watchlist_items_path, asset_id: aapl.id
     visit dashboard_path
 
-    expect(page).to have_content("Apple Inc.")
+    expect(page).to have_content("AAPL")
   end
 
   it "shows watchlist on dashboard with watched assets" do
@@ -47,20 +47,20 @@ RSpec.describe "Watchlist management", type: :system do
     create(:watchlist_item, user: user, asset: tsla)
 
     visit dashboard_path
-    expect(page).to have_content("Apple Inc.")
-    expect(page).to have_content("Tesla, Inc.")
+    expect(page).to have_content("AAPL")
+    expect(page).to have_content("TSLA")
   end
 
   it "removes asset from watchlist" do
     item = create(:watchlist_item, user: user, asset: aapl)
 
     visit dashboard_path
-    expect(page).to have_content("Apple Inc.")
+    expect(page).to have_content("AAPL")
 
     page.driver.delete watchlist_item_path(item)
     visit dashboard_path
 
-    expect(page).not_to have_content("Apple Inc.")
+    expect(page).not_to have_content("AAPL")
   end
 
   # The watchlist left the cockpit with the redesign: Panorama's Radar mixes

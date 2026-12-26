@@ -1,0 +1,61 @@
+<%= form_with url: market_asset_decisions_path(asset.symbol), class: "flex flex-col gap-5" do |form| %>
+  <%= form.hidden_field :kind, value: mode, id: nil %>
+
+  <% if mode == "sell" %>
+    <fieldset class="flex flex-col gap-2" aria-describedby="part_error">
+      <legend class="pb-2 font-semibold"><%= t("market.show.cuanto_vender") %></legend>
+      <% Decision::PARTS.each_key do |part| %>
+        <label class="flex min-h-12 items-center gap-3 rounded-lg border border-border-strong px-4">
+          <%= form.radio_button :part, part, checked: params[:part] == part, class: "size-5 accent-fg-default" %>
+          <span class="py-2"><%= t("market.show.partes.#{part}") %> <span class="block text-sm text-fg-subtle"><%= part_note(holding, asset, part) %></span></span>
+        </label>
+      <% end %>
+      <%= render "market/field_error", id: "part_error", message: decision_error(errors, :part) %>
+    </fieldset>
+  <% elsif mode == "wait" %>
+    <fieldset class="flex flex-col gap-2" aria-describedby="days_error waiting_note">
+      <legend class="pb-2 font-semibold"><%= t("market.show.cuanto_esperar") %></legend>
+      <% Decision::WAITS.each do |days| %>
+        <label class="flex min-h-12 items-center gap-3 rounded-lg border border-border-strong px-4">
+          <%= form.radio_button :days, days, checked: params[:days] == days, class: "size-5 accent-fg-default" %>
+          <%= t("market.show.esperas.dias_#{days}", fecha: l(LocalDay.today + days.to_i, format: "%-d de %B")) %>
+        </label>
+      <% end %>
+      <%= render "market/field_error", id: "days_error", message: decision_error(errors, :days) %>
+      <p id="waiting_note"><%= waiting_note(holding, asset, worst_fall) %></p>
+      <p class="text-sm text-fg-subtle"><%= t("market.show.esperar_ayuda") %></p>
+    </fieldset>
+  <% end %>
+
+  <div class="flex flex-col gap-2">
+    <%= form.label :reason, t("market.show.por_que"), class: "font-semibold" %>
+    <%= form.text_field :reason, value: params[:reason], placeholder: t("market.show.un_renglon"), maxlength: 500, autocomplete: "off", "aria-describedby": "reason_error", "aria-invalid": (true if errors&.key?(:reason)), class: field_classes(:lg) %>
+    <%= render "market/field_error", id: "reason_error", message: decision_error(errors, :reason) %>
+  </div>
+
+  <% if mode == "keep" %>
+    <div class="flex flex-col gap-2" data-controller="exit-price"
+         data-exit-price-current-value="<%= asset.current_price %>" data-exit-price-paid-value="<%= holding.paid %>" data-exit-price-shares-value="<%= holding.shares %>"
+         data-exit-price-today-value="<%= t("market.show.precio_hoy") %>"
+         data-exit-price-loses-value="<%= t("market.show.si_llega", outcome: t("market.show.perderias", amount: "{amount}", currency: asset.currency)) %>"
+         data-exit-price-wins-value="<%= t("market.show.si_llega", outcome: t("market.show.ganarias", amount: "{amount}", currency: asset.currency)) %>">
+      <%= form.label :exit_price, "#{t("market.show.a_que_precio")} (#{asset.currency})", class: "font-semibold" %>
+      <%= form.text_field :exit_price, value: params[:exit_price], inputmode: "decimal", autocomplete: "off", "aria-describedby": "exit_price_error exit_price_help", "aria-invalid": (true if errors&.key?(:exit_price)),
+            data: { exit_price_target: "input", action: "exit-price#queue" }, class: field_classes(:lg) %>
+      <p role="status" data-exit-price-target="output" class="font-semibold empty:hidden"></p>
+      <%= render "market/field_error", id: "exit_price_error", message: decision_error(errors, :exit_price) %>
+      <% if holding.exits.any?(&:crossed_at) %><p><%= t("market.show.se_quita") %></p><% end %>
+      <% kept = holding.exits.reject(&:crossed_at) %>
+      <% if kept.any? %><p><%= t("market.show.vacio_queda", when: kept.map { |exit_price| exit_condition(exit_price) }.join(" o ")) %></p><% end %>
+      <p id="exit_price_help" class="text-sm text-fg-subtle"><%= notice_channel(current_user) %> <%= t("market.show.precio_ayuda") %></p>
+    </div>
+    <div class="flex flex-col gap-2">
+      <%= form.label :exit_note, t("market.show.que_te_haria_salir"), class: "font-semibold" %>
+      <%= form.text_field :exit_note, value: params.fetch(:exit_note, holding.note), placeholder: t("market.show.un_renglon"), maxlength: 500, autocomplete: "off", "aria-describedby": "exit_note_help", class: field_classes(:lg) %>
+      <p id="exit_note_help" class="text-sm text-fg-subtle"><%= t("market.show.palabras_ayuda") %></p>
+    </div>
+  <% end %>
+
+  <%= form.submit t("market.show.guardar"), class: button_classes(:primary, :lg, "w-full") %>
+  <%= link_to t("market.show.ahora_no"), market_asset_path(asset.symbol), class: "flex min-h-11 items-center self-center underline" %>
+<% end %>

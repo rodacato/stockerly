@@ -152,10 +152,11 @@ PR that carries it.
 | [025](./adr/0025-alerts-reads-trading.md) | Alerts may read Trading's public API, and holdings cross as plain data | Accepted 2026-09-12 · amends 002's 2026-09-04 amendment |
 | [026](./adr/0026-no-legal-pages-on-a-self-hosted-instance.md) | A self-hosted instance serves no legal pages; the license carries what applies | Accepted 2026-09-13 · supersedes 008 |
 | [027](./adr/0027-production-is-the-only-instance-that-spends-quota.md) | Production is the only instance that spends quota | Accepted 2026-09-04 · numbered 024 by mistake until 2026-09-16 |
-| [028](./adr/0028-icons-ship-with-the-html.md) | Icons ship with the HTML | Accepted 2026-09-19 · amended 2026-09-22 |
+| [028](./adr/0028-icons-ship-with-the-html.md) | Icons ship with the HTML | Accepted 2026-09-19 · amended 2026-09-22, 12-26 |
 | [029](./adr/0029-evolve-in-place-rather-than-rewrite.md) | Evolve in place rather than rewrite | Accepted 2026-05-14 (recorded 2026-09-23) |
 | [031](./adr/0031-the-assistant-is-an-invoked-surface.md) | The assistant is an invoked surface, grounded in what it retrieved | Accepted 2026-10-21 · scopes 014 · 030 is held for the outlook readings |
 | [032](./adr/0032-an-opt-in-usage-record-that-answers-the-issues.md) | An opt-in usage record, kept to the questions the issues ask | Accepted 2026-10-23 |
+| [033](./adr/0033-the-unit-is-a-decision.md) | The unit of the product is a decision, not a metric | Proposed 2026-12-26 |
 
 The numbers 0003–0005 are burned (see below).
 

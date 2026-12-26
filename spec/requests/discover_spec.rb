@@ -91,17 +91,18 @@ RSpec.describe "Descubrir", type: :request do
     it "is the screen's own, visible below lg rather than the shell's sr-only" do
       get discover_path
 
-      expect(response.body).to match(/<h1[^>]*lg:hidden[^>]*>\s*Descubrir/)
+      expect(response.body).to match(/<h1[^>]*lg:sr-only[^>]*>\s*Descubrir/)
       expect(response.body).not_to include('<h1 class="sr-only lg:hidden">')
     end
   end
 
   describe "the nav" do
-    it "is reachable as the fifth destination" do
+    it "is off the menu and still answers at its URL" do
       get dashboard_path
+      expect(response.body).not_to include(%(href="#{discover_path}"))
 
-      expect(response.body).to include(%(href="#{discover_path}"))
-      expect(response.body).to include("Descubrir")
+      get discover_path
+      expect(response).to have_http_status(:ok)
     end
   end
 

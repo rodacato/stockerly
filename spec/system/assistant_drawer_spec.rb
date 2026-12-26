@@ -37,7 +37,7 @@ RSpec.describe "Velita's drawer", type: :system, js: true do
   def open_velita = find("a[aria-label='#{I18n.t("assistant.launcher.abrir")}']").click
 
   it "answers a suggestion about the asset inside the drawer" do
-    visit market_asset_path("NVDA")
+    visit market_asset_numbers_path("NVDA")
     open_velita
 
     expect(page).to have_css("dialog.assistant-sheet[open]")
@@ -102,7 +102,7 @@ RSpec.describe "Velita's drawer", type: :system, js: true do
   end
 
   it "leaves the drawer for Ajustes when the connection dropped while it was open" do
-    visit market_asset_path("NVDA")
+    visit market_asset_numbers_path("NVDA")
     open_velita
     expect(page).to have_css("dialog.assistant-sheet[open]")
     Integration.find_by(provider_name: "Asistente").update!(connection_status: :disconnected)

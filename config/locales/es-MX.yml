@@ -1009,6 +1009,44 @@ es-MX:
       x_years:
         one: 1 año
         other: "%{count} años"
+  decisions:
+    index:
+      abiertas: Abiertas
+      avisos: Avisos
+      cambiar: Cambiar
+      cambiar_salida: Cambiar el precio de salida de %{symbol}
+      deshacer: Deshacer
+      estaba_en: ". Estaba en %{price} %{currency}"
+      estado:
+        answered: Ya llegó y quedaste en venderla
+        in_words: 'Esto no lo puedo vigilar: te toca a ti.'
+        paused: 'En pausa: mi último precio es viejo'
+        snoozed: Ya llegó. Esperas hasta el %{hasta}
+        to_answer: Ya llegó. Falta tu respuesta
+        to_buy: Yo no compro. Hazlo en tu broker y dímelo aquí.
+        to_sell: Yo no vendo. Hazlo en tu broker y dímelo aquí.
+        to_upload: Empiezo a vigilarla cuando subas esta compra
+        watching: Vigilando
+      hecho: Hecho el %{fecha}
+      hiciste:
+        buy: quisiste comprar %{amount} %{currency}
+        buy_con_salida: quisiste comprar %{amount} %{currency}, y sales %{condition}
+        buy_dropped: cambiaste de idea y no la compraste
+        exit_removed: quitaste tu salida %{condition}
+        keep: te la quedaste
+        keep_con_salida: te la quedaste, y sales %{condition}
+        sell: quisiste vender %{part}
+        wait: decidiste esperar hasta el %{hasta}
+      historial: Historial
+      intenciones: Son intenciones, no órdenes. Puedes cambiar de idea.
+      ir_a_hoy: Ir a Hoy
+      quedaste_en_comprar: Quedaste en comprar %{amount} %{currency} de %{name}
+      quitar_salida: Quitar el precio de salida de %{symbol}
+      sin_abiertas: No tienes ninguna. Se escriben desde cada acción, en Hoy.
+      titulo: Mis decisiones
+      ver_avisos: Ver mis avisos
+      ver_reglas: Mis otras reglas
+      ya_la_compre: Ya la compré
   discover:
     show:
       calendario_agotado: El calendario de %{horizon} se terminó. Carga el del año
@@ -1081,8 +1119,10 @@ es-MX:
       min_size?: debe tener al menos %{num} caracteres
       must_be_positive: debe ser positivo
       must_match_password: no coincide con la contraseña
+      not_a_price: 'no se entiende: escríbelo con números, por ejemplo 90.50'
       number?: debe ser un número
       required_for_fixed_income: es obligatoria en renta fija
+      same_as_today: es el precio de hoy; escribe uno distinto
       str?: debe ser texto
       trade_not_found: no existe
   help:
@@ -1782,6 +1822,127 @@ es-MX:
         1m: 1 mes
         1s: 1 sem
         3m: 3 meses
+    show:
+      a_que_precio: "¿A qué precio saldrías? Si quieres"
+      ahora_no: Todavía no decido
+      anos_de_ganancias:
+        one: 1 vez lo que gana en un año
+        other: "%{count} veces lo que gana en un año"
+      cambiaste: "¿Cambiaste de idea?"
+      como_esta: Cómo está
+      compra_cancelada: Listo, ya no está pendiente.
+      compra_deshecha: Listo, esa compra sigue pendiente.
+      compra_hecha: Anotado, ya la compraste. Tus números cambian cuando subas tus
+        compras.
+      cripto: No vende nada, así que no hay un negocio que revisar. Vale lo que alguien
+        quiera pagar.
+      cuanto_comprar: "¿Cuánto, en %{currency}?"
+      cuanto_esperar: "¿Cuánto esperas?"
+      cuanto_vender: "¿Cuánto venderías?"
+      dato_falta: No tengo este dato
+      desde_maximo: desde su máximo de los últimos 12 meses
+      deshacer: No la he vendido, deshacer
+      dijiste_que_vendiste: 'Dijiste que ya vendiste: %{part}'
+      error:
+        amount: Escribe la cantidad con números, por ejemplo 200
+        days: Elige cuánto esperas
+        exit_price: El precio %{message}
+        part: Elige cuánto venderías
+        reason: Tu porqué %{message}
+      escribiste: Lo que escribiste
+      esperar_ayuda: Te lo vuelvo a preguntar en Hoy. Solo se puede esperar una vez
+        por cada precio de salida.
+      esperar_costo: En su peor racha de los últimos 12 meses cayó %{percent}%. Otra
+        igual serían unos %{amount} %{currency} menos de lo que vale hoy.
+      esperar_sin_dato: No tengo historia suficiente para decirte cuánto ha llegado
+        a caer.
+      esperas:
+        dias_14: Dos semanas, hasta el %{fecha}
+        dias_30: Un mes, hasta el %{fecha}
+        dias_7: Una semana, hasta el %{fecha}
+      etiqueta:
+        contra: Cómo vas
+        negocio: El negocio
+        que_tan_cara: Lo que pagas por sus ganancias
+        resultados: Sus próximos resultados
+        ventas: Sus ventas
+      falta:
+        amount: Escribe cuánto
+        days: Elige cuánto esperas
+        exit_price: Escribe el precio
+        part: Elige cuánto venderías
+        reason: Escribe por qué, aunque sea «no sé»
+      fondo: Es un fondo. No hay un solo negocio que revisar.
+      fuente: Último reporte de la empresa, leído el %{fecha}.
+      ganarias: ganarías %{amount} %{currency} contra lo que pagaste
+      guardado:
+        keep: 'Guardado: te la quedas.'
+        sell: 'Guardado: quieres vender %{part}. Yo no vendo: hazlo en tu broker.'
+        wait: 'Guardado: esperas. Te pregunto otra vez en Hoy el %{hasta}.'
+      guardar: Guardar
+      modo:
+        buy: Comprar más
+        keep: Quedármela
+        sell: Vender
+        wait: Esperar
+      no_la_tienes: No la tienes.
+      numeros: Ver los números
+      pagaste: Pagaste %{price} %{currency} en promedio
+      palabras_ayuda: Esto no lo puedo vigilar. Lo guardo en Mis decisiones para que
+        lo revises tú.
+      parte_detalle: "%{shares} %{symbol}, unos %{value} %{currency}. En esa parte
+        %{outcome}."
+      partes:
+        all: Toda
+        half: La mitad
+        quarter: Una cuarta parte
+      perderias: perderías %{amount} %{currency} contra lo que pagaste
+      por_que: "¿Por qué?"
+      precio_ayuda: El precio puede saltarse el tuyo de un día para otro, y esto no
+        es una orden en tu broker.
+      precio_de: Precio de %{edad}
+      precio_hoy: Es el precio de hoy. Escribe uno distinto.
+      precio_viejo: Mi precio es viejo
+      precio_viejo_detalle: Es de %{edad}. Por eso no te dejo decidir aquí. Revísalo
+        en tu broker.
+      que_haces: "¿Qué piensas hacer?"
+      que_te_haria_salir: "¿Qué más te haría salir? Si quieres"
+      quisiste:
+        buy: Quieres comprar %{amount} %{currency} más, escrito el %{fecha}
+        buy_dropped: Cambiaste de idea y no compraste más, escrito el %{fecha}
+        keep: Te la quedas, escrito el %{fecha}
+        sell: Quieres vender %{part}, escrito el %{fecha}
+        wait: Esperas hasta el %{hasta}, escrito el %{fecha}
+      quitar: Quitar
+      quitar_salida: Quitar este precio de salida
+      rechazo:
+        cannot_wait: Ya habías esperado con %{symbol}. Ahora toca vender o quedártela.
+        not_held: Ya no tienes %{symbol}.
+        stale_price: El precio de %{symbol} es viejo. Revísalo en tu broker antes
+          de decidir.
+      regresar: Volver a Hoy
+      resto_sin_salida: Quité el precio de salida que ya se cumplió. Lo que te queda
+        no lo vigilo hasta que pongas otro.
+      sales_a_ese_precio: "%{condition}: %{outcome}."
+      salida_quitada: Quité tu precio de salida.
+      se_quita: Tu precio de salida ya se cumplió. Si no pones otro, te quedas sin
+        aviso de ese lado.
+      si_llega: A ese precio %{outcome}.
+      sin_escribir: Todavía no escribes por qué la tienes.
+      sin_ganancias: Todavía no gana dinero
+      sin_salida: No tienes precio de salida.
+      tambien_saldrias: 'También saldrías por esto: %{note}'
+      te_quedan: Según lo que me dijiste, te quedan %{shares} %{symbol}.
+      un_renglon: En una línea
+      vacio_queda: Hoy sales %{when}. Si lo dejas vacío, se queda igual.
+      venta_deshecha: Listo, sigue pendiente. Tus precios de salida regresaron.
+      venta_hecha: 'Anotado: vendiste %{part}.'
+      venta_pendiente_de_subir: Tus números cambian cuando subas esa venta con tus
+        compras.
+      ventas_mas: Vende %{percent}% más que hace un año
+      ventas_menos: Vende %{percent}% menos que hace un año
+      ya_la_vendi: Ya la vendí
+      ya_llego: Ya llegó. Esperas hasta el %{hasta}.
     signals:
       atr:
         rango_diario: Rango que recorre en un día típico
@@ -1858,17 +2019,18 @@ es-MX:
       yahoo_lo_tiene: "%{symbol} no está en tu catálogo. Yahoo Finance sí lo tiene:"
   nav:
     abrir_avisos: Abrir avisos
-    activos: Activos
+    activos: Compras
     ajustes: Ajustes
     avisos_sin_leer:
       one: 1 aviso sin leer
       other: "%{count} avisos sin leer"
     buscar: Buscar activo
     discover: Descubrir
-    ir_al_panorama: Ir al Panorama
-    panorama: Panorama
+    ir_al_panorama: Ir a Hoy
+    panorama: Hoy
+    platicalo: Platícalo
     principal: Navegación principal
-    reglas: Reglas
+    reglas: Decisiones
     regresar: Regresar
   notificaciones:
     registro:
@@ -1892,6 +2054,9 @@ es-MX:
       tus_titulos:
         one: tienes %{amount} título
         other: tienes %{amount} títulos
+    salidas:
+      cuerpo: Pusiste %{price} %{currency}. Está en %{now}.
+      titulo: "%{symbol} llegó a tu precio de salida"
     simbolos:
       agregados: 'Ya están en Tracked: %{symbols}.'
       reintenta: Vuelve a subir tu CSV.
@@ -2148,6 +2313,61 @@ es-MX:
       actualizado: Perfil actualizado.
       contrasena_cambiada: Contraseña cambiada correctamente.
       contrasena_incorrecta: La contraseña actual no es correcta.
+  purchases:
+    new:
+      aqui_no_se_compra: Escribes por qué, cuánto y qué te haría salir. Aquí no se
+        compra nada.
+      buscar: Buscar
+      buscar_ejemplo: AAPL o Apple
+      buscar_fuera: Buscarla fuera de mi lista
+      buscar_label: Buscar otra que sigo
+      cambiar_respuestas: Cambiar mis respuestas
+      cambio: Cambiaste una cantidad. Esto es lo que cambia ahora; guarda si te parece
+        bien.
+      cuando_empieza: Lo que escribas para salir empieza a contar cuando me digas
+        que ya la compraste.
+      efecto:
+        caida: Si cae como en su peor racha de los últimos 12 meses (−%{percent}%),
+          esta compra perdería %{amount} %{currency}.
+        peso: Con esta compra, %{symbol} sería %{percent}% de lo que tienes aquí.
+        pesos: Son unos %{amount} MXN.
+        promedio: Tu precio promedio pasaría de %{from} a %{to} %{currency}.
+      elegir_otras: Elegir otras
+      elige_una: Elige al menos una.
+      guardada: 'Guardado. Yo no compro: hazlo en tu broker y dime aquí cuando esté.'
+      hoy_en: Hoy en %{price} %{currency}
+      nota:
+        debt: Dijiste que tienes una deuda cara.
+        horizon: Dijiste que vas a necesitar el dinero que inviertes en menos de un
+          año.
+        savings: Dijiste que no tienes tres meses de gastos guardados.
+      otra: Otra que no tengo
+      otra_cuenta: Volver a calcular
+      revisa: Falta algo. Revisa lo marcado abajo.
+      seguir: Seguir
+      sin_resultados: No encontré «%{q}» entre las que sigues.
+      titulo: Pensar una compra
+      total: En total, unos %{amount} MXN.
+      ver_que_cambia: Ver qué cambia
+      ya_tengo: Más de lo que ya tengo
+      ya_tiene_salida: 'Ya tiene precio de salida: sales %{when}. Se queda igual.'
+    questions:
+      antes: Antes de comprar
+      falta_esta: Falta contestar esta
+      faltan: Contesta las tres para seguir.
+      pregunta:
+        debt: "¿Tienes deudas caras, como la tarjeta de crédito?"
+        horizon: "¿Cuándo vas a necesitar el dinero que inviertes?"
+        savings: "¿Tienes guardados tres meses de tus gastos?"
+      respuesta:
+        debt_no: 'No'
+        debt_yes: Sí
+        horizon_long: En más de cinco años
+        horizon_middle: Entre uno y cinco años
+        horizon_short: En menos de un año
+        savings_no: 'No'
+        savings_yes: Sí
+      tres: Tres preguntas. Las guardo para no repetirlas.
   pwa:
     manifest:
       registrar: Registrar movimiento
@@ -2222,6 +2442,18 @@ es-MX:
         verificar: Verificar conexión
       update:
         guardada: Conexión guardada. Verifícala para saber si responde.
+    backups:
+      show:
+        compras: Descargar solo mis compras y ventas (CSV)
+        contrasena: Tu contraseña
+        cuidado: Los archivos dicen qué tienes y cuánto. Guárdalos en un lugar tuyo.
+          No llevan contraseñas ni claves.
+        descripcion: El archivo completo trae tus compras y ventas, precios de salida,
+          decisiones, las que sigues y tu plan; es para que lo guardes, no se puede
+          volver a subir. El CSV sí se puede subir aquí, pero no trae tus CETES.
+        incorrecta: Esa no es tu contraseña.
+        titulo: Mi respaldo
+        todo: Descargar todo lo anterior (JSON)
     destroy_account:
       listo: Tu cuenta y tus datos se borraron.
     destroy_trading_data:
@@ -2293,12 +2525,15 @@ es-MX:
       plan_desc: Cuánto quieres en cada tipo y cuánto aportas al mes
       push: Avisos en el teléfono
       push_bloqueado: Bloqueaste los avisos para este sitio. Se cambia desde el navegador.
-      push_desc: Al disparar una regla, aunque tengas la app cerrada.
+      push_desc: Cuando una llega a tu precio de salida o se cumple una regla, aunque
+        tengas la app cerrada.
       push_instala: En iPhone hay que agregar Stockerly a la pantalla de inicio antes
         de activarlos.
       push_no_disponible: Este navegador no admite avisos push.
       registros: Registros
       registros_desc: Sincronizaciones y avisos de los últimos 90 días
+      respaldo: Mi respaldo
+      respaldo_desc: Descarga tus compras y lo que has escrito
       resumen_hoy: Resumen de Hoy en el teléfono
       resumen_hoy_desc: Cada mañana a las 8:00 CDMX, lo que Hoy diría. Necesita los
         avisos en el teléfono activados.
@@ -2312,7 +2547,8 @@ es-MX:
       trabajos_desc: 'Mission Control: colas, reintentos y fallos'
       unica_cuenta: única cuenta
       urgente: Avisos urgentes por correo
-      urgente_desc: Un correo aparte al disparar una regla.
+      urgente_desc: Un correo aparte cuando una llega a tu precio de salida o se cumple
+        una regla.
       uso: Uso
       uso_apagado: Apagado
       uso_desc: Qué se usa, qué sugerencias se toman y cuánto tarda registrar
@@ -2340,6 +2576,8 @@ es-MX:
     day_change:
       cambio: "%{percent} · vs. registro de ayer"
       sin_base: 'Cambio diario: sin registro previo comparable'
+    flash_message:
+      cerrar: Cerrar
     valuation_caption:
       desactualizado: Hay cotizaciones desactualizadas · más de %{minutes} minutos
         sin actualizar.
@@ -2390,6 +2628,88 @@ es-MX:
       stamp: "%d %^b %Y · %H:%M"
       stamp_seconds: "%d %^b %Y · %H:%M:%S"
     pm: p.m.
+  today:
+    canal:
+      activar: Activar avisos
+      correo: Te aviso por correo cuando llegue.
+      sin_avisos: Cuando llegue lo verás en Hoy. Esta instalación no manda avisos.
+      sin_telefono: Cuando llegue lo verás en Hoy. Esta instalación todavía no manda
+        avisos al teléfono, pero sí por correo.
+      solo_aqui: Cuando llegue lo verás en Hoy. No te llega al teléfono porque tus
+        avisos están apagados.
+      telefono: Te aviso al teléfono cuando llegue.
+    contra_lo_pagado: "%{outcome} contra lo que pagaste."
+    dolar:
+      cheaper: Ahí también cuenta que hoy el dólar cuesta menos que cuando compraste.
+      dearer: Ahí también cuenta que hoy el dólar cuesta más que cuando compraste.
+    en_pesos: En pesos %{outcome}.
+    esperas: Esperas hasta el %{hasta}
+    falta_respuesta: Falta tu respuesta
+    falta_vender: Quedaste en venderla
+    ganas: Ganas %{amount} %{currency}
+    hoy: Hoy
+    pierdes: Pierdes %{amount} %{currency}
+    sales: Sales %{when}
+    salida:
+      above: si sube a %{price} %{currency}
+      below: si baja a %{price} %{currency}
+    show:
+      aviso_detalle: Pusiste %{price} %{currency}. Llegó a %{crossed} y hoy está en
+        %{now}.
+      aviso_titulo: "%{name} llegó a tu precio de salida"
+      aviso_viejo: 'Pusiste %{price} %{currency} y llegó a %{crossed}. Mi último precio
+        es de %{edad}: revisa el de hoy en tu broker.'
+      cambie_de_idea: Cambié de idea
+      color: El color dice cuánto bajó cada una desde su máximo de los últimos 12
+        meses.
+      con_precios_viejos: Es con algunos precios viejos.
+      contestar: Contestar sobre %{symbol}
+      estado:
+        calm: Hoy no tienes que hacer nada
+        empty: Todavía no conozco tus compras
+        pending:
+          one: Tienes 1 cosa por contestar
+          other: Tienes %{count} cosas por contestar
+        unsure: No sé si hoy tienes algo por contestar
+      evento:
+        earnings: "%{symbol} presenta sus resultados"
+        maturity: Vence %{symbol}
+      importar: Subir mis compras
+      lo_que_viene: Lo que viene
+      mercado:
+        deep: El mercado lleva una caída fuerte
+        mild: El mercado está un poco abajo
+        near: El mercado está cerca de su máximo
+        sharp: El mercado está en caída
+        sin_dato: Hoy no tengo el dato del mercado
+      mercado_contexto:
+        deep: Pasa pocas veces y asusta. Nadie sabe si ya tocó fondo.
+        mild: Es una baja común.
+        near: Nadie sabe si va a seguir subiendo.
+        sharp: Pasa cada uno o dos años. Nadie sabe si ya tocó fondo.
+      mercado_detalle: el mercado de EE. UU. (S&P 500), desde su punto más alto de
+        los últimos 12 meses. Cierre del %{fecha}.
+      no_vigilo: No has puesto precios de salida, así que no vigilo ninguno.
+      nunca: nunca lo he tenido
+      precio_viejo: mi último precio es de %{edad}.
+      revisa_broker: Mis precios son viejos. Revisa estos en tu broker.
+      seguir: Buscar una que me interesa
+      sigues: 'También sigues:'
+      titulo: Hoy
+      tu_lista: Tu lista
+      vacio: Súbelas y te digo cada día si algo espera tu respuesta.
+      venta_detalle: Yo no vendo. Hazlo en tu broker y dímelo aquí.
+      venta_titulo: 'Quedaste en vender %{name}: %{part}'
+      ver_otras:
+        one: Ver la otra
+        other: Ver las otras %{count}
+      vigilo:
+        one: Vigilo 1 precio de salida.
+        other: Vigilo %{count} precios de salida.
+    sin_dato: Sin dato
+    sin_precio: Sin precio
+    sin_salida: Sin precio de salida
+    ya_vendida: Dijiste que ya la vendiste
   totp_enrollments:
     new:
       activar: Activar
@@ -2427,7 +2747,8 @@ es-MX:
         o pegando su contenido. Antes de guardar nada te muestro qué encontré.
       nada_aun: Nada se guarda hasta que confirmes.
       o_pega: o pega el contenido
-      opcionales: 'Opcionales: fee · currency · external_id · net_amount'
+      opcionales: 'Opcionales: fee · currency · external_id · net_amount · fx_rate_at_execution
+        · splits_applied'
       revisando: Leyendo el archivo…
       revisar: Revisar
       titulo: Importar movimientos
@@ -2488,6 +2809,13 @@ es-MX:
             vuelve a generarlo; si lo armaste tú, dale un identificador propio a cada
             fila:'
         titulo: No puedo importar todavía
+        unapplied_splits:
+          one: 'El archivo trae un split que esta instalación todavía no aplica a
+            los movimientos que ya tienes. Espera a la próxima sincronización de splits
+            y vuelve a subirlo:'
+          other: 'El archivo trae splits que esta instalación todavía no aplica a
+            los movimientos que ya tienes. Espera a la próxima sincronización de splits
+            y vuelve a subirlo:'
         unknown_symbols:
           one: 1 de tus símbolos no está en tu catálogo. Sin él tu cartera quedaría
             incompleta sin avisarte, así que no importo nada.

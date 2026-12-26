@@ -12,6 +12,7 @@ bar_chart
 bedtime
 block
 bolt
+bookmark
 bookmark_add
 bookmark_added
 bug_report
@@ -20,6 +21,7 @@ calendar_today
 campaign
 candlestick_chart
 category
+chat
 check
 check_circle
 checklist
@@ -36,6 +38,7 @@ currency_exchange
 database
 delete
 description
+device_thermostat
 download
 edit
 emoji_events

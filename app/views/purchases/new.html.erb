@@ -1,0 +1,11 @@
+<% content_for :page_title, t(".titulo") %>
+<% content_for :own_heading, true %>
+
+<div class="mx-auto flex max-w-xl flex-col gap-8">
+  <header class="flex flex-col gap-2">
+    <h1 class="text-3xl font-extrabold leading-tight tracking-tight"><%= t(".titulo") %></h1>
+    <p><%= t(".aqui_no_se_compra") %></p>
+  </header>
+
+  <%= @choosing ? render("purchases/choose") : render("purchases/plan") %>
+</div>

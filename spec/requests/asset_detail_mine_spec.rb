@@ -18,7 +18,7 @@ RSpec.describe "The asset detail's Lo tuyo card", type: :request do
   it "puts the position, its weight and the cost before the chart and the tabs" do
     hold(asset)
 
-    get market_asset_path(asset.symbol)
+    get market_asset_numbers_path(asset.symbol)
 
     body = response.body
     expect(body).to include("Tu posición · MXN 24,000")
@@ -31,7 +31,7 @@ RSpec.describe "The asset detail's Lo tuyo card", type: :request do
     other = create(:asset, :stock, symbol: "WALMEX", currency: "MXN", current_price: 100)
     hold(other, shares: 240, avg_cost: 90)
 
-    get market_asset_path(asset.symbol)
+    get market_asset_numbers_path(asset.symbol)
 
     expect(response.body).to include("Pesa 50% de tu patrimonio")
   end
@@ -39,14 +39,14 @@ RSpec.describe "The asset detail's Lo tuyo card", type: :request do
   it "states the next earnings date, which Hoy links here to see" do
     create(:earnings_event, asset: asset, report_date: 7.days.from_now.to_date)
 
-    get market_asset_path(asset.symbol)
+    get market_asset_numbers_path(asset.symbol)
 
     expect(response.body).to include(I18n.t("market.mine.titulo"))
     expect(response.body).to include("en 7 días")
   end
 
   it "draws no card when there is nothing of yours to put in it" do
-    get market_asset_path(asset.symbol)
+    get market_asset_numbers_path(asset.symbol)
 
     expect(response.body).not_to include(I18n.t("market.mine.titulo"))
   end
@@ -54,7 +54,7 @@ RSpec.describe "The asset detail's Lo tuyo card", type: :request do
   it "draws the verdict without a warning or buy tone, even when the state is stretched" do
     create(:technical_observation, :bb_upper_breached, asset: asset, observed_at: 1.hour.ago)
 
-    get market_asset_path(asset.symbol)
+    get market_asset_numbers_path(asset.symbol)
 
     verdict = Capybara.string(response.body).find("section", text: I18n.t(MarketData::Domain::AssetState.label_key(:stretched)))
     expect(verdict[:class]).not_to match(/warning|positive|negative/)
@@ -64,7 +64,7 @@ RSpec.describe "The asset detail's Lo tuyo card", type: :request do
     create(:asset_fundamental, asset: asset, period_label: "OVERVIEW", source: "Yahoo Finance", calculated_at: Time.current,
                                metrics: { "analyst_target_price" => "150", "fifty_two_week_low" => "80", "fifty_two_week_high" => "200" })
 
-    get market_asset_path(asset.symbol)
+    get market_asset_numbers_path(asset.symbol)
 
     expect(response.body).to include("Consenso publicado por Yahoo Finance")
     expect(response.body).not_to match(/Diferencia.{0,200}text-(positive|negative)-fg/m)

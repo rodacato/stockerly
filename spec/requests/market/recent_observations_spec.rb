@@ -13,7 +13,7 @@ RSpec.describe "Market detail — Recent Observations block (#40 JTBD #6)", type
       create(:technical_observation, asset: asset, observation_type: "rsi_oversold_entered", observed_at: 1.day.ago)
       create(:technical_observation, asset: asset, observation_type: "ma200_crossed_below", observed_at: 5.days.ago)
 
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include(I18n.t("market.recent_observations.seccion"))
@@ -22,7 +22,7 @@ RSpec.describe "Market detail — Recent Observations block (#40 JTBD #6)", type
     end
 
     it "does not render the panel when the asset has no observations" do
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
       expect(response).to have_http_status(:ok)
       expect(response.body).not_to include(I18n.t("market.recent_observations.seccion"))
     end
@@ -31,7 +31,7 @@ RSpec.describe "Market detail — Recent Observations block (#40 JTBD #6)", type
       create(:technical_observation, asset: asset, observation_type: "rsi_oversold_entered", observed_at: 5.days.ago)
       create(:technical_observation, asset: asset, observation_type: "ma50_crossed_above", observed_at: 45.days.ago)
 
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
       expect(response.body).to include("entró en zona de sobreventa")
       expect(response.body).not_to include("cruzó al alza su MA50")
     end
@@ -42,7 +42,7 @@ RSpec.describe "Market detail — Recent Observations block (#40 JTBD #6)", type
     it "keeps the observations block descriptive" do
       create(:technical_observation, asset: asset, observation_type: "bb_upper_breached", observed_at: 1.hour.ago)
 
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
       block = response.body[/#{Regexp.escape(I18n.t("market.recent_observations.seccion"))}.*?<\/ul>/m].to_s
 
       expect(block).to include("rompió la banda de Bollinger superior")

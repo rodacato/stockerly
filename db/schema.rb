@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_23_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_180000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -184,6 +184,31 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_23_120000) do
     t.index ["term", "auction_date"], name: "index_cetes_rate_histories_on_term_and_date", unique: true
   end
 
+  create_table "decisions", force: :cascade do |t|
+    t.bigint "portfolio_id", null: false
+    t.bigint "asset_id", null: false
+    t.bigint "replaces_id"
+    t.string "kind", null: false
+    t.text "reason"
+    t.text "exit_note"
+    t.string "exit_side"
+    t.decimal "exit_price", precision: 15, scale: 4
+    t.decimal "price", precision: 15, scale: 4
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "part"
+    t.decimal "amount", precision: 15, scale: 2
+    t.date "wait_until"
+    t.datetime "settled_at"
+    t.jsonb "released_exits", default: [], null: false
+    t.uuid "purchase_key"
+    t.index ["asset_id"], name: "index_decisions_on_asset_id"
+    t.index ["portfolio_id", "asset_id", "created_at"], name: "index_decisions_on_portfolio_id_and_asset_id_and_created_at"
+    t.index ["portfolio_id"], name: "index_decisions_on_portfolio_id"
+    t.index ["purchase_key", "asset_id"], name: "index_decisions_on_purchase_key_and_asset_id", unique: true, where: "(purchase_key IS NOT NULL)"
+    t.index ["replaces_id"], name: "index_decisions_on_replaces_id"
+  end
+
   create_table "dividend_payments", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.bigint "dividend_id", null: false
@@ -241,6 +266,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_23_120000) do
     t.index ["fingerprint"], name: "index_error_events_on_fingerprint", unique: true
     t.index ["last_seen_at"], name: "index_error_events_on_last_seen_at"
     t.index ["reference"], name: "index_error_events_on_reference"
+  end
+
+  create_table "exit_prices", force: :cascade do |t|
+    t.bigint "portfolio_id", null: false
+    t.bigint "asset_id", null: false
+    t.string "side", null: false
+    t.decimal "price", precision: 15, scale: 4, null: false
+    t.datetime "set_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.datetime "crossed_at"
+    t.decimal "crossed_price", precision: 15, scale: 4
+    t.date "snoozed_until"
+    t.index ["asset_id"], name: "index_exit_prices_on_asset_id"
+    t.index ["portfolio_id", "asset_id", "side"], name: "index_exit_prices_on_portfolio_id_and_asset_id_and_side", unique: true
+    t.index ["portfolio_id"], name: "index_exit_prices_on_portfolio_id"
+    t.check_constraint "price > 0::numeric", name: "exit_prices_price_positive"
   end
 
   create_table "fear_greed_readings", force: :cascade do |t|
@@ -381,6 +423,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_23_120000) do
     t.string "title", null: false
     t.datetime "updated_at", null: false
     t.bigint "user_id", null: false
+    t.string "path"
     t.index ["notifiable_type", "notifiable_id"], name: "index_notifications_on_notifiable"
     t.index ["user_id", "created_at"], name: "index_notifications_on_user_id_and_created_at"
     t.index ["user_id", "read"], name: "index_notifications_on_user_id_and_read"
@@ -423,6 +466,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_23_120000) do
     t.date "inception_date"
     t.datetime "updated_at", null: false
     t.bigint "user_id", null: false
+    t.jsonb "before_buying", default: {}, null: false
     t.index ["user_id"], name: "index_portfolios_on_user_id", unique: true
   end
 
@@ -439,6 +483,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_23_120000) do
     t.decimal "shares", precision: 24, scale: 12, null: false
     t.integer "status", default: 0, null: false
     t.datetime "updated_at", null: false
+    t.jsonb "ended_exits", default: [], null: false
     t.index ["asset_id"], name: "index_positions_on_asset_id"
     t.index ["maturity_date"], name: "index_positions_on_maturity_date", where: "(maturity_date IS NOT NULL)"
     t.index ["portfolio_id", "asset_id", "status"], name: "index_positions_on_portfolio_id_and_asset_id_and_status"
@@ -620,10 +665,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_23_120000) do
   add_foreign_key "asset_price_histories", "assets"
   add_foreign_key "assistant_messages", "assistant_conversations", on_delete: :cascade
   add_foreign_key "audit_logs", "users"
+  add_foreign_key "decisions", "assets"
+  add_foreign_key "decisions", "decisions", column: "replaces_id", on_delete: :nullify
+  add_foreign_key "decisions", "portfolios"
   add_foreign_key "dividend_payments", "dividends"
   add_foreign_key "dividend_payments", "portfolios"
   add_foreign_key "dividends", "assets"
   add_foreign_key "earnings_events", "assets"
+  add_foreign_key "exit_prices", "assets"
+  add_foreign_key "exit_prices", "portfolios"
   add_foreign_key "financial_statements", "assets"
   add_foreign_key "market_index_histories", "market_indices"
   add_foreign_key "notifications", "users"

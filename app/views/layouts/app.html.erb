@@ -15,7 +15,7 @@
       <%# A popover, because the sheets are modal <dialog>s in the top layer and
           no z-index reaches above them; each toast re-raises it (flash_controller). %>
       <div id="flash_messages" popover="manual"
-           class="fixed bottom-auto left-auto right-4 top-20 m-0 flex max-w-sm flex-col gap-3 overflow-visible border-0 bg-transparent p-0" style="pointer-events: none;">
+           class="fixed bottom-auto left-4 right-4 top-20 sm:left-auto m-0 flex max-w-sm flex-col gap-3 overflow-visible border-0 bg-transparent p-0" style="pointer-events: none;">
         <%= render "shared/flash" %>
       </div>
 
@@ -27,7 +27,7 @@
             two h1s on one page stays the defect it was. %>
         <% unless content_for?(:own_heading) || content_for?(:header_bar) %>
           <h1 class="sr-only lg:hidden">
-            <%= content_for(:page_title) || t("nav.#{main_nav_items.find { |i| i[:active] }&.dig(:key) || "panorama"}") %>
+            <%= content_for(:page_title) || t("nav.#{current_section_key}") %>
           </h1>
         <% end %>
         <%= yield %>

@@ -11,7 +11,7 @@ RSpec.describe "Market Asset Detail", type: :request do
 
   describe "GET /market/:symbol" do
     it "renders the asset detail page" do
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("Apple Inc.")
@@ -22,14 +22,14 @@ RSpec.describe "Market Asset Detail", type: :request do
     # suffix. D10's ISO prefix governs rows in a list that declared a different
     # currency — a different problem.
     it "renders the price with its currency" do
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(response.body).to match(/227\.44/)
       expect(response.body).to match(/>USD</)
     end
 
     it "renders the es-MX asset-type chip for an equity" do
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(response.body).to match(/>\s*Acción\s*</)
       expect(response.body).not_to include("Equity")
@@ -39,7 +39,7 @@ RSpec.describe "Market Asset Detail", type: :request do
       create(:asset_fundamental, asset: asset, period_label: "OVERVIEW",
         metrics: { "eps" => "6.07", "beta" => "1.24", "pe_ratio" => "31.25" })
 
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include(I18n.t("market.metricas.pe_ratio.nombre"))
@@ -51,7 +51,7 @@ RSpec.describe "Market Asset Detail", type: :request do
       create(:asset_fundamental, asset: asset, period_label: "OVERVIEW",
         metrics: { "eps" => "6.07", "beta" => "1.24", "profit_margin" => "0.2461" })
 
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(response.body).to include("Pagas 37 veces lo que gana por acción en un año")
       expect(response.body).to include("De cada 100 que vende, le quedan 24.6 de utilidad")
@@ -59,7 +59,7 @@ RSpec.describe "Market Asset Detail", type: :request do
     end
 
     it "shows the es-MX empty state when no fundamentals" do
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("Sin datos fundamentales")
@@ -67,14 +67,14 @@ RSpec.describe "Market Asset Detail", type: :request do
 
     it "shows watchlist status (es-MX) for watched assets" do
       create(:watchlist_item, user: user, asset: asset)
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("Quitar de watchlist")
     end
 
     it "shows add-to-watchlist CTA (es-MX) for unwatched assets" do
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("Agregar a watchlist")
@@ -83,7 +83,7 @@ RSpec.describe "Market Asset Detail", type: :request do
     # D36 flattened the sub-tabs into the artboard's single scroll. What used to
     # be a tab strip is now a section that is present or absent.
     it "omits the fundamentals and statements sections when their data is absent" do
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(response.body).not_to include(I18n.t("market.fundamentals_block.titulo"))
       expect(response.body).not_to include(I18n.t("market.statements_tab.titulo"))
@@ -98,7 +98,7 @@ RSpec.describe "Market Asset Detail", type: :request do
         fiscal_date_ending: Date.new(2024, 9, 28), fiscal_year: 2024,
         data: { "total_revenue" => "394328000000" })
 
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(response.body).to include(I18n.t("market.fundamentals_block.titulo"))
       expect(response.body).to include(I18n.t("market.statements_tab.titulo"))
@@ -110,7 +110,7 @@ RSpec.describe "Market Asset Detail", type: :request do
       create(:asset_fundamental, asset: asset, period_label: "OVERVIEW",
         metrics: { "pe_ratio" => "31.25", "forward_pe" => "28.4", "gross_margin" => "0.46" })
 
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(response.body).to include(I18n.t("market.fundamentals_block.ver_todos"))
       expect(response.body).to include("data-reveal-target=\"content\"")
@@ -134,7 +134,7 @@ RSpec.describe "Market Asset Detail", type: :request do
         create(:asset_price_history, asset: asset, date: (i + 1).days.ago.to_date, close: 200 + i)
       end
 
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("Razón P/U histórica")
@@ -148,7 +148,7 @@ RSpec.describe "Market Asset Detail", type: :request do
       create(:asset_fundamental, asset: asset, period_label: "OVERVIEW", metrics: { "eps" => "6.07" })
       3.times { |i| create(:asset_price_history, asset: asset, date: (i + 1).days.ago.to_date, close: 200 + i) }
 
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(response.body).not_to include("Atractiva", "Cara (")
       expect(response.body).to include("<polyline")
@@ -161,7 +161,7 @@ RSpec.describe "Market Asset Detail", type: :request do
       create(:asset_fundamental, asset: asset, period_label: "OVERVIEW", metrics: { "eps" => "6.07" })
       3.times { |i| create(:asset_price_history, asset: asset, date: (i + 1).days.ago.to_date, close: 200 + i) }
 
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(response.body).to include("La línea se mueve con el precio")
     end
@@ -169,7 +169,7 @@ RSpec.describe "Market Asset Detail", type: :request do
     it "charts from our own closes, with no third-party widget" do
       3.times { |i| create(:asset_price_history, asset: asset, date: i.days.ago.to_date, close: 100 + i) }
 
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include('data-controller="chart"')
@@ -177,7 +177,7 @@ RSpec.describe "Market Asset Detail", type: :request do
     end
 
     it "renders the es-MX data-source caption" do
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(response.body).to include("Fuente:")
     end
@@ -186,7 +186,7 @@ RSpec.describe "Market Asset Detail", type: :request do
       cetes = create(:asset, :fixed_income, symbol: "CETES_28D", name: "CETES 28 días",
                      yield_rate: 11.15, face_value: 10.0, maturity_date: 20.days.from_now.to_date)
 
-      get market_asset_path(cetes.symbol)
+      get market_asset_numbers_path(cetes.symbol)
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("Detalle de la emisión")
@@ -204,7 +204,7 @@ RSpec.describe "Market Asset Detail", type: :request do
       cetes = create(:asset, :fixed_income, symbol: symbol, name: "CETES 28 días",
                      yield_rate: 11.15, face_value: 10.0, maturity_date: 20.days.from_now.to_date)
 
-      get market_asset_path(cetes.symbol)
+      get market_asset_numbers_path(cetes.symbol)
 
       expect(response.body).to include(I18n.t("market.fixed_income_detail.transcurridos", count: 8))
       expect(response.body).to include(I18n.t("market.fixed_income_detail.restantes", count: 20))
@@ -219,7 +219,7 @@ RSpec.describe "Market Asset Detail", type: :request do
                      yield_rate: 11.15, face_value: 10.0, maturity_date: 20.days.from_now.to_date)
       5.times { |d| create(:asset_price_history, asset: cetes, date: Date.current - d, close: 9.8 + (d * 0.01)) }
 
-      get market_asset_path(cetes.symbol)
+      get market_asset_numbers_path(cetes.symbol)
 
       expect(response).to have_http_status(:ok)
       expect(response.body).not_to include("chart-tooltip")
@@ -233,7 +233,7 @@ RSpec.describe "Market Asset Detail", type: :request do
       asset = create(:asset, :stock, symbol: "NVDA", currency: "USD", current_price: 120, sync_status: :active)
       3.times { |d| create(:asset_price_history, asset: asset, date: Date.current - d, close: 100 + d) }
 
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(response.body).to include(I18n.t("market.precio.titulo", currency: "USD"))
     end

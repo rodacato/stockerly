@@ -14,7 +14,7 @@ module Trading
       # The four values every step below needs. They were threaded as four
       # parameters through five methods; naming the tuple is what that was
       # asking for.
-      Batch = Data.define(:portfolio, :rows, :assets, :rates)
+      Batch = Data.define(:portfolio, :rows, :assets, :rates, :splits)
 
       def call(user:, rows:, dry_run: true, skip_unknown: false)
         portfolio = user.portfolio
@@ -26,12 +26,13 @@ module Trading
         assets = yield resolve_assets(parsed)
         rates  = yield resolve_fx_rates(parsed)
 
+        splits = yield splits_to_record(portfolio, parsed, assets)
         fresh, skipped = partition_already_imported(portfolio, parsed)
         yield refuse_oversold(portfolio, fresh, assets)
         report = build_report(fresh, skipped, dry_run, rates, user.preferred_currency).merge(dropped: dropped || {})
         return Success(report) if dry_run
 
-        batch = Batch.new(portfolio: portfolio, rows: fresh, assets: assets, rates: rates)
+        batch = Batch.new(portfolio: portfolio, rows: fresh, assets: assets, rates: rates, splits: splits)
         commit(batch)
         after_commit(batch, user)
 
@@ -124,11 +125,23 @@ module Trading
         end
       end
 
+      # Splits the file's figures already carry and this instance has not applied. Recorded, they are
+      # never applied again; with trades here still in the old shares, the two cannot be mixed.
+      def splits_to_record(portfolio, parsed, assets)
+        named = parsed.flat_map { |row| Trading::Domain::AppliedSplits.parse(row[:splits_applied]).map { |split| split.merge(asset_id: assets.fetch(row[:asset_symbol].upcase).id) } }
+                      .uniq { |split| split.values_at(:asset_id, :ex_date) }
+        fresh = named.reject { |split| SplitAdjustment.exists?(split.slice(:asset_id, :ex_date)) }
+        behind = fresh.select { |split| portfolio.trades.kept.exists?(asset_id: split[:asset_id], executed_at: ...split[:ex_date]) }
+        return Success(fresh) if behind.empty?
+
+        Failure([ :unapplied_splits, assets.values.select { |asset| behind.pluck(:asset_id).include?(asset.id) }.map(&:symbol).uniq.sort ])
+      end
+
       # Resolved up front for every distinct pair so a missing historical rate
       # fails the batch instead of silently valuing a December trade at today's
       # rate — which is what a plain resolver call would do.
       def resolve_fx_rates(parsed)
-        pairs = parsed.map { |row| [ currency_of(row), executed_on(row) ] }.uniq
+        pairs = parsed.reject { |row| row[:fx_rate_at_execution] }.map { |row| [ currency_of(row), executed_on(row) ] }.uniq
         rates = {}
         missing = []
 
@@ -142,7 +155,7 @@ module Trading
 
       def partition_already_imported(portfolio, parsed)
         ids = parsed.filter_map { |row| row[:external_id].presence }
-        taken = ids.any? ? portfolio.trades.where(external_id: ids).pluck(:external_id).to_set : Set.new
+        taken = Trading::Domain::TradeIdentity.known(portfolio, ids)
 
         parsed.partition { |row| row[:external_id].blank? || taken.exclude?(row[:external_id]) }
       end
@@ -165,6 +178,7 @@ module Trading
         return if batch.rows.empty?
 
         ActiveRecord::Base.transaction do
+          SplitAdjustment.insert_all(batch.splits, unique_by: %i[asset_id ex_date]) if batch.splits.any? # rubocop:disable Rails/SkipsModelValidations -- a split recorded meanwhile is not an error
           batch.rows.group_by { |row| row[:asset_symbol].upcase }.each do |symbol, asset_rows|
             replay_asset(batch, batch.assets.fetch(symbol), asset_rows)
           end
@@ -204,7 +218,7 @@ module Trading
           price_per_share: row[:price_per_share],
           fee: row[:fee] || 0,
           currency: currency,
-          fx_rate_at_execution: batch.rates.fetch([ currency, executed_on(row) ]),
+          fx_rate_at_execution: rate_of(row, batch.rates),
           external_id: row[:external_id].presence,
           executed_at: Time.zone.parse(row[:executed_at])
         )
@@ -272,12 +286,18 @@ module Trading
           date = executed_on(row)
 
           row[:shares] * row[:price_per_share] * Trading::Domain::ExecutionRate.factor(
-            currency: currency, stored: rates[[ currency, date ]], on: date, target: target
+            currency: currency, stored: rate_of(row, rates), on: date, target: target
           )
         end
       end
 
       def earliest_date(rows) = rows.map { |row| executed_on(row) }.min
+
+      def rate_of(row, rates)
+        currency = currency_of(row)
+        Trading::Domain::ExecutionRate.capture(currency: currency, at_date: executed_on(row),
+                                               override: row[:fx_rate_at_execution] || rates.fetch([ currency, executed_on(row) ]))
+      end
 
       def currency_of(row) = row[:currency]
 

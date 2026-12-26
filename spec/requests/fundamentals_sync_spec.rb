@@ -10,11 +10,11 @@ RSpec.describe "Asking for an asset's fundamentals", type: :request do
 
   describe "GET /market/:symbol" do
     it "no longer enqueues a sync just because someone looked" do
-      expect { get market_asset_path(asset.symbol) }.not_to have_enqueued_job(SyncFundamentalJob)
+      expect { get market_asset_numbers_path(asset.symbol) }.not_to have_enqueued_job(SyncFundamentalJob)
     end
 
     it "offers the reader the button instead" do
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(response.body).to include(I18n.t("market.summary_tab.vacio_cta"))
       expect(response.body).to include(market_asset_fundamentals_path(asset.symbol))
@@ -23,7 +23,7 @@ RSpec.describe "Asking for an asset's fundamentals", type: :request do
     it "does not offer it for an asset type no provider covers" do
       crypto = create(:asset, :crypto, symbol: "BTC", current_price: 1000, sync_status: :active)
 
-      get market_asset_path(crypto.symbol)
+      get market_asset_numbers_path(crypto.symbol)
 
       expect(response.body).to include(I18n.t("market.summary_tab.sin_fuente"))
       expect(response.body).not_to include(I18n.t("market.summary_tab.vacio_cta"))

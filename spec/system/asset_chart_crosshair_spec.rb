@@ -19,7 +19,7 @@ RSpec.describe "Asset chart crosshair", type: :system, js: true do
     fill_in "Correo electrónico", with: "crosshair@test.com"
     fill_in "Contraseña", with: "password123"
     click_button "Iniciar sesión"
-    visit market_asset_path(asset.symbol, range: "1M")
+    visit market_asset_numbers_path(asset.symbol, range: "1M")
     # The library draws its canvas inside connect(), so this is the first moment
     # the controller and its series exist for the examples to read.
     expect(page).to have_css("[data-chart-target='canvas'] canvas")

@@ -1,0 +1,67 @@
+<% notes = before_buying_notes(@portfolio.before_buying) %>
+<% if notes.any? %>
+  <div class="flex flex-col gap-1 rounded-xl bg-bg-muted p-4">
+    <% notes.each do |note| %><p><%= note %></p><% end %>
+    <%= link_to t("purchases.new.cambiar_respuestas"), new_purchase_path(symbols: @symbols, preguntas: 1), class: "flex min-h-11 items-center underline" %>
+  </div>
+<% end %>
+
+<% if @errors %><p role="alert" tabindex="-1" autofocus class="rounded-xl border-2 border-negative p-4 font-semibold"><%= t("purchases.new.revisa") %></p><% end %>
+<% if @changed %><p role="alert" class="rounded-xl border-2 border-fg-default p-4 font-semibold"><%= t("purchases.new.cambio") %></p><% end %>
+
+<%= form_with url: @effects ? purchases_path : preview_purchases_path, authenticity_token: form_authenticity_token, data: { turbo: false }, class: "flex flex-col gap-6" do |form| %>
+  <%= hidden_field_tag :form_key, SecureRandom.uuid, id: nil %>
+  <%= hidden_field_tag :seen, amounts_key(@lines), id: nil if @effects %>
+  <div class="flex flex-col gap-2">
+    <%= form.label :reason, t("market.show.por_que"), class: "font-semibold" %>
+    <%= form.text_field :reason, value: params[:reason], placeholder: t("market.show.un_renglon"), maxlength: 500, autocomplete: "off", "aria-describedby": "reason_error", "aria-invalid": (true if @errors&.key?(:reason)), class: field_classes(:lg) %>
+    <%= render "market/field_error", id: "reason_error", message: decision_error(@errors, :reason) %>
+  </div>
+
+  <% Asset.where(symbol: @symbols).order(:symbol).each do |asset| %>
+    <% line = @lines&.dig(asset.symbol) || {} %>
+    <fieldset class="flex flex-col gap-3 border-t border-fg-default pt-4">
+      <legend class="sr-only"><%= asset.name %></legend>
+      <p><strong aria-hidden="true" class="text-lg font-bold"><%= asset.name %></strong>
+        <span class="text-sm text-fg-subtle"><%= t("purchases.new.hoy_en", price: plain_price(asset.current_price), currency: asset.currency) if asset.current_price %></span></p>
+      <div class="flex flex-col gap-2">
+        <%= label_tag "amount_#{asset.id}", t("market.show.cuanto_comprar", currency: asset.currency), class: "font-semibold" %>
+        <%= text_field_tag "lines[#{asset.symbol}][amount]", line["amount"], id: "amount_#{asset.id}", inputmode: "decimal", autocomplete: "off", "aria-describedby": "amount_error_#{asset.id}", "aria-invalid": (true if @errors&.dig(asset.symbol, :amount)), class: field_classes(:lg) %>
+        <%= render "market/field_error", id: "amount_error_#{asset.id}", message: line_error(@errors&.dig(asset.symbol), :amount, line["amount"]) %>
+      </div>
+      <% if (effect = @effects&.dig(:lines, asset.symbol)) %>
+        <ul role="status" class="flex flex-col gap-1 rounded-xl bg-bg-muted p-4">
+          <% effect_sentences(effect, asset).each do |sentence| %><li><%= sentence %></li><% end %>
+        </ul>
+      <% end %>
+      <% exits = @portfolio.exit_prices.where(asset: asset).order(:side) %>
+      <% if exits.any? %>
+        <p><%= t("purchases.new.ya_tiene_salida", when: exits.map { |exit_price| exit_condition(exit_price) }.join(" o ")) %></p>
+      <% else %>
+        <div class="flex flex-col gap-2">
+          <%= label_tag "exit_#{asset.id}", "#{t("market.show.a_que_precio")} (#{asset.currency})", class: "font-semibold" %>
+          <%= text_field_tag "lines[#{asset.symbol}][exit_price]", line["exit_price"], id: "exit_#{asset.id}", inputmode: "decimal", autocomplete: "off", "aria-describedby": "exit_error_#{asset.id}", "aria-invalid": (true if @errors&.dig(asset.symbol, :exit_price)), class: field_classes(:lg) %>
+          <%= render "market/field_error", id: "exit_error_#{asset.id}", message: line_error(@errors&.dig(asset.symbol), :exit_price, line["exit_price"]) %>
+        </div>
+      <% end %>
+    </fieldset>
+  <% end %>
+
+  <div class="flex flex-col gap-2 border-t border-fg-default pt-4">
+    <%= form.label :exit_note, t("market.show.que_te_haria_salir"), class: "font-semibold" %>
+    <%= form.text_field :exit_note, value: params[:exit_note], placeholder: t("market.show.un_renglon"), maxlength: 500, autocomplete: "off", class: field_classes(:lg) %>
+    <p class="text-sm text-fg-subtle"><%= t("purchases.new.cuando_empieza") %> <%= notice_channel(current_user) %></p>
+  </div>
+
+  <% if @effects && @effects[:total] && @symbols.many? %>
+    <p class="text-lg font-bold"><%= t("purchases.new.total", amount: number_with_precision(@effects[:total], precision: 0, delimiter: ",")) %></p>
+  <% end %>
+
+  <% if @effects %>
+    <%= form.submit t("market.show.guardar"), class: button_classes(:primary, :lg, "w-full") %>
+    <%= form.button t("purchases.new.otra_cuenta"), type: "submit", formaction: preview_purchases_path, name: nil, class: button_classes(:secondary, :lg, "w-full") %>
+  <% else %>
+    <%= form.submit t("purchases.new.ver_que_cambia"), class: button_classes(:primary, :lg, "w-full") %>
+  <% end %>
+  <%= link_to t("purchases.new.elegir_otras"), new_purchase_path(symbols: @symbols, elegir: 1), class: "flex min-h-11 items-center self-center underline" %>
+<% end %>

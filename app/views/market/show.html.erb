@@ -1,82 +1,94 @@
-<% content_for :page_title, asset_label(@asset) %>
-<% content_for :assistant_symbol, @asset.symbol %>
-<%# Asset detail — Stockerly-2.0 (S10 #93). Adaptive layout by asset type:
-    - Equity / ETF: header → observations → chart → tabs (Resumen + optional
-      Valoración / Dividendos / Estados financieros)
-    - Crypto: header → observations → chart → tabs (Resumen + Mercado)
-    - Fixed income (CETE): header → observations → yield card (replaces tabs)
-    Tabs are skipped entirely when their underlying data is missing. %>
-<%= turbo_stream_from "asset_#{@asset.id}" %>
+<% asset = @view[:asset] %>
+<% holding = @view[:holding] %>
+<% forms = holding ? decision_forms(holding) : [] %>
+<% mode = @mode if forms.include?(@mode) %>
+<% sale = holding&.last if holding&.last&.sell? %>
+<% content_for :page_title, asset.name %>
+<% content_for :own_heading, true %>
+<% content_for :assistant_symbol, asset.symbol %>
 
-<div class="mx-auto max-w-6xl space-y-6">
-  <%= render "market/asset_header", asset: @asset, presenter: @presenter, is_watchlisted: @is_watchlisted,
-                                   day_change: @day_change %>
+<div class="mx-auto flex max-w-xl flex-col gap-8">
+  <header class="-mx-4 -mt-6 flex flex-col gap-3 px-4 pb-6 pt-5 sm:mx-0 sm:mt-0 sm:rounded-2xl sm:px-6 <%= fall_style(@view[:fall]) %>">
+    <%= link_to t(".regresar"), dashboard_path, class: "flex min-h-11 items-center self-start text-sm underline focus-visible:outline-current" %>
+    <h1 class="text-3xl font-extrabold leading-tight tracking-tight"><%= asset.name %> <span class="text-base font-normal"><%= asset.symbol %></span></h1>
+    <% if @view[:fall] %>
+      <p class="flex items-center gap-4">
+        <span class="font-display text-6xl font-extrabold tabular-nums tracking-tight"><%= fall_percent(@view[:fall]) %></span>
+        <span class="text-sm"><%= t(".desde_maximo") %></span>
+      </p>
+    <% end %>
+    <p><strong class="font-semibold tabular-nums"><%= asset.current_price ? "#{plain_price(asset.current_price)} #{asset.currency}" : t("today.sin_precio") %></strong>
+      <% if asset.price_updated_at %><span class="text-sm"><%= t(".precio_de", edad: relative_age(asset.price_updated_at)) %></span><% end %></p>
+  </header>
 
-  <%# D159: lo tuyo goes first, above both tabs, for the holder and the watcher. %>
-  <% unless @asset.asset_type_fixed_income? %>
-    <% if @position_data || @anchors[:cost] || @anchors[:threshold] || @asset_rules.any? || @next_earnings %>
-      <%= render "market/mine", position_data: @position_data, cost_anchor: @anchors[:cost],
-                 threshold_anchor: @anchors[:threshold], threshold_currency: @anchors[:threshold_rule]&.currency,
-                 rules: @anchors[:other_rules], currency: @asset.currency, next_earnings: @next_earnings %>
+  <%= render "decisions/agreed", decision: sale, dismissable: false if sale&.agreed_sale? %>
+  <%= render partial: "decisions/agreed", collection: @view[:purchases], as: :decision, locals: { dismissable: false } %>
+  <% if sale&.settled_sale? %>
+    <section class="flex flex-col gap-3 rounded-xl bg-bg-muted p-4">
+      <h2 class="font-bold"><%= t(".dijiste_que_vendiste", part: decision_size(sale)[:part]) %></h2>
+      <% unless sale.sold_all? %><p><%= t(".te_quedan", shares: format_shares(holding.shares * (1 - Decision::PARTS.fetch(sale.part).to_d)), symbol: asset.symbol) %></p><% end %>
+      <% if !sale.sold_all? && sale.released_exits.any? %><p><%= t(".resto_sin_salida") %></p><% end %>
+      <p><%= t(".venta_pendiente_de_subir") %></p>
+      <%= link_to t("today.show.importar"), new_trade_import_path, class: button_classes(:secondary, :lg, "text-center") %>
+      <%= button_to t(".deshacer"), market_asset_decision_path(asset.symbol, sale), method: :delete, class: "min-h-11 underline" %>
+    </section>
+  <% end %>
+  <% waiting = holding&.exits&.any?(&:pending?) && !sale&.agreed_sale? %>
+  <% if waiting %>
+    <% holding.exits.select(&:pending?).each do |exit_price| %>
+      <section class="flex flex-col gap-2 rounded-xl border-2 border-fg-default p-4">
+        <h2 class="text-lg font-bold"><%= t("today.show.aviso_titulo", name: asset.name) %></h2>
+        <p><%= reached_sentence(exit_price) %></p>
+        <p class="font-semibold"><%= holding_result(holding, asset.currency) %></p>
+      </section>
     <% end %>
   <% end %>
+  <%= render "market/facts", view: @view, compact: false if !waiting && (mode.nil? || !@view[:current]) %>
 
-  <%# Two tabs (D8's asset-detail shape). "Mi posición" only exists when you
-      hold the asset, so a watched asset shows Análisis alone rather than an
-      empty second tab. %>
-  <% if @position_data %>
-    <%# The look of components/_segmented, which renders links; these switch panels in place. %>
-    <div data-controller="tabs" class="space-y-6"
-         data-tabs-active-class="bg-bg-surface font-semibold text-fg-default shadow-sm"
-         data-tabs-inactive-class="font-normal text-fg-default">
-      <div role="tablist" class="flex w-full gap-1 rounded-xl bg-bg-muted p-1 sm:w-fit">
-        <% [ t("posicion.tab_analisis"), t("posicion.tab_posicion") ].each_with_index do |label, index| %>
-          <button id="position-tab-<%= index %>" aria-controls="position-panel-<%= index %>" type="button" role="tab" data-tabs-target="tab" data-action="tabs#switch keydown->tabs#navigate"
-                  aria-selected="<%= index.zero? %>"
-                  class="min-h-11 flex-1 whitespace-nowrap rounded-lg px-4 py-2.5 text-center text-sm transition-colors <%= index.zero? ? "bg-bg-surface font-semibold text-fg-default shadow-sm" : "font-normal text-fg-default hover:text-fg-default" %>">
-            <%= label %>
-          </button>
-        <% end %>
-      </div>
-
-      <div id="position-panel-0" role="tabpanel" aria-labelledby="position-tab-0" data-tabs-target="panel" class="space-y-6">
-        <%= render "market/analysis", asset: @asset %>
-      </div>
-
-      <div id="position-panel-1" role="tabpanel" aria-labelledby="position-tab-1" data-tabs-target="panel" class="hidden space-y-6">
-        <%= render "market/position_summary", data: @position_data %>
-        <%= render "market/returns", returns: @returns, currency: current_user.preferred_currency if @returns %>
-        <% if @position_data[:retrospective] %>
-          <%= render "market/purchase_retrospective", retrospective: @position_data[:retrospective] %>
-        <% end %>
-        <%= render "market/position_trades", trades: @position_data[:trades], asset: @asset %>
-        <% if @dividends.present? %>
-          <%= render "market/dividend_history" %>
-        <% end %>
-
-        <%# The tab had no actions at all: the pair at the foot of Análisis sits
-            inside that panel, so switching here lost them. Cerrar posición is a
-            shortcut into the sell sheet, not a second way to close — selling
-            everything is what closes a position (execute_trade.rb), and it has
-            to stay a trade so RealizedGain has legs to read.
-
-            Both are plain links into the frame _analysis already mounts. A
-            second components/sheet_dialog here would mount a SECOND turbo frame
-            under the same name: Turbo fills the first, so the button on this
-            tab would open an empty drawer. %>
-        <div class="flex flex-wrap gap-3">
-          <%= link_to t("posicion.cerrar"),
-                new_trade_path(symbol: @asset.symbol, side: "sell", shares: @position_data[:position].shares),
-                data: { turbo_frame: "trade_sheet", turbo_action: "advance" },
-                class: button_classes(:secondary, :md, "flex-1 text-center") %>
-          <%= link_to t("trades.new.titulo"),
-                new_trade_path(symbol: @asset.symbol),
-                data: { turbo_frame: "trade_sheet", turbo_action: "advance" },
-                class: button_classes(:primary, :md, "flex-1 text-center") %>
-        </div>
-      </div>
-    </div>
+  <% if holding.nil? %>
+    <p><%= t(".no_la_tienes") %></p>
+    <%= link_to t("purchases.new.titulo"), new_purchase_path(symbols: [ asset.symbol ]), class: button_classes(:primary, :lg, "text-center") if @view[:current] %>
   <% else %>
-    <%= render "market/analysis", asset: @asset %>
+    <section aria-labelledby="escribiste" class="flex flex-col gap-3 rounded-xl bg-bg-muted p-4">
+      <h2 id="escribiste" class="font-bold"><%= t(".escribiste") %></h2>
+      <% if holding.why %>
+        <p>“<%= holding.why.reason %>”</p>
+        <p class="text-sm text-fg-subtle"><%= written_sentence(holding.why) %></p>
+      <% else %>
+        <p><%= t(".sin_escribir") %></p>
+      <% end %>
+      <% if holding.last && holding.last != holding.why %>
+        <p><%= written_sentence(holding.last) %>: “<%= holding.last.reason %>”</p>
+      <% end %>
+      <% if holding.note.present? %><p><%= t(".tambien_saldrias", note: holding.note) %></p><% end %>
+      <% holding.exits.reject(&:pending?).each do |exit_price| %>
+        <div class="flex items-center justify-between gap-3">
+          <p><%= t(".sales_a_ese_precio", condition: t("today.sales", when: exit_condition(exit_price)), outcome: exit_outcome(exit_price, holding)) %>
+            <% if exit_price.snoozed? %><span class="block"><%= t(".ya_llego", hasta: l(exit_price.snoozed_until, format: "%-d de %B")) %></span><% end %></p>
+          <%= button_to t(".quitar"), market_asset_exit_path(asset.symbol, exit_price), method: :delete, "aria-label": t(".quitar_salida"),
+                class: "min-h-11 shrink-0 underline" %>
+        </div>
+      <% end %>
+      <% if holding.exits.empty? %><p><%= t(".sin_salida") %></p><% end %>
+    </section>
+
+    <section aria-labelledby="decidir" id="decidir_seccion" class="scroll-mt-20 flex flex-col gap-4">
+      <% if @view[:current] %>
+        <h2 id="decidir" class="text-2xl font-bold tracking-tight"><%= sale&.agreed_sale? ? t(".cambiaste") : t(".que_haces") %></h2>
+        <nav aria-labelledby="decidir" class="grid auto-cols-fr grid-flow-col gap-2">
+          <% forms.each do |form| %>
+            <%= link_to t(".modo.#{form}"), (form == "buy" ? new_purchase_path(symbols: [ asset.symbol ]) : market_asset_path(asset.symbol, decidir: form, anchor: "decidir_seccion")), "aria-current": ("true" if mode == form),
+                  class: class_names("flex min-h-12 items-center justify-center rounded-lg border-2 border-fg-default px-2 text-center text-sm font-semibold", "bg-fg-default text-fg-inverse": mode == form) %>
+          <% end %>
+        </nav>
+        <% if mode && !waiting %><p class="font-semibold"><%= holding_result(holding, asset.currency) %></p><% end %>
+        <%= render "market/decision_form", worst_fall: @view[:worst_fall], asset: asset, holding: holding, mode: mode, errors: @errors if mode %>
+      <% else %>
+        <h2 id="decidir" class="text-2xl font-bold tracking-tight"><%= t(".precio_viejo") %></h2>
+        <p><%= t(".precio_viejo_detalle", edad: relative_age(asset.price_updated_at, blank: t("today.show.nunca"))) %></p>
+      <% end %>
+    </section>
   <% end %>
+
+  <%= render "market/facts", view: @view, compact: true if waiting && mode.nil? %>
 </div>

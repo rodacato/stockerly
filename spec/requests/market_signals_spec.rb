@@ -20,7 +20,7 @@ RSpec.describe "Market Asset Detail — Señales", type: :request do
            readings: { "close" => 150.0, "rsi" => 72.0, "sma_50" => 145.0, "sma_200" => 130.0,
                        "bb_upper" => 160.0, "bb_lower" => 136.0 })
 
-    get market_asset_path(asset.symbol)
+    get market_asset_numbers_path(asset.symbol)
 
     expect(response.body).to include(I18n.t("market.reading.titulo"))
     expect(response.body).to include(I18n.t("market.signals.rsi.overbought"))
@@ -37,7 +37,7 @@ RSpec.describe "Market Asset Detail — Señales", type: :request do
            readings: { "close" => 150.0, "rsi" => 50.0, "sma_50" => 145.0, "sma_200" => 130.0,
                        "bb_upper" => 160.0, "bb_lower" => 136.0, "atr" => 3.0 })
 
-    get market_asset_path(asset.symbol)
+    get market_asset_numbers_path(asset.symbol)
 
     %w[moving_average rsi bollinger atr].each do |indicator|
       %w[nombre desc guia].each do |part|
@@ -47,13 +47,13 @@ RSpec.describe "Market Asset Detail — Señales", type: :request do
   end
 
   it "explains nothing when there is no reading to explain" do
-    get market_asset_path(asset.symbol)
+    get market_asset_numbers_path(asset.symbol)
 
     expect(response.body).not_to include(CGI.escapeHTML(I18n.t("market.glosario.rsi.guia")))
   end
 
   it "omits the block when nothing has been computed for the asset" do
-    get market_asset_path(asset.symbol)
+    get market_asset_numbers_path(asset.symbol)
 
     expect(response).to have_http_status(:ok)
     expect(response.body).not_to include(I18n.t("market.reading.titulo"))
@@ -64,7 +64,7 @@ RSpec.describe "Market Asset Detail — Señales", type: :request do
   it "dates a reading that is not from today" do
     create(:technical_reading, asset: asset, calculated_at: 3.days.ago)
 
-    get market_asset_path(asset.symbol)
+    get market_asset_numbers_path(asset.symbol)
 
     expected = I18n.t("market.signals.desactualizado",
                       fecha: formatter.short_date_es(3.days.ago.to_date))
@@ -74,7 +74,7 @@ RSpec.describe "Market Asset Detail — Señales", type: :request do
   it "does not date a reading taken today" do
     create(:technical_reading, asset: asset, calculated_at: Time.current)
 
-    get market_asset_path(asset.symbol)
+    get market_asset_numbers_path(asset.symbol)
 
     expect(response.body).to include(I18n.t("market.reading.titulo"))
     expect(response.body).not_to match(/Lectura del/)
@@ -85,7 +85,7 @@ RSpec.describe "Market Asset Detail — Señales", type: :request do
     travel_to Time.utc(2026, 9, 17, 17, 45) do
       create(:technical_reading, asset: asset, calculated_at: Time.utc(2026, 9, 17, 17, 30))
 
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(response.body).to include("Lectura de las 11:30")
     end
@@ -101,7 +101,7 @@ RSpec.describe "Market Asset Detail — Señales", type: :request do
 
     it "names each figure instead of printing two bare numbers" do
       reading_with
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(response.body).to include("MA50 145.00 · MA200 130.00")
       expect(response.body).to include("inferior 136.00 · superior 160.00")
@@ -109,7 +109,7 @@ RSpec.describe "Market Asset Detail — Señales", type: :request do
 
     it "accents the end a reading sits at" do
       reading_with
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(response.body).to include("bg-positive-bg")
     end
@@ -118,14 +118,14 @@ RSpec.describe "Market Asset Detail — Señales", type: :request do
     # only ever means "this one is at an end".
     it "leaves a reading in the middle unaccented" do
       reading_with("rsi" => 55.0)
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(response.body).not_to include("bg-negative-bg")
     end
 
     it "states the daily range when the reading carries an ATR" do
       reading_with("atr" => 4.5)
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(response.body).to include(I18n.t("market.signals.atr.rango_diario"))
       expect(response.body).to include("3.0%")
@@ -133,7 +133,7 @@ RSpec.describe "Market Asset Detail — Señales", type: :request do
 
     it "omits the ATR row rather than showing a range it could not compute" do
       reading_with
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(response.body).not_to include(I18n.t("market.signals.atr.rango_diario"))
     end

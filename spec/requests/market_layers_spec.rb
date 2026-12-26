@@ -17,7 +17,7 @@ RSpec.describe "Market Asset Detail — niveles por volatilidad", type: :request
   it "prices the layers off the asset's own daily range" do
     reading_with_atr(4.0)
 
-    get market_asset_path(asset.symbol)
+    get market_asset_numbers_path(asset.symbol)
 
     expect(response.body).to include(I18n.t("market.layers.seccion"))
     expect(response.body).to include("96.00", "92.00", "88.00")
@@ -28,7 +28,7 @@ RSpec.describe "Market Asset Detail — niveles por volatilidad", type: :request
   it "names the ATR and the date the levels came from" do
     reading = reading_with_atr(4.0)
 
-    get market_asset_path(asset.symbol)
+    get market_asset_numbers_path(asset.symbol)
 
     expect(response.body).to include(
       I18n.t("market.layers.procedencia",
@@ -40,7 +40,7 @@ RSpec.describe "Market Asset Detail — niveles por volatilidad", type: :request
   it "omits the block when the reading carries no ATR" do
     create(:technical_reading, asset: asset, readings: { "close" => 100.0, "rsi" => 55.0 })
 
-    get market_asset_path(asset.symbol)
+    get market_asset_numbers_path(asset.symbol)
 
     expect(response).to have_http_status(:ok)
     expect(response.body).not_to include(I18n.t("market.layers.seccion"))
@@ -59,7 +59,7 @@ RSpec.describe "Market Asset Detail — niveles por volatilidad", type: :request
     end
 
     it "is absent for an asset that is only watched" do
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(response.body).to include(I18n.t("market.layers.seccion"))
       expect(response.body).not_to include(I18n.t("market.layers.etiquetas.salida"))
@@ -69,7 +69,7 @@ RSpec.describe "Market Asset Detail — niveles por volatilidad", type: :request
       portfolio = create(:portfolio, user: user)
       create(:position, portfolio: portfolio, asset: asset, shares: 10, avg_cost: 90.0)
 
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(response.body).to include(I18n.t("market.layers.etiquetas.salida"))
       expect(response.body).to include("108.00")
@@ -95,7 +95,7 @@ RSpec.describe "Market Asset Detail — niveles por volatilidad", type: :request
       reading_with_atr(4.0)
       with_closes
 
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(chart_levels(response.body).pluck("price")).to eq([ 96.0, 92.0, 88.0 ])
     end
@@ -105,7 +105,7 @@ RSpec.describe "Market Asset Detail — niveles por volatilidad", type: :request
       with_closes
       create(:position, portfolio: create(:portfolio, user: user), asset: asset, shares: 10, avg_cost: 90.0)
 
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(chart_levels(response.body).pluck("kind")).to eq(%w[entry entry entry exit])
     end
@@ -114,7 +114,7 @@ RSpec.describe "Market Asset Detail — niveles por volatilidad", type: :request
       reading_with_atr(4.0)
       with_closes
 
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(response.body).to include('data-layer="levels"')
       expect(response.body).to include(I18n.t("market.chart_layers.levels"))
@@ -124,7 +124,7 @@ RSpec.describe "Market Asset Detail — niveles por volatilidad", type: :request
       create(:technical_reading, asset: asset, readings: { "close" => 100.0, "rsi" => 55.0 })
       with_closes
 
-      get market_asset_path(asset.symbol)
+      get market_asset_numbers_path(asset.symbol)
 
       expect(response).to have_http_status(:ok)
       expect(response.body).not_to include('data-layer="levels"')

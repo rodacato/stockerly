@@ -21,7 +21,7 @@ RSpec.describe "Chart theme changes", type: :system, js: true do
     expect(page).to have_css("html.dark [data-controller='chart'] canvas")
     after = chart_style
 
-    expect(after["text"].downcase).to eq("#94a3b8")
+    expect(after["text"].downcase).to eq("#a6a7ae")
     expect(after["line"].downcase).to eq("#34d399")
     expect(after["text"]).not_to eq(before["text"])
     expect(after["range"]).to eq(before["range"])
