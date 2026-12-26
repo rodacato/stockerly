@@ -18,6 +18,7 @@ module Trading
           record_adjustment!
           adjust_trades!
           adjust_positions!
+          adjust_exit_prices!
         end
       rescue ActiveRecord::RecordNotUnique
         nil
@@ -49,6 +50,12 @@ module Trading
       def adjust_positions!
         Position.where(asset_id: @asset_id).find_each do |position|
           position.with_lock { rewrite(position) }
+        end
+      end
+
+      def adjust_exit_prices!
+        ExitPrice.where(asset_id: @asset_id, set_at: ...@ex_date).find_each do |exit_price|
+          exit_price.update!(price: exit_price.price / @ratio)
         end
       end
 

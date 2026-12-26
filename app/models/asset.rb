@@ -10,6 +10,8 @@ class Asset < ApplicationRecord
 
   has_many :positions,              dependent: :destroy
   has_many :trades,                 dependent: :destroy
+  has_many :exit_prices,            dependent: :destroy
+  has_many :decisions,              dependent: :destroy
   has_many :watchlist_items,       dependent: :destroy
   has_many :watching_users,        through: :watchlist_items, source: :user
   has_many :trend_scores,          dependent: :destroy

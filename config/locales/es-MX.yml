@@ -1081,8 +1081,10 @@ es-MX:
       min_size?: debe tener al menos %{num} caracteres
       must_be_positive: debe ser positivo
       must_match_password: no coincide con la contraseña
+      not_a_price: 'no es un precio: escríbelo con números, por ejemplo 90.50'
       number?: debe ser un número
       required_for_fixed_income: es obligatoria en renta fija
+      same_as_today: es el precio de hoy; escribe uno distinto
       str?: debe ser texto
       trade_not_found: no existe
   help:

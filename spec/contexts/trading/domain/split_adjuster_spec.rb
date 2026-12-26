@@ -46,6 +46,25 @@ RSpec.describe Trading::Domain::SplitAdjuster do
     end
   end
 
+  describe "the exit prices of the holding" do
+    it "moves both into post-split terms once, even if the job runs twice" do
+      below = create(:exit_price, portfolio: portfolio, asset: asset, price: 120, set_at: 1.month.ago)
+      above = create(:exit_price, portfolio: portfolio, asset: asset, side: "above", price: 200, set_at: 1.month.ago)
+
+      2.times { adjuster(ratio_to: 2).adjust! }
+
+      expect([ below, above ].map { |exit_price| exit_price.reload.price }).to eq([ 60, 100 ])
+    end
+
+    it "leaves alone an exit written after the split" do
+      exit_price = create(:exit_price, portfolio: portfolio, asset: asset, price: 60, set_at: 1.day.ago)
+
+      adjuster(ratio_to: 2).adjust!
+
+      expect(exit_price.reload.price).to eq(60)
+    end
+  end
+
   # Back-applying a historical split to shares bought after it inflates the
   # position without touching its trades, and the portfolio with it.
   describe "a split that happened before the position existed" do
