@@ -1138,13 +1138,23 @@ es-MX:
         perdiendo: "%{percent}% menos"
       compra: "%{fecha}, a %{price} %{currency}"
       costo_y_valor: 'Lo que tienes te costó %{cost} USD. Hoy vale %{worth}: %{change}.'
+      falta_dato: Me falta el dato del %{fecha}
       falta_precio: Me falta el precio de alguna de tus compras, así que no puedo
         decirte cuánto llevas.
       fondos_nota: Un fondo trae muchas empresas. No sé cuáles trae cada uno, así
         que puede haber más de lo mismo adentro.
+      lugar:
+        cetes: En CETES
+        index: En el S&P 500
+        mine: Tus inversiones
       mas: Más sobre tus compras
       mas_numeros: Ver más números
       menos_de_uno: Menos de 1%
+      otro_lado: El mismo dinero en otro lado
+      otro_lado_nota: En pesos, con las mismas fechas y montos, incluido lo que ya
+        vendiste. No cuenta dividendos, comisiones ni impuestos, y lo de CETES es
+        aproximado. El S&P 500 son las 500 empresas más grandes de EE. UU. Un solo
+        año no dice cuál es mejor.
       parte:
         crypto: Cripto
         fixed_income: Renta fija

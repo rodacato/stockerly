@@ -19,6 +19,7 @@ module Trading
           totals: fx.figure { totals(portfolio) },
           prices_missing: fx.prices_unavailable?,
           stale: positions.reject { |position| Domain::QuoteFreshness.current?(position.asset) }.map(&:asset),
+          elsewhere: Domain::FxDegradation.new.figure([]) { Domain::SameMoneyElsewhere.call(portfolio: portfolio) },
           concentration: Domain::FxDegradation.new.figure([]) { Domain::Concentration.call(portfolio: portfolio, assets: positions.map(&:asset), currency: "USD") },
           buys: buys.limit(all_buys ? nil : LATEST).includes(:asset).map { |trade| Buy.new(trade: trade, percent: since(trade)) },
           buys_count: buys.count
