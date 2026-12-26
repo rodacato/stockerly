@@ -166,10 +166,20 @@ module Trading
 
         ActiveRecord::Base.transaction do
           batch.rows.group_by { |row| row[:asset_symbol].upcase }.each do |symbol, asset_rows|
+            record_splits(batch.assets.fetch(symbol), asset_rows)
             replay_asset(batch, batch.assets.fetch(symbol), asset_rows)
           end
 
           backdate_inception(batch)
+        end
+      end
+
+      # Before the rows go in: they already carry these splits, what was here may not.
+      def record_splits(asset, rows)
+        rows.flat_map { |row| Trading::Domain::AppliedSplits.parse(row[:splits_applied]) }.uniq.sort_by { |split| split[:ex_date] }.each do |split|
+          next if SplitAdjustment.exists?(asset: asset, ex_date: split[:ex_date])
+
+          Trading::Domain::SplitAdjuster.new(asset_id: asset.id, **split).adjust!
         end
       end
 

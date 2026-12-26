@@ -2632,6 +2632,7 @@ es-MX:
     canal:
       activar: Activar avisos
       correo: Te aviso por correo cuando llegue.
+      sin_avisos: Cuando llegue lo verás en Hoy. Esta instalación no manda avisos.
       sin_telefono: Cuando llegue lo verás en Hoy. Esta instalación todavía no manda
         avisos al teléfono, pero sí por correo.
       solo_aqui: Cuando llegue lo verás en Hoy. No te llega al teléfono porque tus
@@ -2746,7 +2747,8 @@ es-MX:
         o pegando su contenido. Antes de guardar nada te muestro qué encontré.
       nada_aun: Nada se guarda hasta que confirmes.
       o_pega: o pega el contenido
-      opcionales: 'Opcionales: fee · currency · external_id · net_amount · fx_rate_at_execution'
+      opcionales: 'Opcionales: fee · currency · external_id · net_amount · fx_rate_at_execution
+        · splits_applied'
       revisando: Leyendo el archivo…
       revisar: Revisar
       titulo: Importar movimientos

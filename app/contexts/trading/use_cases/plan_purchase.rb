@@ -55,7 +55,8 @@ module Trading
           end
         end
       rescue ActiveRecord::RecordNotUnique
-        portfolio.decisions.where(purchase_key: key).to_a
+        saved = portfolio.decisions.where(purchase_key: key).to_a
+        Decision.buy_dropped.exists?(replaces_id: saved) ? save(portfolio, attrs, split, SecureRandom.uuid) : saved
       end
     end
   end

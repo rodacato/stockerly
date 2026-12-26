@@ -18,11 +18,11 @@ module Trading
       # What Trading::Domain::CsvRows reads. Fixed income is left to the JSON: the importer refuses it.
       def trades_csv
         CSV.generate do |csv|
-          csv << %w[asset_symbol side shares price_per_share fee currency executed_at external_id fx_rate_at_execution]
+          csv << %w[asset_symbol side shares price_per_share fee currency executed_at external_id fx_rate_at_execution splits_applied]
           trades.reject { |trade| trade.asset.asset_type_fixed_income? }.each do |trade|
-            ratio = split_ratio_after(trade)
-            csv << [ trade.asset.symbol, trade.side, plain(trade.shares / ratio), plain(trade.price_per_share * ratio), plain(trade.fee),
-                     trade.currency, trade.executed_at.iso8601(6), Domain::TradeIdentity.of(trade), trade.fx_rate_at_execution&.then { |rate| plain(rate) } ]
+            csv << [ trade.asset.symbol, trade.side, plain(trade.shares), plain(trade.price_per_share), plain(trade.fee),
+                     trade.currency, trade.executed_at.iso8601(6), Domain::TradeIdentity.of(trade), trade.fx_rate_at_execution&.then { |rate| plain(rate) },
+                     Domain::AppliedSplits.dump(splits_since(trade)) ]
           end
         end
       end
@@ -45,10 +45,7 @@ module Trading
 
       def trades = @trades ||= @portfolio.trades.kept.includes(:asset).order(:executed_at, :id).to_a
 
-      # As the broker reported it: an empty instance finds the splits by itself and applies them again.
-      def split_ratio_after(trade)
-        splits.fetch(trade.asset_id, []).select { |split| trade.executed_at < split.ex_date }.reduce(1.to_d) { |ratio, split| ratio * split.ratio_to / split.ratio_from }
-      end
+      def splits_since(trade) = splits.fetch(trade.asset_id, []).select { |split| trade.executed_at < split.ex_date }
 
       def splits = @splits ||= SplitAdjustment.includes(:asset).where(asset_id: @portfolio.trades.select(:asset_id)).order(:ex_date).group_by(&:asset_id)
 

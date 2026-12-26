@@ -71,11 +71,13 @@ module TodayHelper
   # Where a reached price will actually be heard, given the switches he has on.
   def notice_channel(user)
     preference = user.alert_preference
-    return t("today.canal.telefono") if preference&.push && user.push_subscriptions.any?
-    return t("today.canal.correo") if preference&.urgent_email && SiteConfig.enabled?("email_notifications_enabled", default: true)
+    phone = Notifications::Domain::WebPushDelivery.configured?
+    email = SiteConfig.enabled?("email_notifications_enabled", default: true)
+    return t("today.canal.telefono") if phone && preference&.push && user.push_subscriptions.any?
+    return t("today.canal.correo") if email && preference&.urgent_email
+    return t("today.canal.sin_avisos") unless phone || email
 
-    phone = Notifications::Domain::WebPushDelivery.configured? ? "solo_aqui" : "sin_telefono"
-    safe_join([ t("today.canal.#{phone}"), link_to(t("today.canal.activar"), settings_path(anchor: "avisos"), class: "underline") ], " ")
+    safe_join([ t("today.canal.#{phone ? "solo_aqui" : "sin_telefono"}"), link_to(t("today.canal.activar"), settings_path(anchor: "avisos"), class: "underline") ], " ")
   end
 
   def exit_condition(exit_price)
