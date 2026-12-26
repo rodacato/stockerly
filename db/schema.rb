@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_230000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_27_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -95,6 +95,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_230000) do
     t.index ["asset_id", "date", "interval"], name: "index_asset_price_histories_on_asset_id_and_date_and_interval", unique: true
     t.index ["asset_id"], name: "index_asset_price_histories_on_asset_id"
     t.index ["date"], name: "index_asset_price_histories_on_date"
+  end
+
+  create_table "asset_risks", force: :cascade do |t|
+    t.bigint "company_report_id", null: false
+    t.string "title", null: false
+    t.string "summary", null: false
+    t.text "quote", null: false
+    t.boolean "fresh", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["company_report_id"], name: "index_asset_risks_on_company_report_id"
   end
 
   create_table "assets", force: :cascade do |t|
@@ -182,6 +193,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_230000) do
     t.decimal "yield_rate", precision: 8, scale: 4, null: false
     t.index ["auction_date"], name: "index_cetes_rate_histories_on_auction_date"
     t.index ["term", "auction_date"], name: "index_cetes_rate_histories_on_term_and_date", unique: true
+  end
+
+  create_table "company_reports", force: :cascade do |t|
+    t.bigint "asset_id", null: false
+    t.string "form", null: false
+    t.string "accession", null: false
+    t.string "url", null: false
+    t.date "filed_on", null: false
+    t.text "risk_text", default: "", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["asset_id", "accession"], name: "index_company_reports_on_asset_id_and_accession", unique: true
+    t.index ["asset_id"], name: "index_company_reports_on_asset_id"
   end
 
   create_table "decisions", force: :cascade do |t|
@@ -512,6 +536,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_230000) do
     t.index ["user_id"], name: "index_push_subscriptions_on_user_id"
   end
 
+  create_table "report_checks", force: :cascade do |t|
+    t.bigint "asset_id", null: false
+    t.boolean "listed", default: true, null: false
+    t.datetime "checked_at"
+    t.string "read_accession"
+    t.integer "attempts", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["asset_id"], name: "index_report_checks_on_asset_id", unique: true
+  end
+
   create_table "savings_lots", force: :cascade do |t|
     t.bigint "savings_statement_id", null: false
     t.string "issuer", null: false
@@ -724,8 +759,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_230000) do
   add_foreign_key "alert_rules", "users"
   add_foreign_key "asset_fundamentals", "assets"
   add_foreign_key "asset_price_histories", "assets"
+  add_foreign_key "asset_risks", "company_reports"
   add_foreign_key "assistant_messages", "assistant_conversations", on_delete: :cascade
   add_foreign_key "audit_logs", "users"
+  add_foreign_key "company_reports", "assets"
   add_foreign_key "decisions", "assets"
   add_foreign_key "decisions", "decisions", column: "replaces_id", on_delete: :nullify
   add_foreign_key "decisions", "portfolios"
@@ -745,6 +782,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_230000) do
   add_foreign_key "positions", "assets"
   add_foreign_key "positions", "portfolios"
   add_foreign_key "push_subscriptions", "users"
+  add_foreign_key "report_checks", "assets"
   add_foreign_key "savings_lots", "savings_statements"
   add_foreign_key "savings_statements", "portfolios"
   add_foreign_key "scheduled_charges", "scheduled_purchases"

@@ -91,4 +91,5 @@
   <% end %>
 
   <%= render "market/facts", view: @view, compact: true if waiting && mode.nil? %>
+  <%= render "market/risks", sheet: @risks, asset: asset, usable: holding && @view[:current] && forms.include?("keep") if @risks && mode.nil? %>
 </div>

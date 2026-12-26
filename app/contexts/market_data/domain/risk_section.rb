@@ -1,0 +1,30 @@
+module MarketData
+  module Domain
+    # The part of a report titled "Item 1A. Risk Factors", as plain text. The title also appears
+    # in the index and in cross references, so the longest stretch that starts with it is the one.
+    module RiskSection
+      STARTS = /^\s*item\s*1a\b/i
+      ENDS = /^\s*item\s*(?:1b|1c|2|5|6)\b/i
+      LONGEST = 120_000
+      BLOCKS = "p, div, tr, li, h1, h2, h3, h4, h5, h6, br".freeze
+
+      def self.call(html)
+        lines = text_of(html).lines
+        starts = lines.each_index.select { |index| lines[index].match?(STARTS) }
+        stretches = starts.map do |from|
+          to = ((from + 1)...lines.size).find { |index| lines[index].match?(ENDS) || lines[index].match?(STARTS) } || lines.size
+          lines[from...to].join
+        end
+        stretches.max_by(&:size).to_s.squeeze("\n").strip.first(LONGEST)
+      end
+
+      def self.text_of(html)
+        page = Nokogiri::HTML(html, nil, "UTF-8")
+        page.css("script, style, head").remove
+        page.css(BLOCKS).each { |node| node.after("\n") }
+        page.text.tr("\u00a0", " ").gsub(/[ \t]+/, " ").gsub(/ ?\n ?/, "\n")
+      end
+      private_class_method :text_of
+    end
+  end
+end

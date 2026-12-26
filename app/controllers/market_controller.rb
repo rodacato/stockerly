@@ -8,6 +8,7 @@ class MarketController < AuthenticatedController
     return redirect_to market_asset_numbers_path(asset.symbol) if asset.asset_type_fixed_income?
 
     @view = Trading::UseCases::LoadAssetDecision.call(user: current_user, asset: asset)
+    @risks = MarketData::Queries::RiskSheet.call(asset)
     @mode = AssetDecisionsController::FORMS.find { |form| form == params[:decidir] }
   end
 
