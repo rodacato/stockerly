@@ -26,9 +26,12 @@ module TodayHelper
 
   # The dollar is named when it moved the peso figure, or the two do not add up to the reader.
   def outcome_sentence(outcome)
+    "#{t("today.contra_lo_pagado", outcome: plain_gain(outcome.usd, "USD"))} #{pesos_sentence(outcome)}"
+  end
+
+  def pesos_sentence(outcome)
     pesos = t("today.en_pesos", outcome: plain_gain(outcome.mxn, "MXN").downcase_first)
-    pesos = "#{pesos} #{t("today.dolar.#{outcome.dollar}")}" if outcome.dollar
-    "#{t("today.contra_lo_pagado", outcome: plain_gain(outcome.usd, "USD"))} #{pesos}"
+    outcome.dollar ? "#{pesos} #{t("today.dolar.#{outcome.dollar}")}" : pesos
   end
 
   def exits_sentence(row)

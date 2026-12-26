@@ -115,6 +115,7 @@ Rails.application.routes.draw do
   # written by an endpoint no view ever posted to, and no artboard draws them.
   resources :positions, only: [ :index ]
   resources :decisions, only: [ :index ]
+  resources :holdings, only: [ :index ]
   resources :purchases, only: [ :new, :create ] do
     collection do
       post :answer

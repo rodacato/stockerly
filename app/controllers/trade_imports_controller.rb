@@ -27,7 +27,7 @@ class TradeImportsController < AuthenticatedController
 
     case Trading::UseCases::ImportTrades.call(user: current_user, rows: rows, dry_run: false, skip_unknown: skip_unknown?)
     in Dry::Monads::Success(report)
-      redirect_to portfolio_path, notice: t(".listo", count: report[:imported])
+      redirect_to holdings_path, notice: t(".listo", count: report[:imported])
     in Dry::Monads::Failure[ _reason, _details ]
       redirect_to new_trade_import_path, alert: t(".rechazado")
     end

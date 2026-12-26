@@ -1,0 +1,34 @@
+module HoldingsHelper
+  def signed_whole(amount)
+    rounded = amount.round
+    "#{"−" if rounded.negative?}#{"+" if rounded.positive?}#{number_with_delimiter(rounded.abs)}"
+  end
+
+  def standing_title(outcome) = t("holdings.index.van.#{standing(outcome.usd)}")
+
+  def worth_sentence(totals)
+    percent = totals[:cost].positive? ? totals[:outcome].usd / totals[:cost] * 100 : 0
+    t("holdings.index.costo_y_valor", cost: number_with_delimiter(totals[:cost].round), worth: number_with_delimiter(totals[:worth].round),
+                                      change: t("holdings.index.cambio.#{standing(percent)}", percent: percent.abs.round))
+  end
+
+  def concentration_name(part)
+    part.kind == :sector ? sector_label(part.name) : t("holdings.index.parte.#{part.kind}")
+  end
+
+  # Only a sector is something to lean on; a fund's inside is not known.
+  def concentration_title(parts)
+    top = parts.find { |part| part.kind == :sector }
+    top && top.percent.round >= 40 ? t("holdings.index.recargado", percent: top.percent.round, sector: sector_label(top.name)) : t("holdings.index.repartido")
+  end
+
+  def since_purchase(percent) = percent.nil? ? t("today.sin_dato") : "#{signed_whole(percent)}%"
+
+  private
+
+  def standing(amount)
+    return :igual if amount.round.zero?
+
+    amount.negative? ? :perdiendo : :ganando
+  end
+end

@@ -20,7 +20,7 @@ RSpec.describe "Activos sub-screens › way back", type: :request do
     [ tracked_assets_path, positions_path, new_trade_import_path ].each do |screen|
       get screen
 
-      expect(page_body).to have_css(back_link_to(assets_path)), screen
+      expect(page_body).to have_css(back_link_to(screen == tracked_assets_path ? assets_path : holdings_path)), screen
       expect(page_body).to have_no_css("header a[aria-label='Ir a Hoy']"), screen
     end
   end
