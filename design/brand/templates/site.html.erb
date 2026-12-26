@@ -12,7 +12,7 @@
    shot = lambda do |img, alt, eager: false|
      width, height = File.binread("design/screens/#{img}.webp", 6, 24).unpack("S<Cx0S<C").then { |w, wh, h, hh| [ w + (wh << 16) + 1, h + (hh << 16) + 1 ] }
      [ [ "", "dark:hidden" ], [ "-dark", "hidden dark:block" ] ].map do |suffix, visible|
-       %(<img src="assets/screens/#{img}#{suffix}.webp" alt="#{ERB::Util.h(alt)}" width="#{width}" height="#{height}" #{eager ? 'fetchpriority="high"' : 'loading="lazy"'} class="#{visible} h-auto w-full">)
+       %(<img src="assets/screens/#{img}#{suffix}.webp" alt="#{ERB::Util.h(alt)}" width="#{width}" height="#{height}" #{eager && suffix.empty? ? 'fetchpriority="high"' : 'loading="lazy"'} class="#{visible} h-auto w-full">)
      end.join
    end
    phone = ->(item, **options) { %(<div class="phone">#{shot.(item[:img], item[:alt], **options)}</div>) }
@@ -145,6 +145,7 @@
 
     <section id="run" class="<%= sect %> <%= code_css %>">
       <h2 class="<%= h2 %>"><%= c[:run][:h2] %></h2>
+      <p class="mt-4 max-w-3xl leading-relaxed"><%= c[:run][:needs].strip %></p>
       <div class="mt-8 min-w-0"><%= cmd.(c[:run][:cmd_label], c[:run][:cmd_tag], "#{p_} git clone https://github.com/rodacato/stockerly.git\n#{p_} cd stockerly\n#{p_} bin/setup   <span class=\"text-fg-subtle\"># #{c[:run][:c1]}</span>\n#{p_} bin/jobs    <span class=\"text-fg-subtle\"># #{c[:run][:c2]}</span>\n\n  open http://localhost:4100") %></div>
       <div class="mt-8 divide-y divide-border-default border-y border-border-default">
         <details class="group">
@@ -160,6 +161,12 @@
         </details>
         <details class="group">
           <%= fold.(c[:run][:details][1]) %>
+          <dl class="divide-y divide-border-default pb-4">
+            <% c[:run][:leaves].each do |who, what| %><div class="grid gap-1 py-4 sm:grid-cols-[11rem_1fr] sm:gap-8"><dt class="text-sm font-semibold text-fg-subtle"><%= who %></dt><dd><%= what %></dd></div><% end %>
+          </dl>
+        </details>
+        <details class="group">
+          <%= fold.(c[:run][:details][2]) %>
           <div class="pb-8">
             <p class="max-w-3xl leading-relaxed text-fg-subtle"><%= c[:band][:lede].strip %></p>
             <dl class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
@@ -169,7 +176,7 @@
           </div>
         </details>
         <details class="group">
-          <%= fold.(c[:run][:details][2]) %>
+          <%= fold.(c[:run][:details][3]) %>
           <dl class="divide-y divide-border-default pb-4">
             <% c[:facts][:items].each do |i| %>
             <div class="grid gap-1 py-4 sm:grid-cols-[11rem_1fr] sm:gap-8"><dt class="text-sm font-semibold text-fg-subtle"><%= i[:k] %></dt><dd><%= i[:v].gsub("{version}", Stockerly::VERSION) %><span class="mt-1 block text-sm leading-relaxed text-fg-subtle"><%= i[:s].strip %></span></dd></div>

@@ -7,10 +7,10 @@ RSpec.describe "Pictures for the site", type: :system, js: true do
   let(:user) { create(:user, full_name: "Ana", password: "password123", preferred_currency: "MXN", onboarded_at: Time.current) }
   let(:portfolio) { user.portfolio || create(:portfolio, user: user) }
 
-  def company(symbol, name, price:, high:, sector: "Technology", **rest)
+  def company(symbol, name, price:, high:, low: nil, sector: "Technology", **rest)
     create(:asset, symbol: symbol, name: name, currency: "USD", current_price: price, price_updated_at: Time.current, sector: sector, **rest).tap do |asset|
       (1..250).each do |day|
-        close = day == 60 ? high : [ price * (1 + (0.05 * Math.sin(day / 9.0))), high ].min
+        close = day == 200 ? high : day == 150 && low ? low : [ price * (1 + (0.05 * Math.sin(day / 9.0))), high ].min
         create(:asset_price_history, asset: asset, date: day.days.ago.to_date, open: close, high: close, low: close, close: close)
       end
     end
@@ -48,11 +48,11 @@ RSpec.describe "Pictures for the site", type: :system, js: true do
   end
 
   # `from` scrolls until that element sits under the header.
-  def take(name, path = nil, from: nil)
+  def take(name, path = nil, from: nil, above: 0)
     visit path if path
     yield if block_given?
     settle
-    page.execute_script("scrollTo(0, arguments[0].getBoundingClientRect().top + scrollY - 92)", from.respond_to?(:call) ? from.call : find(from)) if from
+    page.execute_script("scrollTo(0, arguments[0].getBoundingClientRect().top + scrollY - 92 - arguments[1])", find(from), above) if from
     both_modes(name)
   end
 
@@ -74,7 +74,7 @@ RSpec.describe "Pictures for the site", type: :system, js: true do
     (1..250).each { |day| create(:market_index_history, market_index: index, date: day.days.ago.to_date, close_value: day == 45 ? 6_900 : 6_400, interval: "1d") }
     spy = company("SPY", "S&P 500", price: 642, high: 660, asset_type: :etf)
 
-    @chips = company("LUNA", "Luna Chips", price: 178, high: 205)
+    @chips = company("LUNA", "Luna Chips", price: 178, high: 205, low: 120)
     cafe = company("CAFE", "Café Sierra", price: 70, high: 73, sector: "Consumer Defensive")
     nube = company("NUBE", "Nube Norte", price: 312, high: 330)
     bitcoin = company("BTC", "Bitcoin", price: 84_000, high: 122_000, sector: nil, asset_type: :crypto)
@@ -104,13 +104,14 @@ RSpec.describe "Pictures for the site", type: :system, js: true do
   end
 
   def buy_the_chips
-    buy(@chips, 2, 180)
+    buy(@chips, 2, 178)
     @chips.update!(current_price: 148, price_updated_at: Time.current)
     portfolio.decisions.create!(asset: @chips, kind: :keep, reason: "Cada vez se usan más chips", exit_note: "si pierde a su cliente más grande", price: 178, created_at: 3.weeks.ago)
     portfolio.exit_prices.create!(asset: @chips, side: "below", price: 130)
   end
 
   def reach_the_exit
+    @chips.company_reports.flat_map(&:risks).each { |risk| risk.update!(fresh: false) }
     @chips.update!(current_price: 129, price_updated_at: Time.current)
     portfolio.exit_prices.find_by!(asset: @chips).cross!(129)
   end
@@ -126,7 +127,7 @@ RSpec.describe "Pictures for the site", type: :system, js: true do
 
   # Four phones side by side for the README, which cannot lay them out itself.
   def strip
-    steps = { "piensas" => "Think the purchase through", "escribes" => "Write when you would leave", "hoy" => "Nothing to do today", "llego" => "It reached your price" }
+    steps = { "piensas" => "Think the purchase through", "decisiones" => "Your exit stays written", "hoy" => "Nothing to do today", "llego" => "It reached your price" }
     phones = steps.map do |name, caption|
       %(<figure><img src="file://#{folder.join("#{name}.webp")}"><figcaption>#{caption}</figcaption></figure>)
     end
@@ -152,9 +153,9 @@ RSpec.describe "Pictures for the site", type: :system, js: true do
     click_button "Ver qué cambia"
     expect(page).to have_text("Si cae como en su peor racha")
     take "piensas"
-    take "escribes", from: -> { find("[role=status]") }
 
     buy_the_chips
+    take "decisiones", decisions_path
     take "hoy", dashboard_path
     take("riesgos", market_asset_path("LUNA"), from: "#riesgos") { find("summary", text: "Su cliente más grande").click }
     take "compras", holdings_path
@@ -164,7 +165,7 @@ RSpec.describe "Pictures for the site", type: :system, js: true do
 
     reach_the_exit
     take "aviso", dashboard_path
-    take "llego", market_asset_path("LUNA")
+    take "llego", market_asset_path("LUNA"), from: "section.border-fg-default", above: 72
 
     save_in_pesos
     take "ahorro", savings_path

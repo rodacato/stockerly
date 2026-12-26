@@ -1,10 +1,13 @@
 <% ink = BrandAssets.color("fall-mild-fg") %><svg xmlns="http://www.w3.org/2000/svg" width="<%= width %>" height="<%= height %>" viewBox="0 0 <%= width %> <%= height %>">
   <rect width="100%" height="100%" fill="<%= BrandAssets.color("fall-mild") %>"/>
-  <g transform="translate(80 72) scale(2.1)" color="<%= ink %>"><%= wordmark %></g>
+  <g transform="translate(72 68) scale(1.9)" color="<%= ink %>"><%= wordmark %></g>
   <g font-family="Archivo, Arial, sans-serif" fill="<%= ink %>">
-    <text x="80" y="<%= height * 0.48 %>" font-size="62" font-weight="800" letter-spacing="-1.5"><%= copy.fetch("headline") %></text>
-    <text x="80" y="<%= height * 0.48 + 78 %>" font-size="62" font-weight="800" letter-spacing="-1.5"><%= copy.fetch("headline_second") %></text>
-    <text x="80" y="<%= height - 132 %>" font-size="27"><%= copy.fetch("detail") %></text>
-    <text x="80" y="<%= height - 84 %>" font-size="24" font-weight="700"><%= copy.fetch("packaging") %></text>
+    <text x="72" y="<%= height * 0.47 %>" font-size="76" font-weight="800" letter-spacing="-2"><%= copy.fetch("headline") %></text>
+    <text x="72" y="<%= height * 0.47 + 84 %>" font-size="76" font-weight="800" letter-spacing="-2"><%= copy.fetch("headline_second") %></text>
+    <text x="72" y="<%= height - 124 %>" font-size="27"><%= copy.fetch("detail") %></text>
+    <text x="72" y="<%= height - 80 %>" font-size="27" font-weight="700"><%= copy.fetch("packaging") %></text>
   </g>
+  <rect x="<%= width - 420 %>" y="80" width="348" height="<%= height %>" rx="42" fill="<%= ink %>"/>
+  <clipPath id="screen"><rect x="<%= width - 410 %>" y="90" width="328" height="<%= height %>" rx="32"/></clipPath>
+  <image x="<%= width - 410 %>" y="90" width="328" height="710" clip-path="url(#screen)" href="data:image/webp;base64,<%= Base64.strict_encode64(File.binread("design/screens/aviso.webp")) %>"/>
 </svg>

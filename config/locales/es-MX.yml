@@ -740,10 +740,10 @@ es-MX:
       title: Stockerly — Sin conexión
     social:
       alt: Stockerly. Piensa antes de comprar o vender. La decisión es tuya.
-      detail: Acciones, cripto y ahorro en pesos · MXN / USD
-      headline: Piensa antes de comprar o vender.
-      headline_second: La decisión es tuya.
-      packaging: Self-hosted · una sola cuenta · código abierto
+      detail: Acciones, cripto y ahorro en pesos
+      headline: Piensa antes de
+      headline_second: comprar o vender.
+      packaging: Código abierto · en tu propio servidor
     title: Stockerly — Entiende cómo inviertes
   components:
     asset_price:
