@@ -5,7 +5,7 @@ module Assistant
     # question: it remembers each asset's brief so capabilities share one read.
     class Registry
       CAPABILITIES = [ GlossaryDefine, AssetQuote, AssetRange, AssetIndicators, AssetFundamentals, AssetObservations, AssetNews,
-                       AssetEarnings, MarketPulse, ExchangeRate, CetesCurve, PortfolioPositions, PortfolioEvents, RecentSignals ]
+                       AssetEarnings, MarketPulse, ExchangeRate, CetesCurve, PortfolioPositions, PortfolioEvents, PortfolioDecisions, RecentSignals ]
                        .index_by(&:name_in_registry).freeze
 
       def self.names = CAPABILITIES.keys

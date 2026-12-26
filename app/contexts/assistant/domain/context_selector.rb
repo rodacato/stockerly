@@ -19,6 +19,7 @@ module Assistant
       }.freeze
 
       MINE = /\b(mi|mis|mio|mia|mios|mias|tengo|llevo|portafolio|cartera|posicion|posiciones|gane|ganado|perdido)\b/
+      DECIDED = /\b(por ?que (la|lo|los|las)? ?(tengo|compre|vendi|guarde)|razon(es)?|decid\w*|decision(es)?|escribi|dije|diario|salida|salir\w*|salgo|vend(o|er|erla|erlo|eria)|compr(o|ar|arla)|plan)\b/
       COMING = /\b(vence|vencen|vencimientos?|proxim[oa]s?|viene|vienen)\b/
 
       def self.call(question:, symbol: nil, holdings: false, screen: nil)
@@ -43,6 +44,7 @@ module Assistant
       def self.mine_plan(text, symbol)
         steps = []
         steps << [ "portfolio.positions", symbol.present? ? { symbol: symbol } : {} ] if text.match?(MINE)
+        steps << [ "portfolio.decisions", symbol.present? ? { symbol: symbol } : {} ] if text.match?(DECIDED)
         steps << [ "portfolio.events", {} ] if text.match?(COMING) || (text.match?(MINE) && text.match?(ASKS[:earnings]))
         steps
       end

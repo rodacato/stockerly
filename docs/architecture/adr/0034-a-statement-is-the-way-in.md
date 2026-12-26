@@ -1,6 +1,6 @@
 # ADR-034 — A provider's statement is the way in, and savings are kept as monthly pictures
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-26
 - **Author:** Adrian Castillo
 - **Related:** [ADR-017](./0017-python-bridge-for-yahoo-finance.md), [ADR-024](./0024-asset-ownership-by-column.md), [ADR-033](./0033-the-unit-is-a-decision.md)

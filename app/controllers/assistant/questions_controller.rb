@@ -17,7 +17,7 @@ module Assistant
       connection = Administration::Queries::AssistantConnection.call
       @connected = connection&.dig(:status) == :connected
       @reads_holdings = @connected && connection[:read_holdings]
-      @suggestions = helpers.assistant_suggestions(from: @from, symbol: @symbol, seen: @seen)
+      @suggestions = helpers.assistant_suggestions(from: @from, symbol: @symbol, seen: @seen, mine: @reads_holdings)
       @via = params[:via] == "help" ? "help" : "typed"
       record_opening
     end

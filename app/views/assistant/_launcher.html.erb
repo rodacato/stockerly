@@ -2,12 +2,13 @@
     popovers can target the same frame. The route is real (D11): the URL
     changes, and the back button closes the drawer. %>
 <div data-controller="sheet" data-sheet-panel-from-value="1024">
-  <%= link_to assistant_path(from: velita_screen, symbol: content_for(:assistant_symbol).presence, seen: velita_seen_terms.presence),
+  <%# On a phone she would cover what is under her: there the tab opens the page with the same context. %>
+  <% unless controller_path.start_with?("assistant/") %><%= link_to velita_path,
               data: { turbo_frame: "assistant_sheet", turbo_action: "advance" },
               aria: { label: t("assistant.launcher.abrir") },
-              class: "fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 z-40 flex size-14 items-center justify-center rounded-full border border-border-default bg-bg-surface shadow-lg transition duration-150 ease-out hover:bg-bg-muted active:scale-97 lg:bottom-6 lg:right-6" do %>
+              class: "fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 z-40 hidden size-14 items-center justify-center rounded-full border border-border-default bg-bg-surface shadow-lg transition duration-150 ease-out hover:bg-bg-muted active:scale-97 lg:bottom-6 lg:right-6 lg:flex" do %>
     <%= render "assistant/velita", classes: "size-11" %>
-  <% end %>
+  <% end %><% end %>
 
   <dialog data-sheet-target="dialog"
           data-action="click->sheet#onDialogClick close->sheet#onClose keydown.esc->sheet#close"

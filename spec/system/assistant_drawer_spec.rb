@@ -28,6 +28,7 @@ RSpec.describe "Velita's drawer", type: :system, js: true do
       body: %(event: content_block_delta\ndata: #{ { type: "content_block_delta", index: 0, delta: { type: "text_delta", text: "El RSI de NVDA está en 72.4 [2]." } }.to_json }\n\n)
     )
 
+    page.current_window.resize_to(1280, 900)
     visit login_path
     fill_in "Correo electrónico", with: "velita@test.com"
     fill_in "Contraseña", with: "password123"
@@ -35,6 +36,17 @@ RSpec.describe "Velita's drawer", type: :system, js: true do
   end
 
   def open_velita = find("a[aria-label='#{I18n.t("assistant.launcher.abrir")}']").click
+
+  it "opens from the tab on a phone, about the asset on screen, with nothing floating over the page" do
+    page.current_window.resize_to(390, 844)
+    visit market_asset_path("NVDA")
+    expect(page).to have_no_css("a[aria-label='#{I18n.t("assistant.launcher.abrir")}']")
+
+    within("nav[aria-label='#{I18n.t("nav.principal")}']") { click_link "Platícalo" }
+
+    expect(page).to have_css("input[name='question[symbol]'][value='NVDA']", visible: :all)
+    expect(page).to have_no_css("dialog.assistant-sheet[open]")
+  end
 
   it "answers a suggestion about the asset inside the drawer" do
     visit market_asset_numbers_path("NVDA")
