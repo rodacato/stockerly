@@ -15,9 +15,8 @@ es:
   eyebrow: Self-hosted · un solo usuario · MIT
   h1: Piensa antes de comprar o vender.
   lede: >-
-    Stockerly te ayuda a entender cómo inviertes y a pensar mejor tu siguiente movimiento. Conoce
-    tus compras, te enseña tus patrones y te cuestiona antes de entrar o salir. La decisión siempre
-    es tuya.
+    Escribe por qué compras y cuándo saldrías. Stockerly vigila tu precio y, cuando llega, te
+    recuerda lo que escribiste. La decisión siempre es tuya.
   scope: >-
     Acciones, cripto y ahorro en pesos, con cada compra al tipo de cambio de su día. Para una
     persona, en su propio servidor. Interfaz en español.
@@ -35,17 +34,17 @@ es:
         h: Piensas la compra
         p: Escribes por qué y cuánto. Antes de comprar, ves cuánto perderías si repite su peor caída del año.
         alt: "Pensar una compra: el porqué, 360 dólares, y cuánto perderías en una caída como la peor del año."
-      - img: escribes
-        h: Escribes cuándo saldrías
-        p: Un precio, o una razón en tus palabras. Lo decides en frío, no el día que todo baja.
-        alt: "El precio al que saldrías, 130 dólares, y qué más te haría salir: si pierde a su cliente más grande."
+      - img: decisiones
+        h: Queda escrito
+        p: Un precio al que saldrías, o una razón en tus palabras. Lo decides en frío, no el día que todo baja.
+        alt: "Mis decisiones: sales de Luna Chips si baja a 130 dólares, y la app lo está vigilando."
       - img: hoy
         h: Mientras, no te distrae
         p: Si nada te espera, te lo dice. No hay que revisar nada.
         alt: "Hoy: el mercado está un poco abajo y «Hoy no tienes que hacer nada»."
       - img: llego
         h: Llegó a tu precio
-        p: Te enseña lo que tú escribiste y te pregunta qué haces. Vender, esperar o quedártela es tu decisión.
+        p: Te enseña lo que tú escribiste y te pregunta qué haces. Decides tú.
         alt: "Luna Chips llegó a tu precio de salida, con lo que pierdes y lo que escribiste al comprarla."
   honest:
     h2: Te dice lo que sabe, y también lo que no
@@ -55,7 +54,7 @@ es:
         alt: "Si pierde a su cliente más grande. Esto no lo puedo vigilar: te toca a ti."
       - img: mismo-dinero
         p: Tu resultado, junto a lo que habría pasado con el mismo dinero en otro lado. Aunque no te guste.
-        alt: "El mismo dinero en otro lado: tus inversiones pierden 2,174 pesos, el S&P 500 pierde 459 y CETES gana 622."
+        alt: "El mismo dinero en otro lado: tus inversiones pierden, el S&P 500 pierde menos y CETES gana."
       - img: sin-dato
         p: Si le falta un dato, no lo inventa ni pone un cero.
         alt: "Sus ventas: no tengo este dato."
@@ -64,11 +63,11 @@ es:
     items:
       - img: compras
         h: Cómo te ha ido
-        p: En dólares y en pesos, con cada compra al tipo de cambio de su día. Subes el PDF mensual de Bitso o de cetesdirecto, o un CSV de cualquier broker.
-        alt: "Compras: vas perdiendo 36 dólares; en pesos, 2,174."
+        p: En dólares y en pesos, con cada compra al tipo de cambio de su día. Subes el PDF mensual de Bitso o de cetesdirecto, o un CSV.
+        alt: "Compras: cuánto vas perdiendo, en dólares y en pesos, y el mismo dinero en otro lado."
       - img: riesgos
         h: Qué puede salir mal
-        p: Lo que una empresa de EE. UU. reconoce en sus propios reportes, con la cita. Es opcional y necesita que conectes un modelo de IA.
+        p: "Lo que una empresa de EE. UU. reconoce en sus propios reportes, con la cita. Es opcional: conectas un modelo de IA y le dejas ver qué empresas tienes."
         alt: "Qué puede salir mal: su cliente más grande empieza a hacer sus propios chips, con la cita del reporte."
       - img: ahorro
         h: Tu ahorro en pesos
@@ -81,20 +80,31 @@ es:
       Dinero no — es MIT. Atención, y una lista corta de cosas que tienen que ser ciertas en tu
       servidor.
     items:
-      - {n: "9", d: "fuentes de datos, todas opcionales. Sin llaves usa Yahoo Finance y Alternative.me; el tipo de cambio automático de Banxico sí pide token."}
+      - {n: "9", d: "fuentes de datos, todas opcionales. Sin llaves usa Yahoo Finance y Alternative.me; los precios de cripto necesitan una llave gratuita de CoinGecko, y el tipo de cambio automático, un token de Banxico."}
       - {n: "8", d: "bounded contexts. Las escrituras los cruzan como eventos de dominio, las lecturas por una API publicada, y un ADR nombra cada costura."}
       - {n: "4", d: "bases PostgreSQL — primary, cache, queue, cable. Ni Redis que correr, ni Node que compilar."}
       - {n: "1", d: "cuenta en la instancia, creada por el Setup Wizard en el primer arranque. No hay una segunda que hacer."}
-      - {n: "0", d: "cuentas obligatorias con alguien más, incluido yo. Nada sobre tu uso sale de tu servidor. Solo si conectas un modelo de IA se le mandan tus preguntas, y tus posiciones solo si lo permites."}
+      - {n: "0", d: "cuentas obligatorias con alguien más, incluido yo. Sin telemetría: a mí no me llega nada."}
   stack: [Ruby 4.0.10, Rails 8.1, PostgreSQL 16, Hotwire, Tailwind CSS 4, Solid Queue, Kamal 2, sin Node.js]
   run:
-    h2: Un comando, en tu máquina
-    details: [Requisitos y primer arranque, Lo que te cuesta correrlo, "Licencia, seguridad y versión"]
+    h2: Instálalo en tu máquina
+    needs: >-
+      <b>Necesitas</b> Docker, o Ruby 4.0.10 y PostgreSQL 16. Para precios de Yahoo Finance y para leer los PDF,
+      también Python 3. Así lo pruebas en tu computadora; para usarlo en el teléfono y recibir avisos, tiene que
+      vivir en un servidor encendido, con 2 GB de memoria.
+    details: [Requisitos y primer arranque, Qué sale de tu servidor, Lo que te cuesta correrlo, "Licencia, seguridad y versión"]
+    leaves:
+      - [A mí, "Nada. No hay telemetría."]
+      - [Fuentes de datos, "Los símbolos de lo que tienes y sigues, para traer sus precios y noticias."]
+      - [SEC, "El correo de contacto que tú pongas, si quieres leer reportes de empresas."]
+      - [Modelo de IA, "Solo si conectas uno: tus preguntas y los datos para contestarlas, que pueden incluir señales de lo que sigues. Lo que tienes y lo que escribiste, solo si lo permites."]
+      - [Correo y avisos, "Si los activas, pasan por tu proveedor de correo y por el servicio de avisos de tu navegador."]
+      - [TradingView, "El símbolo que ves, solo si aceptas abrir su gráfica."]
     sub: >-
       <code>bin/setup</code> es idempotente: instala las gemas, crea y migra las cuatro bases de
       PostgreSQL, las siembra en la primera creación, y levanta el servidor. Arranca sin llaves de
       mercado, pero hay dos dependencias que conviene saber: sin llaves, los precios vienen de
-      Yahoo Finance, que necesita Python 3 (solo la imagen de producción lo trae), y el tipo de
+      Yahoo Finance, que necesita Python 3, igual que leer los PDF (solo la imagen de producción lo trae), y el tipo de
       cambio automático de cada movimiento necesita un token de Banxico; sin él lo capturas a
       mano.
     cards:
@@ -106,14 +116,14 @@ es:
         p: >-
           Ruby 4.0.10 y un PostgreSQL 16 en <code>localhost</code>. Node.js no hace falta — el
           JavaScript viaja por import maps y el CSS por el compilador standalone de Tailwind.
-    cmd_label: Los dos caminos acaban aquí
+    cmd_label: Desde la terminal
     cmd_tag: puerto 4100
     c1: gemas, bases, seeds, servidor
     c2: segunda terminal — alertas, syncs, avisos
     note: >-
       <b>Qué es en realidad la primera pantalla.</b> Los seeds de desarrollo crean cuatro usuarios
       demo, así que <code>bin/setup</code> te deja en el login — entra con
-      <code>demo@stockerly.com</code> / <code>password123</code>. El Setup Wizard que crea la
+      <code>demo@stockerly.com</code> / <code>password123</code>. Ese usuario no es admin, así que no puede poner llaves. El Setup Wizard que crea la
       única cuenta real sólo aparece con la base <em>vacía</em>, que es como se ve un primer
       arranque de verdad. <code>GETTING_STARTED.md</code> trae el one-liner para llegar ahí.
     deploy: >-
@@ -123,16 +133,14 @@ es:
       <code>docs/ops/deploy.md</code>.
   notfor:
     h2: Para quién no es
-    sub: >-
-      Self-hosted quiere decir que estás a punto de gastarte una tarde en esto. No son
-      limitaciones esperando arreglo — son decisiones, y cada una está registrada en el repo.
+    sub: Son decisiones, no pendientes. Mejor saberlo antes de instalarlo.
     items:
-      - {t: Más de una persona, d: "Single-user por diseño. Una instancia, una cuenta, sin roles, sin compartir, sin multi-tenancy. Una casa con dos personas necesita dos instancias."}
-      - {t: Quien invierta fuera de México, d: "Todo está pensado en pesos y dólares: CETES, el FIX de Banxico, la BMV. No es para otras monedas."}
-      - {t: Quien quiera sync con su broker, d: "Nada de Plaid, Yodlee ni SnapTrade, y nunca te pide tu contraseña. Subes el PDF mensual de Bitso o de cetesdirecto, un CSV, o lo escribes."}
-      - {t: Day traders, d: "Los precios se refrescan con jobs periódicos, no en streaming, y el historial es diario. Sin velas intradía ni cotizaciones en tiempo real."}
-      - {t: Quien quiera declarar impuestos, d: "Sin reportes de ISR, sin SAT, sin lot tracking, sin retenciones. No reemplaza a tu contador."}
-      - {t: Quien necesite soporte, d: "Sin SLA, sin garantía de soporte, sin aviso previo de cambios que rompen. Es el daily driver de una persona, que además se puede leer y correr."}
+      - {t: Más de una persona, d: "Una instalación, una cuenta. Dos personas en la misma casa necesitan dos."}
+      - {t: Quien use otras monedas, d: "Todo está pensado en pesos y dólares, con CETES y la bolsa mexicana además de EE. UU."}
+      - {t: Quien quiera conectar su broker, d: "No se conecta a tus cuentas ni te pide contraseñas. Subes el PDF mensual de Bitso o de cetesdirecto, un CSV con las columnas que te indica, o lo escribes."}
+      - {t: Quien opera todo el día, d: "Los precios se actualizan cada cierto tiempo, no al segundo, y el historial es de un dato por día."}
+      - {t: Quien busque declarar impuestos, d: "No calcula ISR ni retenciones, ni prepara nada para el SAT. No reemplaza a tu contador."}
+      - {t: Quien necesite soporte, d: "Sin garantía de soporte ni aviso previo de cambios. Lo hace una persona, para su propio uso."}
   facts:
     h2: Lo que te estás llevando
     items:
@@ -201,9 +209,8 @@ en:
   eyebrow: Self-hosted · single user · MIT
   h1: Think before you buy or sell.
   lede: >-
-    Stockerly helps you understand how you invest and think your next move through. It knows your
-    purchases, shows you your patterns and questions you before you get in or out. The decision is
-    always yours.
+    Write why you buy and when you would leave. Stockerly watches your price and, when it is
+    reached, reminds you of what you wrote. The decision is always yours.
   scope: >-
     Stocks, crypto and savings in Mexican pesos, each purchase at the exchange rate of its own day.
     For one person, on their own server. The interface is in Spanish.
@@ -221,13 +228,13 @@ en:
       - img: piensas
         h: You think the purchase through
         p: You write why and how much. Before buying, you see what you would lose in a repeat of its worst fall of the year.
-        tr: "“Why? More chips are used every year.” “If it falls as in its worst run, this purchase would lose 63 USD.”"
+        tr: "“Why? More chips are used every year.” “If it falls as in its worst run, this purchase would lose 149 USD.”"
         alt: "Thinking a purchase: the reason, 360 dollars, and what you would lose in a fall like the worst of the year."
-      - img: escribes
-        h: You write when you would leave
-        p: A price, or a reason in your own words. You decide it calmly, not on the day everything falls.
-        tr: "“At what price would you leave? 130.” “What else? If it loses its largest customer.”"
-        alt: "The price at which you would leave, 130 dollars, and what else would make you leave."
+      - img: decisiones
+        h: It stays written
+        p: A price at which you would leave, or a reason in your own words. You decide it calmly, not on the day everything falls.
+        tr: "“My decisions. You leave if it falls to 130 USD. Watching.”"
+        alt: "My decisions: you leave Luna Chips if it falls to 130 dollars, and the app is watching it."
       - img: hoy
         h: Meanwhile, it leaves you alone
         p: When nothing is waiting for you, it says so. There is nothing to check.
@@ -235,8 +242,8 @@ en:
         alt: "Hoy: the market is slightly down and there is nothing to do today."
       - img: llego
         h: It reached your price
-        p: It shows what you wrote and asks what you will do. Selling, waiting or keeping it is your decision.
-        tr: "“Luna Chips reached your exit price. You are down 102 USD.” “What you wrote: more chips are used every year.”"
+        p: It shows what you wrote and asks what you will do. You decide.
+        tr: "“Luna Chips reached your exit price. You are down 98 USD.” “What you wrote: more chips are used every year.”"
         alt: "Luna Chips reached your exit price, with what you are down and what you wrote when you bought it."
   honest:
     h2: It says what it knows, and what it doesn't
@@ -248,7 +255,7 @@ en:
       - img: mismo-dinero
         p: Your result, beside what the same money would have done elsewhere. Even when you won't like it.
         tr: "“The same money elsewhere: your investments, the S&P 500, CETES (government bills).”"
-        alt: "Your investments are down 2,174 pesos, the S&P 500 would be down 459 and CETES up 622."
+        alt: "Your investments are down, the S&P 500 would be down less and CETES would be up."
       - img: sin-dato
         p: When a figure is missing, it neither invents it nor shows a zero.
         tr: "“Its sales: I don't have this figure.”"
@@ -258,12 +265,12 @@ en:
     items:
       - img: compras
         h: How you have done
-        p: In dollars and in pesos, each purchase at the exchange rate of its own day. You upload the monthly PDF from Bitso or cetesdirecto, or a CSV from any broker.
-        tr: "“You are losing 36 USD. What you hold cost 1,108 USD and is worth 1,072 today.”"
-        alt: "Purchases: down 36 dollars; in pesos, 2,174."
+        p: In dollars and in pesos, each purchase at the exchange rate of its own day. You upload the monthly PDF from Bitso or cetesdirecto, or a CSV.
+        tr: "“You are losing money.” “The same money elsewhere.”"
+        alt: "Purchases: how much you are down, in dollars and in pesos, and the same money elsewhere."
       - img: riesgos
         h: What can go wrong
-        p: What a US company admits in its own filings, with the quote. It is optional and needs an AI model that you connect.
+        p: "What a US company admits in its own filings, with the quote. It is optional: you connect an AI model and let it see which companies you hold."
         tr: "“New risk: its largest customer starts making its own chips.”"
         alt: "What can go wrong: its largest customer starts making its own chips, with the quote from the filing."
       - img: ahorro
@@ -278,20 +285,31 @@ en:
       Not money — it is MIT. Attention, and a short list of things that have to be true on your
       server.
     items:
-      - {n: "9", d: "data sources, every one of them optional. Without keys it uses Yahoo Finance and Alternative.me; the automatic Banxico exchange rate does need a token."}
+      - {n: "9", d: "data sources, every one of them optional. Without keys it uses Yahoo Finance and Alternative.me; crypto prices need a free CoinGecko key, and the automatic exchange rate a Banxico token."}
       - {n: "8", d: "bounded contexts. Writes cross them as domain events, reads through a published API, and an ADR names every seam."}
       - {n: "4", d: "PostgreSQL databases — primary, cache, queue, cable. No Redis to run, no Node to build."}
       - {n: "1", d: "account on the instance, created by the Setup Wizard on first boot. There is no second one to make."}
-      - {n: "0", d: "required accounts with anyone else, including me. Nothing about your use leaves your server. Only if you connect an AI model does it receive your questions, and your positions only if you allow it."}
+      - {n: "0", d: "required accounts with anyone else, including me. No telemetry: nothing reaches me."}
   stack: [Ruby 4.0.10, Rails 8.1, PostgreSQL 16, Hotwire, Tailwind CSS 4, Solid Queue, Kamal 2, no Node.js]
   run:
-    h2: One command, on your machine
-    details: [Requirements and first start, What it costs you to run, "License, security and version"]
+    h2: Install it on your machine
+    needs: >-
+      <b>You need</b> Docker, or Ruby 4.0.10 and PostgreSQL 16. For Yahoo Finance prices and for reading PDFs,
+      Python 3 as well. That is enough to try it on your computer; to use it on your phone and receive notices it
+      has to live on a server that stays on, with 2 GB of memory.
+    details: [Requirements and first start, What leaves your server, What it costs you to run, "License, security and version"]
+    leaves:
+      - [To me, "Nothing. There is no telemetry."]
+      - [Data sources, "The symbols of what you hold and follow, to bring their prices and news."]
+      - [SEC, "The contact email you set, if you want company filings read."]
+      - [AI model, "Only if you connect one: your questions and the data to answer them, which can include signals of what you follow. What you hold and what you wrote, only if you allow it."]
+      - [Email and notices, "If you turn them on, they pass through your mail provider and your browser's push service."]
+      - [TradingView, "The symbol on screen, only if you agree to open its chart."]
     sub: >-
       <code>bin/setup</code> is idempotent: it installs gems, creates and migrates the four
       PostgreSQL databases, seeds them on first creation, and starts the server. It starts without market-data
       keys, but two dependencies are worth knowing: without keys, prices come from Yahoo Finance,
-      which needs Python 3 (only the production image ships it), and the automatic exchange rate
+      which needs Python 3, as reading PDFs does (only the production image ships it), and the automatic exchange rate
       for each trade needs a Banxico token; without it you enter the rate by hand.
     cards:
       - h: Dev container
@@ -302,14 +320,14 @@ en:
         p: >-
           Ruby 4.0.10 and a PostgreSQL 16 on <code>localhost</code>. Node.js is not required —
           JavaScript ships through import maps and CSS through the Tailwind standalone compiler.
-    cmd_label: Both paths end here
+    cmd_label: From the terminal
     cmd_tag: port 4100
     c1: gems, databases, seeds, server
     c2: second terminal — alerts, syncs, notifications
     note: >-
       <b>What the first screen actually is.</b> The development seeds create four demo users, so
       <code>bin/setup</code> lands you on the login — sign in with
-      <code>demo@stockerly.com</code> / <code>password123</code>. The Setup Wizard that creates the
+      <code>demo@stockerly.com</code> / <code>password123</code>. That user is not an admin, so it cannot set keys. The Setup Wizard that creates the
       single real account only appears on an <em>empty</em> database, which is what a genuine
       first boot looks like. <code>GETTING_STARTED.md</code> has the one-liner to get there.
     deploy: >-
@@ -319,16 +337,14 @@ en:
       <code>docs/ops/deploy.md</code>.
   notfor:
     h2: Who this isn't for
-    sub: >-
-      Self-hosted means you are about to spend an evening on this. These are not limitations
-      waiting to be fixed — they are decisions, each one recorded in the repo.
+    sub: These are decisions, not things left to fix. Better to know before you install it.
     items:
-      - {t: More than one person, d: "Single-user by design. One instance, one account, no roles, no sharing, no multi-tenancy. A household needs two instances."}
-      - {t: Investors outside Mexico, d: "Everything is thought out in pesos and dollars: CETES, Banxico's FX fix, the BMV. It is not for other currencies."}
-      - {t: Anyone wanting broker sync, d: "No Plaid, no Yodlee, no SnapTrade, and it never asks for your password. You upload the monthly PDF from Bitso or cetesdirecto, a CSV, or type it."}
-      - {t: Day traders, d: "Prices refresh through periodic jobs, not streaming, and history is daily. No intraday candles, no real-time quotes."}
-      - {t: Tax preparation, d: "No ISR reports, no SAT integration, no lot tracking, no withholding math. It does not replace your accountant."}
-      - {t: Anyone who needs support, d: "No SLA, no support guarantee, no advance notice of breaking changes. It is one person's daily driver that happens to be readable and runnable."}
+      - {t: More than one person, d: "One install, one account. Two people in the same house need two."}
+      - {t: Anyone using other currencies, d: "Everything is thought out in pesos and dollars, with CETES and the Mexican exchange besides the US."}
+      - {t: Anyone wanting to connect a broker, d: "It does not connect to your accounts or ask for passwords. You upload the monthly PDF from Bitso or cetesdirecto, a CSV with the columns it lists, or type it."}
+      - {t: Day traders, d: "Prices refresh every so often, not by the second, and history is one figure a day."}
+      - {t: Tax preparation, d: "It does not compute Mexican income tax or withholdings, nor prepare anything for the SAT. It does not replace your accountant."}
+      - {t: Anyone who needs support, d: "No support guarantee and no notice before changes. One person makes it, for their own use."}
   facts:
     h2: What you are getting
     items:

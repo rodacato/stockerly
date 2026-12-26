@@ -30,7 +30,7 @@ so "real users" is not the bar. It reaches `v1.0.0` when:
 - Running in production as the maintainer's daily driver
 - A third party can clone, stand it up, and load their first asset without a manual
 - Database schema is stable (migrations are additive, not destructive)
-- All 6 bounded contexts are battle-tested
+- All bounded contexts are battle-tested
 - SSL end-to-end is configured
 - Backup and recovery strategy is verified
 

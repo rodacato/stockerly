@@ -44,15 +44,15 @@ is in Mexican Spanish; the code, routes and docs are in English.
   CETES. The exchange rate is the one of each purchase
   ([ADR-009](docs/architecture/adr/0009-fx-history-strategy.md)).
 - **What can go wrong.** The risks a US company admits in its own SEC filings, with the original quote.
-  It needs the contact the SEC asks for and an AI model that you connect. Crypto has a fixed list with
-  its sources.
+  It needs three things set: the contact email the SEC asks for, an AI model that you connect, and leave to
+  read what you hold, because asking about a filing tells the provider which companies you own. Crypto has a
+  fixed list with its sources.
 - **Savings in pesos.** What your cetesdirecto statement says: where the money is, when it matures and
   whether it beats inflation.
-- **Your purchases, without typing them.** The monthly PDF from Bitso or cetesdirecto, or a CSV from
-  any broker. Of a PDF it keeps only the movements and holdings, never the file, your name or your
+- **Your purchases, without typing them.** The monthly PDF from Bitso or cetesdirecto, or a CSV. Of a PDF it keeps only the movements and holdings, never the file, your name or your
   account numbers.
-- **Platícalo.** An optional assistant that answers from your own data. It sees your positions only if you
-  allow it ([ADR-031](docs/architecture/adr/0031-the-assistant-is-an-invoked-surface.md)).
+- **Platícalo.** An optional assistant that answers from your own data. It sees your positions and what you
+  wrote about your decisions only if you allow it ([ADR-031](docs/architecture/adr/0031-the-assistant-is-an-invoked-surface.md)).
 - **Color measures a fall, never a recommendation.** It says how far something is below its own high, with
   the number beside it.
 
@@ -94,6 +94,13 @@ for the full architecture reference.
 | Deployment | Kamal 2, Docker, Cloudflare Tunnel |
 | CI | GitHub Actions (RSpec, RuboCop, Brakeman, Bundler Audit, i18n-tasks) |
 
+## What leaves your server
+
+Nothing reaches the author: there is no telemetry. Data providers receive the symbols you hold and follow,
+and the SEC the contact email you set. An AI model, only if you connect one, receives your questions and the
+data to answer them; what you hold and what you wrote, only if you allow it. Email and push notices pass
+through the services you configure, and TradingView gets a symbol only if you agree to open its chart.
+
 ## Getting Started
 
 The fastest path is the Dev Container (`Reopen in Container` → `bin/dev`). On bare metal
@@ -128,7 +135,7 @@ during the Setup Wizard or later under Integrations, and stored encrypted on the
 | [Alternative.me](https://alternative.me/crypto/fear-and-greed-index/) | Crypto Fear & Greed sentiment |
 | [SEC EDGAR](https://www.sec.gov/edgar) | Annual and quarterly filings of US companies. No key, but it asks for a contact email, set in Ajustes |
 
-All providers are optional, and some need no key at all (Yahoo Finance, Alternative.me, SEC EDGAR). Yahoo Finance runs through a Python 3 bridge: outside Docker you need Python 3 and `lib/python/requirements.txt` installed (see [GETTING_STARTED.md](GETTING_STARTED.md)). With no keys configured the app still starts, but data comes only from the keyless sources. Rate limits are per-provider settings stored on
+All providers are optional, and some need no key at all (Yahoo Finance, Alternative.me, SEC EDGAR). Yahoo Finance runs through a Python 3 bridge: outside Docker you need Python 3 and `lib/python/requirements.txt` installed (see [GETTING_STARTED.md](GETTING_STARTED.md)). With no keys configured the app still starts, but data comes only from the keyless sources: crypto prices need a free CoinGecko key. Rate limits are per-provider settings stored on
 each `Integration` record, not hardcoded, so consult the provider's current terms rather than this
 table.
 

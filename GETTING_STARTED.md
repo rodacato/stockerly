@@ -13,7 +13,7 @@ one the app starts and uses only the keyless sources (see "Optional configuratio
 
 - **Docker** (for the Dev Container path), or
 - **Ruby 4.0.10** + **PostgreSQL 16** (for the bare-metal path)
-- **Python 3** with the packages in `lib/python/requirements.txt` (`pip install -r`, ideally in a venv, then point `PYTHON_BIN` at its interpreter). Yahoo Finance, the only fundamentals source, runs through it. Only the production Docker image installs it for you; the Dev Container does not
+- **Python 3** with the packages in `lib/python/requirements.txt` (`pip install -r`, ideally in a venv, then point `PYTHON_BIN` at its interpreter). Yahoo Finance, the only fundamentals source, and reading PDF statements run through it. Only the production Docker image installs it for you; the Dev Container does not
 
 Node.js is **not** required — JS ships via import maps and CSS via the `tailwindcss-rails`
 standalone compiler.

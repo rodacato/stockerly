@@ -26,6 +26,7 @@ No inbound ports 80/443 needed on the server. Only SSH (22) is open for Kamal de
 
 ## Prerequisites
 
+- Your own fork of the repository: the workflows, secrets and image registry below belong to it
 - Hetzner VPS (Ubuntu 22.04+, minimum 2GB RAM)
 - GitHub account (GHCR is used as the container registry)
 - Cloudflare account with the domain added
@@ -269,13 +270,43 @@ input:
 
 Deploys are serialized (`concurrency: deploy`, no cancel-in-progress).
 
+### Upgrading a fork to a new release
+
+```bash
+git remote add upstream https://github.com/rodacato/stockerly.git   # once
+git fetch upstream --tags
+git checkout master && git merge vX.Y.Z && git push origin master
+```
+
+Read the release's upgrade notes and take a backup first; then advance `production` as above. Migrations run
+when the new container starts.
+
 ### Hotfix
 
 There is no branch that goes straight to `production`. The fix lands on `master` through a PR like
 any other change, then `master` is promoted with the command above. The guard would stop anything
 else before Kamal runs.
 
-## 7. Useful Kamal Commands
+## 7. Backups
+
+The app does not back up its database. *Mi respaldo* in Settings is a copy to keep, not a restore: only the
+trades go back in. Dump the database on a schedule and keep the file off the server:
+
+```bash
+ssh deploy@YOUR_HOST 'docker exec stockerly-postgres pg_dump -U stockerly -Fc stockerly_production' > stockerly.dump
+```
+
+To restore, stop the app, recreate the empty database as in *Starting over from an empty database*, and before
+deploying load the file:
+
+```bash
+ssh deploy@YOUR_HOST 'docker exec -i stockerly-postgres pg_restore -U stockerly --no-owner -d stockerly_production' < stockerly.dump
+```
+
+The dump holds provider keys encrypted. Keep the app's encryption secrets somewhere else as well: without them
+those keys have to be typed again. Rehearse a restore before you need one.
+
+## 8. Useful Kamal Commands
 
 All Kamal commands run from your **local machine** (not the VPS). Commands that *change* the
 deployment need the same variables the first deploy needed — `.kamal/secrets` reads them straight

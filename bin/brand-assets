@@ -62,9 +62,9 @@ begin
   end
 
   font = %(<style>@font-face{font-family:Archivo;font-weight:400 900;src:url(data:font/woff2;base64,#{Base64.strict_encode64(File.binread("app/assets/fonts/archivo-latin.woff2"))})}</style>)
-  english = { "headline" => "Think before you buy or sell.", "headline_second" => "The decision is yours.",
-              "detail" => "Stocks, crypto and Mexican fixed income · MXN / USD",
-              "packaging" => "Self-hosted · single user · open source" }
+  english = { "headline" => "Think before", "headline_second" => "you buy or sell.",
+              "detail" => "Stocks, crypto and savings in Mexican pesos",
+              "packaging" => "Open source · on your own server" }
   [ [ "og-image", 1200, 630, locale.fetch("social") ],
     [ "github-social-preview", 1280, 640, locale.fetch("social") ],
     [ "og-image-en", 1200, 630, english ],
