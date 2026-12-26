@@ -55,6 +55,7 @@
     </section>
 
     <%= render "savings/scheduled", purchases: @savings[:scheduled] %>
+    <%= render "savings/charges", charges: @savings[:charges], month: month if @savings[:charges].due? %>
 
     <section class="flex flex-col gap-3">
       <%= link_to t(".subir_otro"), new_trade_import_path(de: "cetesdirecto"), class: button_classes(:secondary, :lg, "text-center") %>

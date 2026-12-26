@@ -23,7 +23,9 @@ and aggregators are a permanent non-goal. Each one does give a monthly document.
 
 **1. One adapter per document.** An adapter recognises its document by its text and reads it into
 plain data, or refuses the whole file. It never touches the portfolio. `StatementFormats` lists them;
-preview, duplicate check, privacy and saving belong to the importer.
+preview, duplicate check, privacy and saving belong to the importer. When the document also lists
+what the owner held at its close, the adapter returns it and the preview points out what does not
+match. It never corrects.
 
 **2. An adapter yields one of two things.** *Trades* become the common import CSV. *Savings* become a
 picture of a month: what there is, what it is worth and when each part matures.

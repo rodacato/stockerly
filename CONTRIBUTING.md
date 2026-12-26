@@ -282,7 +282,8 @@ receive yourself and can check ([ADR-034](docs/architecture/adr/0034-a-statement
 
 1. Write one class in `app/contexts/trading/domain/`, like `BitsoStatement`. `matches?(text)` says
    whether the document is yours; `trades(text)` returns its trades. The text arrives already
-   extracted from the PDF, laid out as printed.
+   extracted from the PDF, laid out as printed. If it lists what you held at its close,
+   `holdings(text)` returns shares by symbol and `closes_on(text)` the date; otherwise `nil`.
 2. Refuse, never skip: a line that looks like a movement and cannot be read raises
    `StatementFormats::Unreadable`. Check what the document lets you check, such as shares by price
    against the printed amount.
