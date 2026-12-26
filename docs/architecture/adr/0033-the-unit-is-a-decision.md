@@ -1,6 +1,6 @@
 # ADR-033 — The unit of the product is a decision, not a metric
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-26
 - **Author:** Adrian Castillo
 - **Related:** [ADR-001](./0001-descriptive-not-prescriptive-language.md), [ADR-013](./0013-action-labels-on-persisted-observations.md), [ADR-023](./0023-a-missing-rate-absents-the-figure.md), [ADR-029](./0029-evolve-in-place-rather-than-rewrite.md), [ADR-031](./0031-the-assistant-is-an-invoked-surface.md)
