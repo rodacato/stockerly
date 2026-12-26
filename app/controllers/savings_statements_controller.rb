@@ -9,7 +9,8 @@ class SavingsStatementsController < AuthenticatedController
     return redirect_to new_trade_import_path(de: "cetesdirecto"), alert: t(".otra_vez") unless month
 
     statement = Trading::UseCases::SaveSavingsStatement.call(portfolio: current_user.portfolio, month: JSON.parse(month))
-    redirect_to savings_path, notice: t(".guardado", mes: l(statement.period_end, format: "%B de %Y"))
+    flash.notice = t(".guardado", mes: l(statement.period_end, format: "%B de %Y"))
+    redirect_to savings_path
   end
 
   def destroy
