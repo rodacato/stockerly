@@ -56,6 +56,16 @@
     <% end %>
   </section>
 
+  <section id="reportes" class="flex scroll-mt-20 flex-col gap-3">
+    <h2 class="font-display text-lg font-bold tracking-tight text-fg-default"><%= t(".reportes") %></h2>
+    <p class="text-sm text-fg-subtle"><%= t(".reportes_desc") %></p>
+    <%= form_with url: admin_reports_contact_path, method: :patch, class: "flex flex-col gap-2" do |f| %>
+      <%= f.label :sec_contact_email, t(".reportes_correo"), class: "text-sm font-semibold" %>
+      <%= f.email_field :sec_contact_email, value: @sec_contact_email, autocomplete: "off", class: field_classes(:md) %>
+      <%= f.submit t(".reportes_guardar"), class: button_classes(:secondary, :lg, "cursor-pointer") %>
+    <% end %>
+  </section>
+
   <%# The manual triggers the deleted admin dashboard carried. `ajustes-estado`
       does not draw them, but losing them leaves a failed source with no way
       back before its next scheduled run. %>

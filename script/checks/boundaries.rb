@@ -27,9 +27,9 @@ module Checks
       "assistant"      => %w[AssistantConversation AssistantMessage],
       "identity"       => %w[OtpRecoveryCode],
       "market_data"    => %w[
-        AssetFundamental AssetPriceHistory CetesRateHistory Dividend EarningsEvent
+        AssetFundamental AssetPriceHistory AssetRisk CetesRateHistory CompanyReport Dividend EarningsEvent
         FearGreedReading FinancialStatement InflationReading MarketHoliday MarketIndex MarketIndexHistory
-        NewsArticle StockSplit TechnicalObservation TechnicalReading TrendScore
+        NewsArticle ReportCheck StockSplit TechnicalObservation TechnicalReading TrendScore
       ],
       "notifications"  => %w[Notification PushSubscription],
       "usage"          => %w[AppOpen UsageEvent],

@@ -67,6 +67,10 @@ Rails.application.config.after_initialize do
   EventBus.subscribe(MarketData::Events::AssetFundamentalsUpdated, MarketData::Handlers::BroadcastFundamentalsUpdate)
   EventBus.subscribe(MarketData::Events::FinancialStatementsSynced, MarketData::Handlers::RecalculateFundamentalsOnStatementsSynced)
 
+  # What companies report about their own risks: MarketData keeps it, the assistant reads it.
+  EventBus.subscribe(MarketData::Events::ReportsFiled, Assistant::Handlers::ReadRisks)
+  EventBus.subscribe(Assistant::Events::RisksRead, MarketData::Handlers::StoreRisks)
+
   # Integrations
   EventBus.subscribe(Administration::Events::IntegrationConnected, Administration::Handlers::LogIntegrationConnected)
   EventBus.subscribe(Assistant::Events::ConnectionVerified, Administration::Handlers::RecordAssistantVerification)

@@ -200,3 +200,32 @@ owner's free text, the dates, the amounts and the exit prices to the configured 
 
 **Alternatives.** *A second switch.* Rejected: two switches for one question ("may it know my
 things?") are harder to answer than one that says all it covers.
+
+## Amendment, 2026-12-26 (b) — a sheet of risks may leave the drawer
+
+**Context.** §1 keeps the assistant's prose on the surface where it was asked. What would make the
+owner leave a company is an event, not a price, and he can only name the events of the companies he
+already knows. Each company states its own risks in the reports it files, in English and at length.
+
+**Decision.** One piece of composed prose may be shown outside the drawer: a holding's sheet of
+risks on its page, under these conditions.
+
+1. **One source.** The text is the company's own report, from the SEC. Free, without a key. The
+   contact the SEC asks for is a setting the owner fills in, never taken from his account.
+2. **A risk stands on a sentence.** Each one carries a quote that must be in the report, and every
+   figure in it must be in that quote. One that fails is dropped, not repaired. It shows which
+   report it came from, its date and a link.
+3. **It never says what to do.** Text that tells the owner to buy, sell, keep or avoid is dropped.
+4. **What is missing is said.** A fund, a company that files elsewhere, no contact, no model, or a
+   report that could not be checked lately: each has its sentence.
+5. **The contexts stay apart.** MarketData fetches and stores the reports and the sheet; the
+   assistant hears `ReportsFiled`, reads, and answers with `RisksRead`. It still writes nothing but
+   its conversations, and deleting it leaves the link to each report.
+6. **Crypto is not composed.** There is no company behind it, so its list is written once, by a
+   person, with its sources: ADR-014 as it stands.
+
+**Data review.** The reports are public, but which ones are read tells the provider which companies
+the owner holds. So nothing is sent while the sharing switch is off.
+
+**Cost.** Each company is read once per new report, at most three times if the reply is unusable,
+and five new companies a day.

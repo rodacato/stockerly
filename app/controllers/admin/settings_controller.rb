@@ -13,6 +13,7 @@ module Admin
       @developer_mode              = enabled?(configs["developer_mode"])
       @usage_tracking              = enabled?(configs["usage_tracking"])
 
+      @sec_contact_email = MarketData::Gateways::SecEdgarGateway.contact
       @recent_changes = SiteConfigChange.recent.includes(:admin).limit(8)
       @diagnostics    = build_diagnostics
       @data_sources   = DataSourceRegistry.all
@@ -40,6 +41,16 @@ module Admin
       redirect_to admin_settings_path, notice: t(".encolada", task: t("admin.settings.mantenimiento.#{task.key}.nombre"))
     rescue KeyError
       redirect_to admin_settings_path, alert: t(".desconocida")
+    end
+
+    # The SEC asks who runs each client. Kept out of the change history: it is a person's address.
+    def reports_contact
+      email = params[:sec_contact_email].to_s.strip
+      return redirect_to admin_settings_path(anchor: "reportes"), alert: t(".correo_invalido") unless email.empty? || email.match?(URI::MailTo::EMAIL_REGEXP)
+
+      key = MarketData::Gateways::SecEdgarGateway::CONTACT_KEY
+      email.empty? ? SiteConfig.where(key: key).destroy_all : SiteConfig.set(key, email)
+      redirect_to admin_settings_path(anchor: "reportes"), notice: t("admin.settings.flash.guardados")
     end
 
     def update

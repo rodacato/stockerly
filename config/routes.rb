@@ -193,6 +193,7 @@ Rails.application.routes.draw do
     # ADR-032: the usage record, opt-in; its day counters are always on.
     resource :usage, only: :show, controller: "usage"
     resource :settings, only: [ :show, :update ]
+    patch "reports_contact", to: "settings#reports_contact", as: :reports_contact
     # `refresh_fx_rates` used to be its own route; :fx_rates is a registered
     # source whose job_class is RefreshFxRatesJob, so the two collapse into one.
     post "trigger_data_source/:key", to: "settings#trigger_data_source", as: :trigger_data_source

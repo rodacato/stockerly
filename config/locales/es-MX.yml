@@ -161,6 +161,8 @@ es-MX:
         price_histories:
           desc: Encola la descarga del historial de los activos con menos de 200 días.
           nombre: Historiales de precio
+      reports_contact:
+        correo_invalido: Ese correo no parece válido.
       run_maintenance:
         desconocida: Tarea de mantenimiento desconocida.
         encolada: "%{task}: encolada."
@@ -194,6 +196,13 @@ es-MX:
         manual_desc: Encola ahora la fuente que elijas, sin esperar a su siguiente
           corrida. Respeta el límite de llamadas configurado.
         nunca_sync: Nunca ha corrido
+        reportes: Reportes de empresas
+        reportes_correo: Tu correo de contacto
+        reportes_desc: Los riesgos de cada empresa salen de los reportes que entrega
+          a la SEC, la autoridad de bolsa de Estados Unidos. La SEC pide un correo
+          de contacto en cada consulta. Solo se envía a la SEC; si lo dejas vacío,
+          no se consulta nada.
+        reportes_guardar: Guardar correo
         sin_cambios: Todavía no hay cambios registrados.
         sync: Sincronización automática
         sync_desc: Deja correr los jobs de precios, CETES, cripto y TC.
@@ -1932,6 +1941,51 @@ es-MX:
         1m: 1 mes
         1s: 1 sem
         3m: 3 meses
+    riesgos:
+      cripto:
+        claves:
+          detalle: Si guardas tú las claves y las pierdes, nadie te las puede reponer.
+          titulo: Pierdes las claves
+        irreversible:
+          detalle: Una operación hecha por lo general ya no se puede deshacer, aunque
+            haya sido un error o un fraude.
+          titulo: Te equivocas al enviarla
+        plataforma:
+          detalle: Si la plataforma donde la tienes sufre un robo, cierra o quiebra,
+            puedes perder el acceso a lo tuyo.
+          titulo: Falla la plataforma donde la tienes
+        sin_respaldo:
+          detalle: No es moneda de curso legal en México y ni el Gobierno Federal
+            ni el Banco de México la respaldan.
+          titulo: Nadie responde por ella
+        volatil:
+          detalle: Su precio puede cambiar mucho en poco tiempo, sin que haya una
+            empresa ni ventas que lo expliquen.
+          titulo: Su precio se desploma
+      fondo: Un fondo reparte tu dinero entre muchas empresas, así que no hay un solo
+        reporte que leer.
+      fuente:
+        anual: Reporte anual
+        custodia: Boletín de la SEC sobre custodia
+        ley: Ley Fintech, artículo 34
+        trimestral: Reporte trimestral
+      nota: Lo dice la propia empresa en su reporte. Resumido por el asistente. Que
+        esté aquí no significa que vaya a pasar.
+      nota_cripto: Aplican a cualquier cripto. Que estén aquí no significa que vayan
+        a pasar.
+      nuevo: 'Nuevo: %{titulo}'
+      otra_autoridad: Esta empresa no entrega sus reportes a la SEC de Estados Unidos,
+        así que no puedo leer sus riesgos.
+      ponerlo: Ponerlo en Ajustes
+      sin_contacto: Para leer los reportes de la empresa, me falta un correo de contacto.
+      sin_resumen: Tengo el reporte, pero no un resumen en español. Lo hace el asistente,
+        si está conectado y puede leer lo que tienes.
+      sin_revisar: No he podido buscar reportes nuevos desde el %{fecha}.
+      titulo: Qué puede salir mal
+      todavia_no: Todavía no leo sus reportes. Los busco cada mañana.
+      usar: Usarlo como razón para salir
+      ver_asistente: Ver el asistente
+      ver_reporte: "%{reporte}, %{fecha}"
     show:
       a_que_precio: "¿A qué precio saldrías? Si quieres"
       ahora_no: Todavía no decido
@@ -2652,7 +2706,8 @@ es-MX:
         posiciones: Puede leer lo que tienes y lo que escribiste
         posiciones_desc: 'Cuando una pregunta lo necesita, se envía a %{host}: lo
           que tienes (símbolo, títulos, valor y ganancia), tus precios de salida y
-          lo que escribiste al decidir. Apagado, Velita no ve nada de eso.'
+          lo que escribiste al decidir. También los reportes de las empresas que tienes,
+          para resumir sus riesgos. Apagado, Velita no ve nada de eso.'
         posiciones_sin_conexion: Para encenderlo, primero conecta un modelo abajo.
         sin_conexion: Sin conexión
         titulo: Asistente
