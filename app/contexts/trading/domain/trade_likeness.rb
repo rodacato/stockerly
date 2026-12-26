@@ -17,16 +17,20 @@ module Trading
       def self.amount_fits?(trade, shares, price, printed)
         saved = trade.shares * trade.price_per_share
         worked_out = shares * price
-        exact = (CENT * 2) + (trade.shares * SAVED_PRICE_STEP / 2).clamp(0, worked_out * CENT)
+        exact = (CENT * 2) + hideable(trade.shares * SAVED_PRICE_STEP / 2, trade, shares, worked_out)
         return [ printed, worked_out ].any? { |amount| (saved - amount).abs <= exact } if printed
 
         (saved - worked_out).abs <= exact + rounding(trade, shares, price)
       end
 
-      # With other shares it could be another purchase, so then it may hide 1% at most.
       def self.rounding(trade, shares, price)
         hidden = [ [ shares, price ], [ trade.shares, trade.price_per_share ] ].map { |count, each| each == each.round(2) ? count * CENT / 2 : 0 }.max
-        (trade.shares - shares).abs <= Position::SHARE_RESIDUE ? hidden : [ hidden, shares * price * CENT ].min
+        hideable(hidden, trade, shares, shares * price)
+      end
+
+      # With other shares it could be another purchase, so then it may hide 1% at most.
+      def self.hideable(difference, trade, shares, amount)
+        (trade.shares - shares).abs <= Position::SHARE_RESIDUE ? difference : [ difference, amount * CENT ].min
       end
 
       # One saved with only its date sits at midnight UTC, which is the day before in Mexico,
@@ -37,7 +41,7 @@ module Trading
 
         timed.any? && [ timed.first.to_date, LocalDay.of(timed.first) ].include?(dated.first.to_date)
       end
-      private_class_method :amount_fits?, :rounding, :same_day?
+      private_class_method :amount_fits?, :rounding, :hideable, :same_day?
     end
   end
 end

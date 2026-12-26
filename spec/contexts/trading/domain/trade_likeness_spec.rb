@@ -14,6 +14,10 @@ RSpec.describe Trading::Domain::TradeLikeness do
     expect(same?([ 1_000, 15.012 ], [ "100", "150.12" ], amount: "15012.37".to_d)).to be(true)
   end
 
+  it "sees through a price too small for the column that keeps it" do
+    expect(same?([ 1_000_000, 0.0002 ], [ "1000000", "0.00023456" ])).to be(true)
+  end
+
   it "does not confuse different sizes of a cheap asset" do
     expect(same?([ 1_000_000, 0.001 ], [ "2000000", "0.001" ])).to be(false)
     expect(same?([ 1_000, 0.10 ], [ "1040", "0.10" ])).to be(false)
