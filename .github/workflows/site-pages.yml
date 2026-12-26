@@ -6,6 +6,8 @@ on:
     paths:
       - "site/**"
       - "design/brand/**"
+      - "design/screens/**"
+      - "app/assets/fonts/**"
       - "app/assets/tailwind/application.css"
       - "app/shared/domain/brand_assets.rb"
       - "bin/brand-preview"

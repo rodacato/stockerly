@@ -4,11 +4,22 @@
    og = c[:lang] == "en" ? "og-image.png" : "og-image-es.png"
    cmd = ->(label, tag, body) { %(<div class="rounded-card border border-border-default bg-bg-surface p-4"><div class="mb-3 flex justify-between gap-3 text-xs font-semibold uppercase tracking-widest text-fg-subtle"><span>#{label}</span><span>#{tag}</span></div><pre class="overflow-x-auto font-mono text-sm leading-relaxed">#{body}</pre></div>) }
    p_ = %(<span class="text-primary-fg" aria-hidden="true">$</span>)
-   h2 = "text-3xl font-bold tracking-tight sm:text-4xl"
+   h2 = "text-3xl font-extrabold tracking-tight sm:text-4xl"
    sub = "mt-4 max-w-2xl text-base leading-relaxed text-fg-subtle"
    sect = "mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20"
+   ink = BrandAssets.color("fall-mild-fg")
+   # Two pictures, one per mode: the reader's button switches them, which a media query cannot follow.
+   shot = lambda do |img, alt, eager: false|
+     width, height = File.binread("design/screens/#{img}.webp", 6, 24).unpack("S<Cx0S<C").then { |w, wh, h, hh| [ w + (wh << 16) + 1, h + (hh << 16) + 1 ] }
+     [ [ "", "dark:hidden" ], [ "-dark", "hidden dark:block" ] ].map do |suffix, visible|
+       %(<img src="assets/screens/#{img}#{suffix}.webp" alt="#{ERB::Util.h(alt)}" width="#{width}" height="#{height}" #{eager ? 'fetchpriority="high"' : 'loading="lazy"'} class="#{visible} h-auto w-full">)
+     end.join
+   end
+   phone = ->(item, **options) { %(<div class="phone">#{shot.(item[:img], item[:alt], **options)}</div>) }
+   on_screen = ->(item, css = "text-fg-subtle") { item[:tr] ? %(<p class="mt-3 text-sm italic leading-relaxed #{css}">#{item[:tr]}</p>) : "" }
+   fold = ->(label) { %(<summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 text-lg font-bold [&::-webkit-details-marker]:hidden">#{label}<svg class="size-5 shrink-0 transition-transform group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></summary>) }
    code_css = "[&_code]:rounded [&_code]:bg-bg-muted [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[0.9em]" %>
-<html lang="<%= c[:lang] %>" data-theme="lumen">
+<html lang="<%= c[:lang] %>" data-theme="cartel">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -29,121 +40,148 @@
   <meta property="og:image:alt" content="<%= c[:og_alt] %>">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/brand/glyph.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/application.css">
+  <style>@font-face { font-family: "Archivo"; font-weight: 400 900; font-display: swap; src: url("assets/archivo-latin.woff2") format("woff2"); }
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    .phone { overflow: hidden; border: 9px solid <%= ink %>; border-radius: 38px; background: <%= ink %>; box-shadow: 0 0 0 1px var(--color-border-strong); }
+    .phone img { border-radius: 28px; }
+    .on-color { box-shadow: none; }
+  </style>
 </head>
 <body class="overflow-x-hidden bg-bg-canvas font-sans text-fg-default antialiased">
   <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-bg-surface focus:p-4"><%= c[:skip] %></a>
 
+  <div class="bg-fall-mild text-fall-mild-fg">
   <header class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-4 sm:px-8">
-    <a href="<%= c[:file] %>" aria-label="Stockerly"><%= logo %></a>
+    <a href="<%= c[:file] %>" aria-label="Stockerly"><%= logo.gsub("var(--color-primary)", ink) %></a>
     <nav aria-label="Main" class="flex flex-wrap items-center gap-1 text-sm font-medium sm:gap-4">
       <a class="hidden min-h-11 items-center px-2 md:flex" href="#what"><%= c[:nav][:what] %></a>
-      <a class="hidden min-h-11 items-center px-2 md:flex" href="#screens"><%= c[:nav][:screens] %></a>
       <a class="flex min-h-11 items-center px-2" href="#run"><%= c[:nav][:run] %></a>
       <a class="flex min-h-11 items-center px-2" href="https://github.com/rodacato/stockerly"><%= c[:nav][:github] %></a>
-      <a class="flex min-h-11 items-center rounded-lg border border-border-strong px-3" href="<%= c[:other_file] %>" hreflang="<%= c[:lang] == "en" ? "es-MX" : "en" %>" lang="<%= c[:lang] == "en" ? "es-MX" : "en" %>"><%= c[:lang] == "en" ? "ES" : "EN" %></a>
-      <button id="theme-toggle" type="button" aria-pressed="false" class="min-h-11 rounded-lg border border-border-strong px-3"><%= c[:theme][0] %></button>
+      <a class="flex min-h-11 items-center rounded-lg border border-current px-3" href="<%= c[:other_file] %>" hreflang="<%= c[:lang] == "en" ? "es-MX" : "en" %>" lang="<%= c[:lang] == "en" ? "es-MX" : "en" %>"><%= c[:lang] == "en" ? "ES" : "EN" %></a>
+      <button id="theme-toggle" type="button" aria-pressed="false" class="min-h-11 rounded-lg border border-current px-3"><%= c[:theme][0] %></button>
     </nav>
   </header>
+  </div>
 
   <main id="main">
-    <section class="mx-auto max-w-6xl px-5 pb-12 pt-8 sm:px-8 sm:pb-20 sm:pt-14" aria-labelledby="hero-title">
-      <div class="grid items-start gap-10 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
+    <section class="bg-fall-mild text-fall-mild-fg" aria-labelledby="hero-title">
+      <div class="mx-auto grid max-w-6xl items-center gap-10 px-5 pb-14 pt-6 sm:px-8 lg:grid-cols-[1.25fr_1fr] lg:pb-20 lg:pt-10">
         <div class="min-w-0">
-          <p class="mb-5 text-xs font-semibold uppercase tracking-widest text-primary-fg"><%= c[:eyebrow] %></p>
-          <h1 id="hero-title" class="max-w-xl text-4xl font-bold leading-tight tracking-tight sm:text-5xl"><%= c[:h1] %></h1>
-          <p class="mt-6 max-w-xl text-base leading-relaxed text-fg-subtle sm:text-lg"><%= c[:lede].strip %></p>
-          <p class="mt-4 max-w-xl text-sm leading-relaxed text-fg-subtle"><%= c[:scope].strip %></p>
+          <h1 id="hero-title" class="text-5xl font-extrabold leading-none tracking-tight sm:text-7xl"><%= c[:h1] %></h1>
+          <p class="mt-7 max-w-xl text-lg leading-relaxed sm:text-xl"><%= c[:lede].strip %></p>
           <div class="mt-8 flex flex-wrap gap-3">
-            <a href="#run" class="inline-flex min-h-12 items-center justify-center rounded-xl bg-primary-fg px-5 py-3 font-semibold text-bg-surface dark:text-fg-inverse"><%= c[:cta_run] %></a>
-            <a href="https://github.com/rodacato/stockerly" class="inline-flex min-h-12 items-center justify-center gap-3 rounded-xl border border-border-strong px-5 py-3 font-semibold"><%= c[:cta_code] %> <span aria-hidden="true">↗</span></a>
+            <a href="#run" class="inline-flex min-h-12 items-center justify-center rounded-lg bg-fall-mild-fg px-6 py-3 font-semibold text-fall-mild"><%= c[:cta_run] %></a>
+            <a href="https://github.com/rodacato/stockerly" class="inline-flex min-h-12 items-center justify-center rounded-lg border-2 border-current px-6 py-3 font-semibold"><%= c[:cta_code] %></a>
           </div>
-          <div class="mt-8 min-w-0 max-w-xl"><%= cmd.(c[:hero_cmd], c[:hero_cmd_tag], "#{p_} git clone https://github.com/rodacato/stockerly.git\n#{p_} cd stockerly\n#{p_} bin/setup") %></div>
+          <p class="mt-8 max-w-xl text-sm leading-relaxed"><%= c[:scope].strip %></p>
+          <p class="mt-2 text-sm font-semibold"><%= c[:eyebrow] %></p>
         </div>
-        <figure class="min-w-0">
-          <img src="assets/screens/cockpit-panorama-desktop.png" alt="<%= c[:shot_alt].strip %>" class="w-full rounded-card border border-border-default shadow-sm" width="1440" height="1000" fetchpriority="high">
+        <figure class="mx-auto w-full max-w-72">
+          <%= phone.(c[:hero_shot], eager: true) %>
+          <%= on_screen.(c[:hero_shot], "text-current") %>
         </figure>
       </div>
-      <p class="mt-8 max-w-3xl text-sm leading-relaxed text-fg-subtle <%= code_css %>"><%= c[:shot_caption].strip %> <span class="block pt-3 text-xs"><%= c[:disclaimer].strip %></span></p>
     </section>
 
-    <section id="what" class="border-y border-border-default bg-bg-surface">
+    <section id="what" class="<%= sect %>">
+      <h2 class="<%= h2 %>"><%= c[:story][:h2] %></h2>
+      <p class="<%= sub %>"><%= c[:story][:sub] %></p>
+      <ol class="mt-10 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-4">
+        <% c[:story][:steps].each_with_index do |step, i| %>
+        <li class="mx-auto w-full max-w-72 min-w-0">
+          <%= phone.(step) %>
+          <h3 class="mt-6 text-xl font-bold leading-tight"><%= i + 1 %>. <%= step[:h] %></h3>
+          <p class="mt-2 leading-relaxed text-fg-subtle"><%= step[:p] %></p>
+          <%= on_screen.(step) %>
+        </li>
+        <% end %>
+      </ol>
+      <p class="mt-10 text-sm text-fg-subtle"><%= c[:disclaimer].strip %></p>
+    </section>
+
+    <section class="bg-fall-deep text-fall-deep-fg">
       <div class="<%= sect %>">
-        <h2 class="max-w-2xl <%= h2 %>"><%= c[:what][:h2] %></h2>
-        <p class="<%= sub %>"><%= c[:what][:sub].strip %></p>
-        <div class="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3 lg:gap-10">
-          <% c[:what][:cards].each_with_index do |card, i| %>
-          <article class="border-t border-border-strong pt-5"><p class="font-mono text-xs text-primary-fg"><%= format("%02d", i + 1) %></p><h3 class="mt-4 text-lg font-bold"><%= card[:h] %></h3><p class="mt-3 text-sm leading-relaxed text-fg-subtle"><%= card[:p].strip %></p></article>
+        <h2 class="max-w-3xl <%= h2 %>"><%= c[:honest][:h2] %></h2>
+        <div class="mt-10 grid items-start gap-10 lg:grid-cols-3 lg:gap-8">
+          <% c[:honest][:items].each do |item| %>
+          <figure class="min-w-0">
+            <div class="overflow-hidden rounded-lg bg-bg-canvas"><%= shot.(item[:img], item[:alt]) %></div>
+            <figcaption class="mt-4 leading-relaxed"><%= item[:p] %><%= on_screen.(item, "text-current") %></figcaption>
+          </figure>
           <% end %>
         </div>
-        <ul class="mt-10 flex flex-wrap gap-2 font-mono text-xs">
-          <% c[:what][:stack].each do |s| %><li class="rounded-lg bg-bg-muted px-3 py-1.5"><%= s %></li><% end %>
-        </ul>
       </div>
     </section>
 
-    <section id="screens" class="<%= sect %>">
-      <h2 class="<%= h2 %>"><%= c[:screens][:h2] %></h2>
-      <p class="<%= sub %>"><%= c[:screens][:sub] %></p>
-      <div class="mt-10 grid items-start gap-6 lg:grid-cols-2">
-        <% c[:screens][:items].each do |s| %>
-        <figure class="<%= s[:phone] ? "mx-auto w-full max-w-[220px]" : "min-w-0" %>"><a href="assets/screens/<%= s[:img] %>"><img src="assets/screens/<%= s[:img] %>" alt="<%= s[:alt] %>" loading="lazy" class="w-full rounded-card border border-border-default"></a><figcaption class="mt-3 text-sm text-fg-subtle"><b class="text-fg-default"><%= s[:b] %></b> — <%= s[:cap] %></figcaption></figure>
+    <section class="<%= sect %>">
+      <h2 class="max-w-3xl <%= h2 %>"><%= c[:more][:h2] %></h2>
+      <div class="mt-10 grid gap-x-8 gap-y-14 lg:grid-cols-3">
+        <% c[:more][:items].each do |item| %>
+        <article class="mx-auto w-full max-w-72 min-w-0">
+          <%= phone.(item) %>
+          <h3 class="mt-6 text-xl font-bold leading-tight"><%= item[:h] %></h3>
+          <p class="mt-2 leading-relaxed text-fg-subtle"><%= item[:p] %></p>
+          <%= on_screen.(item) %>
+        </article>
         <% end %>
       </div>
+      <p class="mt-12 max-w-2xl text-xl font-bold leading-snug"><%= c[:more][:color] %></p>
     </section>
 
-    <section class="border-y border-border-default bg-bg-surface">
-      <div class="<%= sect %>">
-        <h2 class="<%= h2 %>"><%= c[:band][:h2] %></h2>
-        <p class="<%= sub %>"><%= c[:band][:lede].strip %></p>
-        <dl class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
-          <% c[:band][:items].each do |i| %>
-          <div class="border-t border-border-strong pt-4"><dt class="font-mono text-4xl font-medium"><%= i[:n] %></dt><dd class="mt-2 text-sm leading-relaxed text-fg-subtle"><%= i[:d] %></dd></div>
-          <% end %>
-        </dl>
-      </div>
-    </section>
-
-    <section id="run" class="<%= sect %> <%= code_css %>">
-      <h2 class="<%= h2 %>"><%= c[:run][:h2] %></h2>
-      <p class="<%= sub %>"><%= c[:run][:sub].strip %></p>
-      <div class="mt-8 grid gap-4 sm:grid-cols-2">
-        <% c[:run][:cards].each do |card| %>
-        <div class="rounded-card border border-border-default bg-bg-surface p-5"><h3 class="font-bold"><%= card[:h] %></h3><p class="mt-2 text-sm leading-relaxed text-fg-subtle"><%= card[:p].strip %></p></div>
-        <% end %>
-      </div>
-      <div class="mt-4 min-w-0"><%= cmd.(c[:run][:cmd_label], c[:run][:cmd_tag], "#{p_} bin/setup   <span class=\"text-fg-subtle\"># #{c[:run][:c1]}</span>\n#{p_} bin/jobs    <span class=\"text-fg-subtle\"># #{c[:run][:c2]}</span>\n\n  open http://localhost:4100") %></div>
-      <p class="mt-4 rounded-xl bg-bg-muted p-5 text-sm leading-relaxed"><%= c[:run][:note].strip %></p>
-      <p class="mt-6 max-w-3xl text-sm leading-relaxed text-fg-subtle"><%= c[:run][:deploy].strip %></p>
-    </section>
-
-    <section id="notfor" class="border-y border-border-default bg-bg-surface">
+    <section id="notfor" class="bg-bg-muted">
       <div class="<%= sect %>">
         <h2 class="<%= h2 %>"><%= c[:notfor][:h2] %></h2>
         <p class="<%= sub %>"><%= c[:notfor][:sub].strip %></p>
         <dl class="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
           <% c[:notfor][:items].each do |i| %>
-          <div class="border-t border-border-strong pt-4"><dt class="font-bold"><%= i[:t] %></dt><dd class="mt-2 text-sm leading-relaxed text-fg-subtle"><%= i[:d] %></dd></div>
+          <div><dt class="text-lg font-bold"><%= i[:t] %></dt><dd class="mt-2 text-sm leading-relaxed text-fg-subtle"><%= i[:d] %></dd></div>
           <% end %>
         </dl>
       </div>
     </section>
 
-    <section id="facts" class="<%= sect %> <%= code_css %>">
-      <h2 class="<%= h2 %>"><%= c[:facts][:h2] %></h2>
-      <dl class="mt-8 divide-y divide-border-default border-y border-border-default">
-        <% c[:facts][:items].each do |i| %>
-        <div class="grid gap-1 py-5 sm:grid-cols-[11rem_1fr] sm:gap-8"><dt class="text-sm font-semibold text-fg-subtle"><%= i[:k] %></dt><dd><%= i[:v].gsub("{version}", Stockerly::VERSION) %><span class="mt-1 block text-sm leading-relaxed text-fg-subtle"><%= i[:s].strip %></span></dd></div>
-        <% end %>
-      </dl>
+
+    <section id="run" class="<%= sect %> <%= code_css %>">
+      <h2 class="<%= h2 %>"><%= c[:run][:h2] %></h2>
+      <div class="mt-8 min-w-0"><%= cmd.(c[:run][:cmd_label], c[:run][:cmd_tag], "#{p_} git clone https://github.com/rodacato/stockerly.git\n#{p_} cd stockerly\n#{p_} bin/setup   <span class=\"text-fg-subtle\"># #{c[:run][:c1]}</span>\n#{p_} bin/jobs    <span class=\"text-fg-subtle\"># #{c[:run][:c2]}</span>\n\n  open http://localhost:4100") %></div>
+      <div class="mt-8 divide-y divide-border-default border-y border-border-default">
+        <details class="group">
+          <%= fold.(c[:run][:details][0]) %>
+          <div class="pb-8">
+            <p class="max-w-3xl leading-relaxed text-fg-subtle"><%= c[:run][:sub].strip %></p>
+            <dl class="mt-6 grid gap-6 sm:grid-cols-2">
+              <% c[:run][:cards].each do |card| %><div><dt class="font-bold"><%= card[:h] %></dt><dd class="mt-1 text-sm leading-relaxed text-fg-subtle"><%= card[:p].strip %></dd></div><% end %>
+            </dl>
+            <p class="mt-6 max-w-3xl text-sm leading-relaxed"><%= c[:run][:note].strip %></p>
+            <p class="mt-4 max-w-3xl text-sm leading-relaxed text-fg-subtle"><%= c[:run][:deploy].strip %></p>
+          </div>
+        </details>
+        <details class="group">
+          <%= fold.(c[:run][:details][1]) %>
+          <div class="pb-8">
+            <p class="max-w-3xl leading-relaxed text-fg-subtle"><%= c[:band][:lede].strip %></p>
+            <dl class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
+              <% c[:band][:items].each do |i| %><div><dt class="text-4xl font-extrabold"><%= i[:n] %></dt><dd class="mt-1 text-sm leading-relaxed text-fg-subtle"><%= i[:d] %></dd></div><% end %>
+            </dl>
+            <p class="mt-6 text-sm text-fg-subtle"><%= c[:stack].join(" · ") %></p>
+          </div>
+        </details>
+        <details class="group">
+          <%= fold.(c[:run][:details][2]) %>
+          <dl class="divide-y divide-border-default pb-4">
+            <% c[:facts][:items].each do |i| %>
+            <div class="grid gap-1 py-4 sm:grid-cols-[11rem_1fr] sm:gap-8"><dt class="text-sm font-semibold text-fg-subtle"><%= i[:k] %></dt><dd><%= i[:v].gsub("{version}", Stockerly::VERSION) %><span class="mt-1 block text-sm leading-relaxed text-fg-subtle"><%= i[:s].strip %></span></dd></div>
+            <% end %>
+          </dl>
+        </details>
+      </div>
     </section>
   </main>
 
   <footer class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 border-t border-border-default px-5 py-6 text-xs text-fg-subtle sm:px-8">
-    <p><%= c[:footer][:made] %> · v<%= Stockerly::VERSION %></p>
+    <p><%= c[:footer][:advice] %><br><%= c[:footer][:made] %> · v<%= Stockerly::VERSION %></p>
     <nav aria-label="Footer" class="flex flex-wrap gap-x-5 gap-y-2"><% c[:footer][:links].each do |label, href| %><a class="underline-offset-2 hover:underline" href="<%= href %>"><%= label %></a><% end %></nav>
   </footer>
   <script>

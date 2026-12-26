@@ -18,6 +18,7 @@ end.parse!
 output ||= preview ? "tmp/brand-preview" : "site"
 FileUtils.mkdir_p("#{output}/assets/brand")
 FileUtils.cp("app/assets/builds/tailwind.css", "#{output}/assets/application.css")
+FileUtils.cp("app/assets/fonts/archivo-latin.woff2", "#{output}/assets")
 FileUtils.cp(Dir["public/brand/*"], "#{output}/assets/brand")
 FileUtils.cp(%w[public/icon-192.png public/icon-maskable-512.png public/icon-monochrome-512.png public/apple-touch-icon.png], "#{output}/assets")
 FileUtils.cp("public/og-image-en.png", "#{output}/og-image.png")
@@ -26,7 +27,7 @@ glyph = BrandAssets.svg_body("glyph")
 letters = BrandAssets.svg_body("lettering")
 mark = ->(size, color = "var(--color-primary)") { %(<svg width="#{size}" height="#{size}" viewBox="0 0 64 64" aria-hidden="true" style="color:#{color}">#{glyph}</svg>) }
 logo = %(<svg viewBox="0 0 174 40" role="img" aria-label="Stockerly" class="h-10 w-auto"><g transform="scale(.625)" color="var(--color-primary)">#{glyph}</g>#{letters}</svg>)
-swatches = %w[bg-canvas bg-surface primary primary-fg fg-default fg-subtle positive-fg negative-fg]
+swatches = %w[bg-canvas bg-muted fg-default fg-subtle fall-near fall-mild fall-sharp fall-deep]
 render = ->(template, **locals) { ERB.new(File.read("design/brand/templates/#{template}")).result_with_hash(locals.merge(mark:, logo:, swatches:)).gsub(/[ \t]+$/, "") }
 if preview
   File.write("#{output}/index.html", render.("preview.html.erb"))
@@ -36,7 +37,7 @@ else
   File.write("#{output}/brand.html", render.("preview.html.erb"))
   YAML.safe_load_file("design/brand/templates/site.yml", symbolize_names: true).each_value do |copy|
     File.write("#{output}/#{copy[:file]}", render.("site.html.erb", c: copy))
-    Dir["design/exports/*.png"].each { |png| FileUtils.cp(png, "#{output}/assets/screens") if File.read("#{output}/#{copy[:file]}").include?(File.basename(png)) }
+    Dir["design/screens/*.webp"].each { |shot| FileUtils.cp(shot, "#{output}/assets/screens") if File.read("#{output}/#{copy[:file]}").include?(File.basename(shot)) }
   end
 end
 puts "#{preview ? 'Preview' : 'Pages'}: #{File.expand_path(output)}/index.html"
