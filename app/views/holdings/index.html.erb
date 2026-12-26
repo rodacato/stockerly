@@ -75,7 +75,7 @@
         <% if @holdings[:buys].size < @holdings[:buys_count] %>
           <%= link_to t(".ver_todas"), holdings_path(todas: 1, anchor: "compras"), class: "flex min-h-12 items-center underline" %>
         <% end %>
-        <%= link_to t(".corregir"), positions_path, class: "flex min-h-12 items-center underline" %>
+        <%= link_to t(".corregir"), positions_path(todos: 1), class: "flex min-h-12 items-center underline" %>
       </details>
     </section>
 

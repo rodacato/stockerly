@@ -77,10 +77,21 @@ class Position < ApplicationRecord
     end
   end
 
+  # Undoing the sale that closed it would leave two holdings of what was bought again since.
+  def reopens_beside_another?
+    closed? && !asset.asset_type_fixed_income? && shares_from_trades.positive? && portfolio.positions.open.exists?(asset_id: asset_id)
+  end
+
+  # Why its trades cannot stay as they are now, or nil.
+  def refusal
+    return :leaves_negative if oversold?
+
+    :bought_again if reopens_beside_another?
+  end
+
   # After a trade is added, edited or discarded the position is re-derived from
   # its trades rather than adjusted in place, so the two agree by construction.
   def resync_from_trades!
-    Trading::Domain::NewerHolding.new(self).join! if closed? && shares_from_trades.positive?
     recalculate_avg_cost!
 
     remaining = shares_from_trades

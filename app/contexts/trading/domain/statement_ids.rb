@@ -23,7 +23,7 @@ module Trading
 
       def borrowed(trade, others)
         asset = @assets[trade.symbol]
-        same = asset && TradeLikeness.take(others, asset_id: asset.id, side: trade.side, at: trade.on.in_time_zone, shares: trade.shares, price: trade.price)
+        same = asset && TradeLikeness.take(others, asset_id: asset.id, side: trade.side, at: trade.on.in_time_zone, shares: trade.shares, price: trade.price, amount: trade.amount)
         TradeIdentity.of(same) if same
       end
     end
