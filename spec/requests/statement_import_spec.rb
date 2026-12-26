@@ -84,6 +84,26 @@ RSpec.describe "Uploading a Bitso statement", type: :request do
     expect(response.body).to include("1 se parece a una que ya tienes")
   end
 
+  it "knows the evening trade of a file with hours, and not a different purchase of the same day" do
+    reads(entries.first(1))
+    upload
+    header = "asset_symbol,side,shares,price_per_share,currency,executed_at,external_id"
+    post preview_trade_import_path, params: { contenido: "#{header}\nVT,buy,0.5,150,USD,2026-10-06T01:00:00Z,order-9" }
+    expect(response.body).to include("1 se parece a una que ya tienes")
+
+    create(:trade, portfolio: portfolio, asset: vt, side: :buy, shares: 1_000_000, price_per_share: 0.001, currency: "USD", executed_at: Time.utc(2026, 10, 5))
+    post preview_trade_import_path, params: { contenido: "#{header}\nVT,buy,2000000,0.001,USD,2026-10-05,order-10" }
+    expect(response.body).not_to include("se parece a una que ya tienes")
+  end
+
+  it "says a trade typed by hand was deleted when its own export brings it back" do
+    typed = create(:trade, portfolio: portfolio, asset: vt, side: :buy, shares: 1, price_per_share: 150, currency: "USD", executed_at: Time.utc(2026, 10, 5), discarded_at: 1.hour.ago)
+    id = Trading::Domain::TradeIdentity.of(typed)
+    post preview_trade_import_path, params: { contenido: "asset_symbol,side,shares,price_per_share,currency,executed_at,external_id\nVT,buy,1,150,USD,2026-10-05,#{id}" }
+
+    expect(response.body).to include("Ya la habías borrado")
+  end
+
   it "reads a retired ticker as the asset it became, splits included" do
     create(:asset, symbol: "ECHO", former_symbols: [ "SATS" ]).then { |echo| SplitAdjustment.create!(asset: echo, ex_date: Date.new(2026, 11, 2), ratio_from: 1, ratio_to: 10) }
     reads([ entries.first.sub("VT  ", "SATS") ])
