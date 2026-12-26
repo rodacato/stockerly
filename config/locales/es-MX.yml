@@ -1015,6 +1015,7 @@ es-MX:
       avisos: Avisos
       cambiar: Cambiar
       cambiar_salida: Cambiar el precio de salida de %{symbol}
+      como_salio: Ver cómo salió
       deshacer: Deshacer
       estaba_en: ". Estaba en %{price} %{currency}"
       estado:
@@ -1047,6 +1048,25 @@ es-MX:
       ver_avisos: Ver mis avisos
       ver_reglas: Mis otras reglas
       ya_la_compre: Ya la compré
+    show:
+      aparte: Un buen porqué puede perder dinero y uno flojo puede ganar. Míralos
+        por separado.
+      desde_entonces: "%{amount} %{currency} puestos ese día hoy serían:"
+      ese_dia: El %{fecha} %{que}.
+      falta:
+        asset: Me falta un precio reciente de %{name} o el de ese día, así que no
+          puedo decirte cómo salió.
+        index: Me falta el dato del S&P 500 o del dólar en esas fechas, así que no
+          puedo compararla.
+      nota: No cuenta dividendos, comisiones ni impuestos.
+      paso: Lo que pasó
+      pensabas: Lo que pensabas
+      regresar: Volver a Mis decisiones
+      si_no_vendias: 'Por cada %{amount} %{currency} que vendiste, hoy tendrías:'
+      ver_accion: Ir a %{symbol}
+      ya_la_revise: Ya la revisé
+    update:
+      revisada: Listo. Sigue en tu historial.
   discover:
     show:
       calendario_agotado: El calendario de %{horizon} se terminó. Carga el del año
@@ -2711,6 +2731,7 @@ es-MX:
       cambie_de_idea: Cambié de idea
       color: El color dice cuánto bajó cada una desde su máximo de los últimos 12
         meses.
+      con_calma: Para ver con calma
       con_precios_viejos: Es con algunos precios viejos.
       contestar: Contestar sobre %{symbol}
       estado:
@@ -2742,6 +2763,7 @@ es-MX:
       nunca: nunca lo he tenido
       precio_viejo: mi último precio es de %{edad}.
       revisa_broker: Mis precios son viejos. Revisa estos en tu broker.
+      revisar: Cómo salió lo que decidiste de %{name} el %{fecha}
       seguir: Buscar una que me interesa
       sigues: 'También sigues:'
       titulo: Hoy

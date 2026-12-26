@@ -114,7 +114,7 @@ Rails.application.routes.draw do
   # Historial. `update` went with the four-tab table: `notes` and `labels` were
   # written by an endpoint no view ever posted to, and no artboard draws them.
   resources :positions, only: [ :index ]
-  resources :decisions, only: [ :index ]
+  resources :decisions, only: [ :index, :show, :update ]
   resources :holdings, only: [ :index ]
   resources :purchases, only: [ :new, :create ] do
     collection do

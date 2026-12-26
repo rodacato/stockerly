@@ -1,6 +1,7 @@
 class Decision < ApplicationRecord
   PARTS = { "all" => 1, "half" => 0.5, "quarter" => 0.25 }.freeze
   WAITS = %w[7 14 30].freeze
+  REVIEW_AFTER = 3.months
 
   belongs_to :portfolio
   belongs_to :asset
@@ -33,11 +34,16 @@ class Decision < ApplicationRecord
   # What else would make him leave: only another keep, or a purchase that brought its own, rewrites it.
   scope :words, -> { where(id: live_keeps).or(where(id: live_purchases.where.not(exit_note: nil))) }
   scope :open_purchases, -> { buy.where(settled_at: nil).where.not(id: unscoped.buy_dropped.where.not(replaces_id: nil).select(:replaces_id)) }
+  # What he did or chose to leave as it was; a plan he never made has no result to look at.
+  scope :reviewable, -> { where(kind: %i[keep wait]).or(where(kind: %i[buy sell]).settled) }
+  scope :due_for_review, -> { reviewable.where(reviewed_at: nil, created_at: ..REVIEW_AFTER.ago) }
   scope :newest_first, -> { order(created_at: :desc, id: :desc) }
   scope :latest_per_asset, -> { select("DISTINCT ON (decisions.asset_id) decisions.*").order(:asset_id, created_at: :desc, id: :desc) }
 
   def agreed_sale? = sell? && settled_at.nil?
   def settled_sale? = sell? && settled_at.present? && !uploaded?
+  def reviewable? = keep? || wait? || ((buy? || sell?) && settled_at.present?)
+  def due_for_review? = reviewable? && reviewed_at.nil? && created_at <= REVIEW_AFTER.ago
   def sold_all? = part == "all" && settled_sale?
 
   private

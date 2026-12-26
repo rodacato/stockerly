@@ -19,6 +19,7 @@ module Trading
           pending: rows.flat_map(&:to_answer).sort_by(&:crossed_at),
           sales: rows.filter_map(&:agreed_sale),
           purchases: purchases,
+          reviews: portfolio ? portfolio.decisions.due_for_review.includes(:asset).order(:created_at).to_a : [],
           unsure: rows.reject(&:current),
           state: state_of(rows, purchases),
           upcoming: Queries::HoldingEvents.call(user: user),
