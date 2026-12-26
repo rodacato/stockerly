@@ -19,7 +19,7 @@ glyph canvas is part of the artwork. Use the wordmark where the name must be rea
 the mark at small sizes, and a single foreground color for monochrome use. Choose
 the light or dark wordmark for the destination surface; do not recolor the letters
 with the accent. The mark refers to a market candle, without implying a direction.
-The vector icons follow the browser's light or dark mode; the PNG icons carry a light plate, because
+The favicon follows the browser's light or dark mode; the app icons carry a light plate, because
 near-black ink disappears on a dark surface. Monochrome exports keep one ink.
 
 Archivo carries everything: extra bold for headings and figures, regular and semibold for the rest.

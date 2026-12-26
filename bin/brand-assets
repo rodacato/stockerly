@@ -39,13 +39,13 @@ begin
   FileUtils.cp("public/brand/wordmark-light.svg", "app/assets/images/logo_light.svg")
   FileUtils.cp("design/brand/glyph.svg", "public/brand/glyph.svg")
 
-  %w[favicon icon].each do |name|
-    # Near-black ink disappears on a dark tab bar, so the vector icon follows the browser's mode.
-    body = %(<style>g{color:#{BrandAssets.color('primary')}}@media(prefers-color-scheme:dark){g{color:#{BrandAssets.color('primary', :dark)}}}</style><g>#{glyph}</g>)
-    File.write("public/#{name}.svg", svg.call(64, 64, body))
-  end
+  # Near-black ink disappears on a dark tab bar, so the favicon follows the browser's mode.
+  adaptive = %(<style>g{color:#{BrandAssets.color('primary')}}@media(prefers-color-scheme:dark){g{color:#{BrandAssets.color('primary', :dark)}}}</style><g>#{glyph}</g>)
+  File.write("public/favicon.svg", svg.call(64, 64, adaptive))
+  plated = ->(size) { %(<rect width="100%" height="100%" rx="#{size * 0.22}" fill="#{BrandAssets.color('bg-canvas')}"/><g transform="scale(#{size / 64.0})" color="#{BrandAssets.color('primary')}">#{glyph}</g>) }
+  File.write("public/icon.svg", svg.call(64, 64, plated.call(64)))
   [ 192, 512 ].each do |size|
-    render.call("public/icon-#{size}.png", size, size, svg.call(size, size, %(<rect width="100%" height="100%" rx="#{size * 0.22}" fill="#{BrandAssets.color('bg-canvas')}"/><g transform="scale(#{size / 64.0})" color="#{BrandAssets.color('primary')}">#{glyph}</g>)))
+    render.call("public/icon-#{size}.png", size, size, svg.call(size, size, plated.call(size)))
     # All ink lies inside the central 80% diameter: safe under any mask shape.
     body = %(<rect width="100%" height="100%" fill="#{BrandAssets.color('bg-canvas')}"/><g transform="translate(#{size * 0.2} #{size * 0.2}) scale(#{size * 0.6 / 64})" color="#{BrandAssets.color('primary-fg')}">#{glyph}</g>)
     render.call("public/icon-maskable-#{size}.png", size, size, svg.call(size, size, body))
