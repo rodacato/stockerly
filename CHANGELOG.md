@@ -24,6 +24,20 @@ section is empty or holds only that prose.
   1. Generate values with `SECRET_KEY_BASE_DUMMY=1 bin/rails db:encryption:init` and set them.
   2. Clear the old data with `bin/rails runner 'User.update_all(otp_secret: nil, otp_enrolled_at: nil); Integration.update_all(api_key_encrypted: nil)'`.
   3. Enter the provider API keys and set up two-factor again.
+- **The app opens on a different screen.** *Hoy* now says whether something waits for an answer, and the
+  menu is *Hoy · Compras · Decisiones · Platícalo*. The previous dashboard is at `/panorama`, and the
+  portfolio's history at `/portfolio`, linked from *Compras*.
+- **Fourteen migrations.** They run on deploy. Thirteen only add tables and columns. One changes data:
+  `20261226230000` turns off the assistant's permission to read your holdings, because that permission now
+  also covers what you wrote about your decisions. Turn it on again in *Ajustes · Asistente* if you want it.
+- **One summary instead of two notices.** The 18:30 digest is gone. A summary goes out at 8:00, Mexico City,
+  and on Sundays it covers the week. Exit prices that are reached are still sent at once.
+- **To read company filings,** set a contact email for the SEC in *Ajustes · Estado y mantenimiento*. Risks also
+  need a connected model and the permission above. Without them the section says what is missing.
+- **Reading PDF statements needs the Python packages** in `lib/python/requirements.txt`. The production image
+  installs them; anywhere else, install them again.
+- **Logs changed shape.** Each event is one JSON line from semantic logger, not Lograge. Update any filter or
+  alert that reads them.
 
 ## [0.4.0] - 2026-10-24
 
