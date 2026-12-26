@@ -7,11 +7,22 @@ text goes back, as JSON on stdout. Errors carry a kind and none of the content.
 import io
 import json
 import logging
+import resource
 import sys
 
 logging.disable(logging.CRITICAL)
 
 MAX_PAGES = 80
+MAX_CHARACTERS = 2_000_000
+MAX_MEMORY = 512 * 1024 * 1024
+
+
+# A few KB of PDF can unpack into gigabytes. macOS refuses the limit; the image is Linux.
+def cap_memory():
+    try:
+        resource.setrlimit(resource.RLIMIT_AS, (MAX_MEMORY, MAX_MEMORY))
+    except (ValueError, OSError):
+        pass
 
 
 def fail(code, message):
@@ -20,6 +31,7 @@ def fail(code, message):
 
 
 def main():
+    cap_memory()
     try:
         from pypdf import PdfReader
     except ImportError:
@@ -31,7 +43,14 @@ def main():
             fail("locked", "The PDF asks for a password")
         if len(reader.pages) > MAX_PAGES:
             fail("too_long", "The PDF has too many pages")
-        pages = [page.extract_text(extraction_mode="layout") or "" for page in reader.pages]
+        pages, size = [], 0
+        for page in reader.pages:
+            pages.append(page.extract_text(extraction_mode="layout") or "")
+            size += len(pages[-1])
+            if size > MAX_CHARACTERS:
+                fail("too_long", "The PDF has too much text")
+    except MemoryError:
+        fail("too_long", "The PDF needs too much memory")
     except Exception as error:
         fail("unreadable", type(error).__name__)
 

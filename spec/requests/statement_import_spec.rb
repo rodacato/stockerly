@@ -137,7 +137,8 @@ RSpec.describe "Uploading a Bitso statement", type: :request do
 
   it "refuses the whole file when one trade cannot be read, or its amount does not add up" do
     [ "10/20/2026   Trade Entry   buy    VT      ???   $150.00   -$75.00    $ --",
-      "10/20/2026   Trade Entry   buy    VT      0.500000000   $150.00   -$95.00    $ --" ].each do |broken|
+      "10/20/2026   Trade Entry   buy    VT      0.500000000   $150.00   -$95.00    $ --",
+      "10/20/2026   Trade Entry   buy    VT x#{" " * 2_000}!" ].each do |broken|
       reads(entries + [ broken ])
       preview
 
