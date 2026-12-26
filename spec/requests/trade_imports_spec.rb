@@ -18,7 +18,7 @@ RSpec.describe "Trade imports", type: :request do
       get new_trade_import_path
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("Importar movimientos")
+      expect(response.body).to include("Subir mis compras")
     end
 
     it "is behind authentication" do

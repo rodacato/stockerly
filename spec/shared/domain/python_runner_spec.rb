@@ -38,6 +38,16 @@ RSpec.describe PythonRunner, :real_subprocess do
       expect(described_class.call("probe.py", "AAPL | cat").failure[0]).to eq(:invalid_request)
     end
 
+    it "hands a script its input, and says what kind of failure it met" do
+      result = described_class.call("pdf_text.py", input: "not a pdf")
+
+      expect(result.failure[0]).to eq(:unreadable).or eq(:not_supported)
+    end
+
+    it "does not break when a script ends without reading its input" do
+      expect(described_class.call("probe.py", input: "x" * 1_000_000)).to be_success
+    end
+
     it "reports a missing interpreter as unsupported rather than crashing" do
       allow(ENV).to receive(:[]).and_call_original
       allow(ENV).to receive(:[]).with("PYTHON_BIN").and_return("/nonexistent/python")

@@ -1,0 +1,31 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 700 800] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 1059 >>
+stream
+BT /F1 8 Tf 12 TL 30 780 Td (Jane Example                    Monthly Statement     Period: OCTOBER - 2026) Tj T* (Account No: 000000000   1 Example Street, Springfield) Tj T* () Tj T* (Holdings) Tj T* (Symbol   Description   Quantity   Market Price   Market Value   Cost Price   Unrealized   TD Cost Basis) Tj T* (VT       Vanguard Total World   3.5   $150.00   $525.00   $145.00   $17.50   $507.50) Tj T* () Tj T* (Income) Tj T* (Trade Date   Entry Type   Symbol   Description   Net Amt) Tj T* (10/02/2026   Dividends   VT   Cash DIV @ 0.50, Pos QTY: 2.000000000, Rec Date: 2026-10-01   $1.00) Tj T* () Tj T* (Transaction) Tj T* (Trade Date   Entry Type    Side   Symbol   Description   Quantity      Price     Amount     Commission) Tj T* (10/05/2026   Trade Entry   buy    VT                     0.500000000   $150.00   -$75.00    $ --) Tj T* (10/05/2026   Trade Entry   buy    VT                     0.500000000   $150.00   -$75.00    $ --) Tj T* (10/19/2026   Trade Entry   sell   VT                     0.250000000   $160.00   $40.00     $0.10) Tj T* ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000001352 00000 n 
+trailer << /Size 6 /Root 1 0 R >>
+startxref
+1447
+%%EOF

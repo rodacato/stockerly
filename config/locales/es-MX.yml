@@ -2808,21 +2808,35 @@ es-MX:
       rechazado: No pude importar el archivo. Revísalo y vuelve a intentar.
       vacio: No recibí ningún movimiento.
     new:
-      arrastra: o arrástralo aquí
-      columnas: El formato de Stockerly
+      arrastra: El reporte mensual que te manda Bitso, en PDF
+      columnas: 'Un CSV con estas columnas sirve para cualquier broker:'
       ejemplo: |-
-        asset_symbol,side,shares,price_per_share,executed_at
-        VT,buy,0.070436076,141.9727,2025-12-08
-      elegir: Elegir archivo CSV
-      intro: Carga tus movimientos en el formato de Stockerly, subiendo el archivo
-        o pegando su contenido. Antes de guardar nada te muestro qué encontré.
+        asset_symbol,side,shares,price_per_share,currency,executed_at
+        VT,buy,0.070436076,141.9727,USD,2025-12-08
+      elegir: Elegir archivo
+      intro: Sube tu reporte y te muestro qué compras encontré. Tú confirmas antes
+        de guardar.
       nada_aun: Nada se guarda hasta que confirmes.
-      o_pega: o pega el contenido
+      o_pega: O pega el contenido aquí
       opcionales: 'Opcionales: fee · currency · external_id · net_amount · fx_rate_at_execution
         · splits_applied'
+      otro_archivo: Tengo otro archivo o lo quiero pegar
+      privado: Del PDF solo tomo tus compras y ventas. No guardo el archivo, tu nombre,
+        tu dirección ni tu número de cuenta.
+      reporte:
+        gateway_error: No pude leer el PDF. Vuelve a intentarlo en un momento.
+        locked: El PDF pide contraseña. Descárgalo sin contraseña y súbelo otra vez.
+        no_trades: Es un reporte de Bitso, pero no trae compras ni ventas de acciones.
+        not_supported: Esta instalación no puede leer PDF. Sube un CSV.
+        timeout: Tardé demasiado en leer el PDF. Vuelve a intentarlo.
+        too_long: El PDF es demasiado grande para ser un reporte mensual.
+        unknown_statement: No reconozco este PDF. Por ahora solo leo el reporte mensual
+          de acciones de Bitso.
+        unreadable: Hay algo en el PDF que no pude leer completo, así que no tomé
+          nada.
       revisando: Leyendo el archivo…
       revisar: Revisar
-      titulo: Importar movimientos
+      titulo: Subir mis compras
     preview:
       cancelar: Cancelar
       confirmando: Importando…
@@ -2833,6 +2847,7 @@ es-MX:
         one: 1 movimiento ya estaba importado. Lo omito.
         other: "%{count} movimientos ya estaban importados. Los omito."
       invertido: Invertido
+      ir_a_compras: Ver mis compras
       movimientos: Movimientos
       nada_guardado: Nada se ha guardado todavía. Esto es lo que encontré.
       rango:
@@ -2897,6 +2912,7 @@ es-MX:
           other: 'La renta fija necesita su fecha de vencimiento, y el CSV no la trae:'
       simbolos: Símbolos
       titulo: Revisión
+      ya_lo_tenias: Ya tenías todo lo que trae este archivo. No agregué nada.
     track_missing:
       alta:
         one: Di de alta 1 símbolo. Vuelve a subir tu archivo.

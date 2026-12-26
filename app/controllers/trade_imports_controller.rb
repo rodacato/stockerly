@@ -94,7 +94,7 @@ class TradeImportsController < AuthenticatedController
   def rows
     @rows ||= Trading::Domain::CsvRows.call(text: csv_text)
   rescue Trading::Domain::CsvRows::MissingHeader => e
-    @error = e.message
+    @error = @statement_error || e.message
     []
   end
 
@@ -104,7 +104,21 @@ class TradeImportsController < AuthenticatedController
   def csv_text
     @csv_text ||= begin
       uploaded = params[:archivo]
-      uploaded.respond_to?(:read) ? decode(uploaded.read) : params[:contenido].to_s
+      uploaded.respond_to?(:read) ? text_of(uploaded) : params[:contenido].to_s
+    end
+  end
+
+  # The server's own temporary copy goes as soon as it is read, not when Ruby collects it.
+  def text_of(uploaded)
+    content = uploaded.read.to_s.b
+    uploaded.tempfile.close!
+    return decode(content) unless content.start_with?("%PDF-")
+
+    case Trading::UseCases::ReadStatement.call(portfolio: current_user.portfolio, pdf: content)
+    in Dry::Monads::Success(csv) then csv
+    in Dry::Monads::Failure[ reason, _ ]
+      @statement_error = t("trade_imports.new.reporte.#{reason}", default: t("trade_imports.new.reporte.gateway_error"))
+      ""
     end
   end
 end
