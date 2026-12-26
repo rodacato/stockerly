@@ -4,7 +4,6 @@
 // older `stockerly-*` cache in the activate handler below.
 const CACHE_VERSION = "b<%= v %>";
 const STATIC_CACHE = `stockerly-static-${CACHE_VERSION}`;
-const FONT_CACHE = `stockerly-fonts-${CACHE_VERSION}`;
 const OFFLINE_URL = "/offline.html";
 
 // Assets to pre-cache on install. Query strings match the layout/manifest so
@@ -38,7 +37,7 @@ self.addEventListener("message", (event) => {
 
 // Activate: clean up old caches
 self.addEventListener("activate", (event) => {
-  const currentCaches = [STATIC_CACHE, FONT_CACHE];
+  const currentCaches = [STATIC_CACHE];
   event.waitUntil(
     Promise.all([
       // Lets the browser start the navigation request while the worker boots,
@@ -110,23 +109,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Google Fonts: cache-first (fonts rarely change)
-  if (isGoogleFont(request.url)) {
-    event.respondWith(
-      caches.match(request).then((cached) => {
-        if (cached) return cached;
-        return fetch(request).then((response) => {
-          if (response.ok) {
-            const clone = response.clone();
-            caches.open(FONT_CACHE).then((cache) => cache.put(request, clone));
-          }
-          return response;
-        });
-      })
-    );
-    return;
-  }
-
   // Static assets (CSS, JS, images, fonts): stale-while-revalidate
   if (isStaticAsset(request.url)) {
     event.respondWith(
@@ -147,14 +129,4 @@ self.addEventListener("fetch", (event) => {
 
 function isStaticAsset(url) {
   return /\.(css|js|png|jpg|jpeg|svg|ico|woff2?|ttf|eot)(\?.*)?$/.test(url);
-}
-
-function isGoogleFont(url) {
-  let hostname;
-  try {
-    hostname = new URL(url).hostname;
-  } catch {
-    return false;
-  }
-  return hostname === "fonts.googleapis.com" || hostname === "fonts.gstatic.com";
 }

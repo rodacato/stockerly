@@ -10,19 +10,17 @@ RSpec.describe "Content Security Policy", type: :request do
     directives.find { |d| d.start_with?("#{name} ") }
   end
 
-  it "lets the stylesheet links in the layout head load" do
-    expect(directive("style-src")).to include("https://fonts.googleapis.com")
+  it "loads styles, fonts and data from the instance alone" do
+    expect(directive("font-src")).to eq("font-src 'self'")
+    expect(directive("connect-src")).to eq("connect-src 'self'")
+    expect(directive("style-src")).to eq("style-src 'self' 'unsafe-inline'")
   end
 
-  it "lets the font files those stylesheets point at load" do
-    expect(directive("font-src")).to include("https://fonts.gstatic.com")
-  end
+  it "serves the text font itself" do
+    get login_path
+    font = response.body[%r{/assets/archivo-latin-\h+\.woff2}]
 
-  # The service worker re-fetches both hosts to fill its font cache, and a
-  # fetch() from a worker answers to connect-src. Drop these and Material
-  # Symbols renders as ligature text wherever the font cache is cold.
-  it "lets the service worker re-fetch both font hosts" do
-    expect(directive("connect-src")).to include("https://fonts.googleapis.com")
-    expect(directive("connect-src")).to include("https://fonts.gstatic.com")
+    get font
+    expect(response).to have_http_status(:ok)
   end
 end

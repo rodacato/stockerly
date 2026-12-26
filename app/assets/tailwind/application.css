@@ -63,7 +63,7 @@
   /* --- Typography ------------------------------------------------------ */
   --font-display:            "Archivo", Arial, sans-serif;
   --font-sans:               "Archivo", Arial, sans-serif;
-  --font-mono:               "JetBrains Mono", monospace;
+  --font-mono:               ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 /* Data-viz tokens live in their own `@theme static` because nothing generates

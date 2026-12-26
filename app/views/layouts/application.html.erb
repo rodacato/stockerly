@@ -49,12 +49,7 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=<%= BrandAssets::VERSION %>">
     <%= render "shared/ios_splash" %>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <%# `swap` because reading a fallback beats reading nothing. Icons do not
-        appear here: they are inline SVG, so no glyph depends on this request
-        landing (ADR-0028). %>
-    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
+    <%= preload_link_tag "archivo-latin.woff2", as: "font", type: "font/woff2", crossorigin: "anonymous" %>
 
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%# Early-paint theme apply — reads the same localStorage key the

@@ -7,16 +7,12 @@
 Rails.application.configure do
   config.content_security_policy do |policy|
     policy.default_src :self
-    policy.font_src    :self, "https://fonts.gstatic.com"
+    policy.font_src    :self
     policy.img_src     :self, :data, :https
     policy.object_src  :none
     policy.script_src  :self, "https://s3.tradingview.com"
-    policy.style_src   :self, "https://fonts.googleapis.com", :unsafe_inline
-    # The service worker re-fetches the Google Fonts stylesheets it caches, and a
-    # fetch() from the worker answers to connect-src, not style-src. Without these
-    # two the fetch is blocked, respondWith rejects, and Material Symbols renders
-    # as its ligature text on any client with a cold font cache.
-    policy.connect_src :self, "https://fonts.googleapis.com", "https://fonts.gstatic.com"
+    policy.style_src   :self, :unsafe_inline
+    policy.connect_src :self
     policy.frame_src   "https://www.tradingview-widget.com"
     # Two hosts, and only these two: s3 serves the embed script, and the iframe
     # it injects comes from tradingview-widget.com — a different registrable
