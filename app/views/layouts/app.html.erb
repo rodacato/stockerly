@@ -27,7 +27,7 @@
             two h1s on one page stays the defect it was. %>
         <% unless content_for?(:own_heading) || content_for?(:header_bar) %>
           <h1 class="sr-only lg:hidden">
-            <%= content_for(:page_title) || t("nav.#{main_nav_items.find { |i| i[:active] }&.dig(:key) || "panorama"}") %>
+            <%= content_for(:page_title) || t("nav.#{current_section_key}") %>
           </h1>
         <% end %>
         <%= yield %>

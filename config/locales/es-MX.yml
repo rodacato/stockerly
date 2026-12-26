@@ -1858,17 +1858,18 @@ es-MX:
       yahoo_lo_tiene: "%{symbol} no está en tu catálogo. Yahoo Finance sí lo tiene:"
   nav:
     abrir_avisos: Abrir avisos
-    activos: Activos
+    activos: Compras
     ajustes: Ajustes
     avisos_sin_leer:
       one: 1 aviso sin leer
       other: "%{count} avisos sin leer"
     buscar: Buscar activo
     discover: Descubrir
-    ir_al_panorama: Ir al Panorama
-    panorama: Panorama
+    ir_al_panorama: Ir a Hoy
+    panorama: Hoy
+    platicalo: Platícalo
     principal: Navegación principal
-    reglas: Reglas
+    reglas: Decisiones
     regresar: Regresar
   notificaciones:
     registro:

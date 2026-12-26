@@ -4,33 +4,33 @@
 @custom-variant selected (&:is([aria-selected="true"], [aria-current="page"]));
 
 /* Stockerly tokens. Two independent axes per ADR-012: `data-theme` names the
-   palette (`lumen`, the only one), the `dark` class carries the mode. Token
+   palette (`cartel`, the only one), the `dark` class carries the mode. Token
    NAMES are the contract — a second palette is a new block of the two below,
    never an edit to a view. Source of truth for the values: design/. */
 
 @theme {
   /* --- Brand accent — `-fg` is the text value; `primary` is for fills and
      icons, which owe the 3:1 non-text floor and not AA's 4.5:1 (D56). --- */
-  --color-primary:           #5B6CFF;
-  --color-primary-hover:     #4757E3;
-  --color-primary-muted:     #EEF0FF;
-  --color-primary-fg:        #4757E3;
+  --color-primary:           #14151A;
+  --color-primary-hover:     #33343B;
+  --color-primary-muted:     #F4F4F1;
+  --color-primary-fg:        #14151A;
 
   /* --- Surfaces -------------------------------------------------------- */
-  --color-bg-canvas:         #FAFAF7;
+  --color-bg-canvas:         #FFFFFF;
   --color-bg-surface:        #FFFFFF;
-  --color-bg-muted:          #F4F2EC;
+  --color-bg-muted:          #F4F4F1;
 
   /* --- Foreground ------------------------------------------------------ */
-  --color-fg-default:        #0F172A;
-  --color-fg-subtle:         #5E6E84;
+  --color-fg-default:        #14151A;
+  --color-fg-subtle:         #62636B;
   --color-fg-inverse:        #FFFFFF;
 
   /* --- Borders --------------------------------------------------------- */
-  --color-border-default:    #E7E3D9;
-  --color-border-strong:     #D6D1C4;
+  --color-border-default:    #DCDCD8;
+  --color-border-strong:     #8B8C93;
 
-  /* --- Semantic — Lumen positive/negative/warning/info. The -fg variants
+  /* --- Semantic — positive/negative/warning/info. The -fg variants
      are tuned to pass WCAG-AA 4.5:1 on their own -bg. ------------------- */
   --color-positive:          #10B981;
   --color-positive-bg:       #ECFDF5;
@@ -42,16 +42,27 @@
   --color-warning-bg:        #FFFBEB;
   --color-warning-fg:        #B45309;
 
+  /* --- Thermometer — how far below its own high something is (ADR-033).
+     Never buy or sell, and never without its number beside it. ---------- */
+  --color-fall-near:         #2442D6;
+  --color-fall-near-fg:      #FFFFFF;
+  --color-fall-mild:         #FFC233;
+  --color-fall-mild-fg:      #14151A;
+  --color-fall-sharp:        #C2341A;
+  --color-fall-sharp-fg:     #FFFFFF;
+  --color-fall-deep:         #5B1020;
+  --color-fall-deep-fg:      #FFFFFF;
+
   /* --- Overlay + shape — from the kit (0.3.0 scrim, D1 radii). An alpha is
      the correct implementation for both: they composite over whatever
      surface they land on, so the row carries it (D76). ------------------- */
-  --color-scrim:             #0F172A99;
-  --color-focus:             #5B6CFF33;
-  --radius-card:             20px;
+  --color-scrim:             #14151A99;
+  --color-focus:             #2442D633;
+  --radius-card:             8px;
 
   /* --- Typography ------------------------------------------------------ */
-  --font-display:            "Plus Jakarta Sans", sans-serif;
-  --font-sans:               "Inter", sans-serif;
+  --font-display:            "Archivo", Arial, sans-serif;
+  --font-sans:               "Archivo", Arial, sans-serif;
   --font-mono:               "JetBrains Mono", monospace;
 }
 
@@ -65,7 +76,7 @@
   /* --- Data-viz — closed token sets for chart encoding only. Chrome stays
      one-accent (primary); these exist solely so multi-series charts and the
      sentiment heatmap stop hardcoding hex. ------------------------------- */
-  --color-chart-1:           #5B6CFF;
+  --color-chart-1:           #2442D6;
   --color-chart-2:           #38BDF8;
   --color-chart-3:           #10B981;
   --color-chart-4:           #F59E0B;
@@ -85,25 +96,25 @@
 }
 
 
-/* Theme `lumen` — dark mode. Wins over @theme because @layer base is
+/* Theme `cartel` — dark mode. Wins over @theme because @layer base is
    declared after @layer theme, whatever the selector specificity. */
 @layer base {
   :where(html.dark) {
-    --color-primary:           #7B89FF;
-    --color-primary-hover:     #9098FF;
-    --color-primary-muted:     #2A2E55;
-    --color-primary-fg:        #9098FF;
+    --color-primary:           #F4F4F1;
+    --color-primary-hover:     #DCDCD8;
+    --color-primary-muted:     #2A2B31;
+    --color-primary-fg:        #F4F4F1;
 
-    --color-bg-canvas:         #1A1B23;
-    --color-bg-surface:        #23242E;
-    --color-bg-muted:          #2B2D38;
+    --color-bg-canvas:         #14151A;
+    --color-bg-surface:        #1D1E24;
+    --color-bg-muted:          #2A2B31;
 
-    --color-fg-default:        #F8FAFC;
-    --color-fg-subtle:         #94A3B8;
-    --color-fg-inverse:        #0F172A;
+    --color-fg-default:        #F4F4F1;
+    --color-fg-subtle:         #A6A7AE;
+    --color-fg-inverse:        #14151A;
 
-    --color-border-default:    #33353F;
-    --color-border-strong:     #3E414C;
+    --color-border-default:    #33343B;
+    --color-border-strong:     #75767E;
 
     --color-positive:          #34D399;
     --color-positive-bg:       #0F2E25;
@@ -115,7 +126,9 @@
     --color-warning-bg:        #3A2A0C;
     --color-warning-fg:        #FBBF24;
 
-    --color-chart-1:           #7B89FF;
+    --color-fall-deep:         #7A1B30;
+
+    --color-chart-1:           #8FA0FF;
     --color-chart-2:           #5CC8F5;
     --color-chart-3:           #34D399;
     --color-chart-4:           #FBBF24;
@@ -126,7 +139,7 @@
     --color-chart-neutral:     #94A3B8;
 
     --color-scrim:             #000000B3;
-    --color-focus:             #7B89FF33;
+    --color-focus:             #8FA0FF33;
 
     --color-sentiment-1:       #FB7185;
     --color-sentiment-2:       #FBBF24;

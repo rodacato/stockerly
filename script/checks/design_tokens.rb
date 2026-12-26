@@ -3,7 +3,7 @@
 require_relative "support"
 
 module Checks
-  # Colour comes from the Lumen tokens in app/assets/tailwind/application.css.
+  # Colour comes from the theme tokens in app/assets/tailwind/application.css.
   # #489 counted 36 raw hex literals and 21 raw palette classes; #548 migrated
   # the opacity modifiers and added --color-focus. Nothing stopped the next view
   # from inlining #5B6CFF, and "the reviewer notices" is not a mechanism.
@@ -15,7 +15,7 @@ module Checks
   # never sees them: they ship without Rails or a stylesheet and inline the brand colour.
   class DesignTokens < Check
     ID = "design-tokens"
-    TITLE = "Colour comes from the Lumen tokens, not from a literal"
+    TITLE = "Colour comes from the theme tokens, not from a literal"
 
     SURFACES = [ "app/views/**/*.erb", "app/helpers/**/*.rb", "app/javascript/**/*.js" ].freeze
     EXCLUDED = %r{app/views/(pwa/|layouts/mailer|\w*mailer/)}
@@ -33,7 +33,7 @@ module Checks
         next if line.include?("theme-color")
 
         literal = line[HEX] || line[RGB] || line[PALETTE_CLASS]
-        literal && "#{literal.strip} is a raw colour — use a Lumen token (app/assets/tailwind/application.css)"
+        literal && "#{literal.strip} is a raw colour — use a theme token (app/assets/tailwind/application.css)"
       end
     end
   end
