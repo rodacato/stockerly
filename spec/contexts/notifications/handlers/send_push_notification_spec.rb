@@ -38,6 +38,16 @@ RSpec.describe Notifications::Handlers::SendPushNotification do
       expect(tags).to eq([ "alert-#{notification.id}", "alert-#{second.id}" ])
     end
 
+    it "opens where the notice says, or the inbox" do
+      paths = []
+      allow(Notifications::Domain::WebPushDelivery).to receive(:call) { |**args| paths << args[:path] }
+
+      described_class.call(event_for(notification))
+      described_class.call(event_for(create(:notification, user: user, path: "/market/NVDA")))
+
+      expect(paths).to eq([ "/notifications", "/market/NVDA" ])
+    end
+
     # Earnings and maturity notices have a date, not an urgency — same line the
     # urgent email draws. Pushing them would make the channel unusable.
     it "stays quiet for a notification that is not a fired rule" do

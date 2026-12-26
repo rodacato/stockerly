@@ -25,7 +25,7 @@ module Notifications
             subscription: subscription,
             title: notification.title,
             body: notification.body.presence || notification.title,
-            path: "/notifications",
+            path: notification.path.presence || "/notifications",
             tag: "alert-#{notification.id}",
             badge_count: badge_count
           )

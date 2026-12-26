@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -269,6 +269,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_120000) do
     t.datetime "set_at", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "crossed_at"
+    t.decimal "crossed_price", precision: 15, scale: 4
     t.index ["asset_id"], name: "index_exit_prices_on_asset_id"
     t.index ["portfolio_id", "asset_id", "side"], name: "index_exit_prices_on_portfolio_id_and_asset_id_and_side", unique: true
     t.index ["portfolio_id"], name: "index_exit_prices_on_portfolio_id"
@@ -413,6 +415,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_120000) do
     t.string "title", null: false
     t.datetime "updated_at", null: false
     t.bigint "user_id", null: false
+    t.string "path"
     t.index ["notifiable_type", "notifiable_id"], name: "index_notifications_on_notifiable"
     t.index ["user_id", "created_at"], name: "index_notifications_on_user_id_and_created_at"
     t.index ["user_id", "read"], name: "index_notifications_on_user_id_and_read"

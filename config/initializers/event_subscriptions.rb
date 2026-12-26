@@ -33,6 +33,7 @@ Rails.application.config.after_initialize do
   EventBus.subscribe(Notifications::Events::NotificationCreated, Notifications::Handlers::SendPushNotification)
 
   # Trading
+  EventBus.subscribe(MarketData::Events::AssetPriceUpdated, Trading::Handlers::WatchExitPricesOnPriceUpdate)
   EventBus.subscribe(Trading::Events::TradeExecuted, Trading::Handlers::RecalculateAvgCostOnTrade)
   EventBus.subscribe(Trading::Events::TradeExecuted, Trading::Handlers::LogTradeActivity)
   EventBus.subscribe(Trading::Events::TradeExecuted, Trading::Handlers::RebuildSnapshotsOnBackdatedTrade)

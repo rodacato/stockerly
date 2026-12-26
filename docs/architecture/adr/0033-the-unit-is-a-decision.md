@@ -3,7 +3,7 @@
 - **Status:** Proposed
 - **Date:** 2026-12-26
 - **Author:** Adrian Castillo
-- **Related:** [ADR-001](./0001-descriptive-not-prescriptive-language.md), [ADR-013](./0013-action-labels-on-persisted-observations.md), [ADR-023](./0023-a-missing-rate-absents-the-figure.md), [ADR-025](./0025-alerts-reads-trading.md), [ADR-029](./0029-evolve-in-place-rather-than-rewrite.md), [ADR-031](./0031-the-assistant-is-an-invoked-surface.md)
+- **Related:** [ADR-001](./0001-descriptive-not-prescriptive-language.md), [ADR-013](./0013-action-labels-on-persisted-observations.md), [ADR-023](./0023-a-missing-rate-absents-the-figure.md), [ADR-029](./0029-evolve-in-place-rather-than-rewrite.md), [ADR-031](./0031-the-assistant-is-an-invoked-surface.md)
 
 ---
 
@@ -71,7 +71,7 @@ be advice.
 
 ## Consequences
 
-- Trading gains the exits and the decision journal; Alerts reads the exits through a public query
-  (ADR-025).
+- Trading gains the exits and the decision journal, and watches its own exits: the rules in Alerts
+  keep their own evaluator and know nothing about them.
 - `docs/vision/README.md`, `non-goals.md` and `jobs-to-be-done.md` change in the same commit.
 - MCP, a public API and more providers wait for a real use.

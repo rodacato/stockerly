@@ -54,9 +54,7 @@ module Trading
       end
 
       def adjust_exit_prices!
-        ExitPrice.where(asset_id: @asset_id, set_at: ...@ex_date).find_each do |exit_price|
-          exit_price.update!(price: exit_price.price / @ratio)
-        end
+        ExitPrice.where(asset_id: @asset_id, set_at: ...@ex_date).find_each { |exit_price| exit_price.split!(@ratio, @ex_date) }
       end
 
       # A split neither buys nor sells, so the position's lifecycle is not its
