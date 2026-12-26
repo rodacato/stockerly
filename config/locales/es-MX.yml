@@ -2809,6 +2809,13 @@ es-MX:
             vuelve a generarlo; si lo armaste tú, dale un identificador propio a cada
             fila:'
         titulo: No puedo importar todavía
+        unapplied_splits:
+          one: 'El archivo trae un split que esta instalación todavía no aplica a
+            los movimientos que ya tienes. Espera a la próxima sincronización de splits
+            y vuelve a subirlo:'
+          other: 'El archivo trae splits que esta instalación todavía no aplica a
+            los movimientos que ya tienes. Espera a la próxima sincronización de splits
+            y vuelve a subirlo:'
         unknown_symbols:
           one: 1 de tus símbolos no está en tu catálogo. Sin él tu cartera quedaría
             incompleta sin avisarte, así que no importo nada.

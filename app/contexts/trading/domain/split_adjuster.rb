@@ -50,7 +50,10 @@ module Trading
       # overwriting each other: the second waits, then re-reads what the first left.
       def adjust_positions!
         Position.where(asset_id: @asset_id).find_each do |position|
-          position.with_lock { rewrite(position) }
+          position.with_lock do
+            rewrite(position)
+            position.update!(ended_exits: position.ended_exits.map { |memory| rescaled(memory) })
+          end
         end
       end
 

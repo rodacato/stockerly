@@ -67,6 +67,18 @@ RSpec.describe "Mi respaldo", type: :request do
     end
   end
 
+  it "refuses to mix its figures with trades still in the old shares, or a split that cannot be" do
+    login_as(user)
+    row = { asset_symbol: "NVDA", side: "buy", shares: "10", price_per_share: "18", currency: "USD", executed_at: "2026-03-02", fx_rate_at_execution: "18" }
+    import = ->(splits) { Trading::UseCases::ImportTrades.call(user: user.reload, rows: [ row.merge(splits_applied: splits) ], dry_run: true) }
+
+    expect(import.("2026-06-01 1:10").failure).to eq([ :unapplied_splits, [ "NVDA" ] ])
+    [ "2099-06-01 1:10", "2026-01-01 1:10", "ayer" ].each { |splits| expect(import.(splits).failure.first).to eq(:invalid_rows) }
+
+    post preview_trade_import_path, params: { contenido: [ row.keys, row.values ].map { |cells| cells.join(",") }.then { |head, body| "#{head},splits_applied\n#{body},2026-06-01 1:10" } }
+    expect(response.body).to include("todavía no aplica")
+  end
+
   it "carries what no broker can give back, and the fixed income the importer refuses" do
     create(:exit_price, portfolio: portfolio, asset: nvda, price: 135)
     create(:decision, portfolio: portfolio, asset: nvda, reason: "Sigue creciendo")

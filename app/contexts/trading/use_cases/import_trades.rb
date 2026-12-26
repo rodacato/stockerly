@@ -14,7 +14,7 @@ module Trading
       # The four values every step below needs. They were threaded as four
       # parameters through five methods; naming the tuple is what that was
       # asking for.
-      Batch = Data.define(:portfolio, :rows, :assets, :rates)
+      Batch = Data.define(:portfolio, :rows, :assets, :rates, :splits)
 
       def call(user:, rows:, dry_run: true, skip_unknown: false)
         portfolio = user.portfolio
@@ -26,12 +26,13 @@ module Trading
         assets = yield resolve_assets(parsed)
         rates  = yield resolve_fx_rates(parsed)
 
+        splits = yield splits_to_record(portfolio, parsed, assets)
         fresh, skipped = partition_already_imported(portfolio, parsed)
         yield refuse_oversold(portfolio, fresh, assets)
         report = build_report(fresh, skipped, dry_run, rates, user.preferred_currency).merge(dropped: dropped || {})
         return Success(report) if dry_run
 
-        batch = Batch.new(portfolio: portfolio, rows: fresh, assets: assets, rates: rates)
+        batch = Batch.new(portfolio: portfolio, rows: fresh, assets: assets, rates: rates, splits: splits)
         commit(batch)
         after_commit(batch, user)
 
@@ -124,6 +125,18 @@ module Trading
         end
       end
 
+      # Splits the file's figures already carry and this instance has not applied. Recorded, they are
+      # never applied again; with trades here still in the old shares, the two cannot be mixed.
+      def splits_to_record(portfolio, parsed, assets)
+        named = parsed.flat_map { |row| Trading::Domain::AppliedSplits.parse(row[:splits_applied]).map { |split| split.merge(asset_id: assets.fetch(row[:asset_symbol].upcase).id) } }
+                      .uniq { |split| split.values_at(:asset_id, :ex_date) }
+        fresh = named.reject { |split| SplitAdjustment.exists?(split.slice(:asset_id, :ex_date)) }
+        behind = fresh.select { |split| portfolio.trades.kept.exists?(asset_id: split[:asset_id], executed_at: ...split[:ex_date]) }
+        return Success(fresh) if behind.empty?
+
+        Failure([ :unapplied_splits, assets.values.select { |asset| behind.pluck(:asset_id).include?(asset.id) }.map(&:symbol).uniq.sort ])
+      end
+
       # Resolved up front for every distinct pair so a missing historical rate
       # fails the batch instead of silently valuing a December trade at today's
       # rate — which is what a plain resolver call would do.
@@ -165,21 +178,12 @@ module Trading
         return if batch.rows.empty?
 
         ActiveRecord::Base.transaction do
+          SplitAdjustment.insert_all(batch.splits, unique_by: %i[asset_id ex_date]) if batch.splits.any? # rubocop:disable Rails/SkipsModelValidations -- a split recorded meanwhile is not an error
           batch.rows.group_by { |row| row[:asset_symbol].upcase }.each do |symbol, asset_rows|
-            record_splits(batch.assets.fetch(symbol), asset_rows)
             replay_asset(batch, batch.assets.fetch(symbol), asset_rows)
           end
 
           backdate_inception(batch)
-        end
-      end
-
-      # Before the rows go in: they already carry these splits, what was here may not.
-      def record_splits(asset, rows)
-        rows.flat_map { |row| Trading::Domain::AppliedSplits.parse(row[:splits_applied]) }.uniq.sort_by { |split| split[:ex_date] }.each do |split|
-          next if SplitAdjustment.exists?(asset: asset, ex_date: split[:ex_date])
-
-          Trading::Domain::SplitAdjuster.new(asset_id: asset.id, **split).adjust!
         end
       end
 

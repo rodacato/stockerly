@@ -244,6 +244,16 @@ RSpec.describe Trading::Domain::SplitAdjuster do
     expect(portfolio.exit_prices.reload).to be_empty
   end
 
+  it "rewrites the exits a closed position would give back" do
+    position = position_for(shares: 10, avg_cost: 1000)
+    create(:exit_price, portfolio: portfolio, asset: asset, price: 900, set_at: 1.month.ago)
+    position.update!(status: :closed)
+
+    adjuster(ratio_to: 10).adjust!
+    position.reload.update!(status: :open)
+    expect(portfolio.exit_prices.sole.price).to eq(90)
+  end
+
   it "rewrites the exits a purchase or a made sale would bring back" do
     memory = { side: "below", price: "900", set_at: 1.month.ago, crossed_at: nil, crossed_price: nil, snoozed_until: nil }
     purchase = create(:decision, portfolio: portfolio, asset: asset, kind: :buy, amount: 200, price: 1000, exit_side: "below", exit_price: 900, created_at: 1.month.ago)

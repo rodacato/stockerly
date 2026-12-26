@@ -14,13 +14,18 @@ class Decision < ApplicationRecord
 
   scope :settled, -> { where.not(settled_at: nil) }
   # Selling everything ends the holding: what was said about it does not pass to the next one. An
-  # answer ends when the sale is recorded; a purchase, only if the sale came after it.
+  # answer ends when the sale is recorded; a purchase, if that holding bought or sold after it.
   LAST_SALE = Trade.kept.sells.where("trades.position_id = positions.id").select("MAX(trades.executed_at)")
+  LAST_BUY = Trade.kept.buys.where("trades.position_id = positions.id").select("MAX(trades.executed_at)")
+  SETTLED_DAY = "date_trunc('day', decisions.settled_at AT TIME ZONE 'UTC' AT TIME ZONE '#{LocalDay::ZONE}')".freeze
+  UPLOAD_WINDOW = 10.days
   scope :except_ended, ->(ending) {
     where.not(Position.closed.where("positions.portfolio_id = decisions.portfolio_id AND positions.asset_id = decisions.asset_id").where(ending).arel.exists)
   }
   scope :live_keeps, -> { keep.except_ended("positions.closed_at > decisions.created_at") }
-  scope :live_purchases, -> { buy.settled.except_ended("(#{LAST_SALE.to_sql}) > decisions.settled_at") }
+  scope :live_purchases, -> {
+    buy.settled.except_ended("(#{LAST_SALE.to_sql}) > decisions.settled_at").except_ended("(#{LAST_BUY.to_sql}) >= #{SETTLED_DAY}")
+  }
   # What he answered about something he holds; a purchase is its own matter and never replaces one.
   scope :answers, -> { where(kind: %i[keep sell wait]).except_ended("positions.closed_at > decisions.created_at") }
   # Why he has it: the last keep, or a purchase he made. Waiting has a reason of its own.
@@ -37,5 +42,10 @@ class Decision < ApplicationRecord
 
   private
 
-  def uploaded? = portfolio.trades.kept.sells.exists?(asset_id: asset_id, created_at: created_at..)
+  # Dated since the day he decided, or saved after it with a date close enough to be this sale.
+  def uploaded?
+    day = LocalDay.of(created_at).beginning_of_day
+    sales = portfolio.trades.kept.sells.where(asset_id: asset_id)
+    sales.where(executed_at: day..).or(sales.where(created_at: created_at.., executed_at: (day - UPLOAD_WINDOW)..)).exists?
+  end
 end

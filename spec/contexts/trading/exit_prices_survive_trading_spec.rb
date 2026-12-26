@@ -76,6 +76,19 @@ RSpec.describe "Exit prices outlive the trades around them" do
     expect(Trading::UseCases::LoadAssetDecision.call(user: user, asset: asset)[:holding]).to have_attributes(why: purchase, last: nil)
   end
 
+  it "ends the exit of a purchase sold the same day, when the file only says the day" do
+    portfolio
+    purchase = create(:decision, portfolio: portfolio, asset: asset, kind: :buy, amount: 200, reason: "Bajó", exit_side: "above", exit_price: 180)
+    Trading::UseCases::SettleDecision.call(portfolio: portfolio, decision_id: purchase.id)
+    day = LocalDay.today.beginning_of_day
+    upload("buy", 2, day)
+    upload("sell", 2, day)
+    expect(portfolio.reload.exit_prices).to be_empty
+
+    upload("buy", 1, day)
+    expect(Trading::UseCases::LoadAssetDecision.call(user: user, asset: asset)[:holding].why).to be_nil
+  end
+
   it "does not end what was said about the new holding when the old one is corrected" do
     portfolio
     upload("buy", 10, 10.days.ago)

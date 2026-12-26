@@ -12,8 +12,9 @@ module Trading
         text.to_s.scan(ONE).map { |date, from, to| { ex_date: Date.iso8601(date), ratio_from: from.to_i, ratio_to: to.to_i } }
       end
 
-      def self.valid?(text)
-        text.match?(FORMAT) && parse(text).present?
+      # A split a trade already carries came after it, and is not in the future.
+      def self.valid?(text, after: nil)
+        text.match?(FORMAT) && parse(text).all? { |split| split[:ex_date] <= LocalDay.today && (after.nil? || split[:ex_date] > after) }
       rescue Date::Error
         false
       end

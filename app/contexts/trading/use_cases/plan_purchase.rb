@@ -45,6 +45,16 @@ module Trading
         Digest::UUID.uuid_v5(Digest::UUID::OID_NAMESPACE, [ form_key.presence || SecureRandom.uuid, attrs, split.map { |line| [ line.asset.id, line.amount, line.exit_price ] } ].to_json)
       end
 
+      # Sent again: only what he cancelled since is saved anew, under a key that follows from it.
+      def save_dropped(portfolio, attrs, split, key)
+        saved = portfolio.decisions.where(purchase_key: key).to_a
+        dropped = Decision.buy_dropped.where(replaces_id: saved).pluck(:replaces_id).sort
+        again = saved.select { |decision| dropped.include?(decision.id) }.map(&:asset_id)
+        return saved if again.empty?
+
+        save(portfolio, attrs, split.select { |line| again.include?(line.asset.id) }, Digest::UUID.uuid_v5(key, dropped.join(",")))
+      end
+
       def save(portfolio, attrs, split, key)
         portfolio.transaction do
           split.map do |line|
@@ -55,8 +65,7 @@ module Trading
           end
         end
       rescue ActiveRecord::RecordNotUnique
-        saved = portfolio.decisions.where(purchase_key: key).to_a
-        Decision.buy_dropped.exists?(replaces_id: saved) ? save(portfolio, attrs, split, SecureRandom.uuid) : saved
+        save_dropped(portfolio, attrs, split, key)
       end
     end
   end
