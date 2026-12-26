@@ -17,42 +17,47 @@ module Trading
       end
 
       # The last days of a month may still settle in the next one, whose statement covers them.
-      def self.checked_until(month) = month.period_end - SETTLES.last
-
-      def self.settled?(month, purchase, due_on)
-        checked_until(month) >= due_on || month.purchases.any? { |made| Charge.new(purchase: purchase, due_on: due_on).made_by?(made) }
-      end
-
       attr_reader :until
 
       def initialize(month, scheduled, previous: nil)
         previous = nil unless previous&.period_end == month.period_start.yesterday
-        @months = [ previous, month ].compact
-        @from = previous ? self.class.checked_until(previous).next_day : month.period_start
-        @until = self.class.checked_until(month)
-        @charges = scheduled.flat_map { |purchase| charges_of(purchase) }.sort_by(&:due_on)
+        @until = month.period_end - SETTLES.last
+        @from = previous ? previous.period_end - SETTLES.last + 1 : month.period_start
+        @made = [ previous, month ].compact.flat_map(&:purchases)
+        dates = (previous || month).period_start..month.period_end
+        @charges = scheduled.flat_map { |purchase| charges_of(purchase, dates) }.sort_by(&:due_on)
       end
 
-      def due? = @charges.any? { |charge| asked?(charge) }
-
-      # Last month's charges take their own purchases first, so none is counted twice.
-      def missing
-        left = @months.flat_map(&:purchases)
-
-        @charges.reject do |charge|
-          made = left.select { |purchase| charge.made_by?(purchase) }.min_by { |purchase| charge.short_by(purchase) }
-          left.delete_at(left.index(made)) if made
-        end.select { |charge| asked?(charge) }
-      end
+      def due? = reported.any?
+      def missing = reported.reject { |charge| matched.include?(charge) }
+      def settled?(purchase, due_on) = due_on <= @until || matched.include?(Charge.new(purchase: purchase, due_on: due_on))
 
       private
 
-      def charges_of(purchase)
-        purchase.due_in(@months.first.period_start..@until).map { |date| Charge.new(purchase: purchase, due_on: date) }
-      end
+      def reported = @charges.select { |charge| charge.due_on.between?(@from, @until) }
 
       # Before he wrote it down, nobody knows whether it was already scheduled.
-      def asked?(charge) = charge.due_on >= [ @from, LocalDay.of(charge.purchase.created_at) ].max
+      def charges_of(purchase, dates)
+        purchase.due_in(dates).select { |date| date >= LocalDay.of(purchase.created_at) }.map { |date| Charge.new(purchase: purchase, due_on: date) }
+      end
+
+      # Each purchase answers for one charge, and as many charges as possible get theirs.
+      def matched
+        @matched ||= @charges.each_with_object({}) { |charge, taken| place(charge, taken, Set.new) }.values.to_set
+      end
+
+      def place(charge, taken, tried)
+        candidates(charge).any? do |index|
+          next false unless tried.add?(index)
+          next false if taken.key?(index) && !place(taken[index], taken, tried)
+
+          taken[index] = charge
+        end
+      end
+
+      def candidates(charge)
+        @made.each_index.select { |index| charge.made_by?(@made[index]) }.sort_by { |index| charge.short_by(@made[index]) }
+      end
     end
   end
 end

@@ -16,10 +16,10 @@ module Trading
         @lines = lines
         purchases = bought(portfolio.decisions.open_purchases.includes(:asset).order(:id))
         sales = portfolio.decisions.answers.latest_per_asset.includes(:asset).select { |decision| decision.agreed_sale? && sold?(decision) }
-        @all = (purchases + sales).sort_by(&:created_at)
+        @all = sales + purchases
       end
 
-      # In the order he decided: a sale ends the exits of its time, not those of a later purchase.
+      # Sales first: they end the old exits, and then a purchase can start its own.
       attr_reader :all
 
       private
@@ -46,8 +46,9 @@ module Trading
         return false if near(@lines, decision).none? { |line| line.side == "sell" }
 
         day = LocalDay.of(decision.created_at)
-        moves = moves_since(decision.asset, day)
-        holding = shares_on(decision.asset, day)
+        saved = saved_since(decision, day)
+        moves = moves_since(decision.asset, day, saved)
+        holding = shares_on(decision.asset, day, saved)
         window = moves.select { |move| move.on <= day + WITHIN }
         window = window[..(window.rindex { |move| move.side == "sell" })]
         return emptied?(holding, window) if decision.part == "all"
@@ -63,18 +64,19 @@ module Trading
         end
       end
 
-      def moves_since(asset, day)
+      def moves_since(asset, day, saved)
         lines = @lines.select { |line| line.asset == asset && line.on >= day }.map { |line| Move.new(on: line.on, side: line.side, shares: line.shares) }
-        (saved_since(asset, day) + lines).sort_by { |move| [ move.on, move.side ] }
+        (saved + lines).sort_by { |move| [ move.on, move.side ] }
       end
 
-      def saved_since(asset, day)
-        @portfolio.trades.kept.where(asset: asset, executed_at: day.beginning_of_day..).map { |trade| Move.new(on: trade.executed_at.to_date, side: trade.side, shares: trade.shares) }
+      # What was already recorded when he decided is not part of what he agreed to.
+      def saved_since(decision, day)
+        @portfolio.trades.kept.where(asset: decision.asset, executed_at: day.beginning_of_day.., created_at: decision.created_at..).map { |trade| Move.new(on: trade.executed_at.to_date, side: trade.side, shares: trade.shares) }
       end
 
-      def shares_on(asset, day)
+      def shares_on(asset, day, saved)
         before = @lines.select { |line| line.asset == asset && line.on < day }.sum { |line| line.side == "buy" ? line.shares : -line.shares }
-        @portfolio.open_positions.where(asset: asset).sum(:shares) - saved_since(asset, day).sum(&:signed) + before
+        @portfolio.open_positions.where(asset: asset).sum(:shares) - saved.sum(&:signed) + before
       end
 
       def near(lines, decision)

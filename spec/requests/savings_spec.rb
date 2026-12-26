@@ -143,6 +143,25 @@ RSpec.describe "Ahorro en pesos", type: :request do
       expect(shown).to include("trae una compra por cada cargo")
     end
 
+    it "finds a purchase for every charge when the closest one belongs to another" do
+      month(Date.new(2026, 11, 1), Date.new(2026, 11, 30), [ "CETES", "2026-11-03", 485 ], [ "CETES", "2026-11-06", 495 ])
+      [ 2, 5 ].each { |day| scheduled(issuer: "CETES", amount: 500, month_day: day) }
+      expect(shown).to include("trae una compra por cada cargo")
+    end
+
+    it "does not let a schedule written later take the purchase of an older one" do
+      month(Date.new(2026, 11, 1), Date.new(2026, 11, 30), [ "CETES", "2026-11-11", 492 ])
+      scheduled(issuer: "CETES", amount: 500, month_day: 11)
+      scheduled(issuer: "CETES", amount: 500, month_day: 10, created_at: Time.utc(2026, 11, 20))
+      expect(shown).to include("trae una compra por cada cargo")
+    end
+
+    it "asks in Hoy about one of two charges when only one purchase shows" do
+      month(Date.new(2026, 11, 1), Date.new(2026, 11, 30), [ "CETES", "2026-11-27", 492 ])
+      [ 26, 27 ].each { |day| scheduled(issuer: "CETES", amount: 500, month_day: day) }
+      expect(get(dashboard_path).then { text }).to include("Tienes 1 cosa por contestar", "¿Pasó el cargo")
+    end
+
     it "does not count last month's purchase twice" do
       made = %w[2026-11-04 2026-11-11 2026-11-18 2026-11-25].map { |on| [ "CETES", on, 492 ] }
       month(Date.new(2026, 11, 1), Date.new(2026, 11, 30), *made)
