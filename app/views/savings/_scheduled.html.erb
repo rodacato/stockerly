@@ -1,23 +1,36 @@
-<section id="cargos" aria-labelledby="cargos_titulo" class="flex scroll-mt-20 flex-col gap-3">
+<section id="cargos" aria-labelledby="cargos_titulo" class="flex scroll-mt-20 flex-col gap-3" <% if params[:ver] == "cargos" %>data-controller="scroll-into-view"<% end %>>
   <h2 id="cargos_titulo" class="border-b border-fg-default pb-2 text-xl font-bold tracking-tight"><%= t("savings.show.automaticas") %></h2>
   <% if purchases.empty? %><p><%= t("savings.show.automaticas_vacio") %></p><% end %>
+  <% if charges&.due? && charges.missing.empty? %><p><%= t("savings.show.cargos_completos", hasta: l(charges.until, format: "%-d de %B")) %></p><% end %>
   <ul>
     <% purchases.each do |purchase| %>
-      <li class="flex items-center justify-between gap-4 border-b border-border-default py-2">
-        <span><%= t("savings.show.automatica", issuer: purchase.issuer, amount: pesos(purchase.amount)) %> <span class="block text-sm text-fg-subtle"><%= rhythm_name(purchase) %></span></span>
-        <%= button_to t("savings.show.quitar"), scheduled_purchase_path(purchase), method: :delete, "aria-label": t("savings.show.quitar_cual", issuer: purchase.issuer, cuando: rhythm_name(purchase).downcase_first), class: "min-h-11 underline" %>
+      <% cual = { issuer: purchase.issuer, cuando: rhythm_name(purchase).downcase_first } %>
+      <li class="border-b border-border-default py-2">
+        <div class="flex items-center justify-between gap-4">
+          <span><%= t("savings.show.automatica", issuer: purchase.issuer, amount: pesos(purchase.amount)) %> <span class="block text-sm text-fg-subtle"><%= rhythm_name(purchase) %></span></span>
+          <%= button_to t("savings.show.quitar"), scheduled_purchase_path(purchase), method: :delete, "aria-label": t("savings.show.quitar_cual", **cual), class: "min-h-11 underline",
+                form: { data: { turbo_confirm: t("savings.show.quitar_seguro", **cual) } } %>
+        </div>
+        <% if (last = purchase.charges.max_by(&:due_on)) %>
+          <div class="flex items-center justify-between gap-4 text-sm">
+            <span><%= charge_answer(last) %></span>
+            <%= button_to t("savings.show.cambiar"), scheduled_purchase_path(purchase), method: :patch, params: { due_on: last.due_on.iso8601, happened: last.happened? ? "0" : "1" },
+                  "aria-label": t("savings.show.cambiar_cual", fecha: l(last.due_on, format: "%-d de %B")), class: "min-h-11 underline" %>
+          </div>
+        <% end %>
       </li>
     <% end %>
   </ul>
-  <details class="group rounded-2xl bg-bg-muted px-4">
+  <details class="group rounded-2xl bg-bg-muted px-4" <%= "open" if draft %>>
     <%= render "components/fold_summary", label: t("savings.show.agregar"), class_name: "text-sm font-semibold" %>
     <%= form_with url: scheduled_purchases_path, class: "flex flex-col gap-3 pb-4" do |f| %>
       <%= f.label :issuer, t("savings.show.que_compras"), class: "text-sm font-semibold" %>
-      <%= f.select :issuer, ScheduledPurchase::ISSUERS, {}, class: field_classes(:md) %>
+      <%= f.select :issuer, options_for_select(ScheduledPurchase::ISSUERS, draft&.issuer), {}, class: field_classes(:md) %>
       <%= f.label :amount, t("savings.show.cuanto"), class: "text-sm font-semibold" %>
-      <%= f.text_field :amount, inputmode: "decimal", required: true, class: field_classes(:md) %>
+      <%= f.text_field :amount, value: (params[:amount] if draft), inputmode: "decimal", required: true, autofocus: draft.present?, class: field_classes(:md), "aria-invalid": draft.present?, "aria-describedby": ("cargo_error" if draft) %>
+      <% if draft %><p id="cargo_error" role="alert" class="text-sm text-negative-fg"><%= t("scheduled_purchases.create.incompleto") %></p><% end %>
       <%= f.label :cuando, t("savings.show.cuando"), class: "text-sm font-semibold" %>
-      <%= f.select :cuando, grouped_options_for_select(rhythm_options), {}, class: field_classes(:md) %>
+      <%= f.select :cuando, grouped_options_for_select(rhythm_options, (params[:cuando] if draft)), {}, class: field_classes(:md) %>
       <p class="text-sm text-fg-subtle"><%= t("savings.show.no_compro") %></p>
       <%= f.submit t("savings.show.guardar"), class: button_classes(:secondary, :lg, "w-full cursor-pointer") %>
     <% end %>

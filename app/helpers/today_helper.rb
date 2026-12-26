@@ -46,16 +46,21 @@ module TodayHelper
     t("today.sales", when: row.exits.map { |exit_price| exit_condition(exit_price) }.join(" o "))
   end
 
-  def today_title(today) = t("today.show.estado.#{today[:state]}", count: today.values_at(:pending, :sales, :purchases).sum(&:size))
+  def today_title(today) = t("today.show.estado.#{today[:state]}", count: today.values_at(:pending, :sales, :purchases, :questions).sum(&:size))
 
   # Hoy in one line, for the morning push.
   def today_brief(today)
     lines = today[:pending].map { |exit_price| t("today.show.aviso_titulo", name: exit_price.asset.name) }
     lines += (today[:sales] + today[:purchases]).map { |decision| agreed_sentence(decision) }
+    lines += today[:questions].map { |question| charge_question(question) }
     lines << t("today.show.revisa_broker") if today[:state] == :unsure
     lines += today[:upcoming].map { |event| "#{upcoming_day(event)}: #{upcoming_sentence(event)}" }
-    lines << watching_sentence(today[:rows]) if lines.empty?
+    lines << (today[:state] == :savings ? t("today.show.ahorro.nada") : watching_sentence(today[:rows])) if lines.empty?
     lines.join(" · ")
+  end
+
+  def charge_question(question)
+    t("today.show.ahorro.paso", amount: pesos(question.purchase.amount), issuer: question.purchase.issuer, fecha: l(question.due_on, format: "%A %-d de %B"))
   end
 
   def upcoming_path(event) = event[:symbol] ? market_asset_path(event[:symbol]) : savings_path
@@ -99,7 +104,7 @@ module TodayHelper
   end
 
   def upcoming_day(event)
-    case event[:days]
+    case (event[:date] - LocalDay.today).to_i
     when 0 then t("today.hoy")
     when 1 then t("today.manana")
     else l(event[:date], format: "%-d %b")

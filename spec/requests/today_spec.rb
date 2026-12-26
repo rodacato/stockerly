@@ -1,6 +1,8 @@
 require "rails_helper"
 
 RSpec.describe "Hoy", type: :request do
+  include ActiveSupport::Testing::TimeHelpers
+
   let(:user) { create(:user, password: "password123", onboarded_at: Time.current, preferred_currency: "MXN") }
   let(:portfolio) { user.portfolio || create(:portfolio, user: user) }
 
@@ -95,5 +97,11 @@ RSpec.describe "Hoy", type: :request do
     create(:watchlist_item, user: user, asset: create(:asset, symbol: "GOOG"))
 
     expect(page).to include("Ver las otras 2", "También sigues:", "GOOG")
+  end
+
+  it "says tomorrow by Mexico City's day, not the server's" do
+    event = { date: Date.new(2026, 12, 5), days: 1 }
+    travel_to(Time.utc(2026, 12, 4, 1)) { expect(ApplicationController.helpers.upcoming_day(event)).to eq("5 dic") }
+    travel_to(Time.utc(2026, 12, 4, 7)) { expect(ApplicationController.helpers.upcoming_day(event)).to eq("Mañana") }
   end
 end

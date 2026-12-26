@@ -11,6 +11,11 @@ module SavingsHelper
     purchase.weekday ? t("savings.show.cada_semana", dia: t("date.day_names")[purchase.weekday]) : t("savings.show.cada_mes", dia: purchase.month_day)
   end
 
+  def charge_answer(charge)
+    fecha = l(charge.due_on, format: "%-d de %B")
+    charge.happened? ? t("savings.show.dijiste_si", fecha: fecha) : t("savings.show.dijiste_no", fecha: fecha)
+  end
+
   def rhythm_options
     { t("savings.show.por_semana") => (1..5).map { |day| [ t("savings.show.cada_semana", dia: t("date.day_names")[day]), "w#{day}" ] },
       t("savings.show.por_mes") => (1..31).map { |day| [ t("savings.show.cada_mes", dia: day), "m#{day}" ] } }
@@ -20,9 +25,9 @@ module SavingsHelper
 
   def inflation_sentences(reading)
     linked = t("savings.show.sobre_inflacion", rate: yearly(reading.over)) if reading.over
-    return [ (t("savings.show.sin_inflacion") if reading.rate), linked ].compact unless reading.inflation && reading.rate
+    return [ (t("savings.show.sin_inflacion", issuers: reading.issuers.to_sentence) if reading.rate), linked ].compact unless reading.inflation && reading.rate
 
-    size = { rate: yearly(reading.rate), inflation: yearly(reading.inflation), mes: l(reading.month, format: "%B") }
+    size = { issuers: reading.issuers.to_sentence, rate: yearly(reading.rate), inflation: yearly(reading.inflation), mes: l(reading.month, format: "%B") }
     [ reading.ahead? ? t("savings.show.le_gana", **size) : t("savings.show.no_le_gana", **size), linked ].compact
   end
 

@@ -154,13 +154,15 @@ RSpec.describe "Uploading a Bitso statement", type: :request do
     it "lists only what differs, and changes nothing" do
       create(:asset, symbol: "KO", name: "Coca-Cola")
       nvda = create(:asset, symbol: "NVDA", name: "Nvidia")
-      create(:trade, portfolio: portfolio, asset: nvda, side: :buy, shares: 2, price_per_share: 100, currency: "USD", executed_at: Time.utc(2026, 9, 1))
+      create(:trade, portfolio: portfolio, asset: nvda, side: :buy, shares: 2, price_per_share: 100, currency: "USD", external_id: "bitso-statement:2026-09-01:NVDA:1", executed_at: Time.utc(2026, 9, 1))
+      elsewhere = create(:asset, symbol: "VOO", name: "Vanguard 500")
+      create(:trade, portfolio: portfolio, asset: elsewhere, side: :buy, shares: 10, price_per_share: 100, currency: "USD", executed_at: Time.utc(2026, 9, 1))
       reads(held(VT: "0.750000000", KO: "3.000000000") + entries)
 
       expect { preview }.not_to change(Trade, :count)
       check = response.parsed_body.at_css("section[aria-labelledby=no_cuadra]").text.squish
       expect(check).to include("Hay 2 que no cuadran", "Coca-Cola Tu reporte dice 3 y aquí tendrías 0", "Nvidia Tu reporte dice 0 y aquí tendrías 2")
-      expect(check).not_to include("Vanguard", vt.name)
+      expect(check).not_to include("Vanguard 500")
     end
 
     it "counts the statement in today's shares, and stays quiet over a list it cannot read" do
@@ -191,6 +193,59 @@ RSpec.describe "Uploading a Bitso statement", type: :request do
     post trade_imports_path, params: { contenido: carried }
     expect([ buy, sale ].map { |decision| decision.reload.settled_at }).to all(be_present)
     expect(late.reload.settled_at).to be_nil
+  end
+
+  it "counts a trade typed on the last evening of the month, and imports a month whose name it cannot read" do
+    evening = "10/31/2026   Trade Entry   buy    VT      0.500000000   $150.00   -$75.00    $ --"
+    FxRateHistory.record(base: "USD", quote: "MXN", date: Date.new(2026, 10, 31), rate: 18)
+    create(:trade, portfolio: portfolio, asset: vt, position: create(:position, portfolio: portfolio, asset: vt, shares: 0.5, avg_cost: 150), side: :buy, shares: 0.5, price_per_share: 150, currency: "USD", executed_at: Time.utc(2026, 11, 1, 1))
+    holds = [ "Holdings", "VT   Some Company Inc   0.500000000   $150.00   $75.00   $145.00   -$2.50   $72.50", "Income" ]
+    reads(holds + [ evening ])
+    preview
+    expect(response.body).to include("tus acciones cuadran")
+
+    allow(PythonRunner).to receive(:call).and_return(Dry::Monads::Success("pages" => [ [ header.sub("OCTOBER", "OCTUBRE"), *holds, *entries ].join("\n") ]))
+    preview
+    expect(response).to have_http_status(:ok)
+    expect(response.body).not_to include("cuadran")
+  end
+
+  describe "a promise the file does not fully keep" do
+    let(:nvda) { create(:asset, symbol: "NVDA", name: "Nvidia") }
+
+    before do
+      held = create(:position, portfolio: portfolio, asset: nvda, shares: 10, avg_cost: 100)
+      create(:trade, portfolio: portfolio, asset: nvda, position: held, side: :buy, shares: 10, price_per_share: 100, currency: "USD", executed_at: Time.utc(2026, 9, 1))
+      portfolio.exit_prices.create!(asset: nvda, side: "below", price: 80, set_at: Time.utc(2026, 9, 2))
+    end
+
+    def sells(shares, total) = "10/19/2026   Trade Entry   sell   NVDA    #{shares}.000000000   $160.00   $#{total}     $ --"
+
+    it "leaves the sale open, and its exit watching, when he sold less" do
+      sale = create(:decision, portfolio: portfolio, asset: nvda, kind: :sell, part: "all", created_at: Time.utc(2026, 10, 18, 18))
+      reads([ sells(1, "160.00") ])
+      upload
+
+      expect(sale.reload.settled_at).to be_nil
+      expect(portfolio.exit_prices.count).to eq(1)
+    end
+
+    it "closes the sale of half with about half" do
+      sale = create(:decision, portfolio: portfolio, asset: nvda, kind: :sell, part: "half", created_at: Time.utc(2026, 10, 18, 18))
+      reads([ sells(5, "800.00") ])
+      upload
+
+      expect(sale.reload.settled_at).to be_present
+    end
+
+    it "leaves no exit for what he bought and sold in the same file" do
+      plan = create(:decision, portfolio: portfolio, asset: vt, kind: :buy, amount: 75, exit_side: "above", exit_price: 200, created_at: Time.utc(2026, 10, 4, 18))
+      reads([ entries.first, "10/19/2026   Trade Entry   sell   VT      0.500000000   $160.00   $80.00     $ --" ])
+      upload
+
+      expect(plan.reload.settled_at).to be_present
+      expect(portfolio.exit_prices.where(asset: vt)).to be_empty
+    end
   end
 
   it "refuses the whole file when one trade cannot be read, or its amount does not add up" do

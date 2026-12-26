@@ -16,7 +16,7 @@ module Trading
         return Failure([ :unknown_statement, nil ]) unless format
 
         format.kind == :savings ? Success([ :savings, format.savings(text) ]) : read_trades(portfolio, format, text)
-      rescue Domain::StatementFormats::Unreadable
+      rescue Domain::StatementFormats::Unreadable, Date::Error, Regexp::TimeoutError
         Failure([ :unreadable, nil ])
       end
 
@@ -26,17 +26,16 @@ module Trading
         trades = format.trades(text)
         return Failure([ :no_trades, nil ]) if trades.empty?
 
-        holdings = format.holdings(text)
-        check = Domain::StatementCheck.new(portfolio, holdings: holdings, on: format.closes_on(text)) if holdings
-        Success([ :trades, csv(portfolio, trades), check ])
+        assets = Domain::KnownAssets.by_symbol(trades.map(&:symbol).uniq)
+        ids = Domain::StatementIds.new(portfolio, trades, assets)
+        holdings, closes_on = format.holdings(text), format.closes_on(text)
+        check = Domain::StatementCheck.new(portfolio, holdings: holdings, on: closes_on, ids: ids) if holdings && closes_on
+        Success([ :trades, csv(trades, assets, ids), check ])
       end
 
       def text_of(pdf) = PythonRunner.call("pdf_text.py", input: pdf).fmap { |read| read.fetch("pages").join("\n") }
 
-      def csv(portfolio, trades)
-        assets = Domain::KnownAssets.by_symbol(trades.map(&:symbol).uniq)
-        ids = Domain::StatementIds.new(portfolio, trades, assets)
-
+      def csv(trades, assets, ids)
         CSV.generate do |file|
           file << COLUMNS
           trades.each { |trade| file << row(trade, ids.of(trade), splits_since(assets[trade.symbol], trade.on)) }

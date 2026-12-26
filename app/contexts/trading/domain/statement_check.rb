@@ -7,9 +7,10 @@ module Trading
         def missing = stated - recorded
       end
 
-      def initialize(portfolio, holdings:, on:)
+      def initialize(portfolio, holdings:, on:, ids:)
         @portfolio = portfolio
         @on = on
+        @ids = ids
         @assets = KnownAssets.by_symbol(holdings.keys)
         @holdings = holdings
       end
@@ -18,7 +19,7 @@ module Trading
       def differences(lines)
         recorded = recorded_shares(lines)
         stated = @holdings.map { |symbol, shares| [ symbol, @assets[symbol], shares ] }
-        gone = (recorded.keys - @assets.values).map { |asset| [ asset.symbol, asset, 0.to_d ] }
+        gone = (recorded.keys & (from_statements(lines) - @assets.values)).map { |asset| [ asset.symbol, asset, 0.to_d ] }
 
         (stated + gone).filter_map do |symbol, asset, shares|
           difference = Difference.new(symbol: symbol, asset: asset, stated: in_todays_shares(asset, shares), recorded: recorded.fetch(asset, 0.to_d))
@@ -35,9 +36,16 @@ module Trading
              .reject { |_, shares| shares.abs <= Position::SHARE_RESIDUE }
       end
 
-      # Only what this broker could hold: crypto and savings come in other documents.
+      # One typed on the last evening may be dated the next day, and is still of this month.
       def trades
-        @trades ||= @portfolio.trades.kept.includes(:asset).where(executed_at: ..@on.end_of_day, assets: { asset_type: %i[stock etf] }).references(:asset).to_a
+        @trades ||= @portfolio.trades.kept.includes(:asset).where(executed_at: ...(@on + 2).beginning_of_day).select do |trade|
+          trade.executed_at <= @on.end_of_day || @ids.include?(TradeIdentity.of(trade))
+        end
+      end
+
+      # What this broker never mentioned may be held at another one.
+      def from_statements(lines)
+        (trades.select { |trade| trade.external_id&.start_with?(StatementIds::PREFIX) } + lines).map(&:asset).uniq
       end
 
       def in_todays_shares(asset, shares)

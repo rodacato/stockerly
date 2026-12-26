@@ -14,6 +14,7 @@ module Trading
         purchases = portfolio ? portfolio.decisions.open_purchases.includes(:asset).newest_first.to_a : []
 
         savings = Domain::SavingsAgenda.new(portfolio) if portfolio
+        questions = savings&.questions || []
 
         {
           market: MarketData::Queries::MarketFall.call,
@@ -23,9 +24,10 @@ module Trading
           purchases: purchases,
           reviews: portfolio ? portfolio.decisions.due_for_review.includes(:asset).order(:created_at).to_a : [],
           unsure: rows.reject(&:current),
-          state: state_of(portfolio, rows, purchases),
+          questions: questions,
+          state: questions.any? ? :pending : state_of(portfolio, rows, purchases, savings),
           upcoming: (Queries::HoldingEvents.call(user: user) + (savings&.upcoming || [])).sort_by { |event| event[:date] },
-          savings: { landed: savings&.landed || [], questions: savings&.questions || [] },
+          landed: savings&.landed || [],
           rows: rows,
           watched: watched(user, rows)
         }
@@ -35,8 +37,9 @@ module Trading
 
       # Calm needs fresh prices: an exit nobody can check is "I do not know" and
       # never "nothing to do" (ADR-033). An old price nothing watches is only named.
-      def state_of(portfolio, rows, purchases)
+      def state_of(portfolio, rows, purchases, savings)
         return :pending if purchases.any? || rows.any?(&:pending?)
+        return :savings if rows.empty? && savings&.any?
         return portfolio&.trades&.kept&.exists? ? :sold_out : :empty if rows.empty?
 
         blind = rows.reject(&:current)

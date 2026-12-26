@@ -3,9 +3,11 @@ module Trading
     # A statement carries no order id. A trade already saved from another file or by
     # hand lends its own, so it is skipped; the rest get one that repeats every time.
     class StatementIds
+      PREFIX = "bitso-statement:".freeze
+
       def initialize(portfolio, trades, assets)
         @assets = assets
-        own = trades.index_with { |trade| "bitso-statement:#{trade.on.iso8601}:#{trade.symbol}:#{trade.number}" }
+        own = trades.index_with { |trade| "#{PREFIX}#{trade.on.iso8601}:#{trade.symbol}:#{trade.number}" }
         read_before, others = saved_in(portfolio, trades).partition { |saved| own.value?(saved.external_id) }
         known = read_before.to_set(&:external_id)
 
@@ -13,6 +15,8 @@ module Trading
       end
 
       def of(trade) = @ids.fetch(trade)
+
+      def include?(id) = @ids.value?(id)
 
       private
 

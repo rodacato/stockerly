@@ -31,7 +31,7 @@ module Trading
         yield refuse_oversold(portfolio, fresh, assets)
         report = build_report(fresh, skipped, dry_run, rates, user.preferred_currency)
                  .merge(dropped: dropped || {}, lines: Trading::Domain::ImportLines.call(portfolio: portfolio, rows: fresh, assets: assets, file_ids: parsed.pluck(:external_id).to_set))
-        report[:kept_promises] = Trading::Domain::KeptPromises.in(portfolio, report[:lines])
+        report[:kept_promises] = Trading::Domain::KeptPromises.new(portfolio, report[:lines])
         return Success(report) if dry_run
 
         batch = Batch.new(portfolio: portfolio, rows: fresh, assets: assets, rates: rates, splits: splits)
@@ -170,8 +170,16 @@ module Trading
           end
 
           backdate_inception(batch)
-          kept_promises.each { |decision| SettleDecision.call(portfolio: batch.portfolio, decision_id: decision.id) }
+          settle(batch.portfolio, kept_promises)
         end
+      end
+
+      # What was bought and sold in the same file leaves no exit to watch.
+      def settle(portfolio, kept_promises)
+        settled = kept_promises.all.map { |decision| SettleDecision.call(portfolio: portfolio, decision_id: decision.id) }
+        started = settled.select(&:buy?)
+        portfolio.exit_prices.where(asset_id: started.map(&:asset_id), set_at: started.map(&:settled_at))
+                 .where.not(asset_id: portfolio.open_positions.select(:asset_id)).destroy_all
       end
 
       def replay_asset(batch, asset, rows)

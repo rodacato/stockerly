@@ -6,7 +6,7 @@ class SavingsStatementsController < AuthenticatedController
 
   def create
     month = Rails.application.message_verifier(PURPOSE).verified(params[:mes_leido].to_s, purpose: current_user.id)
-    return redirect_to new_trade_import_path, alert: t(".otra_vez") unless month
+    return redirect_to new_trade_import_path(de: "cetesdirecto"), alert: t(".otra_vez") unless month
 
     statement = Trading::UseCases::SaveSavingsStatement.call(portfolio: current_user.portfolio, month: JSON.parse(month))
     redirect_to savings_path, notice: t(".guardado", mes: l(statement.period_end, format: "%B de %Y"))

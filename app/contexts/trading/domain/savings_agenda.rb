@@ -12,17 +12,18 @@ module Trading
 
       def initialize(portfolio, today: LocalDay.today)
         @today = today
-        @month = portfolio.savings_statements.includes(:lots).order(:period_end).last
-        @purchases = portfolio.scheduled_purchases.includes(:charges).order(:id).to_a
+        @month = portfolio.savings_statements.order(:period_end).last
+        @purchases = portfolio.scheduled_purchases.order(:id).to_a
       end
 
+      def any? = @month.present? || @purchases.any?
       def upcoming = (maturities + charges).sort_by { |event| event[:date] }
 
       # Only the last one of each: a week away does not come back as a questionnaire.
       def questions
         @purchases.filter_map do |purchase|
           due = purchase.due_in(first_asked(purchase)...@today).last
-          Question.new(purchase: purchase, due_on: due) if due && purchase.charges.none? { |charge| charge.due_on == due } && !stated?(due)
+          Question.new(purchase: purchase, due_on: due) if due && !stated?(due) && !purchase.charges.exists?(due_on: due)
         end
       end
 
@@ -35,7 +36,7 @@ module Trading
       private
 
       def calendar = SavingsCalendar.new(@month)
-      def stated?(date) = @month.present? && @month.period_end >= date
+      def stated?(date) = @month.present? && StatedCharges.checked_until(@month) >= date
       def first_asked(purchase) = [ LocalDay.of(purchase.created_at), @today - ASK_FOR ].max
 
       def maturities
