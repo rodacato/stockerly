@@ -12,7 +12,7 @@
   <% end %>
   <%= render "today/state", today: today, heading: :h2 unless waiting %>
 
-  <% if today[:savings].values.any?(&:any?) %><%= render "today/savings", **today[:savings] %><% end %>
+  <% if today[:landed].any? %><%= render "today/savings", landed: today[:landed] %><% end %>
 
   <% if today[:reviews].any? %>
     <section aria-labelledby="hoy_revisar">

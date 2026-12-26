@@ -2481,33 +2481,40 @@ es-MX:
       automatica: "%{amount} en %{issuer}"
       automaticas: Tus compras automáticas
       automaticas_vacio: Si dejaste compras programadas en cetesdirecto, anótalas.
-        Te aviso un día antes y luego te pregunto si pasaron.
+        Te lo digo en Hoy un día antes y luego te pregunto si pasaron.
       borrar: Borrar
       borrar_mes: Borrar %{mes}
       cada_mes: Cada mes, el día %{dia}
       cada_semana: Cada %{dia}
+      cambiar: Cambiar
+      cambiar_cual: Cambiar lo que dijiste del cargo del %{fecha}
       cargo_falta: "%{amount} para %{issuer}, del %{fecha}"
-      cargos_completos: Tus compras automáticas de %{mes} aparecen todas en tu estado
-        de cuenta.
-      cargos_faltan: 'En tu estado de cuenta de %{mes} no aparecen:'
+      cargos_completos: Hasta el %{hasta}, tu estado de cuenta trae una compra por
+        cada cargo que anotaste.
+      cargos_faltan: 'Hasta el %{hasta}, en tu estado de cuenta no veo estas compras
+        automáticas:'
       cargos_nota: Puede que el cargo no haya pasado o que hayas cambiado la compra.
         Revísalo en cetesdirecto.
       cerca_de: cerca de %{amount}
       contra_inflacion: "¿Le gana a la inflación?"
       cuando: "¿Cuándo te cobran?"
       cuanto: "¿Cuántos pesos?"
+      dijiste_no: Dijiste que el cargo del %{fecha} no pasó.
+      dijiste_si: Dijiste que el cargo del %{fecha} sí pasó.
+      efectivo: Efectivo sin invertir
       en_que_esta: En qué está
       gano: En %{mes} ganó %{amount}, sin contar lo que metiste o sacaste.
       guardar: Guardar
-      le_gana: Tus CETES y BONDDIA pagan cerca de %{rate} al año. Hasta %{mes}, los
-        precios subieron %{inflation} en un año. Por ahora le ganan, antes de impuestos.
+      le_gana: Lo que tienes en %{issuers} paga cerca de %{rate} al año. Hasta %{mes},
+        los precios subieron %{inflation} en un año. Por ahora le gana, antes de impuestos.
+      lo_que_pagan: Es lo que te pagan ese día, no lo que vale hoy.
       lo_que_vence: Lo que vence
       meses:
         one: El mes que has subido
         other: Los %{count} meses que has subido
       no_compro: Yo no compro ni programo nada. Solo te lo recuerdo.
-      no_le_gana: Tus CETES y BONDDIA pagan cerca de %{rate} al año. Hasta %{mes},
-        los precios subieron %{inflation} en un año. Por ahora no le ganan.
+      no_le_gana: Lo que tienes en %{issuers} paga cerca de %{rate} al año. Hasta
+        %{mes}, los precios subieron %{inflation} en un año. Por ahora no le gana.
       perdio: En %{mes} bajó %{amount}, sin contar lo que metiste o sacaste.
       por_mes: Cada mes
       por_semana: Cada semana
@@ -2522,14 +2529,17 @@ es-MX:
           antes de la fecha, puedes recibir menos.
       quitar: Quitar
       quitar_cual: Quitar %{issuer}, %{cuando}
+      quitar_seguro: "¿Quitar %{issuer}, %{cuando}? Solo dejo de recordártela y borro
+        lo que me dijiste de sus cargos. No la cancelo en cetesdirecto."
+      sale_en: El estado de cuenta de %{mes} sale en los primeros días de %{siguiente}.
       seguro: "¿Borrar %{mes}? Lo puedes volver a subir."
       sin_inflacion: Me falta el dato de inflación más reciente, así que no puedo
-        compararla con tus CETES y BONDDIA.
+        compararla con lo que tienes en %{issuers}.
       sin_nada: Todavía no conozco tu ahorro en pesos
       sin_nada_cuerpo: Sube tu estado de cuenta de cetesdirecto y te digo cuánto tienes,
         en qué está y cuándo vence.
-      sobre_inflacion: Tu UDIBONO paga la inflación más cerca de %{rate} al año, si
-        lo guardas hasta la fecha.
+      sobre_inflacion: Tu UDIBONO paga la inflación y, además, cerca de %{rate} al
+        año, si lo guardas hasta la fecha.
       subir: Subir mi estado de cuenta
       subir_otro: Subir otro mes
       titulo: Tu ahorro en pesos
@@ -2537,7 +2547,7 @@ es-MX:
         one: Ver 1 fecha más
         other: Ver %{count} fechas más
       ya_esta: Ya puedes subir el de %{mes}
-      ya_vencio: Desde ese día ya vencieron cerca de %{amount}. No sé dónde quedaron
+      ya_vencio: De esos %{total}, cerca de %{amount} ya vencieron. No sé dónde quedaron
         hasta que subas el siguiente mes.
   savings_statements:
     create:
@@ -2556,8 +2566,8 @@ es-MX:
       ya_estaba: Ya tenías %{mes}. Si lo guardas, reemplazo ese mes; no se suma.
   scheduled_purchases:
     create:
-      guardado: Listo. Te aviso un día antes.
-      incompleto: Me falta cuántos pesos son o cuándo te cobran.
+      guardado: Listo. Te lo digo en Hoy un día antes.
+      incompleto: Escribe cuántos pesos son, solo con números, y elige cuándo te cobran.
     destroy:
       borrado: Listo, ya no te la recuerdo. Si quieres cancelarla, hazlo en cetesdirecto.
     update:
@@ -2850,11 +2860,12 @@ es-MX:
       below: si baja a %{price} %{currency}
     show:
       ahorro:
+        nada: Hoy no hay nada que avisarte de tu ahorro en pesos.
         'no': No pasó
         paso: "¿Pasó el cargo de %{amount} para %{issuer} del %{fecha}?"
         si: Sí pasó
-        vencio: 'El %{fecha} vencieron %{amount} en %{issuers}. Revisa en cetesdirecto
-          dónde quedaron: pueden estar en BONDDIA.'
+        vencio: El %{fecha} te tocaba recibir %{amount} de %{issuers}. No sé si se
+          volvieron a invertir; lo puedes ver en cetesdirecto.
         ver: Ver mi ahorro
       aviso_detalle: Pusiste %{price} %{currency}. Llegó a %{crossed} y hoy está en
         %{now}.
@@ -2873,6 +2884,7 @@ es-MX:
         pending:
           one: Tienes 1 cosa por contestar
           other: Tienes %{count} cosas por contestar
+        savings: Hoy no tienes que hacer nada
         sold_out: Hoy no tienes ninguna inversión
         unsure: No sé si hoy tienes algo por contestar
       evento:
@@ -2944,7 +2956,7 @@ es-MX:
       nota: Compara lo que dice tu reporte al cierre del mes con lo que tienes anotado.
         Suele faltar un reporte anterior. No corrijo nada por ti.
       sobra: Tu reporte dice %{stated} y aquí tendrías %{recorded}. Puede faltar una
-        venta o haber una compra repetida.
+        venta, haber una compra repetida o que las otras estén en otro lado.
       titulo:
         one: Hay 1 que no cuadra
         other: Hay %{count} que no cuadran
@@ -2961,6 +2973,7 @@ es-MX:
       ejemplo: |-
         asset_symbol,side,shares,price_per_share,currency,executed_at
         VT,buy,0.070436076,141.9727,USD,2025-12-08
+      el_mas_reciente: Con el más reciente basta.
       elegir: Elegir archivo
       intro: Sube tu estado de cuenta y te muestro qué encontré. Tú confirmas antes
         de guardar.
@@ -3080,6 +3093,7 @@ es-MX:
           Si es la misma, no la guardes: contaría doble.'
         other: "%{count} se parecen a otras que ya tienes: misma acción, mismo día
           y mismo monto. Si son las mismas, no las guardes: contarían doble."
+      sin_comparar: Por eso tampoco comparé lo que tienes con tu reporte.
       tenias_lo_demas: Ya tenías lo demás. No agregué nada.
       titulo: Revisión
       ventas:

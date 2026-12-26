@@ -12,19 +12,25 @@
       <% if @savings[:typed] %><p><%= link_to t(".a_mano"), assets_path, class: "underline" %></p><% end %>
       <%= link_to t(".subir"), new_trade_import_path(de: "cetesdirecto"), class: button_classes(:primary, :lg, "text-center") %>
     </section>
-    <%= render "savings/scheduled", purchases: @savings[:scheduled] %>
+    <%= render "savings/scheduled", purchases: @savings[:scheduled], charges: @savings[:charges], draft: @draft %>
   <% else %>
     <header class="flex flex-col gap-2">
       <h1 class="text-3xl font-extrabold leading-tight tracking-tight"><%= t(".titulo") %></h1>
       <p class="font-display text-6xl font-extrabold tabular-nums tracking-tight"><%= number_with_delimiter(month.closing_total.round) %> <span class="text-xl font-bold">MXN</span></p>
       <p><%= t(".al_dia", fecha: l(month.period_end, format: "%-d de %B de %Y")) %> <%= month_sentence(month) %></p>
-      <% if @savings[:matured].positive? %><p><%= t(".ya_vencio", amount: pesos(@savings[:matured])) %></p><% end %>
-      <% if @savings[:next_month] %><p class="font-semibold"><%= link_to t(".ya_esta", mes: l(@savings[:next_month], format: "%B")), new_trade_import_path(de: "cetesdirecto"), class: "underline" %></p><% end %>
+      <% if @savings[:matured].positive? %><p><%= t(".ya_vencio", total: pesos(month.closing_total), amount: pesos(@savings[:matured])) %></p><% end %>
+      <% if @savings[:next_month] %>
+        <p class="font-semibold"><%= link_to t(".ya_esta", mes: l(@savings[:next_month], format: "%B")), new_trade_import_path(de: "cetesdirecto"), class: "underline" %></p>
+      <% else %>
+        <p class="text-sm text-fg-subtle"><%= t(".sale_en", mes: l(@savings[:following], format: "%B"), siguiente: l(@savings[:following].next_month, format: "%B")) %></p>
+      <% end %>
     </header>
+    <% if @savings[:charges].missing.any? %><%= render "savings/charges", charges: @savings[:charges] %><% end %>
 
     <% if @savings[:maturities].any? %>
       <section aria-labelledby="vence">
         <h2 id="vence" class="border-b border-fg-default pb-2 text-xl font-bold tracking-tight"><%= t(".lo_que_vence") %></h2>
+        <p class="pt-2 text-sm text-fg-subtle"><%= t(".lo_que_pagan") %></p>
         <ul><%= render partial: "savings/maturity", collection: @savings[:maturities].first(4) %></ul>
         <% if @savings[:maturities].size > 4 %>
           <details class="group">
@@ -47,15 +53,15 @@
       <ul>
         <% @savings[:kinds].each do |kind| %>
           <li class="flex flex-col gap-1 border-b border-border-default py-3">
-            <span class="flex items-baseline justify-between gap-4"><strong class="font-semibold"><%= kind[:issuer] %></strong><span class="tabular-nums"><%= pesos(kind[:value]) %></span></span>
+            <span class="flex items-baseline justify-between gap-4"><strong class="font-semibold"><%= kind[:issuer] %></strong> <span class="tabular-nums"><%= pesos(kind[:value]) %></span></span>
             <span class="text-sm text-fg-subtle"><%= issuer_note(kind[:issuer]) %></span>
           </li>
         <% end %>
+        <% if month.cash.positive? %><li class="flex items-baseline justify-between gap-4 border-b border-border-default py-3"><strong class="font-semibold"><%= t(".efectivo") %></strong> <span class="tabular-nums"><%= pesos(month.cash) %></span></li><% end %>
       </ul>
     </section>
 
-    <%= render "savings/scheduled", purchases: @savings[:scheduled] %>
-    <%= render "savings/charges", charges: @savings[:charges], month: month if @savings[:charges].due? %>
+    <%= render "savings/scheduled", purchases: @savings[:scheduled], charges: @savings[:charges], draft: @draft %>
 
     <section class="flex flex-col gap-3">
       <%= link_to t(".subir_otro"), new_trade_import_path(de: "cetesdirecto"), class: button_classes(:secondary, :lg, "text-center") %>

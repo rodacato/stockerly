@@ -5,15 +5,16 @@ module Trading
       PUBLISHED_AFTER = 5
 
       def call(portfolio:)
-        months = portfolio.savings_statements.order(period_end: :desc, id: :desc).to_a
-        latest = months.first
-        scheduled = portfolio.scheduled_purchases.order(:id).to_a
+        statements = portfolio.savings_statements.order(period_end: :desc, id: :desc)
+        latest = statements.first
+        scheduled = portfolio.scheduled_purchases.includes(:charges).order(:id).to_a
         return { month: nil, months: [], scheduled: scheduled, typed: typed?(portfolio) } unless latest
 
+        months = statements.to_a
         calendar = Domain::SavingsCalendar.new(latest)
         { month: latest, months: months, scheduled: scheduled, maturities: calendar.ahead, matured: calendar.behind.sum(&:amount), kinds: kinds(latest),
-          inflation: Domain::SavingsAgainstInflation.call(latest.lots), next_month: next_month(latest),
-          charges: Domain::StatedCharges.new(latest, scheduled) }
+          inflation: Domain::SavingsAgainstInflation.call(latest.lots), next_month: next_month(latest), following: latest.period_end.next_day,
+          charges: Domain::StatedCharges.new(latest, scheduled, previous: months.second) }
       end
 
       private

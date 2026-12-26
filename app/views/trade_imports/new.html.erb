@@ -1,7 +1,9 @@
-<% content_for :page_title, t(".titulo") %>
+<% savings = params[:de] == "cetesdirecto" %>
+<% titulo = savings ? t("savings.show.subir") : t(".titulo") %>
+<% content_for :page_title, titulo %>
 
 <% content_for :header_bar do %>
-  <%= render "components/header_bar", title: t(".titulo"), back_path: holdings_path %>
+  <%= render "components/header_bar", title: titulo, back_path: savings ? savings_path : holdings_path %>
 <% end %>
 
 <div class="mx-auto flex w-full max-w-lg flex-col gap-4">
@@ -18,6 +20,7 @@
       feedback Turbo would give for free is wired by hand instead. %>
   <%= form_with url: preview_trade_import_path, class: "flex flex-col gap-4",
                 data: { turbo: false, controller: "submitting", submitting_label_value: t(".revisando") } do |f| %>
+    <% if savings %><%= f.hidden_field :de, value: "cetesdirecto" %><% end %>
     <label class="<%= card_classes("flex cursor-pointer flex-col items-center gap-2 border-dashed px-5 py-7 text-center focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary") %>" data-controller="file-name">
       <%= icon_svg "upload_file", class: "text-2xl text-primary" %>
       <span class="max-w-full break-words text-sm font-semibold text-primary-fg" data-file-name-target="name" aria-live="polite"><%= t(".elegir") %></span>
@@ -25,8 +28,8 @@
       <%= f.file_field :archivo, accept: ".pdf,.csv,application/pdf,text/csv", class: "sr-only", data: { action: "file-name#show" } %>
     </label>
 
-    <p class="text-sm"><%= t(".uno_por_mes") %></p>
-    <details class="group rounded-2xl bg-bg-muted px-4" <%= "open" if params[:de] == "cetesdirecto" %>>
+    <p class="text-sm"><%= savings ? t(".el_mas_reciente") : t(".uno_por_mes") %></p>
+    <details class="group rounded-2xl bg-bg-muted px-4" <%= "open" if savings %>>
       <%= render "components/fold_summary", label: t(".donde_esta"), class_name: "text-sm font-semibold" %>
       <div class="flex flex-col gap-3 pb-4 text-sm">
         <p><%= t(".pasos_bitso") %></p>

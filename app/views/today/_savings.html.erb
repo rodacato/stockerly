@@ -4,14 +4,4 @@
     <p><%= t("today.show.ahorro.vencio", fecha: l(maturity.on, format: "%-d de %B"), amount: maturity_amount(maturity), issuers: maturity.issuers.to_sentence) %>
       <%= link_to t("today.show.ahorro.ver"), savings_path, class: "underline" %></p>
   <% end %>
-  <% questions.each do |question| %>
-    <div class="flex flex-col gap-3 rounded-xl bg-bg-muted p-4">
-      <p class="font-semibold"><%= t("today.show.ahorro.paso", amount: pesos(question.purchase.amount), issuer: question.purchase.issuer, fecha: l(question.due_on, format: "%A %-d de %B")) %></p>
-      <div class="flex gap-3">
-        <% { "1" => t("today.show.ahorro.si"), "0" => t("today.show.ahorro.no") }.each do |happened, label| %>
-          <%= button_to label, scheduled_purchase_path(question.purchase), method: :patch, params: { due_on: question.due_on.iso8601, happened: happened }, class: button_classes(:secondary, :lg), form_class: "flex-1 [&>button]:w-full" %>
-        <% end %>
-      </div>
-    </div>
-  <% end %>
 </section>

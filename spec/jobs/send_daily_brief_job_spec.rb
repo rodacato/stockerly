@@ -66,6 +66,19 @@ RSpec.describe SendDailyBriefJob, type: :job do
       .with(hash_including(title: "Tienes 1 cosa por contestar", body: include("llegó a tu precio de salida")))
   end
 
+  it "reaches someone who only has savings: a charge tomorrow, and the question afterwards" do
+    opt_in
+    portfolio.scheduled_purchases.create!(issuer: "CETES", amount: 500, month_day: 5)
+    described_class.perform_now
+    expect(Notifications::Domain::WebPushDelivery).to have_received(:call)
+      .with(hash_including(title: "Hoy no tienes que hacer nada", body: "Mañana: Te cobran 500 MXN para CETES"))
+
+    travel_to(Time.zone.local(2026, 11, 6, 12))
+    described_class.perform_now
+    expect(Notifications::Domain::WebPushDelivery).to have_received(:call)
+      .with(hash_including(title: "Tienes 1 cosa por contestar", body: include("¿Pasó el cargo de 500 MXN para CETES")))
+  end
+
   it "says nothing to someone with nothing tracked yet" do
     opt_in
 

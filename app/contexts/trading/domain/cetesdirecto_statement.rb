@@ -11,6 +11,7 @@ module Trading
       MOVEMENT_START = %r{\A\s*\d\d/\d\d/\d\d\s+\d\d/\d\d/\d\d\s}
       MONEY = /-?[\d,]+\.\d\d(?!\d)/
       LONGEST_LINE = 500
+      MOST_LOTS = 1_000
 
       def self.kind = :savings
       def self.matches?(text) = text.match?(/cetesdirecto/i) && text.match?(PERIOD) && text.match?(/Posici[oó]n final del per/)
@@ -22,6 +23,7 @@ module Trading
 
       def savings
         starts, ends = period
+        refuse unless (ends - starts).between?(0, 31) && ends <= LocalDay.today
         lots = lots_of(section(/Posici[oó]n final del per/, /Posici[oó]n inicial del per/))
         closing = printed(/Total final:?\s+\$?\s*(-?[\d,.]+)/)
         cash = printed(/Total de efectivo:?\s+\$?\s*(-?[\d,.]+)/)
@@ -29,8 +31,6 @@ module Trading
 
         { provider: PROVIDER, period_start: starts, period_end: ends, opening_total: printed(/Total inicial:?\s+\$?\s*(-?[\d,.]+)/),
           closing_total: closing, cash: cash, lots: lots, **money_moved }
-      rescue Date::Error, Regexp::TimeoutError
-        refuse
       end
 
       private
@@ -48,7 +48,10 @@ module Trading
       def lines(text, start) = text.each_line(chomp: true).select { |line| line.size <= LONGEST_LINE ? line.match?(start) : refuse }
 
       def lots_of(text)
-        lines(text, LOT_START).map do |line|
+        rows = lines(text, LOT_START)
+        refuse if rows.size > MOST_LOTS
+
+        rows.map do |line|
           read = line.match(LOT) || refuse
           { issuer: read[:issuer], series: read[:series], matures_on: maturity(read[:series]), titles: number(read[:titles]),
             price: number(read[:price]), value: number(read[:value]), rate: number(read[:rate]) }

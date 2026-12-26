@@ -39,6 +39,8 @@ module Trading
       def self.closes_on(text)
         title = text.match(TITLE)
         Date.strptime("#{title[:month]} #{title[:year]}", "%B %Y").end_of_month
+      rescue Date::Error
+        nil
       end
 
       def self.from(read, on, number)

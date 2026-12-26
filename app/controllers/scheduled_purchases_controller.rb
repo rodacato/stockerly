@@ -1,9 +1,11 @@
 class ScheduledPurchasesController < AuthenticatedController
   def create
-    purchase = portfolio.scheduled_purchases.new(issuer: params[:issuer], amount: params[:amount].to_s.delete(","), **rhythm)
-    return redirect_to savings_path(anchor: "cargos"), notice: t(".guardado") if purchase.save
+    purchase = portfolio.scheduled_purchases.new(issuer: params[:issuer], amount: params[:amount].to_s.delete("$, "), **rhythm)
+    return redirect_to savings_path(ver: "cargos"), notice: t(".guardado") if purchase.save
 
-    redirect_to savings_path(anchor: "cargos"), alert: t(".incompleto")
+    @draft = purchase
+    @savings = Trading::UseCases::LoadSavings.call(portfolio: portfolio)
+    render "savings/show", status: :unprocessable_content
   end
 
   # He says whether one charge went through, because the app cannot know.
@@ -21,7 +23,7 @@ class ScheduledPurchasesController < AuthenticatedController
 
   def destroy
     portfolio.scheduled_purchases.find(params.expect(:id)).destroy!
-    redirect_to savings_path(anchor: "cargos"), notice: t(".borrado")
+    redirect_to savings_path(ver: "cargos"), notice: t(".borrado")
   end
 
   private

@@ -10,12 +10,15 @@
     </article>
   <% end %>
   <%= render partial: "decisions/agreed", collection: today[:sales] + today[:purchases], as: :decision, locals: { dismissable: true } %>
+  <%= render partial: "today/charge_question", collection: today[:questions], as: :question %>
 
   <% case today[:state] %>
   <% when :empty, :sold_out %>
     <p><%= today[:state] == :empty ? t("today.show.vacio") : t("holdings.index.sin_nada_hoy_nota") %></p>
     <%= link_to t("today.show.importar"), new_trade_import_path, class: button_classes(:primary, :lg, "text-center") %>
     <%= link_to t("today.show.seguir"), search_path, class: button_classes(:secondary, :lg, "text-center") %>
+  <% when :savings %>
+    <% if today.values_at(:upcoming, :landed).all?(&:empty?) %><p><%= t("today.show.ahorro.nada") %> <%= link_to t("today.show.ahorro.ver"), savings_path, class: "underline" %></p><% end %>
   <% when :unsure %>
     <p><%= t("today.show.revisa_broker") %></p>
   <% when :calm %>

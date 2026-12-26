@@ -61,7 +61,7 @@ RSpec.describe "Ahorro en pesos", type: :request do
 
   it "takes only what it previewed, and only for whom it was read" do
     post savings_statements_path, params: { mes_leido: "inventado" }
-    expect(response).to redirect_to(new_trade_import_path)
+    expect(response).to redirect_to(new_trade_import_path(de: "cetesdirecto"))
 
     preview
     signed = response.parsed_body.at_css("[name=mes_leido]")["value"]
@@ -74,16 +74,16 @@ RSpec.describe "Ahorro en pesos", type: :request do
     it "beats inflation or not, and says so when the figure is missing or old" do
       load
       get savings_path
-      expect(text).to include("Me falta el dato de inflación", "Tu UDIBONO paga la inflación más cerca de 3.7%")
+      expect(text).to include("Me falta el dato de inflación", "Tu UDIBONO paga la inflación y, además, cerca de 3.7%")
 
       InflationReading.create!(month: Date.new(2026, 8, 1), annual_rate: 4)
       expect(get(savings_path).then { text }).to include("Me falta el dato de inflación")
 
       InflationReading.create!(month: Date.new(2026, 11, 1), annual_rate: 3.8)
-      expect(get(savings_path).then { text }).to include("pagan cerca de 6.6% al año. Hasta noviembre, los precios subieron 3.8% en un año. Por ahora le ganan")
+      expect(get(savings_path).then { text }).to include("Lo que tienes en CETES y BONDDIA paga cerca de 6.6% al año. Hasta noviembre, los precios subieron 3.8% en un año. Por ahora le gana")
 
       InflationReading.last.update!(annual_rate: 7)
-      expect(get(savings_path).then { text }).to include("Por ahora no le ganan")
+      expect(get(savings_path).then { text }).to include("Por ahora no le gana")
     end
 
     it "says what matured since, and which month he can load now" do
@@ -92,17 +92,71 @@ RSpec.describe "Ahorro en pesos", type: :request do
       login_as(user)
       get savings_path
 
-      expect(text).to include("ya vencieron cerca de 1,500 MXN", "Ya puedes subir el de diciembre")
+      expect(text).to include("De esos 3,010 MXN, cerca de 1,500 MXN ya vencieron", "Ya puedes subir el de diciembre")
     end
   end
 
-  it "says which automatic purchases the statement does not show" do
-    load
-    portfolio.scheduled_purchases.create!(issuer: "CETES", amount: 496, month_day: 3)
-    expect(get(savings_path).then { text }).to include("Tus compras automáticas de noviembre aparecen todas")
+  describe "the automatic purchases" do
+    def scheduled(**given) = portfolio.scheduled_purchases.create!(created_at: Time.utc(2026, 10, 1), **given)
+    def shown = get(savings_path).then { text }
 
-    portfolio.scheduled_purchases.create!(issuer: "UDIBONO", amount: 900, month_day: 10)
-    expect(get(savings_path).then { text }).to include("En tu estado de cuenta de noviembre no aparecen: 900 MXN para UDIBONO, del 10 de noviembre")
+    it "says which ones the statement does not show, and up to when it looked" do
+      load
+      scheduled(issuer: "CETES", amount: 500, month_day: 3)
+      expect(shown).to include("Hasta el 25 de noviembre, tu estado de cuenta trae una compra por cada cargo")
+
+      scheduled(issuer: "UDIBONO", amount: 900, month_day: 10)
+      expect(shown).to include("no veo estas compras automáticas: 900 MXN para UDIBONO, del 10 de noviembre")
+    end
+
+    it "does not take a renewal of another size for the charge" do
+      load
+      scheduled(issuer: "CETES", amount: 500, month_day: 5)
+      scheduled(issuer: "CETES", amount: 300, month_day: 4)
+      expect(shown).to include("300 MXN para CETES, del 4 de noviembre")
+      expect(shown).not_to include("500 MXN para CETES, del")
+    end
+
+    it "says nothing of a month before he wrote it down" do
+      load
+      scheduled(issuer: "UDIBONO", amount: 900, month_day: 10, created_at: Time.current)
+      expect(shown).not_to include("no veo estas compras", "trae una compra por cada")
+    end
+
+    it "checks the last days of a month in the next statement" do
+      load
+      scheduled(issuer: "UDIBONO", amount: 900, month_day: 28)
+      expect(shown).not_to include("no veo estas compras")
+
+      portfolio.savings_statements.create!(provider: "cetesdirecto", period_start: Date.new(2026, 12, 1), period_end: Date.new(2026, 12, 31), opening_total: 0, closing_total: 0, cash: 0, deposited: 0, withdrawn: 0)
+      expect(shown).to include("Hasta el 26 de diciembre", "del 28 de noviembre")
+    end
+
+    it "keeps what he typed when it cannot save it" do
+      post scheduled_purchases_path, params: { issuer: "UDIBONO", amount: "novecientos", cuando: "m10" }
+      expect(response).to have_http_status(:unprocessable_content)
+      form = response.parsed_body.at_css("details[open]")
+      expect(form.at_css("[role=alert]").text).to include("Escribe cuántos pesos")
+      expect(form.at_css("[name=amount]")["value"]).to eq("novecientos")
+      expect(form.css("option[selected]").pluck("value")).to eq(%w[UDIBONO m10])
+
+      post scheduled_purchases_path, params: { issuer: "UDIBONO", amount: "$ 1,900", cuando: "m10" }
+      expect(portfolio.scheduled_purchases.sole.amount).to eq(1900)
+    end
+  end
+
+  it "compares only the instruments whose rate it understands, and shows the cash" do
+    InflationReading.create!(month: Date.new(2026, 11, 1), annual_rate: 3.8)
+    load(cetesdirecto_text(total: "6,498.00", lots: [ "CETES 270107 100 $9.98000000 $998.00 16% $9.93000000 3 6.90%", "BONDESF 290830 50 $100.00000000 $5,000.00 84% $99.0 900 0.20%" ]).sub("Total de efectivo:      $  0.00", "Total de efectivo:      $  500.00"))
+    get savings_path
+    expect(text).to include("Lo que tienes en CETES paga cerca de 6.9% al año", "Por ahora le gana", "Efectivo sin invertir 500 MXN")
+  end
+
+  it "refuses a period no statement has" do
+    [ { from: "01/01/0001", to: "31/12/9999" }, { from: "01/12/2026", to: "31/12/2026" }, { from: "30/11/2026", to: "01/11/2026" } ].each do |period|
+      preview(cetesdirecto_text(**period))
+      expect(response).to have_http_status(:unprocessable_content)
+    end
   end
 
   describe "in Hoy" do
@@ -116,9 +170,9 @@ RSpec.describe "Ahorro en pesos", type: :request do
       expect(hoy).to include("Vence tu ahorro en CETES")
       travel_to(Time.utc(2026, 12, 4, 7))
       expect(hoy).not_to include("Vence tu ahorro")
-      expect(text).to include("El 3 de diciembre vencieron 1,000 MXN en CETES", "pueden estar en BONDDIA")
+      expect(text).to include("Hoy no tienes que hacer nada", "El 3 de diciembre te tocaba recibir 1,000 MXN de CETES")
       travel_to(Time.utc(2026, 12, 20))
-      expect(hoy).not_to include("vencieron")
+      expect(hoy).not_to include("te tocaba recibir")
     end
 
     it "warns the day before a charge, asks afterwards, and stops once answered or stated" do
@@ -128,12 +182,13 @@ RSpec.describe "Ahorro en pesos", type: :request do
       travel_to(Time.zone.local(2026, 12, 2, 18))
       expect(hoy).to include("Mañana", "Te cobran 1,500 MXN para CETES")
       travel_to(Time.zone.local(2026, 12, 4, 18))
-      expect(hoy).to include("¿Pasó el cargo de 1,500 MXN para CETES del jueves 3 de diciembre?")
+      expect(hoy).to include("Tienes 1 cosa por contestar", "¿Pasó el cargo de 1,500 MXN para CETES del jueves 3 de diciembre?")
 
       purchase = portfolio.scheduled_purchases.sole
       patch scheduled_purchase_path(purchase), params: { due_on: "2026-12-03", happened: "0" }
       expect(purchase.charges.sole).not_to be_happened
       expect(hoy).not_to include("¿Pasó el cargo")
+      expect(get(savings_path).then { text }).to include("Dijiste que el cargo del 3 de diciembre no pasó. Cambiar")
 
       travel_to(Time.zone.local(2026, 12, 11, 18))
       expect(hoy).to include("del jueves 10 de diciembre")

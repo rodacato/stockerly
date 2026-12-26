@@ -114,7 +114,7 @@
       </details>
     <% end %>
 
-    <% @report[:kept_promises].each do |decision| %>
+    <% @report[:kept_promises].all.each do |decision| %>
       <p><%= t(".cierro", que: agreed_sentence(decision).downcase_first) %></p>
     <% end %>
     <%= render "trade_imports/check", differences: @differences %>
