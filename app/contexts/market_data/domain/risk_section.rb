@@ -21,7 +21,7 @@ module MarketData
 
       # A line of the source is not a line of the page: only a block starts one.
       def self.text_of(html)
-        page = Nokogiri::HTML(html, nil, "UTF-8")
+        page = Nokogiri::HTML(html.dup.force_encoding("UTF-8").scrub(" "), nil, "UTF-8")
         page.css("script, style, head").remove
         page.xpath("//text()[not(ancestor::pre)]").each { |node| node.content = node.content.gsub(/[ \t\r\n]+/, " ") }
         page.css(BLOCKS).each do |node|
