@@ -170,6 +170,15 @@ RSpec.describe SendDailyBriefJob, type: :job do
       expect(Notifications::Domain::WebPushDelivery).to have_received(:call).with(hash_including(body: include("reporta pronto"))).once
     end
 
+    it "puts what a rule noticed before the reminders" do
+      opt_in
+      hold
+      create(:notification, user: user, title: "WALMEX cruzó 80", notification_type: :alert_triggered, created_at: 18.hours.ago)
+      4.times { |i| create(:notification, user: user, title: "Reporta #{i}", notification_type: :earnings_reminder, created_at: 1.hour.ago) }
+      described_class.perform_now
+      expect(Notifications::Domain::WebPushDelivery).to have_received(:call).with(hash_including(body: start_with("WALMEX cruzó 80 · Reporta")))
+    end
+
     it "is tried again when nothing got through" do
       opt_in
       hold

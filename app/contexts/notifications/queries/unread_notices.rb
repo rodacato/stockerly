@@ -9,7 +9,7 @@ module Notifications
 
       def self.call(user:, told:)
         notices = user.notifications
-        notices.unread.where(notification_type: %i[alert_triggered system earnings_reminder], created_at: WINDOW.ago..)
+        notices.unread.where(created_at: WINDOW.ago..).in_order_of(:notification_type, %w[alert_triggered system earnings_reminder])
                .where("notifiable_type IS DISTINCT FROM 'ExitPrice'")
                .where.not(id: notices.where(notifiable_type: "EarningsEvent", notifiable_id: told).select(:id)).recent.limit(LISTED).pluck(:title)
       end
