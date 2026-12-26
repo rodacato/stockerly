@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_27_010000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_27_020000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -548,6 +548,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_010000) do
     t.index ["asset_id"], name: "index_report_checks_on_asset_id", unique: true
   end
 
+  create_table "saved_links", force: :cascade do |t|
+    t.bigint "portfolio_id", null: false
+    t.bigint "asset_id", null: false
+    t.string "url", null: false
+    t.string "title"
+    t.text "quote"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["asset_id"], name: "index_saved_links_on_asset_id"
+    t.index ["portfolio_id"], name: "index_saved_links_on_portfolio_id"
+  end
+
   create_table "savings_lots", force: :cascade do |t|
     t.bigint "savings_statement_id", null: false
     t.string "issuer", null: false
@@ -784,6 +796,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_010000) do
   add_foreign_key "positions", "portfolios"
   add_foreign_key "push_subscriptions", "users"
   add_foreign_key "report_checks", "assets"
+  add_foreign_key "saved_links", "assets"
+  add_foreign_key "saved_links", "portfolios"
   add_foreign_key "savings_lots", "savings_statements"
   add_foreign_key "savings_statements", "portfolios"
   add_foreign_key "scheduled_charges", "scheduled_purchases"

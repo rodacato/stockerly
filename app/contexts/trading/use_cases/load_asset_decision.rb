@@ -19,6 +19,7 @@ module Trading
           next_earnings: MarketData::Queries::UpcomingEarnings.next_for(asset: asset),
           worst_fall: MarketData::Queries::WorstFall.call(asset),
           purchases: portfolio ? portfolio.decisions.open_purchases.where(asset: asset).includes(:asset).newest_first.to_a : [],
+          links: portfolio ? portfolio.saved_links.where(asset: asset).newest_first.to_a : [],
           holding: position && holding(portfolio, position)
         }
       end

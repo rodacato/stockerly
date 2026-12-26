@@ -8,6 +8,7 @@ class Portfolio < ApplicationRecord
   has_many   :dividend_payments,  dependent: :destroy
   has_many   :exit_prices,        dependent: :destroy
   has_many   :decisions,          dependent: :destroy
+  has_many   :saved_links,        dependent: :destroy
   has_many   :savings_statements, dependent: :destroy
   has_many   :scheduled_purchases, dependent: :destroy
 

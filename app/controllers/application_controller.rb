@@ -1,5 +1,7 @@
 # nosemgrep: missing-csrf-protection -- load_defaults turns protect_from_forgery on for every controller.
 class ApplicationController < ActionController::Base
+  include KeepsSavedLink
+
   # Only allow modern browsers supporting webp images, web push, badges, import maps, CSS nesting, and CSS :has.
   allow_browser versions: :modern
 
@@ -54,7 +56,7 @@ class ApplicationController < ActionController::Base
   end
 
   def start_session(user)
-    reset_session
+    reset_session_keeping_link
     session[:user_id] = user.id
     session[:session_started_at] = Time.current.to_i
     session[:last_activity_at] = Time.current.to_i
@@ -75,7 +77,7 @@ class ApplicationController < ActionController::Base
   end
 
   def expire_session(message)
-    reset_session
+    reset_session_keeping_link
     redirect_to login_path, info: message
   end
 end

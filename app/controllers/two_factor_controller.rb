@@ -53,7 +53,7 @@ class TwoFactorController < ApplicationController
     EventBus.publish(Identity::Events::UserLoggedIn.new(user_id: user.id,
                                                         ip_address: request.remote_ip,
                                                         user_agent: request.user_agent.to_s))
-    redirect_to dashboard_path, notice: notice
+    redirect_to after_login_path, notice: notice
   end
 
   # Nothing here reads `current_user`: the password step deliberately does not

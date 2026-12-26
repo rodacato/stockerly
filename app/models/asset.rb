@@ -10,6 +10,7 @@ class Asset < ApplicationRecord
 
   has_many :positions,              dependent: :destroy
   has_many :trades,                 dependent: :destroy
+  has_many :saved_links,            dependent: :destroy
   has_many :company_reports,        dependent: :destroy
   has_one  :report_check,           dependent: :destroy
   has_many :exit_prices,            dependent: :destroy

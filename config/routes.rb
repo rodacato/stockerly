@@ -139,6 +139,9 @@ Rails.application.routes.draw do
   resources :trades, only: [ :new, :create, :edit, :update, :destroy ] do
     member { get :confirm_destroy }
   end
+  resources :saved_links, only: [ :new, :create, :destroy ] do
+    get :bookmark, on: :collection
+  end
   resources :watchlist_items, only: [ :create, :destroy ]
   resources :notifications, only: [ :index ] do
     member { patch :mark_as_read }

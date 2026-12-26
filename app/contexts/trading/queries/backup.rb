@@ -36,6 +36,7 @@ module Trading
           positions: rows(@portfolio.positions.includes(:asset).order(:id), %w[shares avg_cost status opened_at closed_at maturity_date]),
           exit_prices: rows(@portfolio.exit_prices.includes(:asset).order(:id), ExitPrice::MEMORY),
           decisions: rows(@portfolio.decisions.includes(:asset).order(:id), DECISION),
+          saved_links: rows(@portfolio.saved_links.includes(:asset).order(:id), %w[url title quote created_at]),
           watchlist: rows(@user.watchlist_items.includes(:asset).order(:id), %w[entry_price created_at]),
           splits_applied: rows(splits.values.flatten, SPLIT),
           savings: @portfolio.savings_statements.includes(:lots).order(:period_end).map { |month| month.slice(*SAVINGS).merge(lots: month.lots.map { |lot| lot.slice(*LOT) }) },

@@ -1,0 +1,31 @@
+<% content_for :page_title, t(".titulo") %>
+<% content_for :own_heading, true %>
+
+<div class="mx-auto flex max-w-xl flex-col gap-6">
+  <h1 class="text-3xl font-extrabold leading-tight tracking-tight"><%= t(".titulo") %></h1>
+
+  <% if !@valid %>
+    <p><%= t(".no_es_pagina") %></p>
+    <%= link_to t(".como"), bookmark_saved_links_path, class: button_classes(:primary, :lg, "text-center") %>
+  <% elsif @choices.empty? %>
+    <p><%= t(".sin_nada") %></p>
+    <%= link_to t("today.show.importar"), new_trade_import_path, class: button_classes(:primary, :lg, "text-center") %>
+  <% else %>
+    <div class="flex flex-col gap-2 rounded-xl bg-bg-muted p-4">
+      <p class="break-words font-semibold"><%= @link["title"].presence || @link["url"] %></p>
+      <p class="break-all text-sm text-fg-subtle"><%= @link["url"].truncate(120) %></p>
+      <% if @link["quote"].present? %><p class="break-words">“<%= @link["quote"] %>”</p><% end %>
+    </div>
+
+    <%= form_with url: saved_links_path, class: "flex flex-col gap-5" do |form| %>
+      <% %w[url title quote].each do |key| %><%= form.hidden_field key, value: @link[key], id: nil %><% end %>
+      <div class="flex flex-col gap-2">
+        <%= form.label :symbol, t(".de_cual"), class: "font-semibold" %>
+        <%= form.select :symbol, grouped_options_for_select(@choices, params[:symbol]), { prompt: t(".elige") }, required: true, "aria-describedby": "symbol_error", "aria-invalid": (true if @errors&.key?(:symbol)), class: field_classes(:lg) %>
+        <%= render "market/field_error", id: "symbol_error", message: (t(".elige_una") if @errors&.key?(:symbol)) %>
+      </div>
+      <%= form.submit t("market.show.guardar"), class: button_classes(:primary, :lg, "w-full") %>
+      <%= link_to t(".no_guardar"), dashboard_path, class: "flex min-h-11 items-center self-center underline" %>
+    <% end %>
+  <% end %>
+</div>
