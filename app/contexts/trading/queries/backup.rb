@@ -9,6 +9,8 @@ module Trading
       DECISION = %w[id replaces_id kind reason exit_note exit_side exit_price price part amount wait_until settled_at reviewed_at purchase_key created_at].freeze
       PLAN = %w[stocks_share crypto_share fixed_income_share monthly_contribution].freeze
       SPLIT = %w[ex_date ratio_from ratio_to].freeze
+      SAVINGS = %w[provider period_start period_end opening_total closing_total cash deposited withdrawn purchases].freeze
+      LOT = %w[issuer series matures_on titles price value rate].freeze
 
       def initialize(user)
         @user = user
@@ -36,6 +38,7 @@ module Trading
           decisions: rows(@portfolio.decisions.includes(:asset).order(:id), DECISION),
           watchlist: rows(@user.watchlist_items.includes(:asset).order(:id), %w[entry_price created_at]),
           splits_applied: rows(splits.values.flatten, SPLIT),
+          savings: @portfolio.savings_statements.includes(:lots).order(:period_end).map { |month| month.slice(*SAVINGS).merge(lots: month.lots.map { |lot| lot.slice(*LOT) }) },
           plan: @portfolio.plan&.slice(*PLAN),
           before_buying: @portfolio.before_buying
         }

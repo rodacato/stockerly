@@ -7,6 +7,8 @@ class TradeImportsController < AuthenticatedController
   end
 
   def preview
+    csv_text
+    return preview_savings if @savings
     return render :new, status: :unprocessable_content if rows.blank?
 
     case Trading::UseCases::ImportTrades.call(user: current_user, rows: rows, dry_run: true, skip_unknown: skip_unknown?)
@@ -113,6 +115,11 @@ class TradeImportsController < AuthenticatedController
     end
   end
 
+  def preview_savings
+    @known = current_user.portfolio.savings_statements.exists?(provider: @savings[:provider], period_end: @savings[:period_end])
+    render "savings_statements/preview"
+  end
+
   # The server's own temporary copy goes as soon as it is read, not when Ruby collects it.
   def text_of(uploaded)
     content = uploaded.read.to_s.b
@@ -120,7 +127,10 @@ class TradeImportsController < AuthenticatedController
     return decode(content) unless content.start_with?("%PDF-")
 
     case Trading::UseCases::ReadStatement.call(portfolio: current_user.portfolio, pdf: content)
-    in Dry::Monads::Success(csv) then csv
+    in Dry::Monads::Success[ :trades, csv ] then csv
+    in Dry::Monads::Success[ :savings, month ]
+      @savings = month
+      ""
     in Dry::Monads::Failure[ reason, _ ]
       @statement_error = t("trade_imports.new.reporte.#{reason}", default: t("trade_imports.new.reporte.gateway_error"))
       ""

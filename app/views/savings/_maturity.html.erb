@@ -1,0 +1,4 @@
+<li class="flex items-baseline justify-between gap-4 border-b border-border-default py-3">
+  <span><%= l(maturity.on, format: "%-d de %B de %Y") %> <span class="block text-sm text-fg-subtle"><%= maturity.issuers.to_sentence %></span></span>
+  <span class="tabular-nums"><%= maturity_amount(maturity) %></span>
+</li>

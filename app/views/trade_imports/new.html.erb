@@ -26,6 +26,14 @@
     </label>
 
     <p class="text-sm"><%= t(".uno_por_mes") %></p>
+    <details class="group rounded-2xl bg-bg-muted px-4" <%= "open" if params[:de] == "cetesdirecto" %>>
+      <%= render "components/fold_summary", label: t(".donde_esta"), class_name: "text-sm font-semibold" %>
+      <div class="flex flex-col gap-3 pb-4 text-sm">
+        <p><%= t(".pasos_bitso") %></p>
+        <p><%= t(".pasos_cetesdirecto") %></p>
+        <p class="text-fg-subtle"><%= t(".sin_claves") %></p>
+      </div>
+    </details>
     <p class="text-sm text-fg-subtle"><%= t(".privado") %></p>
 
     <details class="group rounded-2xl bg-bg-muted px-4" <%= "open" if params[:contenido].present? %>>

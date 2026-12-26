@@ -1,0 +1,5 @@
+<nav aria-label="<%= t("holdings.index.partes") %>" class="flex gap-6 border-b border-border-default">
+  <% [ [ t("holdings.index.acciones"), holdings_path, current == :holdings ], [ t("holdings.index.ahorro"), savings_path, current == :savings ] ].each do |label, path, here| %>
+    <%= link_to label, path, "aria-current": ("page" if here), class: "flex min-h-11 items-center border-b-2 #{here ? "border-fg-default font-semibold" : "border-transparent text-fg-subtle"}" %>
+  <% end %>
+</nav>

@@ -1159,6 +1159,8 @@ es-MX:
       titulo: Ayuda y soporte
   holdings:
     index:
+      acciones: Acciones y cripto
+      ahorro: Ahorro en pesos
       cada_una: Lo que tienes hoy, con gráficas
       cambio:
         ganando: "%{percent}% más"
@@ -1196,6 +1198,7 @@ es-MX:
         fixed_income: Renta fija
         funds: Fondos, sin saber qué traen dentro
         unclassified: Sin clasificar
+      partes: Partes de Compras
       precios_viejos: 'Algunos precios son viejos: %{names}. Los números de esta página
         pueden haber cambiado.'
       recargado: "%{percent}% de lo que tienes es %{sector}"
@@ -2470,6 +2473,52 @@ es-MX:
     update:
       accion: Actualizar
       aviso: Hay una versión nueva lista.
+  savings:
+    show:
+      al_dia: Es lo que había el %{fecha}, según tu estado de cuenta.
+      borrar: Borrar
+      borrar_mes: Borrar %{mes}
+      cerca_de: cerca de %{amount}
+      en_que_esta: En qué está
+      gano: En %{mes} ganó %{amount}, sin contar lo que metiste o sacaste.
+      lo_que_vence: Lo que vence
+      meses:
+        one: El mes que has subido
+        other: Los %{count} meses que has subido
+      perdio: En %{mes} bajó %{amount}, sin contar lo que metiste o sacaste.
+      que_es:
+        bonddia: Un fondo que gana un poco cada día. Lo puedes sacar cualquier día
+          hábil y su tasa cambia.
+        cetes: Le prestas al gobierno y en la fecha te regresa tu dinero con la ganancia
+          que ya conocías.
+        otro: No tengo una explicación de este instrumento.
+        udibono: Le prestas al gobierno y te paga la inflación más un poco. Si vendes
+          antes de la fecha, puedes recibir menos.
+      seguro: "¿Borrar %{mes}? Lo puedes volver a subir."
+      sin_nada: Todavía no conozco tu ahorro en pesos
+      sin_nada_cuerpo: Sube tu estado de cuenta de cetesdirecto y te digo cuánto tienes,
+        en qué está y cuándo vence.
+      subir: Subir mi estado de cuenta
+      subir_otro: Subir otro mes
+      titulo: Tu ahorro en pesos
+      ver_mas_fechas:
+        one: Ver 1 fecha más
+        other: Ver %{count} fechas más
+  savings_statements:
+    create:
+      guardado: Guardé %{mes}.
+      otra_vez: No pude confirmar ese estado de cuenta. Súbelo otra vez.
+    destroy:
+      borrado: Borré ese mes.
+    preview:
+      encontre: En %{mes} terminaste con %{amount}
+      guardar: Guardar %{mes}
+      privado: No guardo el PDF, tu nombre, tu dirección, tu RFC ni tus números de
+        cuenta.
+      sin_fecha: Sin fecha de vencimiento
+      titulo: Revisión
+      vence: Vence el %{fecha}
+      ya_estaba: Ya tenías %{mes}. Si lo guardas, reemplazo ese mes; no se suma.
   search:
     results:
       buscar_en_yahoo: Buscar «%{query}» en Yahoo Finance
@@ -2841,21 +2890,26 @@ es-MX:
       rechazado: No pude importar el archivo. Revísalo y vuelve a intentar.
       vacio: No recibí ningún movimiento.
     new:
-      arrastra: El reporte mensual que te manda Bitso, en PDF
+      arrastra: El estado de cuenta mensual de Bitso o de cetesdirecto, en PDF
       columnas: 'Un CSV con estas columnas sirve para cualquier broker:'
+      donde_esta: "¿Dónde encuentro mi estado de cuenta?"
       ejemplo: |-
         asset_symbol,side,shares,price_per_share,currency,executed_at
         VT,buy,0.070436076,141.9727,USD,2025-12-08
       elegir: Elegir archivo
-      intro: Sube tu reporte y te muestro qué compras encontré. Tú confirmas antes
+      intro: Sube tu estado de cuenta y te muestro qué encontré. Tú confirmas antes
         de guardar.
       nada_aun: Nada se guarda hasta que confirmes.
       o_pega: O pega el contenido aquí
       opcionales: 'Opcionales: fee · external_id · net_amount · fx_rate_at_execution
         · splits_applied'
       otro_archivo: Tengo otro archivo o lo quiero pegar
-      privado: Del PDF solo tomo tus compras y ventas. No guardo el archivo, tu nombre,
-        tu dirección ni tu número de cuenta.
+      pasos_bitso: 'Bitso: te lo mandan cada mes por correo, en PDF.'
+      pasos_cetesdirecto: 'cetesdirecto: entra a tu cuenta, abre el menú junto a tu
+        nombre y toca Consulta tus documentos. Ahí elige Estados de Cuenta, el mes
+        y PDF.'
+      privado: Del PDF solo tomo tus movimientos y lo que tienes. No guardo el archivo,
+        tu nombre, tu dirección ni tus números de cuenta.
       reporte:
         gateway_error: No pude leer el PDF. Vuelve a intentarlo en un momento.
         locked: El PDF pide contraseña. Descárgalo sin contraseña y súbelo otra vez.
@@ -2863,13 +2917,14 @@ es-MX:
         not_supported: Esta instalación no puede leer PDF. Sube un CSV.
         timeout: Tardé demasiado en leer el PDF. Vuelve a intentarlo.
         too_long: El PDF es demasiado grande para ser un reporte mensual.
-        unknown_statement: No reconozco este PDF. Por ahora solo leo el reporte mensual
-          de acciones de Bitso.
+        unknown_statement: No reconozco este PDF. Por ahora leo el reporte mensual
+          de acciones de Bitso y el estado de cuenta de cetesdirecto.
         unreadable: Hay algo en el PDF que no pude leer completo, así que no tomé
           nada.
       revisando: Leyendo el archivo…
       revisar: Revisar
       sin_archivo: Elige un archivo primero.
+      sin_claves: Nunca te voy a pedir la contraseña de ninguno de los dos.
       titulo: Subir mis compras
       uno_por_mes: Cada reporte trae solo un mes. Súbelos todos, empezando por el
         más antiguo.
