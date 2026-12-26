@@ -55,6 +55,13 @@ RSpec.describe "Compras", type: :request do
     expect(response.parsed_body.css("details li").size).to eq(22)
   end
 
+  it "sets the result beside the same money elsewhere, and says what is missing" do
+    hold("NVDA", cost: 100, price: 80)
+    CetesRateHistory.record(term: "28", date: 3.months.ago.to_date, rate: 9)
+
+    expect(page).to include("El mismo dinero en otro lado", "Tus inversiones Pierdes 6,400 MXN", "En el S&P 500 Me falta el dato", "En CETES Ganas", "No cuenta dividendos")
+  end
+
   it "leaves the figure out without a price or a rate, and names the old ones" do
     asset = hold("NVDA", cost: 100, price: 80, price_updated_at: 6.days.ago)
     expect(page).to include("Algunos precios son viejos: NVDA.")

@@ -25,6 +25,21 @@
       <% end %>
     </header>
 
+    <% if @holdings[:elsewhere].any? %>
+      <section aria-labelledby="otro_lado">
+        <h2 id="otro_lado" class="border-b border-fg-default pb-2 text-xl font-bold tracking-tight"><%= t(".otro_lado") %></h2>
+        <ul>
+          <% @holdings[:elsewhere].each do |row| %>
+            <li class="flex items-baseline justify-between gap-4 border-b border-border-default py-3 <%= "font-semibold" if row.place == :mine %>">
+              <span><%= t(".lugar.#{row.place}") %></span>
+              <span class="text-right tabular-nums"><%= row.gain ? plain_gain(row.gain, "MXN") : t(".falta_dato", fecha: l(row.missing_on, format: "%-d %b %Y")) %></span>
+            </li>
+          <% end %>
+        </ul>
+        <p class="pt-3 text-sm text-fg-subtle"><%= t(".otro_lado_nota") %></p>
+      </section>
+    <% end %>
+
     <% if @holdings[:concentration].any? %>
       <section aria-labelledby="concentracion">
         <h2 id="concentracion" class="border-b border-fg-default pb-2 text-xl font-bold tracking-tight"><%= concentration_title(@holdings[:concentration]) %></h2>
