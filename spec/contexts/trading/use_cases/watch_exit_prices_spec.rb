@@ -50,7 +50,7 @@ RSpec.describe Trading::UseCases::WatchExitPrices do
     asset.update!(price_updated_at: Time.current)
     position.update!(status: :closed)
     expect(price(100)).to be_empty
-    expect(exit_price.reload.crossed_at).to be_nil
+    expect(position.ended_exits.sole).to include("crossed_at" => nil)
   end
 
   it "waits again once the owner moves the exit" do

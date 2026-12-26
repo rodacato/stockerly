@@ -9,7 +9,7 @@ module Trading
     # its own provenance (cusip, settle date, the source file) and none of it is
     # the importer's business.
     class CsvRows < SimpleUseCase
-      KEYS = %i[asset_symbol side shares price_per_share fee currency executed_at external_id net_amount fx_rate_at_execution].freeze
+      KEYS = %i[asset_symbol side shares price_per_share fee currency executed_at external_id net_amount fx_rate_at_execution splits_applied].freeze
 
       MissingHeader = Class.new(StandardError)
       # currency belongs here because the contract requires it: without the

@@ -233,6 +233,17 @@ RSpec.describe Trading::Domain::SplitAdjuster do
     end
   end
 
+  it "rewrites the exit of a purchase confirmed before the split was known" do
+    purchase = create(:decision, portfolio: portfolio, asset: asset, kind: :buy, amount: 200, price: 1000, exit_side: "below", exit_price: 900, created_at: 1.month.ago)
+    Trading::UseCases::SettleDecision.call(portfolio: portfolio, decision_id: purchase.id)
+
+    adjuster(ratio_to: 10).adjust!
+    expect(portfolio.exit_prices.sole.price).to eq(90)
+
+    Trading::UseCases::SettleDecision.call(portfolio: portfolio, decision_id: purchase.id, done: false)
+    expect(portfolio.exit_prices.reload).to be_empty
+  end
+
   it "rewrites the exits a purchase or a made sale would bring back" do
     memory = { side: "below", price: "900", set_at: 1.month.ago, crossed_at: nil, crossed_price: nil, snoozed_until: nil }
     purchase = create(:decision, portfolio: portfolio, asset: asset, kind: :buy, amount: 200, price: 1000, exit_side: "below", exit_price: 900, created_at: 1.month.ago)

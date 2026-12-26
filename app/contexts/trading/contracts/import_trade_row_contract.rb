@@ -15,12 +15,15 @@ module Trading
         optional(:external_id).maybe(:string)
         optional(:net_amount).maybe(:decimal)
         optional(:fx_rate_at_execution).maybe(:decimal)
+        optional(:splits_applied).maybe(:string)
       end
 
       rule(:shares) { key.failure(:greater_than_zero) if value <= 0 }
       rule(:price_per_share) { key.failure(:greater_than_zero) if value <= 0 }
 
       rule(:fx_rate_at_execution) { key.failure(:greater_than_zero) if value && value <= 0 }
+
+      rule(:splits_applied) { key.failure(:format?) if value.present? && !Trading::Domain::AppliedSplits.valid?(value) }
 
       rule(:executed_at) do
         case Trading::Domain::TradeDate.fault(value)

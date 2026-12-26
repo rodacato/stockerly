@@ -13,17 +13,20 @@ class Decision < ApplicationRecord
   validates :amount, numericality: { greater_than: 0 }, if: :buy?
 
   scope :settled, -> { where.not(settled_at: nil) }
-  # Selling everything ends the holding: what was said about it does not pass to the next one.
-  scope :of_current_holding, -> {
-    where.not(Position.closed.where("positions.portfolio_id = decisions.portfolio_id AND positions.asset_id = decisions.asset_id")
-                      .where("positions.closed_at > decisions.created_at").arel.exists)
+  # Selling everything ends the holding: what was said about it does not pass to the next one. An
+  # answer ends when the sale is recorded; a purchase, only if the sale came after it.
+  LAST_SALE = Trade.kept.sells.where("trades.position_id = positions.id").select("MAX(trades.executed_at)")
+  scope :except_ended, ->(ending) {
+    where.not(Position.closed.where("positions.portfolio_id = decisions.portfolio_id AND positions.asset_id = decisions.asset_id").where(ending).arel.exists)
   }
+  scope :live_keeps, -> { keep.except_ended("positions.closed_at > decisions.created_at") }
+  scope :live_purchases, -> { buy.settled.except_ended("(#{LAST_SALE.to_sql}) > decisions.settled_at") }
   # What he answered about something he holds; a purchase is its own matter and never replaces one.
-  scope :answers, -> { of_current_holding.where(kind: %i[keep sell wait]) }
+  scope :answers, -> { where(kind: %i[keep sell wait]).except_ended("positions.closed_at > decisions.created_at") }
   # Why he has it: the last keep, or a purchase he made. Waiting has a reason of its own.
-  scope :reasons, -> { of_current_holding.merge(keep.or(buy.settled)) }
+  scope :reasons, -> { where(id: live_keeps).or(where(id: live_purchases)) }
   # What else would make him leave: only another keep, or a purchase that brought its own, rewrites it.
-  scope :words, -> { of_current_holding.merge(keep.or(buy.settled.where.not(exit_note: nil))) }
+  scope :words, -> { where(id: live_keeps).or(where(id: live_purchases.where.not(exit_note: nil))) }
   scope :open_purchases, -> { buy.where(settled_at: nil).where.not(id: unscoped.buy_dropped.where.not(replaces_id: nil).select(:replaces_id)) }
   scope :newest_first, -> { order(created_at: :desc, id: :desc) }
   scope :latest_per_asset, -> { select("DISTINCT ON (decisions.asset_id) decisions.*").order(:asset_id, created_at: :desc, id: :desc) }
@@ -34,5 +37,5 @@ class Decision < ApplicationRecord
 
   private
 
-  def uploaded? = portfolio.trades.kept.sells.exists?(asset_id: asset_id, executed_at: LocalDay.of(created_at).beginning_of_day..)
+  def uploaded? = portfolio.trades.kept.sells.exists?(asset_id: asset_id, created_at: created_at..)
 end

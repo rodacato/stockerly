@@ -45,17 +45,26 @@ RSpec.describe "Mi respaldo", type: :request do
     expect { restore(response.body, into: user.reload) }.not_to(change { portfolio.trades.count })
   end
 
-  it "keeps the rate he typed, and gives splits back as the broker reported them" do
+  it "keeps the rate he typed and never applies a split twice, on an empty instance or on this one" do
     portfolio.trades.where(asset: nvda, side: :buy).update_all(shares: 100, price_per_share: 10, fx_rate_at_execution: 19.5)
-    portfolio.trades.where(asset: nvda, side: :sell).delete_all
-    SplitAdjustment.create!(asset: nvda, ex_date: Date.new(2026, 6, 1), ratio_from: 1, ratio_to: 10)
+    portfolio.trades.where(asset: nvda, side: :sell).update_all(shares: 50, price_per_share: 12, executed_at: Time.utc(2026, 6, 2))
+    split = { ex_date: Date.new(2026, 6, 1), ratio_from: 1, ratio_to: 10 }
+    SplitAdjustment.create!(asset: nvda, **split)
     login_as(user)
     download("trades")
+    csv = response.body
 
-    other = create(:user)
-    other.portfolio || create(:portfolio, user: other)
-    restore(response.body, into: other.reload)
-    expect(other.portfolio.trades.sole).to have_attributes(shares: 10, price_per_share: 100, fx_rate_at_execution: 19.5)
+    FxRateHistory.create!(base_currency: "USD", quote_currency: "MXN", rate_date: Date.new(2026, 6, 2), rate: 18)
+    [ -> { SplitAdjustment.delete_all }, -> { } ].each do |instance|
+      instance.call
+      other = create(:user)
+      other.portfolio || create(:portfolio, user: other)
+      expect(restore(csv, into: other.reload)).to be_success
+      Trading::Domain::SplitAdjuster.new(asset_id: nvda.id, **split).adjust!
+
+      expect(other.portfolio.positions.sole.shares).to eq(50)
+      expect(other.portfolio.trades.buys.sole).to have_attributes(shares: 100, price_per_share: 10, fx_rate_at_execution: 19.5)
+    end
   end
 
   it "carries what no broker can give back, and the fixed income the importer refuses" do

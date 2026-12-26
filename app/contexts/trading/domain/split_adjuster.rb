@@ -62,9 +62,16 @@ module Trading
       def adjust_decisions!
         written = Decision.where(asset_id: @asset_id, created_at: ...@ex_date)
         written.buy.find_each do |purchase|
+          rescale_confirmed_exit(purchase)
           purchase.update!(price: purchase.price&./(@ratio), exit_price: purchase.exit_price&./(@ratio))
         end
         Decision.where(asset_id: @asset_id).sell.settled.find_each { |sale| sale.update!(released_exits: sale.released_exits.map { |memory| rescaled(memory) }) }
+      end
+
+      # Confirmed after the ex-date but before the split was known: it was written in the old shares.
+      def rescale_confirmed_exit(purchase)
+        ExitPrice.where(asset_id: @asset_id, portfolio_id: purchase.portfolio_id, side: purchase.exit_side, set_at: purchase.settled_at)
+                 .where(set_at: @ex_date..).find_each { |exit_price| exit_price.rescale(@ratio, @ex_date).save! }
       end
 
       def rescaled(memory)

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_170000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_180000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -483,6 +483,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_170000) do
     t.decimal "shares", precision: 24, scale: 12, null: false
     t.integer "status", default: 0, null: false
     t.datetime "updated_at", null: false
+    t.jsonb "ended_exits", default: [], null: false
     t.index ["asset_id"], name: "index_positions_on_asset_id"
     t.index ["maturity_date"], name: "index_positions_on_maturity_date", where: "(maturity_date IS NOT NULL)"
     t.index ["portfolio_id", "asset_id", "status"], name: "index_positions_on_portfolio_id_and_asset_id_and_status"

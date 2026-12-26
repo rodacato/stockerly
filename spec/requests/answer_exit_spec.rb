@@ -70,7 +70,7 @@ RSpec.describe "Answering a crossed exit price", type: :request do
   it "stops asking for the sale once it is uploaded" do
     answer(kind: "sell", part: "half")
     post market_asset_decision_path("NVDA", portfolio.decisions.sell.sole)
-    create(:trade, portfolio: portfolio, asset: asset, position: portfolio.positions.sole, side: :sell, shares: 1, price_per_share: 130, currency: "USD", executed_at: Time.current)
+    create(:trade, portfolio: portfolio, asset: asset, position: portfolio.positions.sole, side: :sell, shares: 1, price_per_share: 130, currency: "USD", executed_at: 3.days.ago)
 
     expect(nvda).not_to include("Dijiste que ya vendiste")
   end

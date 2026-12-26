@@ -103,6 +103,7 @@ RSpec.describe "Mis decisiones", type: :request do
     user.alert_preference&.destroy
     create(:alert_preference, user: user, push: true)
     create(:push_subscription, user: user)
+    allow(Notifications::Domain::WebPushDelivery).to receive(:configured?).and_return(true)
     expect(open_list).to include("Te aviso al teléfono")
 
     user.push_subscriptions.destroy_all
@@ -111,6 +112,9 @@ RSpec.describe "Mis decisiones", type: :request do
 
     SiteConfig.set("email_notifications_enabled", "false")
     expect(open_list).not_to include("Te aviso por correo")
+
+    allow(Notifications::Domain::WebPushDelivery).to receive(:configured?).and_return(false)
+    expect(open_list).to include("Esta instalación no manda avisos.")
   end
 
   it "dates a Mexican evening on its own day" do

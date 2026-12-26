@@ -91,7 +91,7 @@ RSpec.describe "Descubrir", type: :request do
     it "is the screen's own, visible below lg rather than the shell's sr-only" do
       get discover_path
 
-      expect(response.body).to match(/<h1[^>]*lg:hidden[^>]*>\s*Descubrir/)
+      expect(response.body).to match(/<h1[^>]*lg:sr-only[^>]*>\s*Descubrir/)
       expect(response.body).not_to include('<h1 class="sr-only lg:hidden">')
     end
   end
