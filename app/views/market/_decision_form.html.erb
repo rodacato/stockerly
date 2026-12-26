@@ -24,12 +24,6 @@
       <%= render "market/field_error", id: "days_error", message: decision_error(errors, :days) %>
       <p class="text-sm text-fg-subtle"><%= t("market.show.esperar_ayuda") %></p>
     </fieldset>
-  <% elsif mode == "buy" %>
-    <div class="flex flex-col gap-2">
-      <%= form.label :amount, t("market.show.cuanto_comprar", currency: asset.currency), class: "font-semibold" %>
-      <%= form.text_field :amount, value: params[:amount], inputmode: "decimal", autocomplete: "off", "aria-describedby": "amount_error", class: field_classes(:lg) %>
-      <%= render "market/field_error", id: "amount_error", message: decision_error(errors, :amount) %>
-    </div>
   <% end %>
 
   <div class="flex flex-col gap-2">

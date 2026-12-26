@@ -91,6 +91,7 @@
         <p class="pt-3 text-sm"><%= t(".sigues") %>
           <%= safe_join(today[:watched].map { |asset| link_to(asset.symbol, market_asset_path(asset.symbol), class: "underline") }, ", ") %></p>
       <% end %>
+      <%= link_to t("purchases.new.titulo"), new_purchase_path, class: button_classes(:secondary, :lg, "mt-6 block text-center") %>
     </section>
   <% end %>
 </div>

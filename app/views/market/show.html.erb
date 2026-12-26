@@ -48,11 +48,12 @@
 
   <% if holding.nil? %>
     <p><%= t(".no_la_tienes") %></p>
+    <%= link_to t("purchases.new.titulo"), new_purchase_path(symbols: [ asset.symbol ]), class: button_classes(:primary, :lg, "text-center") if @view[:current] %>
   <% else %>
     <section aria-labelledby="escribiste" class="flex flex-col gap-3 rounded-xl bg-bg-muted p-4">
       <h2 id="escribiste" class="font-bold"><%= t(".escribiste") %></h2>
       <% if holding.last %>
-        <p>“<%= holding.last.reason %>”</p>
+        <% if holding.last.reason.present? %><p>“<%= holding.last.reason %>”</p><% end %>
         <p class="text-sm text-fg-subtle"><%= written_sentence(holding.last) %></p>
         <% if holding.note.present? %><p><%= t(".tambien_saldrias", note: holding.note) %></p><% end %>
       <% else %>
@@ -74,7 +75,7 @@
         <h2 id="decidir" class="text-2xl font-bold tracking-tight"><%= sale&.agreed_sale? ? t(".cambiaste") : t(".que_haces") %></h2>
         <nav aria-labelledby="decidir" class="grid auto-cols-fr grid-flow-col gap-2">
           <% forms.each do |form| %>
-            <%= link_to t(".modo.#{form}"), market_asset_path(asset.symbol, decidir: form, anchor: "decidir_seccion"), "aria-current": ("true" if mode == form),
+            <%= link_to t(".modo.#{form}"), (form == "buy" ? new_purchase_path(symbols: [ asset.symbol ]) : market_asset_path(asset.symbol, decidir: form, anchor: "decidir_seccion")), "aria-current": ("true" if mode == form),
                   class: class_names("flex min-h-12 items-center justify-center rounded-lg border-2 border-fg-default px-2 text-center text-sm font-semibold", "bg-fg-default text-fg-inverse": mode == form) %>
           <% end %>
         </nav>

@@ -1,0 +1,4 @@
+<label class="flex min-h-12 items-center gap-3 rounded-lg border border-border-strong px-4">
+  <%= check_box_tag "symbols[]", asset.symbol, checked, id: "symbol_#{asset.id}", class: "size-5 accent-fg-default" %>
+  <span><strong class="font-semibold"><%= asset.name %></strong> <span class="text-sm text-fg-subtle"><%= asset.symbol %></span></span>
+</label>

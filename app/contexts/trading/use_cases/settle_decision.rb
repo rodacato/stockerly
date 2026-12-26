@@ -1,7 +1,8 @@
 module Trading
   module UseCases
-    # The owner says he did it at the broker, or takes it back. Selling all
-    # of it ends both exits; selling part ends only the one that was reached.
+    # The owner says he did it at the broker, or takes it back. Selling all of it
+    # ends both exits; selling part, only the one that was reached. Buying starts
+    # the exit written with the purchase, unless that side already has one.
     class SettleDecision < SimpleUseCase
       def call(portfolio:, decision_id:, done: true)
         decision = portfolio.decisions.where(kind: %i[sell buy]).find(decision_id)
@@ -9,27 +10,37 @@ module Trading
         decision.with_lock do
           next if decision.settled_at.present? == done
 
-          done ? settle(portfolio, decision) : undo(portfolio, decision)
+          exits = portfolio.exit_prices.where(asset_id: decision.asset_id)
+          decision.buy? ? settle_purchase(decision, exits, done) : settle_sale(decision, exits, done)
         end
         decision
       end
 
       private
 
-      def settle(portfolio, decision)
-        return decision.update!(settled_at: Time.current) if decision.buy?
+      def settle_purchase(decision, exits, done)
+        mine = exits.where(side: decision.exit_side)
+        if !done
+          mine.where(price: decision.exit_price, set_at: decision.settled_at).destroy_all
+          decision.update!(settled_at: nil)
+        else
+          decision.update!(settled_at: Time.current)
+          mine.create!(price: decision.exit_price, set_at: decision.settled_at) if decision.exit_price && mine.none?
+        end
+      end
 
-        exits = portfolio.exit_prices.where(asset_id: decision.asset_id)
-        exits = exits.crossed unless decision.part == "all"
-        released = exits.map { |exit_price| exit_price.slice(*ExitPrice::MEMORY) }
-        exits.destroy_all
+      def settle_sale(decision, exits, done)
+        return give_back(decision, exits) unless done
+
+        ended = decision.part == "all" ? exits : exits.crossed
+        released = ended.map { |exit_price| exit_price.slice(*ExitPrice::MEMORY) }
+        ended.destroy_all
         decision.update!(settled_at: Time.current, released_exits: released)
       end
 
-      def undo(portfolio, decision)
-        taken = portfolio.exit_prices.where(asset_id: decision.asset_id).pluck(:side)
-        decision.released_exits.reject { |exit_price| taken.include?(exit_price["side"]) }
-                .each { |exit_price| portfolio.exit_prices.create!(asset_id: decision.asset_id, **exit_price.symbolize_keys) }
+      def give_back(decision, exits)
+        taken = exits.pluck(:side)
+        decision.released_exits.reject { |exit_price| taken.include?(exit_price["side"]) }.each { |exit_price| exits.create!(exit_price) }
         decision.update!(settled_at: nil, released_exits: [])
       end
     end

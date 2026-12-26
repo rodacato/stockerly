@@ -1,5 +1,5 @@
 class AssetDecisionsController < AuthenticatedController
-  FORMS = %w[keep sell buy wait].freeze
+  FORMS = %w[keep sell wait].freeze
 
   before_action :set_asset
 
@@ -29,6 +29,11 @@ class AssetDecisionsController < AuthenticatedController
     go_back notice: decision.buy? ? t("market.show.compra_deshecha") : t("market.show.venta_deshecha")
   end
 
+  def drop
+    Trading::UseCases::DropPurchase.call(portfolio: current_user.portfolio, decision_id: params[:id])
+    go_back notice: t("market.show.compra_cancelada")
+  end
+
   def destroy_exit
     Trading::UseCases::RemoveExitPrice.call(portfolio: current_user.portfolio, exit_price_id: params[:id])
     go_back notice: t("market.show.salida_quitada")
@@ -42,12 +47,12 @@ class AssetDecisionsController < AuthenticatedController
 
   def decide(kind)
     context = { portfolio: current_user.portfolio, asset: @asset }
-    typed = params.permit(:reason, :exit_price, :exit_note, :part, :amount, :days).to_h.symbolize_keys
+    typed = params.permit(:reason, :exit_price, :exit_note, :part, :days).to_h.symbolize_keys
 
     case kind
     when "keep" then Trading::UseCases::KeepHolding.call(**context, params: typed.slice(:reason, :exit_price, :exit_note))
     when "wait" then Trading::UseCases::WaitOnExit.call(**context, params: typed.slice(:reason, :days))
-    else Trading::UseCases::PlanTrade.call(**context, kind: kind, params: typed.slice(:reason, :part, :amount))
+    when "sell" then Trading::UseCases::PlanSale.call(**context, params: typed.slice(:reason, :part))
     end
   end
 end
