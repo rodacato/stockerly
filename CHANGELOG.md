@@ -15,6 +15,8 @@ section is empty or holds only that prose.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-26
+
 ### Upgrade notes
 
 - **Production no longer boots without the three `ACTIVE_RECORD_ENCRYPTION_*` keys.** It used to fall
@@ -38,6 +40,121 @@ section is empty or holds only that prose.
   installs them; anywhere else, install them again.
 - **Logs changed shape.** Each event is one JSON line from semantic logger, not Lograge. Update any filter or
   alert that reads them.
+
+### Added
+
+- **decisions:** save a link and a quote from the browser to an asset
+- **notices:** send one summary a day, and the week's on Sunday
+- **assistant:** say what can go wrong with each company, from its own reports
+- **assistant:** let Platícalo read what the owner wrote
+- **import:** point out what a statement does not match
+- **savings:** say what matures, what gets charged and whether it beats inflation
+- **savings:** read a cetesdirecto statement
+- **import:** read Bitso's monthly statement in the app
+- **decisions:** show how each decision turned out
+- **portfolio:** set Compras beside the same pesos in the S&P 500 and CETES
+- **portfolio:** open Compras on how the purchases have done
+- **portfolio:** compare the portfolio with the same money in SPY
+- **settings:** download the trades and everything the owner wrote
+- **trading:** think a purchase through before the broker
+- **trading:** list what is watched and what was decided
+- **trading:** answer a crossed exit price
+- **trading:** decide on a holding from its page
+- **ui:** open on Hoy, which says whether something waits
+- **trading:** keep a crossed exit price pending and notify once
+- **ui:** serve the text font from the app
+- **trading:** keep a reason and exit prices for each holding
+- **ui:** wear the new palette and a four-item menu
+- **ops:** add http_request_duration_seconds histogram
+- **ops:** log every event as one JSON line with semantic logger
+
+### Fixed
+
+- **decisions:** say in Spanish that a text is too long
+- **brand:** give the installed icon a light plate
+- **market-data:** read a report that carries a bad byte
+- **assistant:** answer the third review of phase 4
+- **assistant:** answer the second review of phase 4
+- **assistant:** answer what the reviews of phase 4 found
+- **decisions:** spare a later purchase's exit even after it was moved
+- **import:** leave a rebuy open beside its unsettled sale
+- **import:** close a sale on its own only when nothing is in doubt
+- **savings:** end or keep an exit by when the shares were bought
+- **savings:** match every charge to its own purchase, and spare later exits
+- **savings:** settle sales across files and charges across months
+- **savings:** keep the promises the screens make
+- **import:** recognise a repeated trade in very low-priced assets
+- **import:** tell a repeated trade by its printed amount
+- **trades:** refuse to undo a sale that was followed by a new purchase
+- **import:** bound what a hostile PDF can cost
+- **trades:** keep one holding per asset and every fixable trade in sight
+- **import:** recognise a saved trade whichever file came first
+- **portfolio:** apply what the phase 2 testers found
+- **trades:** count the days to correct a trade from when it was saved
+- **trading:** apply a file's splits to everything but open holdings
+- **trading:** settle the edges of closed holdings and split restores
+- **decisions:** give exits back with a corrected sale and carry splits in the CSV
+- **decisions:** keep the promises across splits, restores and closed holdings
+- **decisions:** act on the first-use and design reviews
+- **ops:** keep the queue out of the web process when SOLID_QUEUE_IN_PUMA is false
+- **security:** refuse to boot production without encryption keys
+- **deps:** bump curl_cffi to 0.17.0 (CVE-2026-111497)
+- **assistant:** keep a question still being answered in a follow-up
+- **assistant:** keep a saved answer when only its last broadcast fails
+- **trading:** count a trade dated today that a rebuilt snapshot left out
+- **assistant:** fail an answer the token limit cut off
+- **assistant:** leave unanswered questions out of a follow-up's context
+- **assistant:** fail a broken answer cleanly instead of leaving it streaming
+- **assistant:** fail a queued question once the provider is disconnected
+- **market-data:** stop labelling a US stock's Yahoo dividend as MXN
+- **trading:** stop day gain subtracting a rebuilt backdated trade twice
+- **alerts:** stop an asset's first price firing a crossing rule
+- **ops:** restore CGI.parse so clustered /metrics renders
+
+### Documentation
+
+- **ops:** make the backup and restore steps hold
+- **changelog:** write the upgrade notes of the next release
+- **site:** answer the reviews of the page
+- describe the decision screens in the README and the docs
+- **site:** follow one decision on GitHub Pages
+- **adr:** propose how a provider's statement comes in
+- **adr:** accept ADR-033
+- make the decision the unit of the product
+- plan on the private board instead of a GitHub Project
+- add the maintenance lane to the delivery workflow
+
+### Maintenance
+
+- **brand:** draw the icon, cards and error pages in the current look
+- **deps:** bump actions/upload-pages-artifact from 5.0.0 to 5.0.1
+- **deps:** bump sonarsource/sonarqube-scan-action from 8.5.1 to 9.0.0
+- **deps:** bump yfinance from 1.8.0 to 1.9.0 in /lib/python
+- **deps:** bump rails_semantic_logger from 5.4.0 to 6.0.0
+- **deps:** bump the minor-and-patch group with 3 updates
+- **deps:** bump five gems past their published advisories
+- **deps:** bump kamal from 2.12.0 to 2.13.0
+- **deps:** bump the minor-and-patch group across 1 directory with 2 updates
+- **deps:** update gems, curl-cffi and actions, with crass patched
+- **deps:** bump pg
+- **deps:** update gems, actions and Ruby to 4.0.10
+- drop references to local tooling that no longer exists
+- **deps:** bump yfinance from 1.7.0 to 1.8.0 in /lib/python
+- **deps:** bump ghcr.io/devcontainers/features/node
+- **deps:** bump soupsieve
+- **deps:** bump the minor-and-patch group across 1 directory with 8 updates
+- **deps:** bump gems with published advisories
+- **deps:** bump actions/setup-python from 7.0.0 to 7.1.0
+- **deps:** bump zizmorcore/zizmor-action from 0.7.1 to 0.8.0
+- **deps:** group bundler minor and patch updates
+- **devcontainer:** install trivy and osv-scanner with pinned checksums
+- **deps:** watch lib/python with Dependabot
+
+### CI
+
+- **quality:** make semgrep and trivy block a merge
+- **quality:** make gitleaks block on a leaked secret
+- resolve Python requirements on 3.13, the image's interpreter
 
 ## [0.4.0] - 2026-10-24
 
@@ -811,7 +928,8 @@ and ~94% test coverage.
 - Pre-commit hooks for secret leak prevention
 - ~2080 RSpec specs with ~94% line coverage (branch coverage enabled)
 
-[Unreleased]: https://github.com/rodacato/stockerly/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/rodacato/stockerly/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/rodacato/stockerly/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/rodacato/stockerly/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/rodacato/stockerly/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/rodacato/stockerly/compare/v0.1.0-rc1...v0.2.0
