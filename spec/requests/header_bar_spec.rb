@@ -39,7 +39,7 @@ RSpec.describe "HeaderBar", type: :request do
   # The negative case: a tab destination keeps the logo+bell bar. A back arrow
   # on a root screen would point at nothing.
   it "leaves the logo+bell bar on a tab destination" do
-    get dashboard_path
+    get assets_path
 
     expect(response).to have_http_status(:ok)
     expect(response.body).not_to include(%(aria-label="#{I18n.t("nav.regresar")}"))

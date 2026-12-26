@@ -64,7 +64,7 @@ RSpec.describe "Velita", type: :request do
 
     it "offers Hoy's ? popovers a way into the drawer with the term written" do
       connect
-      get dashboard_path
+      get panorama_path
 
       expect(response.body).to include(I18n.t("assistant.launcher.con_la_frase"))
       expect(response.body).to include(CGI.escapeHTML(assistant_path(from: "panorama", q: I18n.t("dashboard.ayuda.veredicto.titulo"), via: "help", figure: "veredicto")))
@@ -223,7 +223,7 @@ RSpec.describe "Velita", type: :request do
     end
 
     it "tells Velita which of Hoy's figures were on screen" do
-      get dashboard_path
+      get panorama_path
 
       expect(response.body).to include(CGI.escapeHTML(assistant_path(from: "panorama", seen: "veredicto")))
     end

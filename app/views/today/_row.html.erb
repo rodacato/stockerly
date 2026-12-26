@@ -1,0 +1,11 @@
+<li class="border-b border-border-default">
+  <%= link_to market_asset_path(row.asset.symbol), class: "grid min-h-18 grid-cols-[4rem_1fr_auto] items-center gap-3 py-2" do %>
+    <span class="rounded-md py-2 text-center text-sm font-bold tabular-nums <%= fall_style(row.fall) %>"><%= fall_percent(row.fall) %></span>
+    <span class="min-w-0">
+      <strong class="block truncate font-bold"><%= row.asset.name %></strong>
+      <span class="block text-sm text-fg-subtle"><%= row.asset.symbol %></span>
+      <span class="block text-sm <%= "font-semibold" if row.exits.any? %>"><%= exits_sentence(row) %></span>
+    </span>
+    <span class="text-right text-sm tabular-nums"><%= plain_gain(row.gain, row.asset.currency) %></span>
+  <% end %>
+</li>

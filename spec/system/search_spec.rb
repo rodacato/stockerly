@@ -30,7 +30,7 @@ RSpec.describe "Searching from the top bar", type: :system, js: true do
     page.current_window.resize_to(1280, 800)
     visit dashboard_path
 
-    within("header", text: "Panorama") { find("input[name=q]").fill_in(with: "alab") }
+    within("header", text: "Hoy") { find("input[name=q]").fill_in(with: "alab") }
 
     within("#search_dropdown") { click_link href: "/market/ALAB?from=search" }
     expect(page).to have_current_path("/market/ALAB?from=search")
@@ -40,7 +40,7 @@ RSpec.describe "Searching from the top bar", type: :system, js: true do
   it "closes on Escape and opens again on the next search" do
     page.current_window.resize_to(1280, 800)
     visit dashboard_path
-    field = within("header", text: "Panorama") { find("input[name=q]") }
+    field = within("header", text: "Hoy") { find("input[name=q]") }
 
     field.fill_in(with: "alab")
     expect(page).to have_css("#search_dropdown a[href='/market/ALAB?from=search']")
