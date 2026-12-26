@@ -116,7 +116,7 @@ RSpec.describe "Cockpit › Señales", type: :request do
   end
 
   it "is reachable from the Panorama, which no longer hides the door" do
-    get dashboard_path
+    get panorama_path
 
     expect(response.body).to include("/signals")
   end

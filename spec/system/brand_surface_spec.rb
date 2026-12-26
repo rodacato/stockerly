@@ -23,7 +23,7 @@ RSpec.describe "Lumen financial surfaces", type: :system, js: true do
     directory = Rails.root.join("tmp/brand-review/final")
     [ 1280, 320 ].each do |width|
       page.current_window.resize_to(width, 900)
-      [ dashboard_path, portfolio_path, assets_path, market_asset_path(asset.symbol) ].each do |route|
+      [ dashboard_path, panorama_path, portfolio_path, assets_path, market_asset_path(asset.symbol) ].each do |route|
         visit route
         expect(page).to have_css("main")
         [ false, true ].each do |dark|
@@ -65,7 +65,7 @@ RSpec.describe "Lumen financial surfaces", type: :system, js: true do
 
   it "honors the browser's reduced-motion preference" do
     page.driver.browser.page.command("Emulation.setEmulatedMedia", features: [ { name: "prefers-reduced-motion", value: "reduce" } ])
-    visit dashboard_path
+    visit panorama_path
     expect(page.evaluate_script("matchMedia('(prefers-reduced-motion: reduce)').matches")).to be(true)
     expect(page.evaluate_script("getComputedStyle(document.querySelector('a')).transitionDuration")).to eq("1e-05s")
   ensure
@@ -88,7 +88,7 @@ RSpec.describe "Lumen financial surfaces", type: :system, js: true do
         .then(groups => groups.flat().map(request => new URL(request.url).pathname)).then(done);
     JS
     expect(cached_paths).to include("/offline.html")
-    expect(cached_paths).not_to include("/dashboard", "/portfolio", "/assets")
+    expect(cached_paths).not_to include("/dashboard", "/panorama", "/portfolio", "/assets")
     page.driver.browser.page.command("Network.emulateNetworkConditions", offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0)
     visit dashboard_path
     expect(page).to have_text("Patrimonio no disponible sin red")

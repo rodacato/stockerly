@@ -62,7 +62,8 @@ Rails.application.routes.draw do
   post "welcome",     to: "welcome#complete", as: :complete_welcome
   get  "help",        to: "help#show",        as: :help
 
-  get "dashboard",           to: "dashboard#show"
+  get "dashboard",           to: "today#show"
+  get "panorama",            to: "dashboard#show"
   post "help-opens/:figure", to: "help_opens#create", as: :help_opens
   post "usage-events/:name", to: "usage_events#create", as: :usage_events, constraints: { name: /[a-z_.]+/ }
   resource :plan, only: [ :show, :update ], path: "settings/plan"

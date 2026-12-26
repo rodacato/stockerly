@@ -1,0 +1,87 @@
+<% content_for :page_title, t(".titulo") %>
+<% content_for :own_heading, true %>
+<% today = @today %>
+<% market = today[:market] %>
+
+<div class="mx-auto flex max-w-xl flex-col gap-10">
+  <section class="-mx-4 -mt-6 px-4 pb-6 pt-7 sm:mx-0 sm:mt-0 sm:rounded-2xl sm:px-6 <%= fall_style(market) %>">
+    <h1 class="max-w-[16ch] text-3xl font-extrabold leading-tight tracking-tight"><%= t(".mercado.#{market&.band || "sin_dato"}") %></h1>
+    <% if market %>
+      <p class="mt-2 flex items-center gap-4">
+        <span class="font-display text-6xl font-extrabold tabular-nums tracking-tight"><%= fall_percent(market) %></span>
+        <span class="text-sm"><%= t(".mercado_detalle", fecha: l(market.as_of, format: "%-d %b")) %></span>
+      </p>
+      <p class="mt-2"><%= t(".mercado_contexto.#{market.band}") %></p>
+    <% end %>
+    <% if today[:result] %>
+      <p class="mt-4 border-t border-current pt-4 font-semibold"><%= result_sentence(today[:result]) %></p>
+    <% end %>
+  </section>
+
+  <section aria-labelledby="hoy_estado" class="flex flex-col gap-4">
+    <h2 id="hoy_estado" class="text-2xl font-bold tracking-tight"><%= t(".estado.#{today[:state]}", count: today[:pending].size) %></h2>
+
+    <% today[:pending].each do |exit_price| %>
+      <article class="flex flex-col gap-3 rounded-xl border-2 border-fg-default p-4">
+        <h3 class="text-lg font-bold"><%= t(".aviso_titulo", name: exit_price.asset.name) %></h3>
+        <p><%= t(".aviso_detalle", price: plain_price(exit_price.price), currency: exit_price.asset.currency,
+                                   crossed: plain_price(exit_price.crossed_price), now: plain_price(exit_price.asset.current_price)) %></p>
+        <%= link_to t(".ver", symbol: exit_price.asset.symbol), market_asset_path(exit_price.asset.symbol),
+              class: button_classes(:primary, :lg, "text-center") %>
+      </article>
+    <% end %>
+
+    <% case today[:state] %>
+    <% when :empty %>
+      <p><%= t(".vacio") %></p>
+      <%= link_to t(".importar"), new_trade_import_path, class: button_classes(:primary, :lg, "text-center") %>
+      <%= link_to t(".seguir"), tracked_assets_path, class: button_classes(:secondary, :lg, "text-center") %>
+    <% when :unsure %>
+      <p><%= t(".revisa_broker") %></p>
+    <% end %>
+
+    <% if today[:unsure].any? %>
+      <ul class="flex flex-col gap-1 rounded-xl bg-bg-muted p-4 text-sm">
+        <% today[:unsure].each do |row| %>
+          <li><strong class="font-semibold"><%= row.asset.name %></strong>: <%= t(".precio_viejo", edad: relative_age(row.asset.price_updated_at, blank: t(".nunca"))) %><%= " #{exits_sentence(row)}." if row.exits.any? %></li>
+        <% end %>
+      </ul>
+    <% end %>
+  </section>
+
+  <% if today[:upcoming].any? %>
+    <section aria-labelledby="hoy_viene">
+      <h2 id="hoy_viene" class="text-xl font-bold tracking-tight"><%= t(".lo_que_viene") %></h2>
+      <ul>
+        <% today[:upcoming].each do |event| %>
+          <li class="border-b border-border-default">
+            <%= link_to market_asset_path(event[:symbol]), class: "grid min-h-12 grid-cols-[4.5rem_1fr] gap-3 py-3" do %>
+              <span class="text-sm leading-6 text-fg-subtle"><%= upcoming_day(event) %></span>
+              <span class="font-semibold"><%= t(".evento.#{event[:kind]}", symbol: event[:symbol]) %></span>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+
+  <% if today[:rows].any? || today[:watched].any? %>
+    <section aria-labelledby="hoy_lista">
+      <div class="border-b border-fg-default pb-2">
+        <h2 id="hoy_lista" class="text-xl font-bold tracking-tight"><%= t(".tu_lista") %></h2>
+        <p class="text-sm text-fg-subtle"><%= t(".color") %></p>
+      </div>
+      <ul><%= render partial: "today/row", collection: today[:rows].first(8), as: :row %></ul>
+      <% if today[:rows].size > 8 %>
+        <details>
+          <summary class="flex min-h-12 cursor-pointer items-center font-semibold underline"><%= t(".ver_otras", count: today[:rows].size - 8) %></summary>
+          <ul><%= render partial: "today/row", collection: today[:rows].drop(8), as: :row %></ul>
+        </details>
+      <% end %>
+      <% if today[:watched].any? %>
+        <p class="pt-3 text-sm"><%= t(".sigues") %>
+          <%= safe_join(today[:watched].map { |asset| link_to(asset.symbol, market_asset_path(asset.symbol), class: "underline") }, ", ") %></p>
+      <% end %>
+    </section>
+  <% end %>
+</div>

@@ -1,5 +1,5 @@
 class DashboardController < AuthenticatedController
-  after_action :record_open, only: :show
+  include RecordsOpens
 
   def show
     data = Trading::UseCases::AssemblePanorama.call(user: current_user)
@@ -20,14 +20,5 @@ class DashboardController < AuthenticatedController
     @plan_status     = data[:plan_status]
     @stale_watched   = data[:stale_watched]
     @headlines       = data[:headlines]
-  end
-
-  private
-
-  def record_open
-    return unless response.successful? && request.format.html?
-    return if turbo_frame_request? || request.headers["X-Sec-Purpose"] == "prefetch"
-
-    Usage.opened(request.path)
   end
 end
