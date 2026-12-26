@@ -6,6 +6,7 @@ module Assistant
       class Error < StandardError; end
       # Nothing was read, so nothing was charged.
       class Refused < Error; end
+      NEVER_REACHED = [ Errno::ECONNREFUSED, Errno::EHOSTUNREACH, Errno::ENETUNREACH, SocketError, Net::OpenTimeout ].freeze
 
       Verification = Data.define(:status, :detail)
 
@@ -33,7 +34,7 @@ module Assistant
         end
         raise Refused, redact(failed) unless failed.empty?
       rescue Faraday::ConnectionFailed => e
-        raise Refused, redact(e.message)
+        raise NEVER_REACHED.any? { |kind| e.wrapped_exception.is_a?(kind) } ? Refused : Error, redact(e.message)
       rescue Faraday::Error => e
         raise Error, redact(e.message)
       end

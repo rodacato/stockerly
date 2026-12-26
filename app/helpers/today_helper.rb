@@ -50,8 +50,9 @@ module TodayHelper
 
   # Hoy in a few lines, for the summary: what waits for him first, then the market and what he holds.
   def today_lines(today, notices)
-    lines = waiting_lines(today) + notices
+    lines = waiting_lines(today)
     lines += today[:landed].map { |maturity| landed_sentence(maturity) } if lines.empty?
+    lines += notices
     lines << (today[:state] == :savings ? t("today.show.ahorro.nada") : watching_sentence(today[:rows])) if lines.empty?
     lines + [ t("today.show.mercado.#{today[:market]&.band || "sin_dato"}"), held_line(today) ].compact
   end

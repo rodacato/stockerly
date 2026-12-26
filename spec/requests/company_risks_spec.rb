@@ -103,14 +103,30 @@ RSpec.describe "Qué puede salir mal", type: :request do
     expect(shown).to include("Falla su proveedor")
   end
 
+  it "counts a try when the answer breaks off midway, but not when nobody answered" do
+    gateway = Assistant::Gateways::AnthropicMessages.new(base_url: "https://api.anthropic.com", api_key: "k", model: "m")
+    ask = -> { gateway.stream(system: "s", messages: []) { |text| text } }
+    stub_request(:post, "https://api.anthropic.com/v1/messages").to_raise(Errno::ECONNREFUSED)
+    expect(&ask).to raise_error(Assistant::Gateways::AnthropicMessages::Refused)
+    stub_request(:post, "https://api.anthropic.com/v1/messages").to_raise(EOFError)
+    expect(&ask).to raise_error(an_instance_of(Assistant::Gateways::AnthropicMessages::Error))
+  end
+
   it "asks for a few readings per run, however many reports are waiting" do
     waiting = Array.new(7) do |i|
       create(:asset, symbol: "W#{i}", currency: "USD").tap do |held|
-        held.company_reports.create!(form: "10-K", accession: "1", url: "https://www.sec.gov/x", filed_on: Date.new(2026, 2, 10))
+        held.company_reports.create!(form: "10-K", accession: "1", url: "https://www.sec.gov/x", filed_on: Date.new(2026, 2, 10), risk_text: "One supplier.")
         ReportCheck.create!(asset: held)
       end
     end
+    asked = []
+    allow(EventBus).to receive(:publish) { |event| asked << event.asset_id }
     expect(MarketData::UseCases::RequestRiskReadings.call(assets: waiting)).to eq(5)
+    travel_to(1.day.from_now) { MarketData::UseCases::RequestRiskReadings.call(assets: waiting) }
+    expect(asked.uniq).to match_array(waiting.map(&:id))
+
+    CompanyReport.update_all(risk_text: "")
+    expect(MarketData::UseCases::RequestRiskReadings.call(assets: waiting)).to eq(0)
   end
 
   it "says so when what would make him leave is too long" do

@@ -24,6 +24,13 @@ RSpec.describe MarketData::Domain::RiskSection do
     expect(described_class.call(html)).to end_with("One customer.")
   end
 
+  it "finds a title after loose text, one inside pre, and survives a bad byte" do
+    loose = "<body><span>Table of Contents</span>\n<div>Item 1A. Risk Factors</div><p>One supplier.</p><span>Page 9</span><div>Item 2. Other</div>"
+    expect(described_class.call(loose)).to eq("Item 1A. Risk Factors\nOne supplier.\nPage 9")
+    expect(described_class.call("<pre>\nItem 1A. Risk Factors\nOne supplier.\nItem 2. Other\n</pre>")).to eq("Item 1A. Risk Factors\nOne supplier.")
+    expect(described_class.call("<p>Item 1A. Risk Factors</p><p>One\x92s supplier.</p>")).to include("supplier.")
+  end
+
   it "is empty when the report has none, rather than the whole report" do
     expect(described_class.call("<p>Item 1. Business</p><p>We make things.</p>")).to eq("")
   end

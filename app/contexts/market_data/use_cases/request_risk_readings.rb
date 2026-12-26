@@ -7,7 +7,9 @@ module MarketData
       PER_RUN = 5
 
       def call(assets:)
-        waiting = assets.select { |asset| to_read?(asset) }.first(PER_RUN)
+        waiting = assets.select { |asset| to_read?(asset) }
+        # A different few each day, so the ones that fail without costing anything do not hold the turn.
+        waiting = waiting.rotate(LocalDay.today.jd * PER_RUN).first(PER_RUN)
         waiting.each { |asset| EventBus.publish(Events::ReportsFiled.new(asset_id: asset.id)) }
         waiting.size
       end
@@ -15,9 +17,10 @@ module MarketData
       private
 
       def to_read?(asset)
-        latest = CompanyReport.where(asset: asset).newest_first.first
+        reports = CompanyReport.where(asset: asset)
+        latest = reports.newest_first.first
         check = ReportCheck.find_by(asset: asset)
-        latest.present? && check.present? && check.read_accession != latest.accession && check.attempts < ATTEMPTS
+        latest.present? && check.present? && reports.where.not(risk_text: "").exists? && check.read_accession != latest.accession && check.attempts < ATTEMPTS
       end
     end
   end
