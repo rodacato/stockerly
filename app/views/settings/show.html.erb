@@ -97,6 +97,8 @@
         person wants to load is what this section is about. %>
     <%= render "components/nav_row", icon: "upload_file", path: new_trade_import_path,
                title: t(".importar"), description: t(".importar_desc") %>
+    <%= render "components/nav_row", icon: "download", path: settings_backup_path,
+               title: t(".respaldo"), description: t(".respaldo_desc") %>
     <div class="<%= card_classes("p-5") %>">
       <p class="text-sm text-fg-subtle"><%= t(".datos_cuerpo") %></p>
 

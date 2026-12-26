@@ -1,0 +1,20 @@
+<% content_for :page_title, t(".titulo") %>
+<% content_for :header_bar do %>
+  <%= render "components/header_bar", title: t(".titulo"), back_path: settings_path %>
+<% end %>
+
+<div class="mx-auto flex w-full max-w-xl flex-col gap-6">
+  <p><%= t(".descripcion") %></p>
+
+  <%= form_with url: settings_backup_path, data: { turbo: false }, class: "flex flex-col gap-4" do |form| %>
+    <div class="flex flex-col gap-2">
+      <%= form.label :password, t(".contrasena"), class: "font-semibold" %>
+      <%= form.password_field :password, required: true, autocomplete: "current-password", "aria-describedby": "password_error", class: field_classes(:lg) %>
+      <%= render "market/field_error", id: "password_error", message: (t(".incorrecta") if @wrong) %>
+    </div>
+    <%= form.button t(".todo"), type: "submit", name: "file", value: "all", class: button_classes(:primary, :lg, "w-full") %>
+    <%= form.button t(".compras"), type: "submit", name: "file", value: "trades", class: button_classes(:secondary, :lg, "w-full") %>
+  <% end %>
+
+  <p class="text-sm text-fg-subtle"><%= t(".cuidado") %></p>
+</div>

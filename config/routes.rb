@@ -150,6 +150,7 @@ Rails.application.routes.draw do
     get    "password",     to: "settings#password",             as: :edit_password
     delete "trading-data", to: "settings#destroy_trading_data", as: :trading_data
     delete "account",      to: "settings#destroy_account",      as: :account
+    resource :backup, only: [ :show, :create ], controller: "settings/backups"
     resource :assistant, only: [ :show, :update ], controller: "settings/assistants" do
       patch :verify
       patch :velita

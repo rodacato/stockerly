@@ -225,7 +225,8 @@ The quotes around a task with arguments are not optional either: `[` and `]` are
 ### Starting over from an empty database
 
 Only when you mean to destroy every trade, alert and encrypted provider key on the instance —
-there is no undo and no backup step below. The entrypoint runs `bin/rails db:prepare` on boot,
+there is no undo. Settings → *Mi respaldo* downloads the trades and everything the owner wrote; the
+trades file goes back through the importer, the rest is for keeping. The entrypoint runs `bin/rails db:prepare` on boot,
 which rebuilds an *empty* database to the current schema but will not wipe an existing one, so
 the database is dropped and recreated first:
 
