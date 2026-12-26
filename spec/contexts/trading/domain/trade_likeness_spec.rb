@@ -10,11 +10,15 @@ RSpec.describe Trading::Domain::TradeLikeness do
     expect(same?([ 10_000, 0.1249 ], [ "10000", "0.12" ])).to be(true)
     expect(same?([ 100, 150.12 ], [ "100", "150.1237" ])).to be(true)
     expect(same?([ 1_000, 15.0124 ], [ "100", "150.12" ], amount: "15012.37".to_d)).to be(true)
+    expect(same?([ 1_000, 15.0124 ], [ "100", "150.12" ])).to be(true)
+    expect(same?([ 1_000, 15.012 ], [ "100", "150.12" ], amount: "15012.37".to_d)).to be(true)
   end
 
   it "does not confuse different sizes of a cheap asset" do
     expect(same?([ 1_000_000, 0.001 ], [ "2000000", "0.001" ])).to be(false)
     expect(same?([ 1_000, 0.10 ], [ "1040", "0.10" ])).to be(false)
+    expect(same?([ 1_000_000, 0.001 ], [ "1000000", "0.005" ])).to be(false)
+    expect(same?([ 10_000, 0.1249 ], [ "10000", "0.12" ], amount: "1200".to_d)).to be(false)
   end
 
   it "compares days like with like" do
