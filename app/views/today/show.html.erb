@@ -12,6 +12,21 @@
   <% end %>
   <%= render "today/state", today: today, heading: :h2 unless waiting %>
 
+  <% if today[:reviews].any? %>
+    <section aria-labelledby="hoy_revisar">
+      <h2 id="hoy_revisar" class="text-xl font-bold tracking-tight"><%= t(".con_calma") %></h2>
+      <ul>
+        <% today[:reviews].first(3).each do |decision| %>
+          <li class="border-b border-border-default">
+            <%= link_to decision_path(decision), class: "flex min-h-12 items-center py-3 underline" do %>
+              <%= t(".revisar", name: decision.asset.name, fecha: l(LocalDay.of(decision.created_at), format: "%-d de %B")) %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+
   <% if today[:upcoming].any? %>
     <section aria-labelledby="hoy_viene">
       <h2 id="hoy_viene" class="text-xl font-bold tracking-tight"><%= t(".lo_que_viene") %></h2>

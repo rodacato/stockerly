@@ -6,7 +6,7 @@ module Trading
     # by one, so a new column never leaves the instance without someone choosing it.
     class Backup
       TRADE = %w[side shares price_per_share fee currency executed_at external_id fx_rate_at_execution].freeze
-      DECISION = %w[id replaces_id kind reason exit_note exit_side exit_price price part amount wait_until settled_at purchase_key created_at].freeze
+      DECISION = %w[id replaces_id kind reason exit_note exit_side exit_price price part amount wait_until settled_at reviewed_at purchase_key created_at].freeze
       PLAN = %w[stocks_share crypto_share fixed_income_share monthly_contribution].freeze
       SPLIT = %w[ex_date ratio_from ratio_to].freeze
 

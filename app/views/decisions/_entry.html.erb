@@ -2,6 +2,9 @@
   <p class="text-sm text-fg-subtle"><%= l(LocalDay.of(decision.created_at), format: "%-d de %B de %Y") %><%= t("decisions.index.estaba_en", price: plain_price(decision.price), currency: decision.asset.currency) if decision.price %></p>
   <p><strong class="font-bold"><%= decision.asset.name %></strong>: <%= entry_sentence(decision) %></p>
   <% if decision.reason.present? %><p>“<%= decision.reason %>”</p><% end %>
+  <% if decision.reviewable? %>
+    <%= link_to t("decisions.index.como_salio"), decision_path(decision), "aria-label": "#{t("decisions.index.como_salio")}: #{decision.asset.name}, #{l(LocalDay.of(decision.created_at), format: "%-d de %B")}", class: "flex min-h-11 items-center self-start underline" %>
+  <% end %>
   <% if decision.settled_at %>
     <div class="flex items-center gap-3">
       <span class="text-sm font-semibold"><%= t("decisions.index.hecho", fecha: l(LocalDay.of(decision.settled_at), format: "%-d %b")) %></span>
