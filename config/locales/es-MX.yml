@@ -2424,6 +2424,17 @@ es-MX:
         verificar: Verificar conexión
       update:
         guardada: Conexión guardada. Verifícala para saber si responde.
+    backups:
+      show:
+        compras: Descargar solo mis compras (CSV)
+        contrasena: Tu contraseña
+        cuidado: Los archivos dicen qué tienes y cuánto. Guárdalos en un lugar tuyo.
+          No llevan contraseñas ni claves.
+        descripcion: Tus compras las puedes recuperar de tu broker. Lo que escribiste,
+          no. El de compras se puede volver a subir aquí; el otro es para que lo guardes.
+        incorrecta: Esa no es tu contraseña.
+        titulo: Mi respaldo
+        todo: Descargar todo (JSON)
     destroy_account:
       listo: Tu cuenta y tus datos se borraron.
     destroy_trading_data:
@@ -2501,6 +2512,8 @@ es-MX:
       push_no_disponible: Este navegador no admite avisos push.
       registros: Registros
       registros_desc: Sincronizaciones y avisos de los últimos 90 días
+      respaldo: Mi respaldo
+      respaldo_desc: Descarga tus compras y lo que has escrito
       resumen_hoy: Resumen de Hoy en el teléfono
       resumen_hoy_desc: Cada mañana a las 8:00 CDMX, lo que Hoy diría. Necesita los
         avisos en el teléfono activados.

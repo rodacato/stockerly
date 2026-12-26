@@ -8,7 +8,7 @@ module NavigationHelper
 
   OFF_MENU = [
     { key: "discover", controllers: %w[discover] },
-    { key: "ajustes",  controllers: %w[settings settings/assistants profiles totp_enrollments plans help] }
+    { key: "ajustes",  controllers: %w[settings settings/assistants settings/backups profiles totp_enrollments plans help] }
   ].freeze
 
   def current_section_key
