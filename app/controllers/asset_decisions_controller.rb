@@ -21,7 +21,7 @@ class AssetDecisionsController < AuthenticatedController
 
   def settle
     decision = Trading::UseCases::SettleDecision.call(portfolio: current_user.portfolio, decision_id: params[:id])
-    go_back notice: decision.buy? ? t("market.show.compra_hecha") : t("market.show.venta_hecha")
+    go_back notice: decision.buy? ? t("market.show.compra_hecha") : t("market.show.venta_hecha", part: helpers.decision_size(decision)[:part])
   end
 
   def unsettle

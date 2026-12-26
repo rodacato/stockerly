@@ -27,7 +27,7 @@ RSpec.describe "Answering a crossed exit price", type: :request do
   it "asks in Hoy and offers three answers, none chosen, with what he loses today" do
     expect(hoy).to include("Tienes 1 cosa por contestar", "Contestar sobre NVDA")
 
-    expect(nvda).to include("Nvidia llegó a tu precio de salida", "Pierdes 100 USD y en pesos pierdes 2,780 MXN.")
+    expect(nvda).to include("Nvidia llegó a tu precio de salida", "Pierdes 100 USD contra lo que pagaste. En pesos pierdes 2,780 MXN.", "el dólar cuesta menos que cuando compraste")
     expect(options).to eq(%w[Vender Esperar Quedármela])
     expect(response.parsed_body.css("nav [aria-current=true]")).to be_empty
   end
@@ -58,11 +58,32 @@ RSpec.describe "Answering a crossed exit price", type: :request do
 
     post market_asset_decision_path("NVDA", sale)
     expect(sides).to eq(%w[above])
-    expect(hoy).to include("Hoy no tienes que hacer nada", "Dijiste que ya la vendiste")
+    expect(hoy).to include("Hoy no tienes que hacer nada", "Sales si sube a 250 USD")
+    expect(hoy).not_to include("ya la vendiste")
+    expect(nvda).to include("Dijiste que ya vendiste: la mitad", "Lo que te queda no lo vigilo", "Subir mis compras")
 
     delete market_asset_decision_path("NVDA", sale)
     expect(portfolio.exit_prices.below.sole).to have_attributes(price: 135, crossed_price: 134)
     expect(hoy).to include("Quedaste en vender Nvidia: la mitad")
+  end
+
+  it "stops asking for the sale once it is uploaded" do
+    answer(kind: "sell", part: "half")
+    post market_asset_decision_path("NVDA", portfolio.decisions.sell.sole)
+    create(:trade, portfolio: portfolio, asset: asset, position: portfolio.positions.sole, side: :sell, shares: 1, price_per_share: 130, currency: "USD", executed_at: Time.current)
+
+    expect(nvda).not_to include("Dijiste que ya vendiste")
+  end
+
+  it "says what waiting and selling would mean, and keeps the reason he has it" do
+    AssetPriceHistory.insert_all!(Array.new(60) { |n| { asset_id: asset.id, date: (60 - n).days.ago.to_date, interval: "1d", close: n == 20 ? 200 : 100, source: "t", fetched_at: Time.current } })
+    create(:decision, portfolio: portfolio, asset: asset, kind: :keep, reason: "Sus chips", created_at: 1.month.ago)
+
+    expect(nvda(decidir: "wait")).to include("cayó 50%. Otra igual serían unos 130 USD menos")
+    expect(nvda(decidir: "sell")).to include("1 NVDA, unos 130 USD. En esa parte pierdes 50 USD.")
+
+    answer(kind: "wait", days: "7")
+    expect(nvda).to include("“Sus chips”", "“Porque sí”")
   end
 
   it "ends both exits when all of it is sold, and never doubles one written since" do
@@ -98,7 +119,7 @@ RSpec.describe "Answering a crossed exit price", type: :request do
   it "takes no answer over a stale price, and says where to look" do
     asset.update!(price_updated_at: 6.days.ago)
 
-    expect(nvda).to include("Revisa primero el precio en tu broker.")
+    expect(nvda).to include("Mi último precio es de hace 6 días: revisa el de hoy en tu broker.", "Mi precio es viejo")
     expect(options).to be_empty
     answer(kind: "wait", days: "7")
     expect(flash[:alert]).to include("El precio de NVDA es viejo")

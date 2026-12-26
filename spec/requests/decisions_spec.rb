@@ -49,7 +49,7 @@ RSpec.describe "Mis decisiones", type: :request do
     expect(response.parsed_body.at_css("#exit_note")["value"]).to eq("Si cambian a quien la dirige")
 
     write(exit_note: "")
-    expect(open_list).to include("No tienes ninguna.")
+    expect(open_list).not_to include("Si cambian a quien la dirige")
   end
 
   it "is on pause, not watching, over an old price" do
@@ -84,6 +84,33 @@ RSpec.describe "Mis decisiones", type: :request do
 
     delete market_asset_decision_path("NVDA", purchase)
     expect(open_list).to include("Quedaste en comprar 200 USD")
+  end
+
+  it "keeps every purchase he has not made, whatever he answers afterwards" do
+    2.times { buy }
+    write
+
+    expect(open_list.scan("Quedaste en comprar 200 USD de Nvidia").size).to eq(2)
+
+    patch market_asset_decision_path("NVDA", portfolio.decisions.buy.first)
+    expect(open_list.scan("Quedaste en comprar 200 USD de Nvidia").size).to eq(1)
+  end
+
+  it "says where a reached price will be heard" do
+    write(exit_price: "135")
+    expect(open_list).to include("No te llega al teléfono")
+
+    user.alert_preference&.destroy
+    create(:alert_preference, user: user, push: true)
+    create(:push_subscription, user: user)
+    expect(open_list).to include("Te aviso al teléfono")
+  end
+
+  it "dates a Mexican evening on its own day" do
+    create(:decision, portfolio: portfolio, asset: asset, kind: :keep, reason: "De noche", created_at: Time.utc(2026, 12, 27, 2))
+    get decisions_path
+
+    expect(journal).to include("26 de diciembre de 2026")
   end
 
   it "counts only the last word on an asset as open" do

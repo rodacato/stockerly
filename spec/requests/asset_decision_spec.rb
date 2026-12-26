@@ -29,14 +29,14 @@ RSpec.describe "Deciding on an asset", type: :request do
     hold
     create(:asset_fundamental, asset: asset, period_label: "OVERVIEW", metrics: { "revenue_growth" => "0.22" })
 
-    expect(page).to include("Pierdes 60 USD y en pesos pierdes 2,100 MXN.", "Pagaste 180 USD en promedio", "Vende 22% más que hace un año",
-                            "Qué tan cara está No tengo este dato", "Todavía no escribes por qué la tienes.", "¿Qué piensas hacer?")
+    expect(page).to include("Pierdes 60 USD contra lo que pagaste. En pesos pierdes 2,100 MXN.", "Pagaste 180 USD en promedio", "Vende 22% más que hace un año",
+                            "Lo que pagas por sus ganancias No tengo este dato", "Todavía no escribes por qué la tienes.", "¿Qué piensas hacer?")
     expect(response.parsed_body.css("form[action$='/decisions']")).to be_empty
   end
 
   it "says how many years of earnings the price pays, or that there are none" do
     fundamental = create(:asset_fundamental, asset: asset, period_label: "OVERVIEW", metrics: { "eps" => "5" })
-    expect(page).to include("Pagas 30 años de sus ganancias")
+    expect(page).to include("30 veces lo que gana en un año")
 
     fundamental.update!(metrics: { "eps" => "-2" })
     expect(page).to include("Todavía no gana dinero")
@@ -73,7 +73,7 @@ RSpec.describe "Deciding on an asset", type: :request do
     hold
     decide(kind: "keep", reason: " ", exit_price: "noventa")
     expect(response).to have_http_status(:unprocessable_content)
-    expect(text).to include("Escribe por qué, aunque sea «no sé»", "El precio no es un precio")
+    expect(text).to include("Escribe por qué, aunque sea «no sé»", "El precio no se entiende")
     expect(response.parsed_body.at_css("#exit_price")["value"]).to eq("noventa")
 
     decide(kind: "sell", reason: "Pesa mucho")
@@ -84,7 +84,7 @@ RSpec.describe "Deciding on an asset", type: :request do
   it "saves nothing over a stale price, whatever the form" do
     hold
     asset.update!(price_updated_at: 5.days.ago)
-    expect(page(decidir: "keep")).to include("Con este precio no conviene decidir", "Es de hace 5 días.")
+    expect(page(decidir: "keep")).to include("Mi precio es viejo", "Es de hace 5 días.")
     expect(response.parsed_body.css("form[action$='/decisions']")).to be_empty
 
     [ { kind: "keep" }, { kind: "sell", part: "all" } ].each do |params|

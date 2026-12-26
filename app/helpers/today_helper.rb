@@ -24,22 +24,45 @@ module TodayHelper
     amount.negative? ? t("today.pierdes", **size) : t("today.ganas", **size)
   end
 
-  def result_sentence(result)
-    usd, mxn = result.values_at("USD", "MXN")
-    connector = usd.negative? == mxn.negative? ? "y" : "pero"
-    t("today.resultado.#{connector}", usd: plain_gain(usd, "USD"), mxn: plain_gain(mxn, "MXN").downcase_first)
+  # The dollar is named when it moved the peso figure, or the two do not add up to the reader.
+  def outcome_sentence(outcome)
+    pesos = t("today.en_pesos", outcome: plain_gain(outcome.mxn, "MXN").downcase_first)
+    pesos = "#{pesos} #{t("today.dolar.#{outcome.dollar}")}" if outcome.dollar
+    "#{t("today.contra_lo_pagado", outcome: plain_gain(outcome.usd, "USD"))} #{pesos}"
   end
 
   def exits_sentence(row)
     return t("today.falta_vender") if row.agreed_sale
     return t("today.falta_respuesta") if row.pending?
-    return t("today.ya_vendida") if row.last&.settled_sale?
+    return t("today.ya_vendida") if row.sold
     return t("today.sin_salida") if row.exits.empty?
 
     snoozed = row.exits.find(&:snoozed?)
     return t("today.esperas", hasta: l(snoozed.snoozed_until, format: "%-d %b")) if snoozed
 
     t("today.sales", when: row.exits.map { |exit_price| exit_condition(exit_price) }.join(" o "))
+  end
+
+  def watching_sentence(rows)
+    count = rows.sum { |row| row.exits.size }
+    count.zero? ? t("today.show.no_vigilo") : t("today.show.vigilo", count: count)
+  end
+
+  def reached_sentence(exit_price)
+    asset = exit_price.asset
+    size = { price: plain_price(exit_price.price), currency: asset.currency, crossed: plain_price(exit_price.crossed_price) }
+    return t("today.show.aviso_detalle", now: plain_price(asset.current_price), **size) if Trading::Domain::QuoteFreshness.current?(asset)
+
+    t("today.show.aviso_viejo", edad: relative_age(asset.price_updated_at, blank: t("today.show.nunca")), **size)
+  end
+
+  # Where a reached price will actually be heard, given the switches he has on.
+  def notice_channel(user)
+    preference = user.alert_preference
+    return t("today.canal.telefono") if preference&.push && user.push_subscriptions.any?
+    return t("today.canal.correo") if preference&.urgent_email
+
+    safe_join([ t("today.canal.solo_aqui"), link_to(t("today.canal.activar"), settings_path, class: "underline") ], " ")
   end
 
   def exit_condition(exit_price)

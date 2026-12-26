@@ -9,12 +9,15 @@ module PurchasesHelper
     { total: total, lines: lines }
   end
 
+  # The amounts the shown effects belong to.
+  def amounts_key(lines) = lines.transform_values { |line| line["amount"].to_s.strip }.sort.to_json
+
   def effect_sentences(effect, asset)
     [
-      effect.pesos && t("purchases.new.efecto.pesos", amount: number_with_precision(effect.pesos, precision: 0, delimiter: ",")),
-      effect.paid && t("purchases.new.efecto.promedio", from: plain_price(effect.paid), to: plain_price(effect.new_paid), currency: asset.currency),
+      effect.worst_fall && t("purchases.new.efecto.caida", percent: effect.worst_fall.round, amount: number_with_precision(effect.at_worst, precision: 0, delimiter: ","), currency: asset.currency),
       effect.weight && t("purchases.new.efecto.peso", percent: effect.weight.round),
-      effect.worst_fall && t("purchases.new.efecto.caida", percent: effect.worst_fall.round, amount: number_with_precision(effect.at_worst, precision: 0, delimiter: ","), currency: asset.currency)
+      effect.pesos && t("purchases.new.efecto.pesos", amount: number_with_precision(effect.pesos, precision: 0, delimiter: ",")),
+      effect.paid && t("purchases.new.efecto.promedio", from: plain_price(effect.paid), to: plain_price(effect.new_paid), currency: asset.currency)
     ].compact
   end
 

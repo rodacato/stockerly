@@ -17,6 +17,8 @@ RSpec.describe "Pensar una compra", type: :request do
   def answered(**answers) = portfolio.update!(before_buying: { "debt" => "no", "savings" => "yes", "horizon" => "long" }.merge(answers.stringify_keys))
   def lines(**given) = { reason: "Bajaron sin noticias", lines: given.transform_values { |amount, exit_price| { amount: amount, exit_price: exit_price } } }
 
+  def save(params) = post(purchases_path, params: params.merge(seen: params[:lines].to_h { |symbol, line| [ symbol.to_s, line[:amount] ] }.sort.to_json))
+
   it "picks from what he holds, or finds another he tracks and keeps what was marked" do
     get new_purchase_path
     expect(text).to include("Más de lo que ya tengo", "Nvidia")
@@ -36,6 +38,7 @@ RSpec.describe "Pensar una compra", type: :request do
 
     post answer_purchases_path, params: { symbols: %w[NVDA], debt: "yes", savings: "no" }
     expect(text).to include("Contesta las tres para seguir.")
+    expect(text.scan("Falta contestar esta").size).to eq(1)
 
     post answer_purchases_path, params: { symbols: %w[NVDA], debt: "yes", savings: "no", horizon: "short" }
     follow_redirect!
@@ -50,8 +53,16 @@ RSpec.describe "Pensar una compra", type: :request do
 
     post preview_purchases_path, params: lines(NVDA: [ "300", "" ], GOOG: [ "100", "" ])
 
-    expect(text).to include("Son unos 6,000 MXN.", "Tu precio promedio pasaría de 180 a 165 USD.", "Sería 86% de todo lo que tienes.",
+    expect(text).to include("Son unos 6,000 MXN.", "Tu precio promedio pasaría de 180 a 165 USD.", "Sería 86% de lo que tienes aquí.",
                             "(−50%), esta compra perdería 150 USD.", "En total, unos 8,000 MXN.")
+    expect(portfolio.decisions).to be_empty
+  end
+
+  it "never saves an amount whose effect he has not seen" do
+    answered
+    post purchases_path, params: lines(NVDA: [ "2000", "" ]).merge(seen: { "NVDA" => "200" }.to_json)
+
+    expect(text).to include("Cambiaste una cantidad.")
     expect(portfolio.decisions).to be_empty
   end
 
@@ -65,7 +76,7 @@ RSpec.describe "Pensar una compra", type: :request do
 
   it "saves one purchase of three, each confirmed on its own" do
     answered
-    post purchases_path, params: lines(NVDA: [ "100", "120" ], GOOG: [ "1,050.50", "" ], QQQ: [ "50", "" ])
+    save lines(NVDA: [ "100", "120" ], GOOG: [ "1,050.50", "" ], QQQ: [ "50", "" ])
 
     expect(portfolio.decisions.buy.pluck(:amount)).to contain_exactly(100, 1050.5, 50)
     expect(portfolio.decisions.pluck(:purchase_key).uniq.size).to eq(1)
@@ -86,7 +97,7 @@ RSpec.describe "Pensar una compra", type: :request do
     get new_purchase_path(symbols: %w[NVDA])
     expect(text).to include("Ya tiene precio de salida: sales si baja a 110 USD. Se queda igual.")
 
-    post purchases_path, params: lines(NVDA: [ "100", "130" ])
+    save lines(NVDA: [ "100", "130" ])
     purchase = portfolio.decisions.buy.sole
     post market_asset_decision_path("NVDA", purchase)
     delete market_asset_decision_path("NVDA", purchase)
@@ -96,7 +107,7 @@ RSpec.describe "Pensar una compra", type: :request do
 
   it "drops a purchase of something he does not hold, and says so in the journal" do
     answered
-    post purchases_path, params: lines(GOOG: [ "100", "" ])
+    save lines(GOOG: [ "100", "" ])
     patch market_asset_decision_path("GOOG", portfolio.decisions.sole)
 
     get decisions_path
@@ -105,7 +116,7 @@ RSpec.describe "Pensar una compra", type: :request do
 
   it "says an exit on something new starts once the purchase is uploaded" do
     answered
-    post purchases_path, params: lines(GOOG: [ "100", "250" ])
+    save lines(GOOG: [ "100", "250" ])
     post market_asset_decision_path("GOOG", portfolio.decisions.sole)
 
     get decisions_path
@@ -118,7 +129,7 @@ RSpec.describe "Pensar una compra", type: :request do
     post preview_purchases_path, params: lines(NVDA: [ "", "" ], GOOG: [ "cien", "300" ]).merge(reason: "")
 
     expect(response).to have_http_status(:unprocessable_content)
-    expect(text).to include("Escribe por qué", "Escribe cuánto", "La cantidad no es un precio", "El precio es el precio de hoy")
+    expect(text).to include("Escribe por qué", "Escribe cuánto", "Escribe la cantidad con números", "El precio es el precio de hoy")
     expect(response.parsed_body.at_css("#amount_#{goog.id}")["value"]).to eq("cien")
   end
 
@@ -130,7 +141,7 @@ RSpec.describe "Pensar una compra", type: :request do
     expect(response.body).to include("El precio de GOOG es viejo")
     expect(text).not_to include("¿Cuánto, en USD?")
 
-    post purchases_path, params: lines(GOOG: [ "100", "" ])
+    save lines(GOOG: [ "100", "" ])
     expect(portfolio.decisions).to be_empty
   end
 end

@@ -7,7 +7,7 @@ module DatetimeEsHelper
   # date.abbr_month_names, read through the date.formats that upcase them.
   WEEKDAYS_ES = %w[DOM LUN MAR MIÉ JUE VIE SÁB].freeze
 
-  CDMX = "America/Mexico_City".freeze
+  CDMX = LocalDay::ZONE
 
   def relative_age(time, blank: "—")
     return blank if time.blank?

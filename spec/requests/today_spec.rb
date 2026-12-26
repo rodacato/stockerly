@@ -31,7 +31,7 @@ RSpec.describe "Hoy", type: :request do
   it "says there is nothing to do, and whether he wins in each currency" do
     hold("NVDA", cost: 100, rate: 20, current_price: 110)
 
-    expect(page).to include("Hoy no tienes que hacer nada", "Ganas 100 USD, pero en pesos pierdes 1,300 MXN.", "Sin precio de salida")
+    expect(page).to include("Hoy no tienes que hacer nada", "Ganas 100 USD contra lo que pagaste. En pesos pierdes 1,300 MXN.", "Sin precio de salida")
   end
 
   it "puts a crossed exit first, and keeps it after the price recovers" do
@@ -59,6 +59,14 @@ RSpec.describe "Hoy", type: :request do
     hold("AAPL", current_price: 200)
 
     expect(page).to include("Hoy no tienes que hacer nada", "NVDA Inc.: mi último precio es de hace 5 días.")
+  end
+
+  it "does not call it a quiet day while a purchase is waiting" do
+    nvda = hold("NVDA", current_price: 150)
+    create(:decision, portfolio: portfolio, asset: nvda, kind: :buy, amount: 200)
+
+    expect(page).to include("Tienes 1 cosa por contestar", "Quedaste en comprar 200 USD de NVDA Inc.")
+    expect(response.parsed_body.at_css("main h1").text).to include("Tienes 1 cosa")
   end
 
   it "stands without a price or a rate" do

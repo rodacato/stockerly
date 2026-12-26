@@ -2,7 +2,7 @@ module Trading
   module UseCases
     # The facts and the owner's own words, before deciding on one asset.
     class LoadAssetDecision < SimpleUseCase
-      Holding = Data.define(:shares, :paid, :gain, :gain_mxn, :last, :note, :exits)
+      Holding = Data.define(:shares, :paid, :gain, :outcome, :last, :why, :note, :exits)
 
       def call(user:, asset:)
         portfolio = user.portfolio
@@ -17,6 +17,8 @@ module Trading
           earnings_multiple: metric(facts, "pe_ratio"),
           business_as_of: facts&.dig(:as_of),
           next_earnings: MarketData::Queries::UpcomingEarnings.next_for(asset: asset),
+          worst_fall: MarketData::Queries::WorstFall.call(asset),
+          purchases: portfolio ? portfolio.decisions.open_purchases.where(asset: asset).includes(:asset).newest_first.to_a : [],
           holding: position && holding(portfolio, position)
         }
       end
@@ -27,12 +29,18 @@ module Trading
 
       def holding(portfolio, position)
         asset = position.asset
-        written = portfolio.decisions.where(asset: asset).written.newest_first
+        written = portfolio.decisions.where(asset: asset).newest_first
 
         Holding.new(shares: position.shares, paid: position.avg_cost, gain: position.total_gain,
-                    gain_mxn: Domain::FxDegradation.new.figure { Domain::PositionBreakdown.new(position, currency: "MXN").total.amount },
-                    last: written.first, note: written.words_owner.first&.exit_note,
+                    outcome: (outcome(portfolio, position) if asset.currency == "USD"),
+                    last: written.answers.first, why: written.reasons.first, note: written.words.first&.exit_note,
                     exits: portfolio.exit_prices.where(asset: asset).includes(:asset).order(:side).to_a)
+      end
+
+      def outcome(portfolio, position)
+        Domain::FxDegradation.new.figure do
+          Domain::Outcome.for(portfolio, usd: position.total_gain, mxn: Domain::PositionBreakdown.new(position, currency: "MXN").total.amount) if position.total_gain
+        end
       end
     end
   end

@@ -14,7 +14,7 @@ class ExitPrice < ApplicationRecord
 
   before_validation(on: :create) { self.set_at ||= Time.current }
 
-  def pending? = crossed_at.present? && (snoozed_until.nil? || snoozed_until <= Date.current)
+  def pending? = crossed_at.present? && (snoozed_until.nil? || snoozed_until <= LocalDay.today)
   def snoozed? = crossed_at.present? && !pending?
 
   def reached_by?(current) = below? ? current <= price : current >= price

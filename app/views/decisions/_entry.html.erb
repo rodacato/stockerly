@@ -1,10 +1,10 @@
 <li class="flex flex-col gap-1 border-b border-border-default py-4">
-  <p class="text-sm text-fg-subtle"><%= l(decision.created_at.to_date, format: "%-d de %B de %Y") %><%= t("decisions.index.estaba_en", price: plain_price(decision.price), currency: decision.asset.currency) if decision.price %></p>
+  <p class="text-sm text-fg-subtle"><%= l(LocalDay.of(decision.created_at), format: "%-d de %B de %Y") %><%= t("decisions.index.estaba_en", price: plain_price(decision.price), currency: decision.asset.currency) if decision.price %></p>
   <p><strong class="font-bold"><%= decision.asset.name %></strong>: <%= entry_sentence(decision) %></p>
   <% if decision.reason.present? %><p>“<%= decision.reason %>”</p><% end %>
   <% if decision.settled_at %>
     <div class="flex items-center gap-3">
-      <span class="text-sm font-semibold"><%= t("decisions.index.hecho", fecha: l(decision.settled_at.to_date, format: "%-d %b")) %></span>
+      <span class="text-sm font-semibold"><%= t("decisions.index.hecho", fecha: l(LocalDay.of(decision.settled_at), format: "%-d %b")) %></span>
       <%= button_to t("decisions.index.deshacer"), market_asset_decision_path(decision.asset.symbol, decision), method: :delete, class: "min-h-11 underline" %>
     </div>
   <% end %>
