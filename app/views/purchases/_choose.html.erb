@@ -11,7 +11,7 @@
     <legend class="pb-2 text-xl font-bold"><%= t("purchases.new.otra") %></legend>
     <% Asset.where(symbol: @symbols - listed.map(&:symbol)).order(:symbol).each do |asset| %><%= render "purchases/option", asset: asset, checked: true %><% end %>
     <% Array(@found).each do |asset| %><%= render "purchases/option", asset: asset, checked: @symbols.include?(asset.symbol) %><% end %>
-    <% if @found&.empty? %><p role="status"><%= t("purchases.new.sin_resultados", q: params[:q]) %></p><% end %>
+    <% if @found&.empty? %><p role="status"><%= t("purchases.new.sin_resultados", q: params[:q]) %> <%= link_to t("purchases.new.buscar_fuera"), market_asset_path(params[:q].strip.upcase), class: "underline" if params[:q].strip.match?(/\A[A-Za-z0-9.\-]{1,12}\z/) %></p><% end %>
     <div class="flex gap-2">
       <%= form.text_field :q, value: params[:q], "aria-label": t("purchases.new.buscar_label"), placeholder: t("purchases.new.buscar_ejemplo"), autocomplete: "off", class: field_classes(:lg, "min-w-0 flex-1") %>
       <%= form.button t("purchases.new.buscar"), type: "submit", name: nil, class: button_classes(:secondary, :lg) %>

@@ -3,6 +3,7 @@ module Trading
     class LoadToday < SimpleUseCase
       Row = Data.define(:asset, :gain, :fall, :exits, :last, :current) do
         def agreed_sale = (last if last&.agreed_sale?)
+        def sold = (last if last&.sold_all?)
         def to_answer = agreed_sale ? [] : exits.select(&:pending?)
         def pending? = agreed_sale.present? || to_answer.any?
       end
@@ -10,14 +11,16 @@ module Trading
       def call(user:)
         portfolio = user.portfolio
         rows = portfolio ? rows_for(portfolio) : []
+        purchases = portfolio ? portfolio.decisions.open_purchases.includes(:asset).newest_first.to_a : []
 
         {
           market: MarketData::Queries::MarketFall.call,
-          result: result_of(portfolio, rows),
+          outcome: outcome_of(portfolio, rows),
           pending: rows.flat_map(&:to_answer).sort_by(&:crossed_at),
           sales: rows.filter_map(&:agreed_sale),
+          purchases: purchases,
           unsure: rows.reject(&:current),
-          state: state_of(rows),
+          state: state_of(rows, purchases),
           upcoming: Queries::HoldingEvents.call(user: user),
           rows: rows,
           watched: watched(user, rows)
@@ -26,11 +29,11 @@ module Trading
 
       private
 
-      # Calm needs fresh prices: an exit nobody can check, or a market nobody
-      # priced, is "I do not know" and never "nothing to do" (ADR-033).
-      def state_of(rows)
+      # Calm needs fresh prices: an exit nobody can check is "I do not know" and
+      # never "nothing to do" (ADR-033). An old price nothing watches is only named.
+      def state_of(rows, purchases)
+        return :pending if purchases.any? || rows.any?(&:pending?)
         return :empty if rows.empty?
-        return :pending if rows.any?(&:pending?)
 
         blind = rows.reject(&:current)
         blind.any? { |row| row.exits.any? } || blind.size == rows.size ? :unsure : :calm
@@ -40,8 +43,7 @@ module Trading
         positions = portfolio.open_positions.includes(:asset).to_a
         falls = MarketData::Queries::FallsFromHigh.call(positions.map(&:asset))
         exits = portfolio.exit_prices.includes(:asset).order(:side).group_by(&:asset_id)
-
-        written = portfolio.decisions.latest_per_asset.includes(:asset).index_by(&:asset_id)
+        written = portfolio.decisions.answers.latest_per_asset.includes(:asset).index_by(&:asset_id)
 
         positions.map { |position| row_for(position, falls, exits, written) }.sort_by { |row| rank(row) }
       end
@@ -56,11 +58,12 @@ module Trading
         [ row.pending? ? 0 : 1, row.exits.any? ? 0 : 1, -(row.fall&.percent || 0), row.asset.symbol ]
       end
 
-      def result_of(portfolio, rows)
+      def outcome_of(portfolio, rows)
         return nil if rows.empty?
 
         Domain::FxDegradation.new.figure do
-          Asset::SUPPORTED_CURRENCIES.index_with { |currency| portfolio.total_unrealized_gain(currency: currency) }
+          usd, mxn = %w[USD MXN].map { |currency| portfolio.total_unrealized_gain(currency: currency) }
+          Domain::Outcome.for(portfolio, usd: usd, mxn: mxn)
         end
       end
 

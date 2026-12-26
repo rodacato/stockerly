@@ -59,7 +59,7 @@ module ApplicationHelper
   }.freeze
 
   def field_classes(size = :md, extra = nil)
-    class_names("border border-border-default bg-bg-surface text-fg-default placeholder:text-fg-subtle focus:ring-2 focus:ring-focus",
+    class_names("border border-border-strong bg-bg-surface text-fg-default placeholder:text-fg-subtle focus:ring-2 focus:ring-focus",
                 FIELD_SIZES.fetch(size), extra)
   end
 

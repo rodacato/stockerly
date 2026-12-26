@@ -9,7 +9,7 @@
 
 <div class="mx-auto flex max-w-xl flex-col gap-8">
   <header class="-mx-4 -mt-6 flex flex-col gap-3 px-4 pb-6 pt-5 sm:mx-0 sm:mt-0 sm:rounded-2xl sm:px-6 <%= fall_style(@view[:fall]) %>">
-    <%= link_to t(".regresar"), dashboard_path, class: "flex min-h-11 items-center self-start text-sm underline" %>
+    <%= link_to t(".regresar"), dashboard_path, class: "flex min-h-11 items-center self-start text-sm underline focus-visible:outline-current" %>
     <h1 class="text-3xl font-extrabold leading-tight tracking-tight"><%= asset.name %> <span class="text-base font-normal"><%= asset.symbol %></span></h1>
     <% if @view[:fall] %>
       <p class="flex items-center gap-4">
@@ -21,30 +21,28 @@
       <% if asset.price_updated_at %><span class="text-sm"><%= t(".precio_de", edad: relative_age(asset.price_updated_at)) %></span><% end %></p>
   </header>
 
-  <% if sale&.agreed_sale? %>
-    <section class="flex flex-col gap-3 rounded-xl border-2 border-fg-default p-4">
-      <h2 class="text-lg font-bold"><%= t("today.show.venta_titulo", name: asset.name, part: decision_size(sale)[:part]) %></h2>
-      <p><%= t("today.show.venta_detalle") %></p>
-      <%= button_to t(".ya_la_vendi"), market_asset_decision_path(asset.symbol, sale), class: button_classes(:primary, :lg, "w-full") %>
-    </section>
-  <% elsif sale&.settled_sale? %>
-    <section class="flex flex-col gap-2 rounded-xl bg-bg-muted p-4">
-      <h2 class="font-bold"><%= t("today.ya_vendida") %></h2>
+  <%= render "decisions/agreed", decision: sale, dismissable: false if sale&.agreed_sale? %>
+  <%= render partial: "decisions/agreed", collection: @view[:purchases], as: :decision, locals: { dismissable: false } %>
+  <% if sale&.settled_sale? %>
+    <section class="flex flex-col gap-3 rounded-xl bg-bg-muted p-4">
+      <h2 class="font-bold"><%= t(".dijiste_que_vendiste", part: decision_size(sale)[:part]) %></h2>
+      <% if !sale.sold_all? && sale.released_exits.any? %><p><%= t(".resto_sin_salida") %></p><% end %>
       <p><%= t(".venta_pendiente_de_subir") %></p>
+      <%= link_to t("today.show.importar"), new_trade_import_path, class: button_classes(:secondary, :lg, "text-center") %>
       <%= button_to t(".deshacer"), market_asset_decision_path(asset.symbol, sale), method: :delete, class: "min-h-11 underline" %>
     </section>
-  <% elsif holding %>
+  <% end %>
+  <% waiting = holding&.exits&.any?(&:pending?) && !sale&.agreed_sale? %>
+  <% if waiting %>
     <% holding.exits.select(&:pending?).each do |exit_price| %>
       <section class="flex flex-col gap-2 rounded-xl border-2 border-fg-default p-4">
         <h2 class="text-lg font-bold"><%= t("today.show.aviso_titulo", name: asset.name) %></h2>
-        <p><%= t("today.show.aviso_detalle", price: plain_price(exit_price.price), currency: asset.currency, crossed: plain_price(exit_price.crossed_price), now: plain_price(asset.current_price)) %></p>
+        <p><%= reached_sentence(exit_price) %></p>
         <p class="font-semibold"><%= holding_result(holding, asset.currency) %></p>
       </section>
     <% end %>
   <% end %>
-
-  <% waiting = holding&.exits&.any?(&:pending?) && !sale&.agreed_sale? %>
-  <%= render "market/facts", view: @view if !waiting && (mode.nil? || !@view[:current]) %>
+  <%= render "market/facts", view: @view, compact: false if !waiting && (mode.nil? || !@view[:current]) %>
 
   <% if holding.nil? %>
     <p><%= t(".no_la_tienes") %></p>
@@ -52,14 +50,17 @@
   <% else %>
     <section aria-labelledby="escribiste" class="flex flex-col gap-3 rounded-xl bg-bg-muted p-4">
       <h2 id="escribiste" class="font-bold"><%= t(".escribiste") %></h2>
-      <% if holding.last %>
-        <% if holding.last.reason.present? %><p>“<%= holding.last.reason %>”</p><% end %>
-        <p class="text-sm text-fg-subtle"><%= written_sentence(holding.last) %></p>
-        <% if holding.note.present? %><p><%= t(".tambien_saldrias", note: holding.note) %></p><% end %>
+      <% if holding.why %>
+        <p>“<%= holding.why.reason %>”</p>
+        <p class="text-sm text-fg-subtle"><%= written_sentence(holding.why) %></p>
       <% else %>
         <p><%= t(".sin_escribir") %></p>
       <% end %>
-      <% holding.exits.each do |exit_price| %>
+      <% if holding.last && holding.last != holding.why %>
+        <p><%= written_sentence(holding.last) %>: “<%= holding.last.reason %>”</p>
+      <% end %>
+      <% if holding.note.present? %><p><%= t(".tambien_saldrias", note: holding.note) %></p><% end %>
+      <% holding.exits.reject(&:pending?).each do |exit_price| %>
         <div class="flex items-center justify-between gap-3">
           <p><%= t(".sales_a_ese_precio", condition: t("today.sales", when: exit_condition(exit_price)), outcome: exit_outcome(exit_price, holding)) %>
             <% if exit_price.snoozed? %><span class="block"><%= t(".ya_llego", hasta: l(exit_price.snoozed_until, format: "%-d de %B")) %></span><% end %></p>
@@ -70,7 +71,7 @@
       <% if holding.exits.empty? %><p><%= t(".sin_salida") %></p><% end %>
     </section>
 
-    <section aria-labelledby="decidir" id="decidir_seccion" class="flex flex-col gap-4">
+    <section aria-labelledby="decidir" id="decidir_seccion" class="scroll-mt-20 flex flex-col gap-4">
       <% if @view[:current] %>
         <h2 id="decidir" class="text-2xl font-bold tracking-tight"><%= sale&.agreed_sale? ? t(".cambiaste") : t(".que_haces") %></h2>
         <nav aria-labelledby="decidir" class="grid auto-cols-fr grid-flow-col gap-2">
@@ -79,7 +80,8 @@
                   class: class_names("flex min-h-12 items-center justify-center rounded-lg border-2 border-fg-default px-2 text-center text-sm font-semibold", "bg-fg-default text-fg-inverse": mode == form) %>
           <% end %>
         </nav>
-        <%= render "market/decision_form", asset: asset, holding: holding, mode: mode, errors: @errors if mode %>
+        <% if mode && !waiting %><p class="font-semibold"><%= holding_result(holding, asset.currency) %></p><% end %>
+        <%= render "market/decision_form", worst_fall: @view[:worst_fall], asset: asset, holding: holding, mode: mode, errors: @errors if mode %>
       <% else %>
         <h2 id="decidir" class="text-2xl font-bold tracking-tight"><%= t(".precio_viejo") %></h2>
         <p><%= t(".precio_viejo_detalle", edad: relative_age(asset.price_updated_at, blank: t("today.show.nunca"))) %></p>
@@ -87,5 +89,5 @@
     </section>
   <% end %>
 
-  <%= render "market/facts", view: @view if waiting && mode.nil? %>
+  <%= render "market/facts", view: @view, compact: true if waiting && mode.nil? %>
 </div>

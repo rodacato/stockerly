@@ -17,7 +17,7 @@ module Trading
       private
 
       def save(portfolio, asset, pending, attrs)
-        date = Date.current + attrs[:days].to_i
+        date = LocalDay.today + attrs[:days].to_i
 
         portfolio.transaction do
           pending.each { |exit_price| exit_price.update!(snoozed_until: date) }

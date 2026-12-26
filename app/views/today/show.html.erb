@@ -1,62 +1,16 @@
 <% content_for :page_title, t(".titulo") %>
 <% content_for :own_heading, true %>
 <% today = @today %>
-<% market = today[:market] %>
+<% waiting = today[:state] == :pending %>
 
 <div class="mx-auto flex max-w-xl flex-col gap-10">
-  <section class="-mx-4 -mt-6 px-4 pb-6 pt-7 sm:mx-0 sm:mt-0 sm:rounded-2xl sm:px-6 <%= fall_style(market) %>">
-    <h1 class="max-w-[16ch] text-3xl font-extrabold leading-tight tracking-tight"><%= t(".mercado.#{market&.band || "sin_dato"}") %></h1>
-    <% if market %>
-      <p class="mt-2 flex items-center gap-4">
-        <span class="font-display text-6xl font-extrabold tabular-nums tracking-tight"><%= fall_percent(market) %></span>
-        <span class="text-sm"><%= t(".mercado_detalle", fecha: l(market.as_of, format: "%-d %b")) %></span>
-      </p>
-      <p class="mt-2"><%= t(".mercado_contexto.#{market.band}") %></p>
-    <% end %>
-    <% if today[:result] %>
-      <p class="mt-4 border-t border-current pt-4 font-semibold"><%= result_sentence(today[:result]) %></p>
-    <% end %>
-  </section>
-
-  <section aria-labelledby="hoy_estado" class="flex flex-col gap-4">
-    <h2 id="hoy_estado" class="text-2xl font-bold tracking-tight"><%= t(".estado.#{today[:state]}", count: today[:pending].size + today[:sales].size) %></h2>
-
-    <% today[:pending].each do |exit_price| %>
-      <article class="flex flex-col gap-3 rounded-xl border-2 border-fg-default p-4">
-        <h3 class="text-lg font-bold"><%= t(".aviso_titulo", name: exit_price.asset.name) %></h3>
-        <p><%= t(".aviso_detalle", price: plain_price(exit_price.price), currency: exit_price.asset.currency,
-                                   crossed: plain_price(exit_price.crossed_price), now: plain_price(exit_price.asset.current_price)) %></p>
-        <%= link_to t(".contestar", symbol: exit_price.asset.symbol), market_asset_path(exit_price.asset.symbol),
-              class: button_classes(:primary, :lg, "text-center") %>
-      </article>
-    <% end %>
-
-    <% today[:sales].each do |sale| %>
-      <article class="flex flex-col gap-3 rounded-xl border-2 border-fg-default p-4">
-        <h3 class="text-lg font-bold"><%= t(".venta_titulo", name: sale.asset.name, part: decision_size(sale)[:part]) %></h3>
-        <p><%= t(".venta_detalle") %></p>
-        <%= button_to t("market.show.ya_la_vendi"), market_asset_decision_path(sale.asset.symbol, sale), "aria-label": t(".ya_vendi_symbol", symbol: sale.asset.symbol), class: button_classes(:primary, :lg, "w-full") %>
-        <%= link_to t(".cambie_de_idea"), market_asset_path(sale.asset.symbol), class: button_classes(:secondary, :lg, "text-center") %>
-      </article>
-    <% end %>
-
-    <% case today[:state] %>
-    <% when :empty %>
-      <p><%= t(".vacio") %></p>
-      <%= link_to t(".importar"), new_trade_import_path, class: button_classes(:primary, :lg, "text-center") %>
-      <%= link_to t(".seguir"), tracked_assets_path, class: button_classes(:secondary, :lg, "text-center") %>
-    <% when :unsure %>
-      <p><%= t(".revisa_broker") %></p>
-    <% end %>
-
-    <% if today[:unsure].any? %>
-      <ul class="flex flex-col gap-1 rounded-xl bg-bg-muted p-4 text-sm">
-        <% today[:unsure].each do |row| %>
-          <li><strong class="font-semibold"><%= row.asset.name %></strong>: <%= t(".precio_viejo", edad: relative_age(row.asset.price_updated_at, blank: t(".nunca"))) %><%= " #{exits_sentence(row)}." if row.exits.any? %></li>
-        <% end %>
-      </ul>
-    <% end %>
-  </section>
+  <%# What waits for him goes first; on a quiet day the market does. %>
+  <%= render "today/state", today: today, heading: :h1 if waiting %>
+  <%= render "today/market", market: today[:market], heading: waiting ? :h2 : :h1 %>
+  <% if today[:outcome] %>
+    <p class="font-semibold"><%= outcome_sentence(today[:outcome]) %><%= " #{t(".con_precios_viejos")}" if today[:unsure].any? %></p>
+  <% end %>
+  <%= render "today/state", today: today, heading: :h2 unless waiting %>
 
   <% if today[:upcoming].any? %>
     <section aria-labelledby="hoy_viene">

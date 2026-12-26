@@ -10,7 +10,7 @@ module DecisionsHelper
   def saved_decision(decision) = t("market.show.guardado.#{decision.kind}", **decision_size(decision))
 
   def written_sentence(decision)
-    t("market.show.quisiste.#{decision.kind}", fecha: l(decision.created_at.to_date, format: "%-d %b"), **decision_size(decision))
+    t("market.show.quisiste.#{decision.kind}", fecha: l(LocalDay.of(decision.created_at), format: "%-d %b"), **decision_size(decision))
   end
 
   def decision_size(decision)
@@ -24,15 +24,17 @@ module DecisionsHelper
 
   # In pesos too when the asset is not in pesos: the peso alone can turn a gain into a loss.
   def holding_result(holding, currency)
-    return plain_gain(holding.gain, currency) if currency != "USD" || holding.gain.nil? || holding.gain_mxn.nil?
+    holding.outcome ? outcome_sentence(holding.outcome) : plain_gain(holding.gain, currency)
+  end
 
-    result_sentence("USD" => holding.gain, "MXN" => holding.gain_mxn)
+  def agreed_sentence(decision)
+    size = decision_size(decision).merge(name: decision.asset.name)
+    decision.sell? ? t("today.show.venta_titulo", **size) : t("decisions.index.quedaste_en_comprar", **size)
   end
 
   def open_sentence(item)
     case item.state
-    when :to_sell then t("today.show.venta_titulo", name: item.asset.name, part: decision_size(item.decision)[:part])
-    when :to_buy then t("decisions.index.quedaste_en_comprar", **decision_size(item.decision))
+    when :to_sell, :to_buy then agreed_sentence(item.decision)
     when :in_words then item.decision.exit_note
     else t("today.sales", when: exit_condition(item.exit_price))
     end
@@ -57,6 +59,22 @@ module DecisionsHelper
     return t("market.show.sin_ganancias") unless multiple.positive?
 
     t("market.show.anos_de_ganancias", count: multiple.round)
+  end
+
+  # What selling this part would mean today, or nothing over a missing price.
+  def part_note(holding, asset, part)
+    shares = holding.shares * Decision::PARTS.fetch(part).to_d
+    value = shares * asset.current_price
+    gain = value - (shares * holding.paid)
+    t("market.show.parte_detalle", shares: format_shares(shares), symbol: asset.symbol, value: number_with_precision(value, precision: 0, delimiter: ","), currency: asset.currency,
+                                   outcome: plain_gain(gain, asset.currency).downcase_first)
+  end
+
+  def waiting_note(holding, asset, worst_fall)
+    return t("market.show.esperar_sin_dato") unless worst_fall
+
+    lost = holding.shares * asset.current_price * worst_fall / 100
+    t("market.show.esperar_costo", percent: worst_fall.round, amount: number_with_precision(lost, precision: 0, delimiter: ","), currency: asset.currency)
   end
 
   # What reaching this exit would mean against what was paid.

@@ -10,6 +10,7 @@
   <section aria-labelledby="abiertas">
     <h2 id="abiertas" class="border-b border-fg-default pb-2 text-xl font-bold tracking-tight"><%= t(".abiertas") %></h2>
     <% if @decisions[:open].any? %>
+      <p class="pt-3 text-sm text-fg-subtle"><%= notice_channel(current_user) %></p>
       <ul><%= render partial: "decisions/open_item", collection: @decisions[:open], as: :item %></ul>
     <% else %>
       <p class="py-4"><%= t(".sin_abiertas") %></p>
@@ -26,6 +27,6 @@
 
   <nav aria-label="<%= t(".avisos") %>" class="flex flex-col border-t border-fg-default">
     <%= link_to t(".ver_avisos"), notifications_path, class: "flex min-h-12 items-center border-b border-border-default" %>
-    <%= link_to t(".ver_reglas"), alerts_path, class: "flex min-h-12 items-center border-b border-border-default" %>
+    <% if @old_rules %><%= link_to t(".ver_reglas"), alerts_path, class: "flex min-h-12 items-center border-b border-border-default" %><% end %>
   </nav>
 </div>

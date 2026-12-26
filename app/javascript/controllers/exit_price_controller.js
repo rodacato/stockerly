@@ -5,6 +5,12 @@ export default class extends Controller {
   static values = { current: Number, paid: Number, shares: Number, loses: String, wins: String, today: String }
 
   connect() { this.show() }
+  disconnect() { clearTimeout(this.timer) }
+
+  queue() {
+    clearTimeout(this.timer)
+    this.timer = setTimeout(() => this.show(), 500)
+  }
 
   show() {
     const price = this.parse(this.inputTarget.value)
