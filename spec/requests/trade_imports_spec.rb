@@ -35,9 +35,9 @@ RSpec.describe "Trade imports", type: :request do
         post preview_trade_import_path, params: { contenido: good }
       }.not_to change(Trade, :count)
 
-      expect(response.body).to include("Nada se ha guardado todavía")
+      expect(response.body).to include("Todavía no guardo nada")
       expect(response.body).to include("VT")
-      expect(response.body).to include("8 dic 2025 → 8 dic 2025")
+      expect(response.body).to include("Del 8 dic 2025 al 8 dic 2025", "Encontré 1 compra", "2 a 100 USD")
     end
 
     it "accepts an uploaded file as well as pasted text" do
@@ -46,7 +46,7 @@ RSpec.describe "Trade imports", type: :request do
       post preview_trade_import_path, params: { archivo: file }
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("Nada se ha guardado todavía")
+      expect(response.body).to include("Todavía no guardo nada")
     end
 
     it "refuses the whole batch when a symbol is unknown, naming every one" do
@@ -56,7 +56,7 @@ RSpec.describe "Trade imports", type: :request do
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("ALSONOPE").and include("NOPE")
-      expect(response.body).to include("No puedo importar todavía")
+      expect(response.body).to include("Todavía no puedo guardarlas")
       expect(Trade.count).to eq(0)
     end
 
@@ -71,7 +71,7 @@ RSpec.describe "Trade imports", type: :request do
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include(%(value="ALAB"))
-      expect(response.body).to include("No puedo importar todavía")
+      expect(response.body).to include("Todavía no puedo guardarlas")
     end
 
     it "rejects a file whose required columns are missing" do
@@ -131,15 +131,15 @@ RSpec.describe "Trade imports", type: :request do
     it "offers the way out, naming what it would cost" do
       post preview_trade_import_path, params: { contenido: mixed }
 
-      expect(response.body).to include("Importar solo 1 movimiento")
-      expect(response.body).to include("se quedan sin importar 2")
+      expect(response.body).to include("Seguir solo con 1 movimiento")
+      expect(response.body).to include("se quedan sin guardar 2")
     end
 
     it "previews the rest and reports what it would leave behind" do
       post preview_trade_import_path, params: { contenido: mixed, skip_unknown: "1" }
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("Nada se ha guardado todavía")
+      expect(response.body).to include("Todavía no guardo nada")
       expect(Trade.count).to eq(0)
     end
 
@@ -192,7 +192,7 @@ RSpec.describe "Trade imports", type: :request do
 
       post preview_trade_import_path, params: { contenido: csv }
 
-      expect(response.body).to include("en el catálogo").and include("le pregunto al proveedor")
+      expect(response.body).to include("la conozco").and include("la busco por ti")
     end
 
     it "creates the catalogued half and sends the rest to the job" do

@@ -92,9 +92,14 @@ class TradeImportsController < AuthenticatedController
   end
 
   def rows
+    if csv_text.blank?
+      @error = @statement_error || t("trade_imports.new.sin_archivo")
+      return []
+    end
+
     @rows ||= Trading::Domain::CsvRows.call(text: csv_text)
   rescue Trading::Domain::CsvRows::MissingHeader => e
-    @error = @statement_error || e.message
+    @error = e.message
     []
   end
 

@@ -25,10 +25,11 @@
       <%= f.file_field :archivo, accept: ".pdf,.csv,application/pdf,text/csv", class: "sr-only", data: { action: "file-name#show" } %>
     </label>
 
+    <p class="text-sm"><%= t(".uno_por_mes") %></p>
     <p class="text-sm text-fg-subtle"><%= t(".privado") %></p>
 
-    <details class="rounded-2xl bg-bg-muted px-4" <%= "open" if params[:contenido].present? %>>
-      <summary class="flex min-h-12 cursor-pointer items-center text-sm font-semibold text-fg-default"><%= t(".otro_archivo") %></summary>
+    <details class="group rounded-2xl bg-bg-muted px-4" <%= "open" if params[:contenido].present? %>>
+      <%= render "components/fold_summary", label: t(".otro_archivo"), class_name: "text-sm font-semibold" %>
       <div class="flex flex-col gap-2 pb-4">
         <p class="text-sm text-fg-subtle"><%= t(".columnas") %></p>
         <p class="font-mono text-[10px] leading-relaxed text-fg-default">asset_symbol · side · shares · price_per_share · currency · executed_at</p>

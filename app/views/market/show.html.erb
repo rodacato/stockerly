@@ -9,7 +9,7 @@
 
 <div class="mx-auto flex max-w-xl flex-col gap-8">
   <header class="-mx-4 -mt-6 flex flex-col gap-3 px-4 pb-6 pt-5 sm:mx-0 sm:mt-0 sm:rounded-2xl sm:px-6 <%= fall_style(@view[:fall]) %>">
-    <%= link_to t(".regresar"), dashboard_path, class: "flex min-h-11 items-center self-start text-sm underline focus-visible:outline-current" %>
+    <%= link_to *asset_way_back, class: "flex min-h-11 items-center self-start text-sm underline focus-visible:outline-current" %>
     <h1 class="text-3xl font-extrabold leading-tight tracking-tight"><%= asset.name %> <span class="text-base font-normal"><%= asset.symbol %></span></h1>
     <% if @view[:fall] %>
       <p class="flex items-center gap-4">

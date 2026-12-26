@@ -203,3 +203,13 @@ restraint stays at 30. The overview adds ~40 calls on Tuesdays and Fridays.
 **If Yahoo closes this door**, the fundamentals block and the financial statements stop refreshing
 and keep their last stored values. There is no second source, and restoring one is a new decision,
 not a revert.
+
+## Amendment — 2026-12-26: the bridge also reads a broker's PDF
+
+`pdf_text.py` turns Bitso's monthly statement into text with `pypdf`. It is not a provider: no
+network, no quarantine clause, and nothing of Yahoo's rules applies to it. It runs here because the
+image already ships this interpreter and pinned, hashed requirements.
+
+**What the document may touch.** It enters through standard input, never as a path or an argument,
+and only text comes back. The trades are read in Ruby (`BitsoStatement`); the name, address and
+account number in the statement are never stored or logged.

@@ -29,14 +29,14 @@ RSpec.describe "Importar movimientos", type: :system, js: true do
   it "reaches the summary when every symbol is known" do
     paste("#{header}\nVT,buy,2.0,100.0,2025-12-08,order-1,USD")
 
-    expect(page).to have_content("Nada se ha guardado todavía")
-    expect(page).to have_button("Importar 1 movimiento")
+    expect(page).to have_content("Todavía no guardo nada")
+    expect(page).to have_button("Guardar 1 movimiento")
   end
 
   it "reaches the refusal when a symbol is not" do
     paste("#{header}\nNOPE,buy,1.0,10.0,2025-12-08,order-2,USD")
 
-    expect(page).to have_content("No puedo importar todavía")
+    expect(page).to have_content("Todavía no puedo guardarlas")
     expect(page).to have_content("NOPE")
   end
 
@@ -49,7 +49,7 @@ RSpec.describe "Importar movimientos", type: :system, js: true do
 
   it "imports for real from the summary" do
     paste("#{header}\nVT,buy,2.0,100.0,2025-12-08,order-1,USD")
-    click_button "Importar 1 movimiento"
+    click_button "Guardar 1 movimiento"
 
     expect(page).to have_current_path(holdings_path)
     expect(Trade.count).to eq(1)
@@ -74,7 +74,7 @@ RSpec.describe "Importar movimientos", type: :system, js: true do
     find("textarea").set("#{header}\nVT,buy,2.0,100.0,2025-12-08,order-1,USD")
     click_button "Revisar"
 
-    expect(page).to have_button("Importar 1 movimiento")
-    expect(find("form[action='#{trade_imports_path}']")["data-turbo-submits-with"]).to eq("Importando…")
+    expect(page).to have_button("Guardar 1 movimiento")
+    expect(find("form[action='#{trade_imports_path}']")["data-turbo-submits-with"]).to eq("Guardando…")
   end
 end

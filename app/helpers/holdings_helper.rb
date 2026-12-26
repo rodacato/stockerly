@@ -12,6 +12,13 @@ module HoldingsHelper
                                       change: t("holdings.index.cambio.#{standing(percent)}", percent: percent.abs.round))
   end
 
+  def no_total_sentence(holdings)
+    return t("holdings.index.sin_nada_hoy_nota") if holdings[:sold_out]
+    return t("holdings.index.falta_cambio") if holdings[:unpriced].empty?
+
+    t("holdings.index.falta_precio", names: holdings[:unpriced].map(&:name).to_sentence)
+  end
+
   def concentration_name(part)
     part.kind == :sector ? sector_label(part.name) : t("holdings.index.parte.#{part.kind}")
   end

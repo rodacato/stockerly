@@ -7,6 +7,13 @@ module DecisionsHelper
     pending.any?(&:snoozed_until) ? %w[sell keep] : %w[sell wait keep]
   end
 
+  WAYS_BACK = { "compras" => :holdings_path, "decisiones" => :decisions_path }.freeze
+
+  def asset_way_back
+    from = params[:from] if WAYS_BACK.key?(params[:from])
+    [ t("market.show.regresar_a.#{from || "hoy"}"), public_send(WAYS_BACK.fetch(from, :dashboard_path)) ]
+  end
+
   def saved_decision(decision) = t("market.show.guardado.#{decision.kind}", **decision_size(decision))
 
   def written_sentence(decision)
@@ -40,11 +47,16 @@ module DecisionsHelper
     end
   end
 
+  def result_rows(decision, result)
+    names = decision.sell? ? [ t("decisions.show.si_te_quedabas"), t("decisions.show.si_iba_al_indice") ] : [ decision.asset.name, t("holdings.index.lugar.index") ]
+    names.zip([ result.asset_worth, result.index_worth ])
+  end
+
   def entry_sentence(decision)
     size = decision_size(decision)
     size[:condition] = exit_condition(decision) if decision.exit_price
     kind = decision.exit_price && (decision.keep? || decision.buy?) ? "#{decision.kind}_con_salida" : decision.kind
-    t("decisions.index.hiciste.#{kind}", **size)
+    t("decisions.index.#{decision.settled_at ? "hecho_de_verdad" : "hiciste"}.#{kind}", **size)
   end
 
   def growth_sentence(growth)

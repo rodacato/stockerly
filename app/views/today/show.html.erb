@@ -51,8 +51,8 @@
       </div>
       <ul><%= render partial: "today/row", collection: today[:rows].first(8), as: :row %></ul>
       <% if today[:rows].size > 8 %>
-        <details>
-          <summary class="flex min-h-12 cursor-pointer items-center font-semibold underline"><%= t(".ver_otras", count: today[:rows].size - 8) %></summary>
+        <details class="group">
+          <%= render "components/fold_summary", label: t(".ver_otras", count: today[:rows].size - 8), class_name: "font-semibold" %>
           <ul><%= render partial: "today/row", collection: today[:rows].drop(8), as: :row %></ul>
         </details>
       <% end %>

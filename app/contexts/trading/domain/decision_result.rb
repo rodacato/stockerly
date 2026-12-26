@@ -6,8 +6,8 @@ module Trading
       INDEX = SameCashComparison::SYMBOL
       EACH = 100
 
-      Reading = Data.define(:amount, :currency, :asset_worth, :index_worth, :missing) do
-        def initialize(amount: nil, currency: nil, asset_worth: nil, index_worth: nil, missing: nil) = super
+      Reading = Data.define(:amount, :currency, :price_then, :price_now, :asset_worth, :index_worth, :missing) do
+        def initialize(amount: nil, currency: nil, price_then: nil, price_now: nil, asset_worth: nil, index_worth: nil, missing: nil) = super
       end
 
       def self.call(decision) = new(decision).call
@@ -26,7 +26,8 @@ module Trading
         return Reading.new(missing: :index) unless index_growth
 
         amount = @decision.amount || EACH
-        Reading.new(amount: amount, currency: @asset.currency, asset_worth: amount * asset_growth, index_worth: amount * index_growth)
+        Reading.new(amount: amount, currency: @asset.currency, price_then: price_in_todays_shares, price_now: @asset.current_price,
+                    asset_worth: amount * asset_growth, index_worth: amount * index_growth)
       end
 
       private
