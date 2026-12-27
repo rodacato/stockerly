@@ -27,7 +27,7 @@ module Trading
         return empty(currency, period) unless portfolio
 
         from = starts_on(portfolio, period)
-        dates = portfolio.snapshots.where(date: from..Date.current).order(:date).pluck(:date)
+        dates = portfolio.snapshots.current.where(date: from..Date.current).order(:date).pluck(:date)
         from = dates.first || from
         to = dates.last || Date.current
         fx = Domain::FxDegradation.new

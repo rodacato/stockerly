@@ -20,26 +20,49 @@ RSpec.describe "Recording a trade I made days ago", type: :request do
     portfolio.snapshots.create!(date: 5.days.ago.to_date, currency: "MXN",
                                 total_value: 0)
 
-    post trades_path, params: {
-      trade: { asset_symbol: "WALMEX", side: "buy", shares: 100,
-               price_per_share: 10, executed_at: 5.days.ago.to_date.to_s }
-    }
+    perform_enqueued_jobs do
+      post trades_path, params: {
+        trade: { asset_symbol: "WALMEX", side: "buy", shares: 100,
+                 price_per_share: 10, executed_at: 5.days.ago.to_date.to_s }
+      }
+    end
 
     expect(portfolio.snapshots.find_by(date: 5.days.ago.to_date).total_value).to eq(1_000)
   end
 
-  it "shows no loss that never happened after moving a trade to a later day" do
-    portfolio
-    EventBus.subscribe(Trading::Events::TradeUpdated, Trading::Handlers::RebuildSnapshotsOnBackdatedTrade)
-    asset = create(:asset, :stock, symbol: "WALMEX", currency: "MXN", current_price: 10)
-    create(:asset_price_history, asset: asset, date: 20.days.ago.to_date, close: 10)
-    [ 10, 4 ].each do |back|
-      post trades_path, params: { trade: { asset_symbol: "WALMEX", side: "buy", shares: 100, price_per_share: 10, executed_at: back.days.ago.to_date.to_s } }
+  describe "what Compras says before the history is valued again" do
+    before do
+      %w[TradeExecuted TradeUpdated TradeDeleted].each { |event| EventBus.subscribe(Trading::Events.const_get(event), Trading::Handlers::OutdateSnapshots) }
+      asset = create(:asset, :stock, symbol: "WALMEX", currency: "MXN", current_price: 10)
+      create(:trade, portfolio: portfolio, asset: asset, position: create(:position, portfolio: portfolio, asset: asset, shares: 100, avg_cost: 10), side: :buy, shares: 100, price_per_share: 10, currency: "MXN", executed_at: 6.days.ago)
+      (0..5).each { |back| create(:portfolio_snapshot, portfolio: portfolio, date: back.days.ago.to_date, currency: "MXN", total_value: 1_000) }
     end
-    patch trade_path(Trade.order(:executed_at).last), params: { trade: { executed_at: 2.days.ago.to_date.to_s } }
-    follow_redirect!
 
-    expect(response.parsed_body.at_css("main").text.squish).to include("valía 2,000: en ese tiempo quedaste igual")
+    def history
+      get holdings_path
+      response.parsed_body.at_css("[aria-labelledby=con_el_tiempo]").text.squish
+    end
+
+    def buy_on(date) = post(trades_path, params: { trade: { asset_symbol: "WALMEX", side: "buy", shares: 100, price_per_share: 10, executed_at: date.to_s } })
+
+    it "states no loss after a purchase of days ago, nor of today" do
+      buy_on(3.days.ago.to_date)
+      expect(history).to include("valía 1,000: en ese tiempo quedaste igual", "no metiste ni sacaste nada")
+      buy_on(Date.current)
+      expect(history).to include("en ese tiempo quedaste igual")
+    end
+
+    it "leaves out the days a purchase was moved away from" do
+      patch trade_path(Trade.sole), params: { trade: { executed_at: 1.day.ago.to_date.to_s } }
+      get holdings_path
+      expect(response.parsed_body.at_css("[aria-labelledby=con_el_tiempo]")).to be_nil
+    end
+
+    it "values today again at the end of the day" do
+      buy_on(Date.current)
+      expect { TakeSnapshotsJob.perform_now }.to change { portfolio.snapshots.current.find_by(date: Date.current)&.total_value }.from(nil).to(2_000)
+      expect(history).to include("metiste 1,000 más", "valía 2,000: en ese tiempo quedaste igual")
+    end
   end
 
   it "refuses a trade dated in the future, in es-MX" do

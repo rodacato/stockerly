@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_27_020000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_27_030000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -491,6 +491,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_020000) do
     t.bigint "portfolio_id", null: false
     t.decimal "total_value", precision: 15, scale: 2, null: false
     t.datetime "updated_at", null: false
+    t.boolean "outdated", default: false, null: false
     t.index ["date"], name: "index_portfolio_snapshots_on_date"
     t.index ["portfolio_id", "date"], name: "index_portfolio_snapshots_on_portfolio_id_and_date", unique: true
   end
