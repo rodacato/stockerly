@@ -5,11 +5,9 @@ module Trading
     # change what that day held. Editing and deleting are capped at 30 days,
     # but inside that window the damage is identical.
     #
-    # Runs async so capture stays inside the JTBD #5 budget; the history is a
-    # background concern, the form is not.
+    # Runs before the answer: saving leads to Compras, which sets the history
+    # beside the trades and would state a loss that never happened.
     class RebuildSnapshotsOnBackdatedTrade
-      def self.async? = true
-
       def self.call(event)
         trade_id = event.is_a?(Hash) ? event[:trade_id] : event.trade_id
         # A discarded trade is still found here; HistoricalValuation reads

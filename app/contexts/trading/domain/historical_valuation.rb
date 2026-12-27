@@ -81,11 +81,12 @@ module Trading
       # Markets close on weekends and holidays, so an exact-date lookup finds
       # nothing on a Saturday. Same rule FxRateHistory.rate_on already applies.
       def close_on(asset, date)
-        history(asset).reverse_each.find { |row| row.date <= date }&.close
+        later = history(asset).bsearch_index { |day, _| day > date } || history(asset).size
+        history(asset)[later - 1].last if later.positive?
       end
 
       def history(asset)
-        @closes[asset.id] ||= MarketData::Queries::PriceSeries.for(asset).all.to_a
+        @closes[asset.id] ||= MarketData::Queries::PriceSeries.for(asset).all.pluck(:date, :close)
       end
 
       def splits_for(asset)
