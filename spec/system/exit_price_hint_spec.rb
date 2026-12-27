@@ -23,6 +23,8 @@ RSpec.describe "The hint under an exit price", type: :system, js: true do
     expect(page).to have_text("ganarías 50 USD")
     expect(page).to have_no_text(I18n.t("market.show.precio_hoy"))
 
+    # The page scrolls to the error and focuses it; a click before that lands beside the button.
+    expect(page).to have_css("#reason:focus")
     fill_in "reason", with: "Sus chips"
     click_button I18n.t("market.show.guardar")
     expect(page).to have_no_css("#reason_error")
