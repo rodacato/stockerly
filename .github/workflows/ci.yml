@@ -34,9 +34,9 @@ jobs:
           - 5432:5432
         options: >-
           --health-cmd pg_isready
-          --health-interval 10s
+          --health-interval 2s
           --health-timeout 5s
-          --health-retries 5
+          --health-retries 15
 
     env:
       RAILS_ENV: test
@@ -66,16 +66,14 @@ jobs:
         with:
           chrome-version: stable
 
-      - name: Set up database
-        run: bin/rails db:create db:schema:load
-
       - name: Build CSS
         run: bin/rails tailwindcss:build
 
       - name: Run tests
         env:
           CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
-        run: bundle exec rspec
+        # One process per CPU, each creating its own databases.
+        run: bin/rspec-parallel
 
   scan_ruby:
     runs-on: ubuntu-latest

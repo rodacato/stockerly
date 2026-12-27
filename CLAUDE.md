@@ -23,6 +23,9 @@ bin/dev
 # Run all tests
 bundle exec rspec
 
+# Run all tests, one process per CPU, each with its own databases (what CI runs; no coverage)
+bin/rspec-parallel
+
 # Run single file or line
 bundle exec rspec spec/contexts/alerts/use_cases/create_rule_spec.rb
 bundle exec rspec spec/contexts/alerts/use_cases/create_rule_spec.rb:15

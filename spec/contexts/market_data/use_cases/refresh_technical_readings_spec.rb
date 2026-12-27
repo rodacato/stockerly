@@ -3,9 +3,7 @@ require "rails_helper"
 # D126: during the session the reading refreshes and the events wait for the close.
 RSpec.describe MarketData::UseCases::RefreshTechnicalReadings do
   def seed_history(asset, closes)
-    closes.each_with_index do |close, i|
-      create(:asset_price_history, asset: asset, date: (closes.size - 1 - i).days.ago.to_date, close: close)
-    end
+    insert_price_history(asset, closes.each_with_index.map { |close, i| { date: (closes.size - 1 - i).days.ago.to_date, close: close } })
   end
 
   it "rewrites the reading from today's close, the price of the moment (#483)" do

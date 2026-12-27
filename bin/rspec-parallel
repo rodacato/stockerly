@@ -1,0 +1,39 @@
+#!/usr/bin/env ruby
+# The whole suite across processes, each with its own databases. PROCESSES=n overrides the CPU count.
+require "etc"
+require "tmpdir"
+require_relative "../lib/stockerly/checkout"
+
+Dir.chdir(File.expand_path("..", __dir__))
+
+# Rough milliseconds per example, so a folder of browser specs does not land on one process.
+COST = { "system" => 760, "requests" => 150, "jobs" => 90, "integration" => 60 }.freeze
+
+def cost(file)
+  File.read(file).scan(/^\s*(?:it|scenario|specify)\b/).size.clamp(1..) * COST.fetch(file.split("/")[1], 30)
+end
+
+groups = Array.new(Integer(ENV.fetch("PROCESSES", Etc.nprocessors))) { { files: [], cost: 0 } }
+Dir["spec/**/*_spec.rb"].map { |file| [ file, cost(file) ] }.sort_by { |file, cost| [ -cost, file ] }.each do |file, cost|
+  lightest = groups.min_by { |group| group[:cost] }
+  lightest[:files] << file
+  lightest[:cost] += cost
+end
+groups.reject! { |group| group[:files].empty? }
+
+prefix = Stockerly::Checkout.database_prefix
+Dir.mktmpdir do |logs|
+  runs = groups.each_with_index.map do |group, index|
+    log = File.join(logs, "#{index}.log")
+    env = { "RAILS_ENV" => "test", "DATABASE_PREFIX" => "#{prefix}_p#{index}", "COVERAGE" => "0" }
+    pid = Process.spawn(env, "sh", "-c", 'bin/rails db:create db:schema:load > /dev/null && exec bundle exec rspec "$@"', "rspec", *group[:files], %i[out err] => log)
+    [ pid, log ]
+  end
+
+  failed = runs.reject do |pid, log|
+    _, status = Process.wait2(pid)
+    puts File.read(log), "\n"
+    status.success?
+  end
+  abort "#{failed.size} of #{runs.size} processes failed" if failed.any?
+end
