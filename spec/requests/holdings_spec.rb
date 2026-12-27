@@ -106,6 +106,12 @@ RSpec.describe "Compras", type: :request do
     expect(rows).to eq([ "NVDA 800 USD, 57% de lo que tienes Pierdes 200 USD", "KO 600 USD, 43% de lo que tienes Ganas 100 USD" ])
   end
 
+  it "says how the ones behind the tap are doing" do
+    { "A" => 200, "B" => 190, "C" => 180, "D" => 170, "E" => 160, "F" => 150, "G" => 20 }.each { |symbol, price| hold(symbol, cost: 100, price: price) }
+
+    expect(page).to include("Ver las otras 2: ganas en 1, pierdes en 1")
+  end
+
   it "keeps the list without the parts when one has no price" do
     hold("NVDA", cost: 100, price: 80)
     hold("KO", cost: 50, price: nil)
@@ -126,7 +132,7 @@ RSpec.describe "Compras", type: :request do
     expect(page).not_to include("Cómo ha cambiado")
 
     { 3 => 20_000, 1 => 21_000 }.each { |days, worth| create(:portfolio_snapshot, portfolio: portfolio, date: days.days.ago.to_date, currency: "MXN", total_value: worth) }
-    expect(page).to include("Cómo ha cambiado", "valía 21,000 MXN y llevabas puestos 20,000.")
+    expect(page).to include("Cómo ha cambiado", "lo tuyo valía 20,000 MXN. Desde entonces no metiste ni sacaste nada.", "en ese tiempo ganaste 1,000.")
   end
 
   it "corrects and deletes a recent trade in its place, and only a recent one" do
@@ -145,14 +151,14 @@ RSpec.describe "Compras", type: :request do
 
   it "keeps the dividends and what he follows, and shows neither when there is none" do
     asset = hold("NVDA", cost: 100, price: 80)
-    expect(page).not_to include("Un dividendo", "Lo que sigues")
+    expect(page).not_to include("Un dividendo", "Las que sigues")
 
     create(:dividend_payment, portfolio: portfolio, dividend: create(:dividend, asset: asset, pay_date: Date.new(2026, 12, 1)), shares_held: 10, total_amount: 4.5)
     WatchlistItem.create!(user: user, asset: create(:asset, symbol: "GOOG", name: "Alphabet", current_price: 300), entry_price: 250)
     WatchlistItem.create!(user: user, asset: asset)
 
     text = page
-    expect(text).to include("Un dividendo que te tocó", "1 dic 2026, por 10 NVDA", "4.5 USD", "Lo que sigues sin tener", "Alphabet +20% desde que la sigues 300 USD")
+    expect(text).to include("Un dividendo que te tocó", "1 dic 2026, por 10 NVDA", "4.5 USD", "Las que sigues y no tienes", "Alphabet +20% desde que la sigues 300 USD")
     expect(response.parsed_body.css("[aria-labelledby=lo_que_sigues] li").size).to eq(1)
   end
 

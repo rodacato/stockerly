@@ -147,11 +147,11 @@ RSpec.describe "Trades", type: :request do
       expect(trade.reload.shares).to eq(15.0)
     end
 
-    it "returns turbo_stream on success" do
+    it "reloads the page after a correction, so every figure agrees" do
       patch trade_path(trade), params: { trade: { shares: "15" } }, as: :turbo_stream
 
-      expect(response.media_type).to eq("text/vnd.turbo-stream.html")
-      expect(response.body).to include("Movimiento actualizado.")
+      expect(response).to redirect_to(holdings_path(lista: 1, anchor: "compras"))
+      expect(response).to have_http_status(:see_other)
     end
 
     it "refuses an edit the contract rejects, leaving the trade as it was" do
@@ -187,15 +187,15 @@ RSpec.describe "Trades", type: :request do
 
       expect(response).to redirect_to(holdings_path(lista: 1, anchor: "compras"))
       follow_redirect!
-      expect(response.body).to include("Movimiento eliminado")
+      expect(response.body).to include("Movimiento borrado")
       expect(trade.reload.discarded?).to be true
     end
 
-    it "returns turbo_stream removing the row" do
+    it "reloads the page after a delete, so every figure agrees" do
       delete trade_path(trade), as: :turbo_stream
 
-      expect(response.media_type).to eq("text/vnd.turbo-stream.html")
-      expect(response.body).to include("remove")
+      expect(response).to redirect_to(holdings_path(lista: 1, anchor: "compras"))
+      expect(response).to have_http_status(:see_other)
     end
 
     it "rejects deletion of old trade" do

@@ -40,7 +40,7 @@ module ApplicationHelper
   BUTTON_VARIANTS = {
     primary: "bg-primary-fg text-fg-inverse hover:bg-primary-hover",
     secondary: "border border-border-default bg-bg-surface text-fg-default hover:border-border-strong",
-    danger: "border border-negative bg-bg-surface text-negative hover:bg-negative-bg"
+    danger: "border border-negative bg-bg-surface text-negative-fg hover:bg-negative-bg"
   }.freeze
 
   def button_classes(variant = :primary, size = :md, extra = nil)

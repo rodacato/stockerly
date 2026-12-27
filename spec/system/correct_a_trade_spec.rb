@@ -15,13 +15,16 @@ RSpec.describe "Correcting a trade from Compras", type: :system, js: true do
 
     visit holdings_path(lista: 1)
     click_link "Corregir"
+    expect(page).to have_css("p:focus", text: "Apple")
+    expect(page).to have_content("Ganas 390 USD")
     fill_in "trade[price_per_share]", with: "160"
     click_button "Guardar"
     expect(page).to have_content("a 160 USD")
+    expect(page).to have_content("Ganas 290 USD")
 
     click_link "Borrar"
-    expect(page).to have_content("¿Eliminar este movimiento permanentemente?")
-    click_button "Sí, eliminar"
+    expect(page).to have_content("¿Borrar este movimiento?")
+    click_button "Sí, borrar"
     expect(page).to have_no_css("#trades li")
     expect(trade.reload).to be_discarded
   end

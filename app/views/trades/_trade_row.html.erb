@@ -7,8 +7,8 @@
   <% end %>
   <% if trade.editable? %>
     <div class="flex gap-6 text-sm">
-      <%= link_to t("positions.index.editar"), edit_trade_path(trade), data: { turbo_method: :get, turbo_stream: true }, "aria-label": t("positions.index.editar_este", movimiento: "#{trade.asset.name}, #{trade_sentence(trade)}"), class: "flex min-h-11 items-center underline" %>
-      <%= link_to t("positions.index.eliminar"), confirm_destroy_trade_path(trade), data: { turbo_method: :get, turbo_stream: true }, "aria-label": t("positions.index.eliminar_este", movimiento: "#{trade.asset.name}, #{trade_sentence(trade)}"), class: "flex min-h-11 items-center underline" %>
+      <%= link_to t("positions.index.editar"), edit_trade_path(trade, todas: params[:todas].presence), data: { turbo_method: :get, turbo_stream: true }, "aria-label": t("positions.index.editar_este", movimiento: "#{trade.asset.name}, #{trade_sentence(trade)}"), class: "flex min-h-11 items-center underline" %>
+      <%= link_to t("positions.index.eliminar"), confirm_destroy_trade_path(trade, todas: params[:todas].presence), data: { turbo_method: :get, turbo_stream: true }, "aria-label": t("positions.index.eliminar_este", movimiento: "#{trade.asset.name}, #{trade_sentence(trade)}"), class: "flex min-h-11 items-center underline" %>
     </div>
   <% end %>
 </li>

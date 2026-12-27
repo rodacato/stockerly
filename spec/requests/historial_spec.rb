@@ -139,7 +139,7 @@ RSpec.describe "Historial", type: :request do
     it "confirms a delete in place instead of through a JS dialog" do
       get confirm_destroy_trade_path(trade), headers: { "Accept" => "text/vnd.turbo-stream.html" }
 
-      expect(response.body).to include("Sí, eliminar")
+      expect(response.body).to include("Sí, borrar")
     end
 
     it "sends the reader back to his trades in Compras" do
