@@ -46,4 +46,10 @@ RSpec.describe Trading::Domain::CsvRows do
       described_class.call(text: "")
     }.to raise_error(described_class::MissingHeader, /asset_symbol/)
   end
+
+  it "reads the invisible mark Excel puts first" do
+    rows = described_class.call(text: "\uFEFFasset_symbol,side,shares,price_per_share,currency,executed_at\nVT,buy,1,10,USD,2026-05-01")
+
+    expect(rows.sole).to include(asset_symbol: "VT")
+  end
 end
