@@ -50,7 +50,8 @@ class AssetDecisionsController < AuthenticatedController
     typed = params.permit(:reason, :exit_price, :exit_note, :part, :days).to_h.symbolize_keys
 
     case kind
-    when "keep" then Trading::UseCases::KeepHolding.call(**context, params: typed.slice(:reason, :exit_price, :exit_note))
+    when "keep" then Trading::UseCases::KeepHolding.call(**context, params: typed.slice(:reason, :exit_price, :exit_note),
+                                                                    seen_price: params[:seen_price].to_s, answered: Array(params[:answered]).map(&:to_s))
     when "wait" then Trading::UseCases::WaitOnExit.call(**context, params: typed.slice(:reason, :days))
     when "sell" then Trading::UseCases::PlanSale.call(**context, params: typed.slice(:reason, :part))
     end

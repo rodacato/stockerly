@@ -21,6 +21,8 @@ RSpec.describe "Answering a crossed exit price", type: :request do
   def hoy = get(dashboard_path).then { text }
   def nvda(**query) = get(market_asset_path("NVDA", **query)).then { text }
   def answer(**params) = post(market_asset_decisions_path("NVDA"), params: { reason: "Porque sí" }.merge(params))
+  def shown = response.parsed_body.css("main form input[type=hidden]").reject { |field| field["name"].in?(%w[authenticity_token _method]) }.group_by { |field| field["name"] }
+                     .to_h { |name, fields| name.end_with?("[]") ? [ name.delete_suffix("[]"), fields.pluck("value") ] : [ name, fields.first["value"] ] }
   def options = response.parsed_body.css("nav[aria-labelledby=decidir] a").map { |link| link.text.strip }
   def sides = portfolio.exit_prices.order(:side).pluck(:side)
 
@@ -112,8 +114,47 @@ RSpec.describe "Answering a crossed exit price", type: :request do
     expect(hoy).to include("Hoy no tienes que hacer nada", "Sales si")
 
     portfolio.exit_prices.below.sole.cross!(105.to_d)
-    answer(kind: "keep")
+    nvda(decidir: "keep")
+    answer(**shown)
     expect(sides).to eq(%w[above])
+  end
+
+  describe "when the price moves with the form open" do
+    before { below.move_to!(120) }
+
+    def falls_to(price)
+      asset.update!(current_price: price, price_updated_at: Time.current)
+      Trading::UseCases::WatchExitPrices.call(asset_id: asset.id, price: price)
+    end
+
+    it "keeps asking about an exit crossed since, which the form never said was crossed" do
+      nvda(decidir: "keep")
+      falls_to(115)
+      answer(**shown)
+
+      expect(portfolio.exit_prices.below.sole).to have_attributes(price: 120, crossed_price: 115)
+      expect(hoy).to include("Tienes 1 cosa por contestar")
+    end
+
+    it "keeps the side he meant, and counts an exit already passed as reached" do
+      nvda(decidir: "keep")
+      asset.update!(current_price: 115)
+      answer(**shown, exit_price: "125")
+
+      expect(portfolio.exit_prices.below.sole).to have_attributes(price: 125, crossed_price: 115)
+      expect(portfolio.exit_prices.above.sole.price).to eq(250)
+      expect(portfolio.user.notifications.count).to eq(1)
+      expect(hoy).to include("Tienes 1 cosa por contestar")
+    end
+
+    it "remembers that side when the form comes back for another mistake" do
+      nvda(decidir: "keep")
+      asset.update!(current_price: 115)
+      answer(**shown, reason: "", exit_price: "125")
+      answer(**shown, exit_price: "125")
+
+      expect(portfolio.exit_prices.below.sole).to have_attributes(price: 125, crossed_price: 115)
+    end
   end
 
   it "drops the agreed sale when he changes his mind" do

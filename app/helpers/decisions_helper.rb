@@ -1,4 +1,10 @@
 module DecisionsHelper
+  # A form shown again keeps the price its exit was typed against, unless that exit has to be typed again.
+  def seen_price(asset, typed, error)
+    kept = typed["seen_price"].presence if typed["exit_price"].present? && error.blank?
+    kept || asset.current_price
+  end
+
   # A crossed exit asks for an answer; buying more is not one, and waiting is offered once.
   def decision_forms(holding)
     pending = holding.exits.select(&:pending?)

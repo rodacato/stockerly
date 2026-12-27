@@ -3,9 +3,9 @@ module Trading
     # One purchase, split among one or several assets, before going to the broker.
     # Its exits are kept with it and only start once it is confirmed as made.
     class PlanPurchase < ApplicationUseCase
-      Line = Data.define(:asset, :amount, :exit_price)
+      Line = Data.define(:asset, :amount, :exit_price, :exit_side)
 
-      # `lines` is symbol => { amount:, exit_price: }, as typed.
+      # `lines` is symbol => { amount:, exit_price:, seen_price: }, as typed.
       # `form_key` names one form: sending the same thing twice from it saves it once.
       def call(portfolio:, lines:, params:, form_key: nil, dry_run: false)
         assets = yield priced(lines.keys)
@@ -28,15 +28,22 @@ module Trading
       # Every mistake at once: the form has one field per asset.
       def checked(params, lines, assets)
         plan = Contracts::PurchaseContract.new.call(strip(params))
-        results = assets.index_with { |asset| Contracts::PurchaseLineContract.new.call(strip(lines[asset.symbol]).merge(current_price: asset.current_price)) }
+        results = assets.index_with { |asset| Contracts::PurchaseLineContract.new.call(line_params(lines[asset.symbol], asset)) }
         errors = plan.errors.to_h.merge(results.reject { |_, line| line.success? }.to_h { |asset, line| [ asset.symbol, line.errors.to_h ] })
         return Failure([ :validation, errors ]) if errors.any?
 
         Success([ plan.to_h, results.map { |asset, line| line_from(asset, line) } ])
       end
 
+      def line_params(typed, asset)
+        line = strip(typed)
+        line.merge(current_price: Domain::SeenPrice.parse(line[:seen_price], asset))
+      end
+
       def line_from(asset, line)
-        Line.new(asset: asset, amount: Domain::TypedPrice.parse(line[:amount], scale: 2), exit_price: Domain::TypedPrice.parse(line[:exit_price]))
+        exit_price = Domain::TypedPrice.parse(line[:exit_price])
+        side = exit_price && (exit_price < line[:current_price] ? "below" : "above")
+        Line.new(asset: asset, amount: Domain::TypedPrice.parse(line[:amount], scale: 2), exit_price: exit_price, exit_side: side)
       end
 
       def strip(typed) = typed.to_h.symbolize_keys.transform_values { |text| text.to_s.strip }
@@ -59,10 +66,8 @@ module Trading
       end
 
       def create_line(portfolio, attrs, line, key)
-        price = line.asset.current_price
-        side = line.exit_price && (line.exit_price < price ? "below" : "above")
         portfolio.decisions.create!(asset: line.asset, kind: :buy, reason: attrs[:reason], exit_note: attrs[:exit_note].presence, amount: line.amount,
-                                    exit_side: side, exit_price: line.exit_price, price: price, purchase_key: key)
+                                    exit_side: line.exit_side, exit_price: line.exit_price, price: line.asset.current_price, purchase_key: key)
       end
     end
   end

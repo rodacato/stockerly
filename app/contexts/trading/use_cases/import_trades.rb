@@ -249,6 +249,7 @@ module Trading
 
         earliest = earliest_date(batch.rows)
         Trading::UseCases::RebuildSnapshots.call(portfolio: batch.portfolio, from: earliest)
+        batch.assets.each_value { |asset| WatchExitPrices.call(asset_id: asset.id, price: asset.current_price) }
 
         publish(Events::TradesImported.new(
           portfolio_id: batch.portfolio.id,
