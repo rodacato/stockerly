@@ -19,15 +19,18 @@
     <%= link_to t("today.show.seguir"), search_path, class: button_classes(:secondary, :lg, "text-center") %>
   <% when :savings %>
     <% if today.values_at(:upcoming, :landed).all?(&:empty?) %><p><%= t("today.show.ahorro.nada") %> <%= link_to t("today.show.ahorro.ver"), savings_path, class: "underline" %></p><% end %>
+  <% when :first_prices %>
+    <p><%= t("today.show.primeros_precios") %></p>
+    <p class="text-sm text-fg-subtle"><%= link_to t("today.show.si_no_llegan"), settings_path, class: "underline" %></p>
   <% when :calm %>
     <p><%= watching_sentence(today[:rows]) %></p>
   <% end %>
 
   <% if unwatched?(today) %><p><%= t("today.show.revisa_broker") %></p><% end %>
-  <% if today[:unsure].any? %>
+  <% if today[:unsure].any? && today[:state] != :first_prices %>
     <ul class="flex flex-col gap-1 rounded-xl bg-bg-muted p-4 text-sm">
       <% today[:unsure].each do |row| %>
-        <li><strong class="font-semibold"><%= row.asset.name %></strong>: <%= t("today.show.precio_viejo", edad: relative_age(row.asset.price_updated_at, blank: t("today.show.nunca"))) %><%= " #{exits_sentence(row)}." if row.exits.any? %></li>
+        <li><strong class="font-semibold"><%= row.asset.name %></strong>: <%= row.asset.price_updated_at ? t("today.show.precio_viejo", edad: relative_age(row.asset.price_updated_at)) : t("today.show.sin_precio_aun") %><%= " #{exits_sentence(row)}." if row.exits.any? %></li>
       <% end %>
     </ul>
   <% end %>

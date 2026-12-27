@@ -1,0 +1,6 @@
+<%# Locals: step, title; subtitle optional. %>
+<header>
+  <%= render "onboarding/step_header", step: step %>
+  <h1 class="text-3xl font-extrabold leading-tight tracking-tight"><%= title %></h1>
+  <% if local_assigns[:subtitle] %><p class="mt-2 text-fg-subtle"><%= subtitle %></p><% end %>
+</header>

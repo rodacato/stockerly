@@ -1,4 +1,6 @@
 class PushSubscriptionsController < AuthenticatedController
+  skip_before_action :redirect_to_onboarding
+
   def create
     case Notifications::UseCases::SubscribeToPush.call(user: current_user, params: subscription_params)
     in Dry::Monads::Success then head :created

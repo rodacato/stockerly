@@ -41,7 +41,7 @@ RSpec.describe "Admin integrations (Lumen)", type: :system do
     Integration.destroy_all
     visit admin_integrations_path
 
-    expect(page).to have_no_link(href: onboarding_integrations_path)
+    expect(page).to have_no_link(href: onboarding_start_path)
   end
 
   it "counts sources and blocked ones in words, not with a (s)" do

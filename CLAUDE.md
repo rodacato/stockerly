@@ -220,7 +220,7 @@ Layouts live in `app/views/layouts/` (`application` is the base; the mailer layo
 ### Access Zones
 
 - **Public:** `/` (302 → `/login`), `/login`. There are no legal pages ([ADR-026](docs/architecture/adr/0026-no-legal-pages-on-a-self-hosted-instance.md)): the MIT license carries the terms
-- **First boot:** `/setup` — `ApplicationController#redirect_to_setup` sends every request here while no user exists; `SetupController#require_no_users` redirects away once one does. Then `/onboarding/*` → `/welcome`.
+- **First boot:** `/setup` — `ApplicationController#redirect_to_setup` sends every request here while no user exists; `SetupController#require_no_users` redirects away once one does. Then `/onboarding` (one purchase or a statement) → `/onboarding/notices` → `/onboarding/security` → `/dashboard`; no step asks for an API key.
 - **Authenticated:** `/dashboard`, `/holdings` (Compras), `/decisions`, `/discover`, `/portfolio`, `/savings` (Ahorro en pesos), `/alerts`, `/assets`, `/tracked`, `/positions` (Historial), `/trades/import`, `/market/:symbol`, `/search`, `/signals`, `/notifications`, `/settings`, `/help`
 - **Password Reset:** `/forgot-password`, `/reset-password/:token`
 - **Second factor (ADR-018):** `/two-factor` and `/recovery-code` are reachable only with a pending login; `/two-factor/setup` and `/two-factor/codes` are enrolment, behind a full session

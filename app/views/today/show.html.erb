@@ -8,7 +8,7 @@
   <%= render "today/state", today: today, heading: :h1 if waiting %>
   <%= render "today/market", market: today[:market], heading: waiting ? :h2 : :h1 %>
   <% if today[:outcome] %>
-    <p class="font-semibold"><%= outcome_sentence(today[:outcome]) %><%= " #{t(".con_precios_viejos")}" if today[:unsure].any? %></p>
+    <p class="font-semibold"><%= outcome_sentence(today[:outcome]) %><%= " #{t(".con_precios_viejos")}" if today[:unsure].any? && today[:state] != :first_prices %></p>
   <% end %>
   <%= render "today/state", today: today, heading: :h2 unless waiting %>
 

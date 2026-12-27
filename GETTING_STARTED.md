@@ -119,8 +119,8 @@ recording — exceptions are written whether or not you can read them.
 
 ## Optional configuration
 
-**Market-data API keys** are all optional and are configured in the Setup Wizard or later under
-**Admin → Integrations**. Without them the app runs on the keyless sources only (Yahoo Finance, which needs the Python setup above, and Alternative.me). The
+**Market-data API keys** are all optional and are configured in
+**Ajustes → Fuentes de datos**, which says when one is missing for something you hold. Without them the app runs on the keyless sources only (Yahoo Finance, which needs the Python setup above, and Alternative.me). The
 registered sources are in `config/initializers/data_sources.rb`.
 
 ## First-run check

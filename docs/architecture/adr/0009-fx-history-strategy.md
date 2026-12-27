@@ -138,7 +138,8 @@ stable reference, and a preference is not.
 - `Position#avg_cost_in`, `RealizedGain` and `ExternalFlows` each carried their own copy of the
   conversion. They delegate; `Trading::Domain::FxRateResolver` had no callers left and is deleted.
 - **A missing rate stores `NULL`, it does not refuse the trade.** `NULL` is true — it says "not known
-  yet" — and the backfill fills it at the trade's own date once the series syncs. Refusing would mean
+  yet" — and `Trading::Handlers::FillMissingRates` fills it at the trade's own date after a trade, an import or a
+  new key (2026-12-26: the importer follows this too; it used to refuse the file). Refusing would mean
   a fresh instance whose FX history has not run could record nothing at all. The read path still
   raises rather than valuing `NULL` at 1:1.
 - The trade sheet captures the reference rate and displays the running total in the preferred

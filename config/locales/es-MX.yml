@@ -2358,69 +2358,68 @@ es-MX:
       todas: Todas
       vacio: No hay nada en tu bandeja todavía.
   onboarding:
-    assets:
-      atras: Atrás
-      continuar: Continuar
-      omitir: Omitir por ahora
-      subtitulo: Acciones, cripto y renta fija que quieras monitorear. Puedes agregar
-        más después.
-      titulo: Elige los activos a seguir
+    atras: Atrás
     categorias:
       crypto: Cripto
       etfs: ETFs
       fixed_income: Renta fija MX · CETES
       mexican_stocks: Acciones · México
       us_stocks: Acciones · EE. UU.
-    complete:
-      activos: Activos listos para seguir
-      atras: Atrás
-      integraciones: Integraciones con API key
-      lanzar: Lanzar e ir al Panorama
-      sin_sincronizar: Ir al Panorama sin sincronizar
-      sin_worker_comando: Arráncalo con
-      sin_worker_cuerpo: 'La sincronización quedará encolada hasta que arranques el
-        worker. Puedes continuar: los trabajos esperan, no se pierden.'
-      sin_worker_titulo: Ningún worker está atendiendo la fila
-      subtitulo: Este es el resumen de tu configuración.
-      titulo: Todo listo
-    integraciones:
-      tc_error: Guardamos tus llaves, pero Banxico no respondió el tipo de cambio.
-        Revisa el token en Integraciones.
-      tc_listo: Llaves guardadas. Banxico respondió con %{count} tipo(s) de cambio.
-    integrations:
-      api_key: API key
-      api_key_guardada: Guardada · pega otra para reemplazarla
-      api_key_placeholder: Pega tu API key de %{provider}
-      continuar: Continuar
-      donde_consigo: "¿Dónde consigo la API key?"
-      omitir: Omitir por ahora
-      publicas: Fuentes públicas · sin API key
-      sin_esta_api_key: 'Sin esta API key:'
-      subtitulo: Agrega las API keys de los proveedores que quieras. Puedes omitir
-        y configurarlas luego.
-      tipos:
-        alpaca: Acciones de EE. UU. y eventos corporativos
-        alternative_me: Sentimiento
-        banxico: CETES y renta fija
-        coingecko: Criptomonedas
-        databursatil: Acciones mexicanas (BMV/BIVA)
-        exchangerate: Tipos de cambio
-        finnhub: Acciones y datos de mercado
-        yahoo_finance: Índices, fundamentales, eventos corporativos BMV y búsqueda
-          de tickers
-      titulo: Conecta tus fuentes de datos
+    note_holding:
+      anotada: Anoté tu compra de %{name}
+      no_se_pudo: No pude anotarla. Revisa los datos.
+    notices:
+      seguir: Seguir
+      sin_tareas: Los avisos todavía no van a salir
+      sin_tareas_como: Falta arrancar las tareas automáticas en tu servidor. Puedes
+        seguir y hacerlo después, con
+      subtitulo: Puedes cambiarlo cuando quieras en Ajustes.
+      titulo: "¿Cómo te aviso?"
+    regresar: Regresar al inicio
     security:
-      activar: Activar ahora
-      ahora_no: Ahora no · lo activo desde Ajustes
-      codigos: 10 códigos de recuperación
-      codigos_desc: De un solo uso. Se muestran una vez.
-      subtitulo: 'Nadie más puede recuperarte: esta instancia es tuya y no tiene mesa
-        de ayuda.'
-      tiempo: 1 minuto
-      tiempo_desc: Puedes activarlo después desde Ajustes › Seguridad.
+      activar: Activarla ahora
+      ahora_no: Ahora no, ir a Hoy
+      codigos: Te doy 10 códigos por si pierdes el teléfono.
+      ir_a_hoy: Ir a Hoy
+      subtitulo: Es opcional. Nadie más puede recuperar esta cuenta, así que conviene
+        cuidarla.
       titulo: Protege tu cuenta
-      totp: TOTP
-      totp_desc: Un código de 6 dígitos de tu app de autenticación.
+      totp: Al entrar, además de tu contraseña, escribes un código de tu teléfono.
+      ya_activa: La verificación en dos pasos está activa.
+    start:
+      a_mano: Anotar una compra a mano
+      ahorro: tu ahorro en cetesdirecto
+      anotar: Anotarla
+      campos:
+        asset_symbol: "¿Cuál tienes?"
+        executed_at: "¿Cuándo?"
+        price_per_share: El precio
+        shares: Cuántas
+      cual: "¿Cuál tienes?"
+      cuando: "¿Cuándo la compraste?"
+      cuantas: "¿Cuántas?"
+      elige: Elige una
+      empieza: Empieza con algo que ya tienes
+      ensena: Te enseño cómo te ha ido. Decides tú.
+      escribes: Escribes por qué tienes algo y a qué precio saldrías.
+      llaves: "¿Necesito llaves de otros servicios?"
+      llaves_con: 'Con llaves gratuitas agregas: criptos (CoinGecko), el tipo de cambio
+        de cada compra (Banxico) y el de hoy (ExchangeRate).'
+      llaves_donde: Se ponen en Ajustes, en Fuentes de datos. Ahí te digo cuál te
+        hace falta según lo que tengas.
+      llaves_sin: 'No para empezar. Sin llaves tienes: precios de acciones y ETFs,
+        tus compras, tus decisiones y tu ahorro en cetesdirecto. El resultado en pesos
+        espera a tener el tipo de cambio.'
+      moneda: En dólares; en pesos si es de México.
+      nada: Todavía no tengo nada, seguir
+      no_esta: "¿No está la tuya? Sigue sin ella; después la agregas desde Buscar."
+      precio: "¿A qué precio?"
+      seguir: Seguir
+      sin_llaves: No necesitas ninguna llave ni conectar tu broker.
+      subir: Subir mi estado de cuenta
+      titulo: Piensa antes de comprar o vender
+      vigila: Vigilo ese precio y te aviso cuando llega.
+      ya_tengo: 'Ya anotaste: %{names}'
     step_header:
       paso: Paso %{step} de %{total}
   plans:
@@ -2994,7 +2993,6 @@ es-MX:
       zona_horaria: Zona horaria
       zona_horaria_valor: América/Ciudad de México · CDMX
   setup:
-    creada: Cuenta creada. Ahora configura tu instancia.
     new:
       campos:
         email: El correo
@@ -3004,11 +3002,11 @@ es-MX:
       corrige: 'Corrige lo siguiente:'
       nombre: Nombre
       nombre_placeholder: Ej. Adrian
-      sin_correo: Sin correo saliente funcionando, la contraseña de esta cuenta no
-        se puede recuperar, y los códigos de recuperación solo sustituyen al segundo
-        factor.
+      sin_correo: 'Guarda bien tu contraseña: si tu servidor no envía correos, no
+        se puede recuperar. Los códigos de recuperación solo sustituyen al segundo
+        factor.'
       submit: Crear cuenta y continuar
-      subtitulo: Es la única cuenta de tu instancia. Con ella entras a tu tracker.
+      subtitulo: Es la única cuenta de esta instalación.
       titulo: Crea tu cuenta
     ya_completado: Esta instancia ya está configurada.
   shared:
@@ -3140,6 +3138,7 @@ es-MX:
       estado:
         calm: Hoy no tienes que hacer nada
         empty: Todavía no conozco tus compras
+        first_prices: Estoy trayendo tus precios
         pending:
           one: Tienes 1 cosa por contestar
           other: Tienes %{count} cosas por contestar
@@ -3169,10 +3168,14 @@ es-MX:
       no_vigilo: No has puesto precios de salida, así que no vigilo ninguno.
       nunca: nunca lo he tenido
       precio_viejo: mi último precio es de %{edad}.
+      primeros_precios: Tardan unos minutos. Vuelve a abrir Hoy y ya puedes escribir
+        a qué precio saldrías.
       revisa_broker: Mis precios son viejos. Revisa estos en tu broker.
       revisar: Cómo salió lo que decidiste de %{name} el %{fecha}
       seguir: Buscar una que me interesa
+      si_no_llegan: "¿No llegan? Revisa Ajustes"
       sigues: 'También sigues:'
+      sin_precio_aun: todavía no tengo su precio.
       titulo: Hoy
       tu_lista: Tu lista
       vacio: Súbelas y te digo cada día si algo espera tu respuesta.
@@ -3298,9 +3301,6 @@ es-MX:
         invalid_rows:
           one: 'Hay 1 fila que no puedo leer:'
           other: 'Hay %{count} filas que no puedo leer:'
-        missing_fx_history:
-          one: 'Me falta el tipo de cambio de 1 fecha:'
-          other: 'Me faltan los tipos de cambio de %{count} fechas:'
         not_found: No encontré tu cartera.
         otro_archivo: Elegir otro archivo
         oversold:
@@ -3353,6 +3353,11 @@ es-MX:
         other: "%{count} se parecen a otras que ya tienes: misma acción, mismo día
           y mismo monto. Si son las mismas, no las guardes: contarían doble."
       sin_comparar: Por eso tampoco comparé lo que tienes con tu reporte.
+      sin_tipo_de_cambio:
+        one: A 1 movimiento le falta el tipo de cambio de su día. Lo lleno solo cuando
+          Banxico lo tenga; hasta entonces no digo tu resultado en pesos.
+        other: A %{count} movimientos les falta el tipo de cambio de su día. Lo lleno
+          solo cuando Banxico lo tenga; hasta entonces no digo tu resultado en pesos.
       tenias_lo_demas: Ya tenías lo demás. No agregué nada.
       titulo: Revisión
       ventas:
@@ -3444,9 +3449,3 @@ es-MX:
       agregado: Agregado a tu watchlist.
       eliminado: Eliminado de tu watchlist.
       no_encontrado: No encontramos ese elemento.
-  welcome:
-    show:
-      cta: Ir al Panorama
-      saludo: Hola, %{name}
-      subtitulo: Tu tracker personal de inversiones.
-      title: Bienvenido a Stockerly

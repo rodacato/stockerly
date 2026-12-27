@@ -66,7 +66,7 @@ RSpec.describe "Help", type: :request do
 
       get help_path
 
-      expect(response).to redirect_to(onboarding_integrations_path)
+      expect(response).to redirect_to(onboarding_start_path)
     end
 
     it "blocks anonymous users" do

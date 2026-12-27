@@ -1,4 +1,6 @@
 class TradeImportsController < AuthenticatedController
+  skip_before_action :redirect_to_onboarding
+
   # Two steps, one form. `preview` runs the importer with dry_run so the batch
   # can be refused or counted without writing; `create` runs the same rows for
   # real. The CSV rides along in a hidden field rather than the session — the
@@ -30,7 +32,7 @@ class TradeImportsController < AuthenticatedController
 
     case Trading::UseCases::ImportTrades.call(user: current_user, rows: rows, dry_run: false, skip_unknown: skip_unknown?)
     in Dry::Monads::Success(report)
-      redirect_to holdings_path, notice: t(".listo", count: report[:imported])
+      redirect_to unless_first_boot(holdings_path), notice: t(".listo", count: report[:imported])
     in Dry::Monads::Failure[ _reason, _details ]
       redirect_to new_trade_import_path, alert: t(".rechazado")
     end

@@ -1,20 +1,15 @@
 module Administration
   module UseCases
     module Onboarding
-      # Kicks off the first fetch for whatever the wizard just seeded. It used
-      # to also stamp `onboarded_at`, which is a User attribute and Identity's
-      # to own — and stamping it here made the Welcome step unreachable, since
-      # WelcomeController sends an onboarded user to the dashboard.
+      # What Hoy and Compras read besides what he holds. Each asset asks for its own price when it is
+      # added, at any hour; the scheduled syncs wait for the market to open.
       class LaunchInitialSync < SimpleUseCase
-        def call(launch_sync: false)
-          return { launched: false } unless launch_sync
+        BENCHMARK = "SPY".freeze
 
-          SyncPriorityAssetsJob.perform_later("stock", "high") if Asset.exists?(asset_type: :stock)
-          SyncPriorityAssetsJob.perform_later("crypto", "high") if Asset.exists?(asset_type: :crypto)
+        def call(user:)
+          Assets::TrackMissingSymbols.call(symbols: [ BENCHMARK ], user: user)
           RefreshFxRatesJob.perform_later
           SyncMarketIndicesJob.perform_later
-
-          { launched: true }
         end
       end
     end

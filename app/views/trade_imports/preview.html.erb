@@ -98,6 +98,7 @@
       <h2 class="text-2xl font-extrabold tracking-tight"><%= found_sentence(lines) %></h2>
       <p><%= t(".rango", desde: l(@report[:earliest_on], format: "%-d %b %Y"), hasta: l(@report[:latest_on], format: "%-d %b %Y")) %></p>
       <p class="font-semibold" role="status"><%= t(".nada_guardado") %></p>
+      <% if @report[:unrated].positive? %><p class="text-sm text-fg-subtle"><%= t(".sin_tipo_de_cambio", count: @report[:unrated]) %></p><% end %>
       <% if @report[:skipped].any? %><p class="text-sm text-fg-subtle"><%= t(".duplicados", count: @report[:skipped].size) %></p><% end %>
     </header>
     <%= render "trade_imports/left_out", dropped: @report[:dropped] %>

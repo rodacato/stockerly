@@ -1,0 +1,65 @@
+<% content_for(:title, "#{t(".titulo")} | Stockerly") %>
+<main class="mx-auto flex w-full max-w-xl flex-1 flex-col gap-8 px-4 py-10">
+  <%= render "onboarding/heading", step: 1, title: t(".titulo") %>
+
+  <ul class="flex flex-col gap-3">
+    <% [ [ "bookmark", t(".escribes") ], [ "notifications", t(".vigila") ], [ "bar_chart", t(".ensena") ] ].each do |icon, line| %>
+      <li class="flex items-start gap-3"><%= icon_svg icon, class: "shrink-0 text-2xl", "aria-hidden": "true" %><span><%= line %></span></li>
+    <% end %>
+  </ul>
+
+  <section class="flex flex-col gap-4" aria-labelledby="empieza">
+    <div>
+      <h2 id="empieza" class="text-xl font-bold tracking-tight"><%= t(".empieza") %></h2>
+      <p class="mt-1 text-sm text-fg-subtle"><%= t(".sin_llaves") %></p>
+    </div>
+
+    <% if @noted.any? %>
+      <p class="rounded-xl bg-bg-muted p-4" role="status"><%= t(".ya_tengo", names: @noted.first(5).to_sentence) %></p>
+      <%= link_to t(".seguir"), onboarding_notices_path, class: button_classes(:primary, :lg, "text-center") %>
+    <% end %>
+
+    <%= link_to t(".subir"), new_trade_import_path, class: button_classes(@noted.any? ? :secondary : :primary, :lg, "text-center") %>
+
+    <details class="group rounded-2xl border border-border-default bg-bg-surface px-4" <%= "open" if @error %>>
+      <%= render "components/fold_summary", label: t(".a_mano"), class_name: "font-semibold" %>
+      <%= form_with url: onboarding_note_holding_path, class: "flex flex-col gap-4 pb-4" do |f| %>
+        <% if @error %><p class="rounded-lg bg-negative-bg px-3 py-2.5 text-sm text-negative-fg" role="alert"><%= @error %></p><% end %>
+        <div class="flex flex-col gap-1.5">
+          <%= f.label :asset_symbol, t(".cual"), class: "text-sm font-semibold" %>
+          <%= f.select :asset_symbol,
+                grouped_options_for_select(@catalog.to_h { |key, assets| [ Administration::Domain::AssetCatalog.category_label(key), assets.map { |asset| [ "#{asset[:name]} (#{asset[:symbol]})", asset[:symbol] ] } ] }, params[:asset_symbol]),
+                { include_blank: t(".elige") }, required: true, class: field_classes(:lg) %>
+          <p class="text-sm text-fg-subtle"><%= t(".no_esta") %></p>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="flex flex-col gap-1.5">
+            <%= f.label :shares, t(".cuantas"), class: "text-sm font-semibold" %>
+            <%= f.number_field :shares, value: params[:shares], step: "any", min: 0, required: true, inputmode: "decimal", class: field_classes(:lg) %>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <%= f.label :price_per_share, t(".precio"), class: "text-sm font-semibold" %>
+            <%= f.number_field :price_per_share, value: params[:price_per_share], step: "any", min: 0, required: true, inputmode: "decimal", class: field_classes(:lg), "aria-describedby": "moneda_precio" %>
+          </div>
+        </div>
+        <p id="moneda_precio" class="-mt-2 text-sm text-fg-subtle"><%= t(".moneda") %></p>
+        <div class="flex flex-col gap-1.5">
+          <%= f.label :executed_at, t(".cuando"), class: "text-sm font-semibold" %>
+          <%= f.date_field :executed_at, value: params[:executed_at] || LocalDay.today, max: LocalDay.today, required: true, class: field_classes(:lg) %>
+        </div>
+        <%= f.submit t(".anotar"), class: button_classes(:primary, :lg, "cursor-pointer") %>
+      <% end %>
+    </details>
+
+    <% if @noted.empty? %><%= link_to t(".nada"), onboarding_notices_path, class: "flex min-h-11 items-center justify-center underline" %><% end %>
+  </section>
+
+  <details class="group rounded-2xl bg-bg-muted px-4">
+    <%= render "components/fold_summary", label: t(".llaves"), class_name: "text-sm font-semibold" %>
+    <div class="flex flex-col gap-3 pb-4 text-sm">
+      <p><%= t(".llaves_sin") %></p>
+      <p><%= t(".llaves_con") %></p>
+      <p><%= t(".llaves_donde") %></p>
+    </div>
+  </details>
+</main>

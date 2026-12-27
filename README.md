@@ -120,7 +120,7 @@ four-database setup, background jobs via `bin/jobs`, first-run check, and troubl
 
 Stockerly ships a gateway per market-data provider in
 [`app/contexts/market_data/gateways/`](app/contexts/market_data/gateways/), next to their shared base class, retry policy and HTTP plumbing. API keys are entered
-during the Setup Wizard or later under Integrations, and stored encrypted on the provider's `Integration` record (not in Rails credentials). The registrations in
+in **Ajustes → Fuentes de datos**, and stored encrypted on the provider's `Integration` record (not in Rails credentials). The registrations in
 [`config/initializers/data_sources.rb`](config/initializers/data_sources.rb) are the source of truth:
 
 | Provider | Data it serves |

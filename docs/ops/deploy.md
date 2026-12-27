@@ -194,7 +194,7 @@ After the first deploy, visit `https://$APP_HOST/setup` to run the **Setup Wizar
 
 1. Create your admin account (name, email, password)
 2. Bootstrap platform defaults (site config, integrations, market indices)
-3. Guide you through API key configuration and asset selection
+3. Ask for something you already own, how to be told, and two-factor. API keys go in *Ajustes → Fuentes de datos* whenever you want them
 
 > **Note:** Seeds (`db/seeds.rb`) are **not** run in production — the Setup Wizard handles all bootstrapping.
 

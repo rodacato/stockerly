@@ -1,4 +1,6 @@
 class ProfilesController < AuthenticatedController
+  skip_before_action :redirect_to_onboarding, only: :update_preferences
+
   rate_limit to: 5, within: 1.minute, only: [ :update, :change_password ]
 
   def update

@@ -11,7 +11,7 @@ class SetupController < ApplicationController
     if result.success?
       user = result.value!
       start_session(user)
-      redirect_to onboarding_integrations_path, notice: t("setup.creada")
+      redirect_to onboarding_start_path
     else
       case result.failure
       in [ :validation, errors ]

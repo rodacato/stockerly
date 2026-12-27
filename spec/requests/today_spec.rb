@@ -56,6 +56,17 @@ RSpec.describe "Hoy", type: :request do
     expect(page).to include("No sé si hoy tienes algo por contestar", "mi último precio es de hace 5 días. Sales si baja a 135 USD.")
   end
 
+  it "says the first prices are on their way, and stops saying it once a source failed" do
+    nvda = hold("NVDA", current_price: nil, price_updated_at: nil)
+
+    text = page
+    expect(text).to include("Estoy trayendo tus precios", "ya puedes escribir a qué precio saldrías")
+    expect(text).not_to include("viejo")
+
+    nvda.update!(last_sync_error: "timeout")
+    expect(page).to include("No sé si hoy tienes algo por contestar", "NVDA Inc.: todavía no tengo su precio.")
+  end
+
   it "keeps the calm but names the old price when nothing watches it" do
     hold("NVDA", current_price: 150, price_updated_at: 5.days.ago)
     hold("AAPL", current_price: 200)
@@ -74,7 +85,7 @@ RSpec.describe "Hoy", type: :request do
   it "stands without a price or a rate" do
     hold("NVDA", current_price: nil, price_updated_at: nil)
 
-    expect(page).to include("No sé si hoy tienes algo por contestar", "nunca lo he tenido", "Sin precio")
+    expect(page).to include("Estoy trayendo tus precios", "Sin dato", "Sin precio")
   end
 
   it "reads the market from its high of the year" do
