@@ -6,8 +6,8 @@ module Identity
     # actually works. Re-running replaces the pending secret, which is what
     # "I scanned it on the wrong phone" needs.
     class BeginTotpEnrollment < SimpleUseCase
-      def call(user:)
-        secret = Domain::Totp.generate_secret
+      def call(user:, secret: nil)
+        secret ||= Domain::Totp.generate_secret
         user.update!(otp_secret: secret)
 
         { secret: secret,
