@@ -1,7 +1,7 @@
 module MarketData
   module UseCases
-    # Syncs upcoming earnings for stock assets. Routes by exchange:
-    # BMV emisoras go through the yfinance bridge (the only source covering MX
+    # Syncs upcoming earnings for stock assets. Routes by country:
+    # Mexican stocks go through the yfinance bridge (the only source covering MX
     # earnings); everything else goes through the GatewayChain for the
     # :earnings capability.
     #
@@ -10,6 +10,7 @@ module MarketData
     # would short-circuit at Finnhub and never reach Yahoo for `.MX`.
     class SyncEarnings < ApplicationUseCase
       DEFAULT_DAYS_AHEAD = 90
+      MEXICAN = "COALESCE(country, '') = 'MX' OR symbol LIKE '%.MX'".freeze
 
       def call(days_ahead: DEFAULT_DAYS_AHEAD)
         cutoff_date = Date.current + days_ahead.days
@@ -24,16 +25,16 @@ module MarketData
 
       def sync_us(cutoff_date)
         chain  = GatewayChain.for_capability(:earnings)
-        assets = Asset.where(asset_type: :stock, sync_status: :active)
-                      .where.not(exchange: "BMV")
+        assets = active_stocks.where.not(MEXICAN)
         sync_with(assets, cutoff_date) { |symbol| chain.fetch_earnings(symbol) }
       end
 
       def sync_bmv(cutoff_date)
         gateway = MarketData::Gateways::YfinanceGateway.new
-        assets  = Asset.where(asset_type: :stock, sync_status: :active, exchange: "BMV")
-        sync_with(assets, cutoff_date) { |symbol| gateway.fetch_earnings(symbol) }
+        sync_with(active_stocks.where(MEXICAN), cutoff_date) { |symbol| gateway.fetch_earnings(symbol) }
       end
+
+      def active_stocks = Asset.where(asset_type: :stock, sync_status: :active)
 
       def sync_with(assets, cutoff_date)
         synced = 0

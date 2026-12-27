@@ -90,7 +90,7 @@ RSpec.describe MarketData::UseCases::SyncEarnings do
     end
 
     describe "BMV path (yfinance bridge)" do
-      let!(:walmex) { create(:asset, :stock, symbol: "WALMEX.MX", exchange: "BMV", currency: "MXN") }
+      let!(:walmex) { create(:asset, :stock, symbol: "WALMEX.MX", exchange: "BMV", country: "MX", currency: "MXN") }
 
       def upcoming(date:, hour: 16, estimate: 1.24, actual: nil)
         [ { "date" => date.to_s, "hour" => hour, "estimated_eps" => estimate, "actual_eps" => actual } ]
@@ -153,5 +153,19 @@ RSpec.describe MarketData::UseCases::SyncEarnings do
         expect { described_class.call }.not_to raise_error
       end
     end
+  end
+
+  it "asks each stock's own source, by country and not by the name of its exchange" do
+    create(:asset, :stock, symbol: "WALMEX.MX", exchange: "Mexico", country: "MX")
+    create(:asset, :stock, symbol: "AC.MX", exchange: "BMV", country: nil)
+    create(:asset, :stock, symbol: "NOEX", exchange: nil, country: nil)
+    asked = Hash.new { |hash, key| hash[key] = [] }
+    source = ->(name) { double(name).tap { |gateway| allow(gateway).to receive(:fetch_earnings) { |symbol| asked[name] << symbol; Dry::Monads::Success([]) } } }
+    allow(MarketData::Gateways::YfinanceGateway).to receive(:new).and_return(source.call(:mexico))
+    allow(GatewayChain).to receive(:for_capability).with(:earnings).and_return(source.call(:others))
+
+    described_class.call
+
+    expect(asked).to eq(mexico: [ "WALMEX.MX", "AC.MX" ], others: [ "NOEX" ])
   end
 end
