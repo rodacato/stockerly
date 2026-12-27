@@ -19,16 +19,6 @@ RSpec.describe "Admin · Uso", type: :request do
     expect(response.body).not_to include(I18n.t("admin.usage.show.embudos"), I18n.t("admin.usage.show.sin_datos"))
   end
 
-  # D31 gave Descubrir a kill criterion with a date; it is read here, not in a console.
-  it "shows how many of the last weeks Descubrir was opened in" do
-    allow(Rails).to receive(:cache).and_return(ActiveSupport::Cache::MemoryStore.new)
-    MarketData::Discover::VisitLog.record
-
-    get admin_usage_path
-
-    expect(response.body).to include("Descubrir se vio 1 de las últimas 8 semanas.")
-  end
-
   it "reads a week the switch was off as unmeasured, never as zero" do
     get admin_usage_path
 

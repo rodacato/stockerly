@@ -8,7 +8,6 @@ module Assistant
         "activos" => "Compras: what the user bought and how it is going.",
         "consolidado" => "Consolidado: the portfolio's value and return over time.",
         "reglas" => "Decisiones: what the user wrote when they decided, and the exits they set.",
-        "discover" => "Descubrir: market movers outside what the user follows.",
         "ajustes" => "Ajustes: settings."
       }.freeze
 

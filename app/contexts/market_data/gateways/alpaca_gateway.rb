@@ -225,8 +225,7 @@ module MarketData
       end
 
       # Which symbol this headline is about. Asking for one ticker answers with
-      # that ticker; asking for several — as Descubrir does, one call for the
-      # whole basket — has to answer with the one the article is actually
+      # that ticker; asking for several has to answer with the one the article is actually
       # tagged with, not with the list that was requested.
       def matching_ticker(item, requested)
         symbols = Array(item["symbols"])
