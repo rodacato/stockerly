@@ -110,6 +110,17 @@ RSpec.describe MarketData::UseCases::LoadAssetDetail do
         expect(data[:yield_data][:total_return_100]).to be_present
       end
 
+      it "prices the term when the instrument carries no maturity, as the sync leaves it, or one already past" do
+        [ nil, 40.days.ago.to_date ].each do |maturity|
+          cetes.update!(yield_rate: 7.5, maturity_date: maturity)
+          data = described_class.call(symbol: "CETES_28D").value![:yield_data]
+
+          expect(data[:discount_price]).to be_within(0.001).of(9.942)
+          expect(data[:total_return_100]).to be_positive
+          expect(data[:days_to_maturity]).to eq(0)
+        end
+      end
+
       it "sets has_fundamentals to false" do
         result = described_class.call(symbol: "CETES_28D")
 

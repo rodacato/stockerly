@@ -154,11 +154,13 @@ module MarketData
       end
 
       def build_yield_data(asset)
-        days_to_maturity = asset.maturity_date ? (asset.maturity_date - Date.current).to_i : 0
+        days_to_maturity = asset.maturity_date ? [ (asset.maturity_date - Date.current).to_i, 0 ].max : 0
+        # CETES roll every week, so what is for sale is a whole term.
+        days_to_price = days_to_maturity.positive? ? days_to_maturity : InstrumentLabel.term(asset.symbol).to_i
         discount_price = asset.yield_rate ? Domain::YieldCalculator.discount_price(
           face_value: asset.face_value || 10.0,
           annual_yield: asset.yield_rate,
-          days: [ days_to_maturity, 0 ].max
+          days: days_to_price
         ) : nil
 
         quantity_example = 100
@@ -169,7 +171,7 @@ module MarketData
         ) : nil
 
         {
-          days_to_maturity: [ days_to_maturity, 0 ].max,
+          days_to_maturity: days_to_maturity,
           discount_price: discount_price,
           total_return_100: total_return,
           investment_cost_100: discount_price ? (discount_price * quantity_example).round(2) : nil,
