@@ -62,12 +62,4 @@ RSpec.describe "Watchlist management", type: :system do
 
     expect(page).not_to have_content("AAPL")
   end
-
-  # The watchlist left the cockpit with the redesign: Panorama's Radar mixes
-  # held and watched, and the list itself lives under Activos > Watchlist.
-  it "shows the empty watchlist state under Activos" do
-    visit assets_path(tab: "watchlist")
-
-    expect(page).to have_content(I18n.t("assets.index.vacio_watchlist_titulo"))
-  end
 end

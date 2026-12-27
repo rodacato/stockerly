@@ -1,13 +1,13 @@
 module NavigationHelper
   MAIN_NAV = [
     { key: "panorama", icon: "device_thermostat", path: :dashboard_path, controllers: %w[today] },
-    { key: "activos",  icon: "bar_chart",     path: :holdings_path,  controllers: %w[holdings savings savings_statements scheduled_purchases assets portfolios trades trade_imports positions watchlist_items market asset_decisions] },
+    { key: "activos",  icon: "bar_chart",     path: :holdings_path,  controllers: %w[holdings savings savings_statements scheduled_purchases trades trade_imports watchlist_items market asset_decisions] },
     { key: "reglas",   icon: "bookmark",      path: :decisions_path, controllers: %w[decisions purchases alerts notifications] },
     { key: "platicalo", icon: "chat",         path: :assistant_path, controllers: %w[assistant/questions assistant/conversations] }
   ].freeze
 
   OFF_MENU = [
-    { key: "ajustes",  controllers: %w[settings settings/assistants settings/backups profiles totp_enrollments help] }
+    { key: "ajustes",  controllers: %w[settings assets settings/assistants settings/backups profiles totp_enrollments help] }
   ].freeze
 
   def current_section_key

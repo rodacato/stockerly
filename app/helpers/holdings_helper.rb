@@ -107,4 +107,11 @@ module HoldingsHelper
 
     amount.negative? ? :perdiendo : :ganando
   end
+
+  # Yahoo's names are translated; one the table does not know shows as given.
+  def sector_label(sector)
+    return t("comun.tipo_activo.#{sector}") if sector.is_a?(Symbol)
+
+    t("comun.sector.#{sector.parameterize(separator: '_')}", default: sector)
+  end
 end

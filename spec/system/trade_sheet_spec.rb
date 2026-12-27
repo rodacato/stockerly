@@ -16,26 +16,26 @@ RSpec.describe "Registrar movimiento", type: :system, js: true do
     fill_in "Correo electrónico", with: "sheet@test.com"
     fill_in "Contraseña", with: "password123"
     click_button "Iniciar sesión"
-    visit assets_path
+    visit market_asset_numbers_path("AAPL")
   end
 
-  it "opens the sheet without leaving Activos" do
+  it "opens the sheet over the page" do
     click_link "Registrar movimiento"
 
     expect(page).to have_css("dialog[open]")
     expect(page).to have_field("trade[asset_symbol]")
-    expect(page).to have_current_path(new_trade_path)
+    expect(page).to have_current_path(new_trade_path(symbol: "AAPL"))
   end
 
   it "closes on the X and forgets what was typed" do
     click_link "Registrar movimiento"
-    fill_in "trade[asset_symbol]", with: "AAPL"
+    fill_in "trade[shares]", with: "7"
     find("button[aria-label='Cerrar']").click
 
     expect(page).to have_no_css("dialog[open]")
 
     click_link "Registrar movimiento"
-    expect(page).to have_field("trade[asset_symbol]", with: "")
+    expect(page).to have_field("trade[shares]", with: "")
   end
 
   it "keeps the total in view while the fields are filled" do

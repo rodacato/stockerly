@@ -22,7 +22,7 @@ RSpec.describe "Icons", type: :system, js: true do
   end
 
   it "ships the glyph with the page, so nothing has to arrive for it to draw" do
-    visit assets_path
+    visit settings_path
 
     expect(page).to have_css("svg.icon path", visible: :all)
     expect(page.evaluate_script("document.querySelector('svg.icon path').getAttribute('d').length")).to be > 10
@@ -32,19 +32,19 @@ RSpec.describe "Icons", type: :system, js: true do
   # branch of the parser case-corrects it. Unparsed, baseVal is 0 and every
   # icon draws as a corner of a 960 canvas.
   it "keeps a viewBox the browser actually parsed" do
-    visit assets_path
+    visit settings_path
 
     expect(page.evaluate_script("document.querySelector('svg.icon').viewBox.baseVal.width")).to eq(960)
   end
 
   it "lets a size class decide how big the icon is" do
-    visit assets_path
+    visit settings_path
 
     expect(computed("svg.icon.text-xl", "width")).to eq("20px")
   end
 
   it "draws the empty state's icon at the size the artboard does" do
-    visit market_asset_path("NOPE")
+    visit tracked_assets_path(q: "zzzz")
 
     expect(page).to have_css("svg.icon.text-6xl", wait: 5)
     expect(computed("svg.icon.text-6xl", "width")).to eq("60px")

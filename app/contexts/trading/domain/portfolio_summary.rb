@@ -5,12 +5,12 @@ module Trading
 
       # Forcing the figures here rather than in a view: a missing rate has to
       # raise where the screen's FxDegradation can catch it (ADR-0023).
-      def self.prewarmed(portfolio, currency:, day_gain: true)
+      def self.prewarmed(portfolio, currency:)
         return nil unless portfolio
 
         new(portfolio, currency: currency).tap do |summary|
           summary.total_value
-          summary.day_gain if day_gain
+          summary.day_gain
         end
       end
 
@@ -64,30 +64,6 @@ module Trading
       def prices_as_of
         dates = quoted_assets.map(&:price_updated_at)
         dates.min if dates.any? && dates.none?(&:nil?)
-      end
-
-      def stale_prices?
-        quoted_assets.any?(&:price_stale?)
-      end
-
-      def quotes_current?(within: QuoteFreshness::WINDOW)
-        return false if provider_errors?
-
-        quoted_assets.all? { |asset| QuoteFreshness.current?(asset, within: within) }
-      end
-
-      def provider_errors?
-        quoted_assets.any? { |asset| !asset.last_sync_ok? }
-      end
-
-      def to_h
-        {
-          total_value: total_value,
-          unrealized_gain: unrealized_gain,
-          day_gain: day_gain,
-          total_invested: total_invested,
-          currency: currency
-        }
       end
 
       private

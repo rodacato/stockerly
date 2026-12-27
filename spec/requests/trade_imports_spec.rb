@@ -298,12 +298,4 @@ RSpec.describe "Trade imports", type: :request do
       expect(Asset.find_by(symbol: "AMD")).to be_nil
     end
   end
-
-  describe "the door" do
-    it "is reachable from the assets screen" do
-      get assets_path
-
-      expect(response.body).to include(new_trade_import_path)
-    end
-  end
 end

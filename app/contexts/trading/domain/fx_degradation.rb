@@ -1,13 +1,10 @@
 module Trading
   module Domain
-    # Incomplete valuations are absent, with the missing input reported separately.
+    # Incomplete valuations are absent; a missing rate is told apart from a missing price.
     class FxDegradation
       def initialize
         @degraded = false
-        @prices_unavailable = false
       end
-
-      def prices_unavailable? = @prices_unavailable
 
       def degraded?
         @degraded
@@ -19,7 +16,6 @@ module Trading
         @degraded = true
         fallback
       rescue MissingPrice
-        @prices_unavailable = true
         fallback
       end
     end

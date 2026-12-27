@@ -1,4 +1,4 @@
-<% correctable = trade.editable? && local_assigns.fetch(:actions, true) %>
+<% correctable = trade.editable? %>
 <%# The id is what the edit and delete streams replace. %>
 <li id="<%= dom_id(trade) %>" class="border-b border-border-default">
   <%= link_to market_asset_path(trade.asset.symbol, from: "compras"), class: "flex min-h-12 items-center justify-between gap-4 pt-3 #{"pb-3" unless correctable}" do %>

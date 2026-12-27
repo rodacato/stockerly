@@ -28,7 +28,7 @@ RSpec.describe "App shell", type: :system do
   end
 
   it "keeps a tab lit across the screens it owns" do
-    visit positions_path
+    visit new_trade_import_path
 
     expect(page.all("a[aria-current='page']").pluck(:href).uniq).to eq([ holdings_path ])
   end

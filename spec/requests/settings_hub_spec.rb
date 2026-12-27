@@ -62,8 +62,7 @@ RSpec.describe "Ajustes", type: :request do
     )
   end
 
-  # The tile earns its place by carrying a distinct glyph per destination, and
-  # receipt_long carried two: Historial on Activos and Registros here.
+  # The tile earns its place by carrying a distinct glyph per destination.
   describe "the nav row's icon tile" do
     def nav_rows(path)
       get path
@@ -74,15 +73,10 @@ RSpec.describe "Ajustes", type: :request do
     end
 
     it "never sends one glyph to two destinations" do
-      rows = (nav_rows(settings_path) + nav_rows(assets_path)).uniq
+      rows = nav_rows(settings_path).uniq
       repeated = rows.map(&:first).tally.select { |_, count| count > 1 }
 
       expect(repeated).to be_empty
-    end
-
-    it "leaves the receipt to Historial, which is the one made of receipts" do
-      expect(nav_rows(assets_path)).to include([ "receipt_long", positions_path ])
-      expect(nav_rows(settings_path).map(&:first)).not_to include("receipt_long")
     end
   end
 

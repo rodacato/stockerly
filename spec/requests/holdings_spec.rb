@@ -162,11 +162,17 @@ RSpec.describe "Compras", type: :request do
     expect(response.parsed_body.css("[aria-labelledby=lo_que_sigues] li").size).to eq(1)
   end
 
+  it "shows what he follows before his first purchase" do
+    create(:watchlist_item, user: user, asset: create(:asset, symbol: "GOOGL", name: "Alphabet", currency: "USD", current_price: 300), entry_price: 250)
+
+    expect(page).to include(I18n.t("holdings.index.vacio"), "Alphabet +20% desde que la sigues 300 USD")
+  end
+
   it "no longer sends him to the screens it took over" do
     hold("NVDA", cost: 100, price: 80)
     page
 
-    expect(response.parsed_body.css("main a").pluck("href")).not_to include(assets_path, portfolio_path, positions_path(todos: 1))
+    expect(response.parsed_body.css("main a").pluck("href")).not_to include("/assets", "/portfolio", "/positions")
   end
 
   it "dates a sale by the day it happened, and does not call sold what was typed by mistake" do

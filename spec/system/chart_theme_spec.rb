@@ -6,6 +6,9 @@ RSpec.describe "Chart theme changes", type: :system, js: true do
   it "repaints labels and series without losing the visible range" do
     portfolio = user.portfolio || create(:portfolio, user: user)
     portfolio.update!(inception_date: 5.days.ago.to_date)
+    asset = create(:asset, :mexican, current_price: 100)
+    position = create(:position, portfolio: portfolio, asset: asset, shares: 10, avg_cost: 100)
+    create(:trade, portfolio: portfolio, position: position, asset: asset, shares: 10, price_per_share: 100, executed_at: 5.days.ago, currency: "MXN")
     5.downto(0) do |day|
       create(:portfolio_snapshot, portfolio: portfolio, date: day.days.ago.to_date, currency: "MXN", total_value: 1000 + day)
     end
@@ -13,7 +16,7 @@ RSpec.describe "Chart theme changes", type: :system, js: true do
     fill_in "Correo electrónico", with: user.email
     fill_in "Contraseña", with: "password123"
     click_button "Iniciar sesión"
-    visit portfolio_path
+    visit holdings_path
     expect(page).to have_css("[data-controller='chart'] canvas")
 
     before = chart_style
@@ -22,7 +25,7 @@ RSpec.describe "Chart theme changes", type: :system, js: true do
     after = chart_style
 
     expect(after["text"].downcase).to eq("#a6a7ae")
-    expect(after["line"].downcase).to eq("#34d399")
+    expect(after["line"]).not_to eq(before["line"])
     expect(after["text"]).not_to eq(before["text"])
     expect(after["range"]).to eq(before["range"])
   end

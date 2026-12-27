@@ -57,7 +57,13 @@ RSpec.describe "Help", type: :request do
       get help_path
 
       expect(response.body).to include(%(href="#{new_trade_path}"))
-      expect(response.body).not_to include(%(href="#{portfolio_path}"))
+    end
+
+    it "opens the watchlist card where an asset can be found and followed" do
+      login_as(user)
+      get help_path
+
+      expect(response.body).to include(%(href="#{search_path}"))
     end
 
     it "sends a user who has not finished onboarding back into the wizard" do

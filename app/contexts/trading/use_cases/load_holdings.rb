@@ -10,7 +10,8 @@ module Trading
         portfolio = user.portfolio
         positions = portfolio ? portfolio.open_positions.includes(:asset).to_a : []
         last_trade = portfolio&.trades&.kept&.maximum(:executed_at)
-        return { empty: true } unless last_trade || positions.any?
+        followed = followed(user, positions)
+        return { empty: true, followed: followed } unless last_trade || positions.any?
 
         fx = Domain::FxDegradation.new
         trades = portfolio.trades.kept.order(executed_at: :desc, id: :desc)
@@ -33,11 +34,15 @@ module Trading
           trades_count: trades.count,
           sold: sold(portfolio, currency),
           dividends: portfolio.dividend_payments.recent.includes(dividend: :asset).to_a,
-          followed: user.watchlist_items.where.not(asset_id: positions.map(&:asset_id)).includes(:asset).sort_by { |item| item.asset.symbol }
+          followed: followed
         }
       end
 
       private
+
+      def followed(user, positions)
+        user.watchlist_items.where.not(asset_id: positions.map(&:asset_id)).includes(:asset).sort_by { |item| item.asset.symbol }
+      end
 
       def totals(portfolio)
         usd, mxn = %w[USD MXN].map { |currency| portfolio.total_unrealized_gain(currency: currency) }

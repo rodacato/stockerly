@@ -35,7 +35,7 @@ RSpec.describe "Two-factor login", type: :request do
     before { submit_password }
 
     it "reaches no authenticated route" do
-      [ dashboard_path, assets_path, settings_path, portfolio_path, alerts_path ].each do |path|
+      [ dashboard_path, holdings_path, settings_path, tracked_assets_path, alerts_path ].each do |path|
         get path
         expect(response).to redirect_to(login_path), "#{path} was reachable before the second factor"
       end

@@ -1,8 +1,7 @@
 module Trading
   module Queries
     # Public read API (ADR-031's 2026-10-22 amendment): the owner's holdings with
-    # the figures Activos states, from the same PositionBreakdown and
-    # PortfolioSummary, as plain data. A missing price or rate makes the whole
+    # their figures, from PositionBreakdown and PortfolioSummary, as plain data. A missing price or rate makes the whole
     # valuation unknown, never a partial total.
     class Holdings
       def self.call(user: User.first)

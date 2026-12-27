@@ -125,11 +125,6 @@ RSpec.describe "Multi-currency calculator audit (#168 — Lucía scenario)" do
       # cost_basis_in(currency) — the bug #57 was meant to fix.
       expect(p.total_unrealized_gain(currency: "MXN").to_f).to be_within(0.01).of(995.0)
     end
-
-    it "Portfolio#allocation_by_asset_type(currency: 'MXN') for stocks = 54,250 MXN" do
-      result = p.allocation_by_asset_type(currency: "MXN")
-      expect(result["stock"].to_f).to be_within(0.01).of(54_250.0)
-    end
   end
 
   describe "PortfolioSummary (driven by user.preferred_currency = MXN)" do

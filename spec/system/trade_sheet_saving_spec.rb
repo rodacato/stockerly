@@ -18,7 +18,7 @@ RSpec.describe "Saving from the trade sheet", type: :system, js: true do
     fill_in "Correo electrónico", with: "sheet@test.com"
     fill_in "Contraseña", with: "password123"
     click_button "Iniciar sesión"
-    visit assets_path
+    visit market_asset_numbers_path("WALMEX")
     click_link I18n.t("trades.new.titulo"), match: :first
     expect(page).to have_field("trade[asset_symbol]")
   end
