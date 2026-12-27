@@ -79,7 +79,7 @@ RSpec.describe "Registrar movimiento", type: :system, js: true do
     fill_in "trade[price_per_share]", with: "150"
     click_button "Guardar movimiento"
 
-    expect(page).to have_css("#flash_messages:popover-open", text: "No tienes suficientes títulos para esa venta.")
+    expect(page).to have_css("#flash_messages:popover-open", text: "No tenías suficientes títulos en esa fecha para esa venta.")
     expect(page).to have_css("dialog[open]")
   end
 
