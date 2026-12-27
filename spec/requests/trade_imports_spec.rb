@@ -116,7 +116,7 @@ RSpec.describe "Trade imports", type: :request do
   # This is the guarantee that replaces the scan.
   describe "every refusal the importer can return" do
     it "resolves to a phrase" do
-      %i[invalid_rows unknown_symbols unsupported_asset_type missing_fx_history not_found].each do |tag|
+      %i[invalid_rows unknown_symbols unsupported_asset_type not_found].each do |tag|
         expect(I18n.t("trade_imports.preview.rechazo.#{tag}", count: 2, default: nil))
           .to be_present, "no phrase for Failure tag :#{tag}"
       end

@@ -50,16 +50,12 @@ Rails.application.routes.draw do
   # --- Authenticated Zone ---
   # The setup wizard (D5: one account, so no admin zone). It ends at /welcome,
   # which is the step that marks the user onboarded (D30).
-  get   "onboarding/integrations", to: "onboarding#integrations", as: :onboarding_integrations
-  patch "onboarding/integrations", to: "onboarding#save_integrations", as: :onboarding_save_integrations
-  get   "onboarding/assets",       to: "onboarding#assets", as: :onboarding_assets
-  post  "onboarding/assets",       to: "onboarding#save_assets", as: :onboarding_save_assets
-  get   "onboarding/security",     to: "onboarding#security", as: :onboarding_security
-  get   "onboarding/complete",     to: "onboarding#complete", as: :onboarding_complete
-  post  "onboarding/launch",       to: "onboarding#launch", as: :onboarding_launch
+  get  "onboarding",          to: "onboarding#start",        as: :onboarding_start
+  post "onboarding/holding",  to: "onboarding#note_holding", as: :onboarding_note_holding
+  get  "onboarding/notices",  to: "onboarding#notices",      as: :onboarding_notices
+  get  "onboarding/security", to: "onboarding#security",     as: :onboarding_security
+  post "onboarding/finish",   to: "onboarding#finish",       as: :onboarding_finish
 
-  get  "welcome",     to: "welcome#show",     as: :welcome
-  post "welcome",     to: "welcome#complete", as: :complete_welcome
   get  "help",        to: "help#show",        as: :help
 
   get "dashboard",           to: "today#show"

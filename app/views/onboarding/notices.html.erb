@@ -1,0 +1,18 @@
+<% content_for(:title, "#{t(".titulo")} | Stockerly") %>
+<main class="mx-auto flex w-full max-w-xl flex-1 flex-col gap-8 px-4 py-10">
+  <%= render "onboarding/heading", step: 2, title: t(".titulo"), subtitle: t(".subtitulo") %>
+
+  <%= render "settings/notification_switches", preferences: @preferences %>
+
+  <% unless @queue_attended %>
+    <div class="rounded-2xl bg-warning-bg px-4 py-3.5 text-sm text-warning-fg" role="status">
+      <p class="font-semibold"><%= t(".sin_tareas") %></p>
+      <p class="mt-1"><%= t(".sin_tareas_como") %> <code class="rounded bg-bg-surface px-1.5 py-0.5 font-mono">bin/jobs</code></p>
+    </div>
+  <% end %>
+
+  <div class="flex flex-col gap-3">
+    <%= link_to t(".seguir"), onboarding_security_path, class: button_classes(:primary, :lg, "text-center") %>
+    <%= link_to t("onboarding.atras"), onboarding_start_path, class: "flex min-h-11 items-center justify-center underline" %>
+  </div>
+</main>

@@ -36,13 +36,13 @@ RSpec.describe "TOTP enrollment", type: :request do
         get totp_enrollment_path
 
         expect(response.body).not_to include(%(aria-label="#{I18n.t('nav.principal')}"))
-        expect(response.body).to include("Paso 3 de 4")
+        expect(response.body).to include("Paso 3 de 3")
       end
 
       it "leads on into the wizard, not to Ajustes" do
         get totp_enrollment_path
 
-        expect(response.body).to include(%(href="#{onboarding_complete_path}"))
+        expect(response.body).to include(%(href="#{onboarding_security_path}"))
         expect(response.body).not_to include(%(href="#{settings_path}"))
       end
 
@@ -54,8 +54,8 @@ RSpec.describe "TOTP enrollment", type: :request do
         get recovery_codes_path
 
         expect(response.body).not_to include(%(aria-label="#{I18n.t('nav.principal')}"))
-        expect(response.body).not_to include("Paso 3 de 4")
-        expect(response.body).to include(%(href="#{onboarding_complete_path}"))
+        expect(response.body).not_to include("Paso 3 de 3")
+        expect(response.body).to include(%(href="#{onboarding_security_path}"))
       end
     end
 
@@ -117,7 +117,7 @@ RSpec.describe "TOTP enrollment", type: :request do
       end
 
       it "claims no place in a wizard the reader is not in" do
-        expect(response.body).not_to include("Paso 3 de 4")
+        expect(response.body).not_to include("Paso 3 de 3")
       end
 
       it "keeps its one deliberate way out" do

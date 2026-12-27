@@ -91,13 +91,20 @@ RSpec.describe Trading::UseCases::ImportTrades do
       expect(result.failure).to eq([ :unsupported_asset_type, [ "CETES_28D" ] ])
     end
 
-    it "refuses when no historical rate exists on or before the trade date" do
+    it "saves a trade whose day has no rate with none, never with today's" do
       FxRateHistory.delete_all
-      result = described_class.call(user: user, rows: [ row ], dry_run: false)
+      FxRateHistory.record(base: "USD", quote: "MXN", date: Date.current, rate: 25, source: "banxico")
+      report = described_class.call(user: user, rows: [ row ], dry_run: false).value!
 
-      reason, missing = result.failure
-      expect(reason).to eq(:missing_fx_history)
-      expect(missing.first).to match(/USD->MXN on 2025-12-08/)
+      expect(report).to include(unrated: 1, imported: 1)
+      expect(Trade.sole.fx_rate_at_execution).to be_nil
+    end
+
+    it "does not break on a day it can price but not convert" do
+      FxRateHistory.delete_all
+      create(:asset_price_history, asset: Asset.find_by!(symbol: "VT"), date: Date.new(2025, 12, 8), close: 100)
+
+      expect(described_class.call(user: user, rows: [ row ], dry_run: false)).to be_success
     end
 
     it "refuses a sell that exceeds the shares on hand" do

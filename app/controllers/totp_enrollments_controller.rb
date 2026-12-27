@@ -55,7 +55,7 @@ class TotpEnrollmentsController < AuthenticatedController
   # Enrolment is reachable from two places and has to hand the reader back to
   # the one they came from: Ajustes, or the wizard they are still inside.
   def set_return_path
-    @return_path = current_user.onboarded? ? settings_path : onboarding_complete_path
+    @return_path = current_user.onboarded? ? settings_path : onboarding_security_path
   end
 
   def redirect_if_enrolled

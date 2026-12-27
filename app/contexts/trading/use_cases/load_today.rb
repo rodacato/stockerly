@@ -42,9 +42,14 @@ module Trading
         return :savings if rows.empty? && savings&.any?
         return portfolio&.trades&.kept&.exists? ? :sold_out : :empty if rows.empty?
 
+        return :first_prices if rows.all? { |row| never_priced?(row.asset) }
+
         blind = rows.reject(&:current)
         blind.any? { |row| row.exits.any? } || blind.size == rows.size ? :unsure : :calm
       end
+
+      # On its way, which is not the same as old; a source that already failed is.
+      def never_priced?(asset) = asset.price_updated_at.nil? && asset.last_sync_error.nil?
 
       def rows_for(portfolio)
         positions = portfolio.open_positions.includes(:asset).to_a

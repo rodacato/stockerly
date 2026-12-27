@@ -38,6 +38,8 @@ Rails.application.config.after_initialize do
   EventBus.subscribe(Trading::Events::TradeExecuted, Trading::Handlers::LogTradeActivity)
   EventBus.subscribe(Trading::Events::TradeExecuted, Trading::Handlers::OutdateSnapshots)
   EventBus.subscribe(Trading::Events::TradeExecuted, Trading::Handlers::RebuildSnapshotsOnBackdatedTrade)
+  EventBus.subscribe(Trading::Events::TradeExecuted, Trading::Handlers::FillMissingRates)
+  EventBus.subscribe(Trading::Events::TradesImported, Trading::Handlers::FillMissingRates)
   EventBus.subscribe(Trading::Events::TradeUpdated, Trading::Handlers::LogTradeUpdate)
   EventBus.subscribe(Trading::Events::TradeDeleted, Trading::Handlers::LogTradeDelete)
   EventBus.subscribe(Trading::Events::TradeUpdated, Trading::Handlers::OutdateSnapshots)
@@ -78,5 +80,6 @@ Rails.application.config.after_initialize do
   EventBus.subscribe(Administration::Events::IntegrationConnected, Administration::Handlers::LogIntegrationConnected)
   EventBus.subscribe(Assistant::Events::ConnectionVerified, Administration::Handlers::RecordAssistantVerification)
   EventBus.subscribe(Administration::Events::IntegrationUpdated, Administration::Handlers::LogIntegrationUpdated)
+  EventBus.subscribe(Administration::Events::IntegrationUpdated, Trading::Handlers::FillMissingRates)
   EventBus.subscribe(Administration::Events::IntegrationDeleted, Administration::Handlers::LogIntegrationDeleted)
 end

@@ -1,37 +1,20 @@
 <% content_for(:title, "#{t(".titulo")} | Stockerly") %>
+<main class="mx-auto flex w-full max-w-xl flex-1 flex-col gap-8 px-4 py-10">
+  <%= render "onboarding/heading", step: 3, title: t(".titulo"), subtitle: t(".subtitulo") %>
 
-<main class="flex-1 flex flex-col items-center py-10 px-4">
-  <div class="w-full max-w-2xl">
-    <%= render "onboarding/step_header", step: 3 %>
-
-    <div class="mb-8">
-      <h1 class="font-display text-3xl font-bold text-fg-default leading-tight mb-2"><%= t(".titulo") %></h1>
-      <p class="text-fg-subtle"><%= t(".subtitulo") %></p>
+  <% if current_user.otp_enrolled? %>
+    <p class="flex items-center gap-2 font-semibold"><%= icon_svg "check_circle", class: "text-xl", "aria-hidden": "true" %><%= t(".ya_activa") %></p>
+    <%= button_to t(".ir_a_hoy"), onboarding_finish_path, form_class: "flex", class: button_classes(:primary, :lg, "w-full cursor-pointer") %>
+  <% else %>
+    <ul class="flex flex-col gap-3">
+      <% [ [ "smartphone", t(".totp") ], [ "key", t(".codigos") ] ].each do |icon, line| %>
+        <li class="flex items-start gap-3"><%= icon_svg icon, class: "shrink-0 text-2xl", "aria-hidden": "true" %><span><%= line %></span></li>
+      <% end %>
+    </ul>
+    <div class="flex flex-col gap-3">
+      <%= link_to t(".activar"), totp_enrollment_path, class: button_classes(:primary, :lg, "text-center") %>
+      <%= button_to t(".ahora_no"), onboarding_finish_path, form_class: "flex", class: button_classes(:secondary, :lg, "w-full cursor-pointer") %>
     </div>
-
-    <div class="flex flex-col gap-6">
-      <div class="<%= card_classes("flex flex-col gap-4 p-5") %>">
-        <% [ [ "smartphone", t(".totp"), t(".totp_desc") ],
-             [ "key", t(".codigos"), t(".codigos_desc") ],
-             [ "schedule", t(".tiempo"), t(".tiempo_desc") ] ].each do |icon, title, description| %>
-          <div class="flex items-start gap-3">
-            <%= icon_svg icon, class: "text-xl text-primary", "aria-hidden": "true" %>
-            <div class="min-w-0">
-              <p class="text-sm font-semibold text-fg-default"><%= title %></p>
-              <p class="text-xs text-fg-subtle"><%= description %></p>
-            </div>
-          </div>
-        <% end %>
-      </div>
-
-      <div class="flex flex-col gap-3">
-        <%= link_to t(".activar"), totp_enrollment_path,
-              class: button_classes(:primary, :lg, "w-full text-center") %>
-        <%# The skip is a real option, not a dark pattern: a reader without their
-            phone in hand must be able to finish first boot (D52). %>
-        <%= link_to t(".ahora_no"), onboarding_complete_path,
-              class: "text-center text-sm text-fg-subtle hover:underline" %>
-      </div>
-    </div>
-  </div>
+  <% end %>
+  <%= link_to t("onboarding.atras"), onboarding_notices_path, class: "flex min-h-11 items-center justify-center underline" %>
 </main>

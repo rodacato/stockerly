@@ -1,4 +1,6 @@
 class SavingsStatementsController < AuthenticatedController
+  skip_before_action :redirect_to_onboarding, only: :create
+
   PURPOSE = :savings_month
 
   # What was previewed comes back signed, so what is saved is what was read.
@@ -10,7 +12,7 @@ class SavingsStatementsController < AuthenticatedController
 
     statement = Trading::UseCases::SaveSavingsStatement.call(portfolio: current_user.portfolio, month: JSON.parse(month))
     flash.notice = t(".guardado", mes: l(statement.period_end, format: "%B de %Y"))
-    redirect_to savings_path
+    redirect_to unless_first_boot(savings_path)
   end
 
   def destroy

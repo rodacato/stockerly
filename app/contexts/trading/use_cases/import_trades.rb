@@ -24,7 +24,7 @@ module Trading
         yield reject_repeated_ids(parsed)
         parsed, dropped = drop_unknown(parsed) if skip_unknown
         assets = yield resolve_assets(parsed)
-        rates  = yield resolve_fx_rates(parsed)
+        rates  = rates_for(parsed)
 
         splits = yield splits_to_record(portfolio, parsed, assets)
         fresh, skipped = partition_already_imported(portfolio, parsed)
@@ -121,20 +121,10 @@ module Trading
         Failure([ :unapplied_splits, assets.values.select { |asset| behind.pluck(:asset_id).include?(asset.id) }.map(&:symbol).uniq.sort ])
       end
 
-      # Resolved up front for every distinct pair so a missing historical rate
-      # fails the batch instead of silently valuing a December trade at today's
-      # rate — which is what a plain resolver call would do.
-      def resolve_fx_rates(parsed)
-        pairs = parsed.reject { |row| row[:fx_rate_at_execution] }.map { |row| [ currency_of(row), executed_on(row) ] }.uniq
-        rates = {}
-        missing = []
-
-        pairs.each do |currency, date|
-          rate = Trading::Domain::ExecutionRate.capture(currency: currency, at_date: date)
-          rate ? rates[[ currency, date ]] = rate : missing << "#{currency}->#{Trading::Domain::ExecutionRate::REFERENCE} on #{date}"
-        end
-
-        missing.any? ? Failure([ :missing_fx_history, missing.sort ]) : Success(rates)
+      # Today's rate never stands in for a missing one: it stays empty until FillMissingRates finds it.
+      def rates_for(parsed)
+        parsed.reject { |row| row[:fx_rate_at_execution] }.map { |row| [ currency_of(row), executed_on(row) ] }.uniq
+              .index_with { |currency, date| Trading::Domain::ExecutionRate.capture(currency: currency, at_date: date) }
       end
 
       def partition_already_imported(portfolio, parsed)
@@ -267,7 +257,8 @@ module Trading
           dry_run: dry_run,
           imported: fresh.size,
           skipped: skipped.map { |row| { asset_symbol: row[:asset_symbol], external_id: row[:external_id] } },
-          invested: invested_in(fresh, rates, currency),
+          invested: Trading::Domain::FxDegradation.new.figure { invested_in(fresh, rates, currency) },
+          unrated: fresh.count { |row| rate_of(row, rates).nil? },
           currency: currency,
           symbols: fresh.map { |row| row[:asset_symbol].upcase }.uniq.sort,
           earliest_on: dates.min,
@@ -275,8 +266,7 @@ module Trading
         }
       end
 
-      # Each buy at the rate of its own execution date, which resolve_fx_rates
-      # has already proven exists — a batch missing any of them never gets here.
+      # Each buy at the rate of its own execution date.
       def invested_in(rows, rates, target)
         rows.select { |row| row[:side] == "buy" }.sum do |row|
           currency = currency_of(row)
