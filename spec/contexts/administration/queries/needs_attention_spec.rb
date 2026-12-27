@@ -41,8 +41,16 @@ RSpec.describe Administration::Queries::NeedsAttention do
     create(:integration, :keyless, provider_name: "Banxico", requires_api_key: true)
     expect(without_stale).to be_empty
 
-    create(:asset, :crypto)
-    expect(without_stale).to eq([ [ :key, "CoinGecko" ] ])
+    create(:asset, :crypto, currency: "USD")
+    expect(without_stale).to eq([ [ :key, "CoinGecko" ], [ :key, "Banxico" ] ])
+  end
+
+  it "asks no provider anything" do
+    create(:integration, provider_name: "DataBursatil", api_key_encrypted: "token")
+    asked = stub_request(:any, /./)
+    found
+
+    expect(asked).not_to have_been_made
   end
 
   it "names what stopped arriving, once the instance is older than the wait" do

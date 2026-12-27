@@ -17,6 +17,7 @@ module Trading
 
         trade = persist_trade(portfolio, asset, position, attrs, trade_currency, fx_rate)
         update_position_after_trade(position, attrs)
+        portfolio.started_by(trade.executed_at.to_date)
 
         publish(Events::TradeExecuted.new(
           trade_id: trade.id,

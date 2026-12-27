@@ -107,6 +107,17 @@ RSpec.describe Trading::UseCases::ImportTrades do
       expect(described_class.call(user: user, rows: [ row ], dry_run: false)).to be_success
     end
 
+    it "refuses in the preview what was paid in another currency on a day without a rate" do
+      FxRateHistory.delete_all
+      create(:asset, :mexican, symbol: "WALMEX.MX")
+
+      [ row(currency: "MXN", net_amount: nil), row(asset_symbol: "WALMEX.MX", currency: "USD", net_amount: nil) ].each do |paid_elsewhere|
+        reason, details = described_class.call(user: user, rows: [ paid_elsewhere ], dry_run: true).failure
+        expect(reason).to eq(:missing_fx_history)
+        expect(details.size).to eq(1)
+      end
+    end
+
     it "refuses a sell that exceeds the shares on hand" do
       result = described_class.call(user: user, rows: [ row(side: "sell", net_amount: nil) ], dry_run: false)
 

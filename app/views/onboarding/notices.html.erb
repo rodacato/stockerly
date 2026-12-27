@@ -2,6 +2,7 @@
 <main class="mx-auto flex w-full max-w-xl flex-1 flex-col gap-8 px-4 py-10">
   <%= render "onboarding/heading", step: 2, title: t(".titulo"), subtitle: t(".subtitulo") %>
 
+  <% if (noted = take_flash(:notice)) %><p class="flex items-center gap-2 font-semibold" role="status"><%= icon_svg "check_circle", class: "shrink-0 text-xl", "aria-hidden": "true" %><%= noted %></p><% end %>
   <%= render "settings/notification_switches", preferences: @preferences %>
 
   <% unless @queue_attended %>

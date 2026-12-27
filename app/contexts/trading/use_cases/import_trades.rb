@@ -25,6 +25,7 @@ module Trading
         parsed, dropped = drop_unknown(parsed) if skip_unknown
         assets = yield resolve_assets(parsed)
         rates  = rates_for(parsed)
+        yield refuse_unstated_cost(parsed, assets, rates)
 
         splits = yield splits_to_record(portfolio, parsed, assets)
         fresh, skipped = partition_already_imported(portfolio, parsed)
@@ -127,6 +128,18 @@ module Trading
               .index_with { |currency, date| Trading::Domain::ExecutionRate.capture(currency: currency, at_date: date) }
       end
 
+      # Paid in another currency, the cost is stated in the asset's, and that needs both rates.
+      def refuse_unstated_cost(parsed, assets, rates)
+        missing = parsed.filter_map do |row|
+          asset, date = assets.fetch(row[:asset_symbol].upcase), executed_on(row)
+          next if currency_of(row) == asset.currency
+          next if rate_of(row, rates) && Trading::Domain::ExecutionRate.capture(currency: asset.currency, at_date: date)
+
+          "#{asset.symbol} #{I18n.l(date)}"
+        end
+        missing.any? ? Failure([ :missing_fx_history, missing.uniq.sort ]) : Success()
+      end
+
       def partition_already_imported(portfolio, parsed)
         ids = parsed.filter_map { |row| row[:external_id].presence }
         taken = Trading::Domain::TradeIdentity.known(portfolio, ids)
@@ -159,7 +172,7 @@ module Trading
             replay_asset(batch, batch.assets.fetch(symbol), asset_rows)
           end
 
-          backdate_inception(batch)
+          batch.portfolio.started_by(earliest_date(batch.rows))
           settle(batch.portfolio, kept_promises)
         end
       end
@@ -219,17 +232,6 @@ module Trading
         else
           position.update!(shares: remaining)
         end
-      end
-
-      # RebuildSnapshots clamps to the portfolio's inception, so a portfolio
-      # created after its own trades would silently drop every snapshot before
-      # that date.
-      def backdate_inception(batch)
-        earliest = earliest_date(batch.rows)
-        inception = batch.portfolio.inception_date
-        return if inception && inception <= earliest
-
-        batch.portfolio.update!(inception_date: earliest)
       end
 
       # Outside the transaction on purpose: a rolled-back import must not leave

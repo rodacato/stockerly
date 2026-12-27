@@ -3,7 +3,7 @@ module Trading
     # Trades recorded before there was a rate for their day keep it empty; this fills what is known now.
     class FillMissingRates < SimpleUseCase
       def call
-        filled, skipped = Trade.where(fx_rate_at_execution: nil).find_each.partition { |trade| fill(trade) }
+        filled, skipped = Trade.kept.where(fx_rate_at_execution: nil).find_each.partition { |trade| fill(trade) }
         rebuild_history(filled)
         { filled: filled, skipped: skipped }
       end

@@ -49,7 +49,7 @@
     <section aria-labelledby="hoy_lista">
       <div class="border-b border-fg-default pb-2">
         <h2 id="hoy_lista" class="text-xl font-bold tracking-tight"><%= t(".tu_lista") %></h2>
-        <p class="text-sm text-fg-subtle"><%= t(".color") %></p>
+        <% if today[:rows].any?(&:fall) %><p class="text-sm text-fg-subtle"><%= t(".color") %></p><% end %>
       </div>
       <ul><%= render partial: "today/row", collection: today[:rows].first(8), as: :row %></ul>
       <% if today[:rows].size > 8 %>

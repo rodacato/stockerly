@@ -15,6 +15,7 @@ class SyncFxHistoryJob < ApplicationJob
 
     case result
     in Dry::Monads::Success(stored:, **)
+      EventBus.publish(MarketData::Events::FxHistorySynced.new(count: stored))
       log_sync_success("FX History Sync", message: "Stored #{stored} FIX rate(s)", duration_seconds: duration)
     in Dry::Monads::Failure[ _, message ]
       log_sync_failure("FX History Sync", message, duration_seconds: duration)

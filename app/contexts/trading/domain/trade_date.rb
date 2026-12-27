@@ -4,12 +4,15 @@ module Trading
     # a date that has not happened. Three contracts ask it — the sheet's two
     # and the importer's — and each phrases the refusal for its own reader.
     module TradeDate
+      # A mistyped year would ask for centuries of rates and history.
+      EARLIEST = Date.new(1990)
+
       module_function
 
       # nil when the date is usable, :invalid or :future otherwise.
       def fault(value)
         parsed = parse(value)
-        return :invalid if parsed.nil?
+        return :invalid if parsed.nil? || parsed.to_date < EARLIEST
 
         :future if parsed.to_date > Date.current
       end

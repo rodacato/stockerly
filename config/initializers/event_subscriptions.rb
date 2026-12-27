@@ -40,6 +40,8 @@ Rails.application.config.after_initialize do
   EventBus.subscribe(Trading::Events::TradeExecuted, Trading::Handlers::RebuildSnapshotsOnBackdatedTrade)
   EventBus.subscribe(Trading::Events::TradeExecuted, Trading::Handlers::FillMissingRates)
   EventBus.subscribe(Trading::Events::TradesImported, Trading::Handlers::FillMissingRates)
+  EventBus.subscribe(Trading::Events::TradeUpdated, Trading::Handlers::FillMissingRates)
+  EventBus.subscribe(MarketData::Events::FxHistorySynced, Trading::Handlers::FillMissingRates)
   EventBus.subscribe(Trading::Events::TradeUpdated, Trading::Handlers::LogTradeUpdate)
   EventBus.subscribe(Trading::Events::TradeDeleted, Trading::Handlers::LogTradeDelete)
   EventBus.subscribe(Trading::Events::TradeUpdated, Trading::Handlers::OutdateSnapshots)

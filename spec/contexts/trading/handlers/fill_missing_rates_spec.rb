@@ -23,6 +23,20 @@ RSpec.describe Trading::Handlers::FillMissingRates do
     expect(trade.reload.fx_rate_at_execution).to be_nil
   end
 
+  it "ignores a deleted trade" do
+    trade.update!(discarded_at: Time.current)
+    described_class.call({})
+
+    expect(a_request(:get, /banxico/)).not_to have_been_made
+  end
+
+  it "runs again with every daily fix, so a day Banxico failed is not the last word" do
+    load Rails.root.join("config/initializers/event_subscriptions.rb")
+    stub_request(:get, /banxico/).to_return(status: 200, headers: { "Content-Type" => "application/json" }, body: { bmx: { series: [ { idSerie: "SF60653", datos: [ { fecha: "26/12/2026", dato: "17.10" } ] } ] } }.to_json)
+
+    expect { SyncFxHistoryJob.perform_now }.to have_enqueued_job(ProcessEventJob).with("Trading::Handlers::FillMissingRates", anything)
+  end
+
   it "asks nothing when no trade lacks its rate" do
     trade.update!(fx_rate_at_execution: 18)
     described_class.call({})

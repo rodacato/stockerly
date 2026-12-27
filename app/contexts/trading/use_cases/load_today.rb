@@ -49,7 +49,7 @@ module Trading
       end
 
       # On its way, which is not the same as old; a source that already failed is.
-      def never_priced?(asset) = asset.price_updated_at.nil? && asset.last_sync_error.nil?
+      def never_priced?(asset) = asset.active? && asset.price_updated_at.nil? && asset.last_sync_error.nil?
 
       def rows_for(portfolio)
         positions = portfolio.open_positions.includes(:asset).to_a

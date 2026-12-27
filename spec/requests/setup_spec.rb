@@ -15,7 +15,7 @@ RSpec.describe "Setup", type: :request, setup_bypass: false do
         get setup_path
         notice = response.body.index("no se puede recuperar")
         expect(notice).to be < response.body.index("<form")
-        expect(response.body).to include("códigos de recuperación solo sustituyen al segundo factor")
+        expect(response.body).to include("códigos de recuperación solo reemplazan al teléfono")
       end
     end
 

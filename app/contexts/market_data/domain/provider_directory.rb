@@ -20,7 +20,7 @@ module MarketData
         "ExchangeRate"   => Info.new("Tipo de cambio del momento, para ver todo en tu moneda base. El histórico por fecha lo trae Banxico.", "https://www.exchangerate-api.com/", true,
                                      "Tu patrimonio se consolida con el último tipo de cambio que se haya guardado, sin actualizarse."),
         "Banxico"        => Info.new("Tipo de cambio FIX (el que liquida un broker mexicano) y CETES.", "https://www.banxico.org.mx/SieAPIRest/service/v1/token", true,
-                                     "Un movimiento con fecha pasada se valúa al tipo de cambio de hoy, no al del día en que ocurrió."),
+                                     "Tus compras en dólares se quedan sin el tipo de cambio de su día, y no puedo decirte tu resultado en pesos."),
         "CoinGecko"      => Info.new("Precios de criptomonedas. La Demo API key (gratis) sube los límites.", "https://www.coingecko.com/en/api/pricing", true,
                                      "Tus criptos dejan de actualizarse por completo: no hay otra fuente."),
 

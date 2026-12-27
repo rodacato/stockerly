@@ -27,6 +27,20 @@ RSpec.describe "First boot", type: :request do
     expect(portfolio.trades.sole.currency).to eq("USD")
   end
 
+  it "moves the start of his history back to the day he bought" do
+    portfolio.update!(inception_date: LocalDay.today)
+    note(executed_at: 90.days.ago.to_date.iso8601)
+
+    expect(portfolio.reload.inception_date).to eq(90.days.ago.to_date)
+  end
+
+  it "refuses a mistyped year" do
+    note(executed_at: "0024-03-01")
+
+    expect(response.parsed_body.at_css("[role=alert]").text).to include("no es válida")
+    expect(portfolio.trades).to be_empty
+  end
+
   it "takes a Mexican one in pesos" do
     note(asset_symbol: "IVVPESO.MX")
 

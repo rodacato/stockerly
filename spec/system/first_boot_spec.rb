@@ -14,7 +14,7 @@ RSpec.describe "First boot", type: :system, js: true, setup_bypass: false do
     find("summary", text: "Anotar una compra a mano").click
     select "Apple Inc. (AAPL)", from: "¿Cuál tienes?"
     fill_in "¿Cuántas?", with: "2"
-    fill_in "¿A qué precio?", with: "180"
+    fill_in "¿A cuánto cada una?", with: "180"
     click_button "Anotarla"
 
     expect(page).to have_css("h1", text: "¿Cómo te aviso?")
@@ -22,7 +22,7 @@ RSpec.describe "First boot", type: :system, js: true, setup_bypass: false do
     click_button "Ahora no, ir a Hoy"
 
     expect(page).to have_current_path(dashboard_path)
-    expect(page).to have_content("Estoy trayendo tus precios")
+    expect(page).to have_content("Ya anoté Apple Inc.")
     expect(page).to have_content("Apple Inc.")
     expect(Integration.where.not(api_key_encrypted: nil)).to be_empty
   end
