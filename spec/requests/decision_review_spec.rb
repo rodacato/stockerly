@@ -4,12 +4,12 @@ RSpec.describe "Reviewing a decision", type: :request do
   let(:user) { create(:user, onboarded_at: Time.current) }
   let(:portfolio) { user.portfolio || create(:portfolio, user: user) }
   let(:nvda) { create(:asset, symbol: "NVDA", name: "Nvidia", current_price: 120) }
-  let(:day) { 4.months.ago.to_date }
+  let(:day) { LocalDay.today - 4.months }
 
   before do
     create(:position, portfolio: portfolio, asset: nvda, shares: 2, avg_cost: 100)
     spy = create(:asset, :etf, symbol: "SPY")
-    { day => 500, Date.current => 550 }.each { |date, close| AssetPriceHistory.create!(asset: spy, date: date, interval: "1d", close: close, source: "t") }
+    { day => 500, LocalDay.today => 550 }.each { |date, close| AssetPriceHistory.create!(asset: spy, date: date, interval: "1d", close: close, source: "t") }
     login_as(user)
   end
 
