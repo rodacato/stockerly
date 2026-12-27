@@ -94,6 +94,20 @@ RSpec.describe CheckSyncHealthJob, type: :job do
       end
     end
 
+    context "when the owner paused the sync" do
+      before do
+        SiteConfig.set(PausableSync::KEY, false)
+        create(:asset, :crypto, price_updated_at: 7.hours.ago)
+      end
+
+      it "does not report the pause, only a calendar running out" do
+        MarketHoliday.delete_all
+        described_class.new.perform
+
+        expect(health_alerts.pluck(:task_name)).to all(start_with("Calendar:")).and be_present
+      end
+    end
+
     # The gap #504 opened with: SyncPriorityAssetsJob fans out one job per
     # ticker and writes no summary row, so no log watch could ever cover the US
     # feed. Freshness reads the prices themselves.
