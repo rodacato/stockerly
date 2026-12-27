@@ -61,14 +61,6 @@ RSpec.describe "Velita", type: :request do
       expect(response.body).to include(I18n.t("assistant.questions.new.desde", pantalla: "Señales", posiciones: I18n.t("assistant.questions.new.no_ve_tus_posiciones")))
       expect(response.body).to include(CGI.escapeHTML(I18n.t("assistant.questions.new.sugerencias.senales.semana")))
     end
-
-    it "offers Hoy's ? popovers a way into the drawer with the term written" do
-      connect
-      get panorama_path
-
-      expect(response.body).to include(I18n.t("assistant.launcher.con_la_frase"))
-      expect(response.body).to include(CGI.escapeHTML(assistant_path(from: "panorama", q: I18n.t("dashboard.ayuda.veredicto.titulo"), via: "help", figure: "veredicto")))
-    end
   end
 
   describe "the switch" do
@@ -216,25 +208,11 @@ RSpec.describe "Velita", type: :request do
   describe "the drawer" do
     before { connect }
 
-    it "opens on Hoy's suggestions for the figures Hoy showed" do
-      get assistant_path(from: "panorama", seen: "veredicto,vs_cetes"), headers: { "Turbo-Frame" => "assistant_sheet" }
-
-      expect(response.body).to include(I18n.t("assistant.questions.new.desde", pantalla: I18n.t("nav.panorama"), posiciones: I18n.t("assistant.questions.new.no_ve_tus_posiciones")))
-      expect(response.body).to include(CGI.escapeHTML(I18n.t("assistant.questions.new.sugerencias.panorama.cetes")))
-      expect(response.body).not_to include(CGI.escapeHTML(I18n.t("assistant.questions.new.sugerencias.panorama.resultados")))
-    end
-
-    it "suggests nothing it cannot point at on an empty Hoy" do
-      get assistant_path(from: "panorama", seen: "veredicto"), headers: { "Turbo-Frame" => "assistant_sheet" }
+    it "suggests nothing on Hoy" do
+      get assistant_path(from: "panorama"), headers: { "Turbo-Frame" => "assistant_sheet" }
 
       expect(response.body).not_to include('id="assistant_suggestions"')
       expect(response.body).not_to include(I18n.t("assistant.questions.new.de_lo_que_ves"))
-    end
-
-    it "tells Velita which of Hoy's figures were on screen" do
-      get panorama_path
-
-      expect(response.body).to include(CGI.escapeHTML(assistant_path(from: "panorama", seen: "veredicto")))
     end
 
     it "opens with the question already written instead of suggestions" do

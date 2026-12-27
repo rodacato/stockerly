@@ -1,6 +1,6 @@
 module NavigationHelper
   MAIN_NAV = [
-    { key: "panorama", icon: "device_thermostat", path: :dashboard_path, controllers: %w[today dashboard signals] },
+    { key: "panorama", icon: "device_thermostat", path: :dashboard_path, controllers: %w[today signals] },
     { key: "activos",  icon: "bar_chart",     path: :holdings_path,  controllers: %w[holdings savings savings_statements scheduled_purchases assets portfolios trades trade_imports positions watchlist_items market asset_decisions] },
     { key: "reglas",   icon: "bookmark",      path: :decisions_path, controllers: %w[decisions purchases alerts notifications] },
     { key: "platicalo", icon: "chat",         path: :assistant_path, controllers: %w[assistant/questions assistant/conversations] }

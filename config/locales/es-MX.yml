@@ -231,7 +231,6 @@ es-MX:
         aperturas: Aperturas
         aperturas_desc: Siempre activas. Cuántas veces se abrió cada pantalla en los
           últimos %{days} días, nada más.
-        ayudas: Ayudas «?» de Hoy
         captura: Tiempo para registrar un movimiento
         captura_valores:
           one: Un movimiento en 30 días, en %{p50} s.
@@ -258,18 +257,16 @@ es-MX:
         eventos: Eventos por semana
         funnel:
           assistant_suggestion: Sugerencias de Velita → pregunta
-          help_to_question: Ayuda «?» → pregunta a Velita
           rule_suggestion: Sugerencia de regla → regla creada
-        panorama_por_dia: Panorama, por día
+        hoy_por_dia: Hoy, por día
         pantallas:
           admin_usage: Uso
           alerts: Reglas
-          dashboard: Panorama
+          dashboard: Hoy
           signals: Señales
         preguntas:
           asset_opened: "¿Desde dónde llegas a un activo?"
           assistant_suggestion_shown: "¿Abres a Velita con sugerencias a la vista?"
-          help_ask_velita: "¿Las ayudas «?» llevan a preguntarle a Velita?"
           news_opened: "¿Abres las noticias?"
           question_sent: "¿Le preguntas a Velita, y desde dónde?"
           rule_created: "¿Creas reglas, y cuántas vienen de una sugerencia?"
@@ -586,9 +583,40 @@ es-MX:
         subtitulo: Abre una para seguirla donde la dejaste.
         titulo: Conversaciones anteriores
         vacio: Todavía no le has preguntado nada a Velita.
+    glosario:
+      earnings:
+        cuerpo: Fecha en que la empresa publica sus resultados trimestrales, según
+          el proveedor de datos. Es una fecha, no un pronóstico de lo que dirá.
+        titulo: Resultados
+      macro:
+        cuerpo: Fecha de una decisión de tasa de la Fed o de Banxico, según su calendario
+          publicado. No dice qué hará la tasa.
+        titulo: Decisión de tasa
+      maturity:
+        cuerpo: Un CETE vence al terminar su plazo; ese día el capital se libera.
+          Qué hacer con él es decisión tuya.
+        titulo: Vencimiento
+      patrimonio:
+        cuerpo: Lo que valen hoy todas tus posiciones, en la moneda que elegiste y
+          al tipo de cambio del día. Es antes de impuestos.
+        titulo: Patrimonio
+      target:
+        cuerpo: Qué tan lejos está el precio del número que pusiste en una regla de
+          alerta. Es tu umbral, no una señal del mercado.
+        titulo: Tu objetivo
+      volatilidad:
+        cuerpo: El VIX es la estimación del propio mercado de cuánto se moverá el
+          S&P 500 en los próximos 30 días. Menos de 15 se lee como calma; de 15 a
+          25, normal; de 25 a 35, elevada; más de 35, alta. Los cortes son una convención,
+          no una regla. Describe el mercado de EE. UU., no tu cartera.
+        titulo: Volatilidad
+      vs_cetes:
+        cuerpo: Tu rendimiento del último mes, sin contar lo que depositaste o retiraste,
+          menos lo que habrían rendido CETES a 28 días reinvertidos. Se dice en puntos,
+          porque es la diferencia entre dos rendimientos.
+        titulo: Contra CETES
     launcher:
       abrir: Pregúntale a Velita
-      con_la_frase: Abre con esta frase ya escrita
     pantallas:
       consolidado: Consolidado
       senales: Señales
@@ -629,10 +657,6 @@ es-MX:
             que_escribi_de: "¿Qué escribí de %{symbol}?"
             que_me_haria_salir: "¿Qué me haría salir?"
             que_me_haria_salir_de: "¿Qué me haría salir de %{symbol}?"
-          panorama:
-            cetes: "¿Qué es un CETE a 28 días?"
-            resultados: "¿Qué es un reporte de resultados?"
-            vs_cetes: "¿Qué significa «vs CETES»?"
           senales:
             semana: "¿Qué dicen las señales de esta semana?"
         titulo: Platícalo
@@ -802,166 +826,6 @@ es-MX:
       one: vence mañana
       other: vence en %{count} días
       zero: vence hoy
-  dashboard:
-    ayuda:
-      allocation:
-        cuerpo: Qué parte de lo que tienes está en cada tipo de activo, contra el
-          reparto que escribiste en tu plan. Se marca desde 8 puntos de distancia.
-        titulo: Tu reparto
-      cerrar: Cerrar
-      contribution:
-        cuerpo: Capital neto que sumaste este mes (compras menos ventas), en pesos.
-          Se avisa si pasa del día 10 sin aportar.
-        titulo: Aportación
-      earnings:
-        cuerpo: Fecha en que la empresa publica sus resultados trimestrales, según
-          el proveedor de datos. Es una fecha, no un pronóstico de lo que dirá.
-        titulo: Resultados
-      explicar: 'Qué significa: %{titulo}'
-      macro:
-        cuerpo: Fecha de una decisión de tasa de la Fed o de Banxico, según su calendario
-          publicado. Aparece cuando tienes algo en esa moneda. No dice qué hará la
-          tasa.
-        titulo: Decisión de tasa
-      maturity:
-        cuerpo: Un CETE vence al terminar su plazo; ese día el capital se libera.
-          Qué hacer con él es decisión tuya.
-        titulo: Vencimiento
-      patrimonio:
-        cuerpo: Lo que valen hoy todas tus posiciones, en la moneda que elegiste y
-          al tipo de cambio del día. El chip lo compara con el registro de ayer. Es
-          antes de impuestos.
-        titulo: Patrimonio
-      plan:
-        cuerpo: Es lo que tú escribiste en Ajustes. La app solo compara lo que tienes
-          con tu plan; no propone ninguno.
-        titulo: Tu plan
-      target:
-        cuerpo: Qué tan lejos está el precio del número que pusiste en una regla de
-          alerta. Es tu umbral, no una señal del mercado.
-        titulo: Tu objetivo
-      veredicto:
-        cuerpo: Cuenta lo tuyo que vence, reporta resultados o se acerca a un objetivo
-          que pusiste. «Todo en orden» solo aparece con cotizaciones al día.
-        pie: Es una lectura de tus datos, no una recomendación.
-        titulo: Cómo se arma esta frase
-      volatilidad:
-        cuerpo: El VIX es la estimación del propio mercado de cuánto se moverá el
-          S&P 500 en los próximos 30 días. Menos de 15 se lee como calma; de 15 a
-          25, normal; de 25 a 35, elevada; más de 35, alta. Los cortes son una convención,
-          no una regla. Describe el mercado de EE. UU., no tu cartera.
-        titulo: Volatilidad
-      vs_cetes:
-        cuerpo: Tu rendimiento del último mes, sin contar lo que depositaste o retiraste,
-          menos lo que habrían rendido CETES a 28 días reinvertidos. Se dice en puntos,
-          porque es la diferencia entre dos rendimientos.
-        titulo: Contra CETES
-    hoy:
-      calma: Sin resultados, vencimientos ni objetivos cerca en lo que sigues.
-      de: "%{shown} de %{total}"
-      dentro_del_plan: Dentro de tu plan
-      fecha: HOY · %{date} · CDMX
-      lo_tuyo: Lo tuyo hoy
-      nada_importante: Nada importante hoy
-      plan:
-        acciones: Acciones y ETF
-        aportacion: 'Aportación de %{month}: %{contributed} de %{planned}'
-        aportacion_sin_dato: 'Aportación de %{month}: no se pudo calcular'
-        cripto: Cripto
-        de: "%{actual}% de %{target}%"
-        editar: Editar
-        renta_fija: Renta fija
-        sin_plan_cuerpo: Define cuánto quieres en cada tipo y cuánto aportas al mes,
-          y Hoy dirá si vas en él.
-        sin_plan_titulo: Aún no tienes un plan
-        titulo: Tu plan
-      primera_vez_sub: Registra tu primer movimiento y aquí verás cómo vas.
-      primera_vez_titulo: Tu cartera está vacía.
-      solo_sin_precio: Mostramos solo lo que no depende de un precio.
-      vas: vas %{points} vs CETES en 30 días
-      ver_radar: Ver radar y señales
-      veredicto:
-        calm: Todo en orden.
-        first_run: Aún no hay nada que orientar.
-        items:
-          one: Hay %{count} cosa de lo tuyo para mirar hoy.
-          other: Hay %{count} cosas de lo tuyo para mirar hoy.
-        stale: Sin cotizaciones al día.
-      vigilados_sin_cotizacion:
-        one: "%{symbols} sigue sin cotización al día y no se revisó."
-        other: "%{symbols} siguen sin cotización al día y no se revisaron."
-      vs_cetes_nota: CETES %{term}d reinvertido · al %{date}
-      vs_cetes_rotulo: VS CETES · 30 D
-    hoy_item:
-      allocation:
-        abajo:
-          one: 1 punto abajo de lo que planeaste
-          other: "%{count} puntos abajo de lo que planeaste"
-        arriba:
-          one: 1 punto arriba de lo que planeaste
-          other: "%{count} puntos arriba de lo que planeaste"
-        titulo: "%{label}: %{actual}% vs %{target}% de tu plan"
-      contribution:
-        detalle: 'Plan: %{amount} al mes'
-        titulo: Sin aportación este mes
-      earnings:
-        detalle:
-          one: Mañana · %{date}
-          other: En %{count} días · %{date}
-          zero: Hoy · %{date}
-        titulo:
-          one: "%{symbols} reporta resultados"
-          other: "%{symbols} reportan resultados"
-      macro:
-        detalle: "%{date}%{tentative}"
-        tentativa: " · fecha tentativa"
-        titulo:
-          one: "%{label} mañana"
-          other: "%{label} en %{count} días"
-          zero: "%{label} hoy"
-      maturity:
-        detalle: Vence el %{date}
-        titulo:
-          one: "%{symbol} vence mañana"
-          other: "%{symbol} vence en %{count} días"
-          zero: "%{symbol} vence hoy"
-      target:
-        titulo: "%{symbol} · falta %{percent} para tu objetivo"
-    show:
-      carrusel: Sentimiento del mercado
-      destino: Cómo está repartido por tipo
-      fear_greed_crypto: FEAR & GREED · CRIPTO
-      patrimonio: PATRIMONIO · %{currency}
-      radar_subtitulo: Cambios entre cierres y vencimientos próximos
-      radar_titulo: Radar
-      radar_vacio: No hay movimientos de precio calculables ni vencimientos próximos.
-      senales_subtitulo:
-        one: Observaciones del último día
-        other: Observaciones de los últimos %{count} días
-      senales_titulo: Señales de interés
-      senales_vacio: No hay observaciones recientes para tus activos.
-      senales_ver_mas: Ver todas
-      sentimiento_watchlist: SENTIMIENTO · TU WATCHLIST
-      titulares_atribucion: Últimos %{count} días, tal como los publica cada fuente.
-        No son una lectura nuestra.
-      titulares_titulo: Titulares de lo tuyo
-      titulo: Panorama
-      ver_todos: Ver todos
-      volatilidad: VOLATILIDAD · EE. UU. (VIX)
-      volatilidad_al: Lectura del %{date}. Mide el mercado de acciones de EE. UU.;
-        no dice nada del IPC.
-      volatilidad_alta: Alta
-      volatilidad_baja: Calma
-      vs_ayer: "%{delta} vs ayer"
-    signal_row:
-      cerrar: Cerrar
-      color_texto: 'El color es la lectura: verde, compra; naranja, vende.'
-      explicar: Cómo leer la flecha y el color de %{symbol}
-      flecha_baja: Movimiento a la baja
-      flecha_sube: Movimiento al alza
-      flecha_texto: 'La flecha es el movimiento que describe la frase: hacia arriba,
-        al alza; hacia abajo, a la baja.'
-      titulo: Cómo leer la señal
   data_sources:
     alpaca_us: Acciones EE. UU. — Alpaca
     banxico_cetes: CETES — Banxico
@@ -3057,6 +2921,15 @@ es-MX:
         other: Ningún cruce con lectura de compra o venta en los últimos %{count}
           días.
       vacio_titulo: Sin señales
+    signal_row:
+      cerrar: Cerrar
+      color_texto: 'El color es la lectura: verde, compra; naranja, vende.'
+      explicar: Cómo leer la flecha y el color de %{symbol}
+      flecha_baja: Movimiento a la baja
+      flecha_sube: Movimiento al alza
+      flecha_texto: 'La flecha es el movimiento que describe la frase: hacia arriba,
+        al alza; hacia abajo, a la baja.'
+      titulo: Cómo leer la señal
   support:
     array:
       last_word_connector: " y "

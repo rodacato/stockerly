@@ -1,7 +1,7 @@
 <% content_for :page_title, t(".titulo") %>
 
 <% content_for :header_bar do %>
-  <%= render "components/header_bar", title: t(".titulo"), back_path: panorama_path %>
+  <%= render "components/header_bar", title: t(".titulo"), back_path: dashboard_path %>
 <% end %>
 
 <div class="mx-auto flex max-w-3xl flex-col gap-6">
@@ -12,7 +12,7 @@
       <section class="flex flex-col gap-3">
         <h2 class="font-mono text-[11px] uppercase tracking-widest text-fg-subtle"><%= heading %></h2>
         <% rows.each do |observation| %>
-          <%= render "dashboard/signal_row", observation: observation, context: :senales %>
+          <%= render "signals/signal_row", observation: observation %>
         <% end %>
       </section>
     <% end %>

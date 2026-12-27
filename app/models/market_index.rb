@@ -13,8 +13,4 @@ class MarketIndex < ApplicationRecord
     order_clause = sanitize_sql_array([ "array_position(ARRAY[?]::text[], symbol::text)", MAJOR_SYMBOLS ])
     where(symbol: MAJOR_SYMBOLS).order(Arel.sql(order_clause))
   }
-
-  def self.vix
-    find_by(symbol: "VIX")
-  end
 end

@@ -19,8 +19,8 @@ module Assistant
       def self.entries
         glosario = I18n.t("market.glosario").map { |key, entry| build(key, entry[:nombre], "#{entry[:desc]} #{entry[:guia]}") }
         metricas = I18n.t("market.metricas").map { |key, entry| build(key, entry[:nombre], "#{entry[:desc]} #{entry[:guia]}") }
-        ayuda = I18n.t("dashboard.ayuda").except(:cerrar, :explicar).map { |key, entry| build(key, entry[:titulo], entry[:cuerpo]) }
-        (glosario + metricas + ayuda).uniq(&:key)
+        propios = I18n.t("assistant.glosario").map { |key, entry| build(key, entry[:titulo], entry[:cuerpo]) }
+        (glosario + metricas + propios).uniq(&:key)
       end
 
       def self.matching(question, limit: 3)

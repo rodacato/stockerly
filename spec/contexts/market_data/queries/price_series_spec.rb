@@ -88,18 +88,6 @@ RSpec.describe MarketData::Queries::PriceSeries do
     end
   end
 
-  describe ".closed_volumes" do
-    it "drops today's running total and keeps the closed days" do
-      rows = [ bar(2, close: 100, volume: 900), bar(1, close: 100, volume: 1_100), bar(0, close: 100, volume: 7) ]
-
-      expect(described_class.closed_volumes(rows)).to eq([ 900, 1_100 ])
-    end
-
-    it "is empty when nothing has closed yet" do
-      expect(described_class.closed_volumes([ bar(0, close: 100, volume: 7) ])).to be_empty
-    end
-  end
-
   describe ".closed_bars" do
     def ohlc(days_ago, high:, low:, close:)
       create(:asset_price_history, asset: asset, date: days_ago.days.ago.to_date,

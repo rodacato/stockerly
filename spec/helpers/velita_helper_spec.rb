@@ -7,14 +7,6 @@ RSpec.describe VelitaHelper, type: :helper do
 
   def kinds(question, symbol: nil) = Assistant::Domain::ContextSelector.call(question: question, symbol: symbol).map { |card| [ card.kind, card.title ] }
 
-  it "keeps every Hoy suggestion answerable from the glossary" do
-    expected = [ "Contra CETES", "CETES a 28 días", I18n.t("dashboard.ayuda.earnings.titulo") ]
-
-    helper.assistant_suggestions(from: "panorama", symbol: nil, seen: %w[vs_cetes earnings]).zip(expected).each do |suggestion, title|
-      expect(kinds(suggestion)).to include([ "glossary", title ]), "«#{suggestion}» did not retrieve «#{title}»"
-    end
-  end
-
   describe "on an asset's page" do
     let!(:asset) { create(:asset, symbol: "NVDA", name: "NVIDIA", current_price: 110, price_updated_at: Time.current) }
 

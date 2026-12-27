@@ -7,18 +7,16 @@ module Assistant
     rate_limit to: 20, within: 1.minute, only: :create
 
     def new
-      query = params.permit(:symbol, :from, :q, :seen, :c)
+      query = params.permit(:symbol, :from, :q, :c)
       @conversation = Assistant::Queries::Conversations.find(query[:c]) if query[:c].present?
       @token = @conversation&.token || SecureRandom.urlsafe_base64(16)
       @symbol = @conversation ? @conversation.symbol : query[:symbol].presence&.upcase
       @from = (@conversation&.screen || query[:from]).presence_in(SCREENS)
-      @seen = query[:seen].to_s.split(",")
       @question = query[:q].to_s.squish.first(AssistantMessage::MAX_QUESTION)
       connection = Administration::Queries::AssistantConnection.call
       @connected = connection&.dig(:status) == :connected
       @reads_holdings = @connected && connection[:read_holdings]
-      @suggestions = helpers.assistant_suggestions(from: @from, symbol: @symbol, seen: @seen, mine: @reads_holdings)
-      @via = params[:via] == "help" ? "help" : "typed"
+      @suggestions = helpers.assistant_suggestions(from: @from, symbol: @symbol, mine: @reads_holdings)
       record_opening
     end
 
@@ -40,11 +38,10 @@ module Assistant
 
     private
 
-    # ADR-032: what the drawer offered when it opened (D166), and whether a ? brought it.
+    # ADR-032: what the drawer offered when it opened (D166).
     def record_opening
       return unless @connected
 
-      Usage.record("help.ask_velita", screen: @from, figure: params[:figure]) if @via == "help"
       Usage.record("assistant.suggestion_shown", screen: @from) if @suggestions.any? && @question.blank? && @conversation.nil?
     end
 

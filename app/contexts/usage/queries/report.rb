@@ -23,8 +23,7 @@ module Usage
         { enabled: @enabled, switched_at: @switched_at, weeks: @weeks, measured: measured,
           events: events, funnels: funnels, capture: capture, open_days: OPEN_DAYS,
           opens: OPEN_PATHS.index_with { |path| AppOpen.per_day(path: path, days: OPEN_DAYS, today: @today).sum(&:last) },
-          panorama_days: AppOpen.per_day(path: "/dashboard", days: OPEN_DAYS, today: @today),
-          help_opens: AppOpen.total(prefix: "help:", days: OPEN_DAYS, today: @today),
+          today_days: AppOpen.per_day(path: "/dashboard", days: OPEN_DAYS, today: @today),
           discover_weeks: MarketData::Discover::VisitLog.weeks_seen(now: @now),
           discover_window: MarketData::Discover::VisitLog.window }
       end

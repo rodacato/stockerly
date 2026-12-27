@@ -5,12 +5,9 @@ module MarketData
     # prices (oldest → newest). No DB reads, no I/O, no side effects.
     #
     # Indicators here are scoped to what the detection job needs (RSI(14),
-    # SMA50, SMA200, Bollinger Bands 20×2σ). Indicators that the TrendScore
-    # path already covers (MACD, EMA crossover, volume trend) stay in
-    # TrendScoreCalculator — duplicating them here would invite drift.
+    # SMA50, SMA200, Bollinger Bands 20×2σ).
     class TechnicalIndicators
-      # The keys a persisted reading may carry. Like TrendScoreCalculator's
-      # FACTORS, this minus a row's keys is what that reading could not compute
+      # The keys a persisted reading may carry. This minus a row's keys is what that reading could not compute
       # — absence is the signal, never a zero.
       READINGS = %i[close rsi sma_50 sma_200 bb_upper bb_middle bb_lower atr].freeze
       # Named because the chart prints it — a pane labelled `RSI (14)` computed

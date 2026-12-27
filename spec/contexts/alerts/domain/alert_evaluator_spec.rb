@@ -149,8 +149,7 @@ RSpec.describe Alerts::Domain::AlertEvaluator do
         expect(triggered).to include(rule)
       end
 
-      it "stays silent when the trend score is high and the RSI is not" do
-        create(:trend_score, asset: asset, score: 88, calculated_at: Time.current)
+      it "stays silent when the RSI is not that high" do
         asset.create_technical_reading!(calculated_at: Time.current, readings: { "rsi" => 61.0 })
         rule = create(:alert_rule, user: user, asset_symbol: asset.symbol, condition: :rsi_overbought, threshold_value: 70.0)
 

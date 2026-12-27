@@ -10,14 +10,6 @@ RSpec.describe "Valuation availability", type: :request do
     login_as(user)
   end
 
-  it "does not report a missing quote as zero patrimony or a total loss on Panorama" do
-    get panorama_path
-
-    expect(response).to have_http_status(:ok)
-    expect(response.body).to include(I18n.t("shared.valuation_notice.titulo"))
-    expect(response.body).not_to include("−100.0%", "MXN 0")
-  end
-
   [ :portfolio_path, :assets_path ].each do |route|
     it "absents incomplete composites on #{route}" do
       get public_send(route)
@@ -46,21 +38,5 @@ RSpec.describe "Valuation availability", type: :request do
     get market_asset_numbers_path(asset.symbol)
     expect(response.body).to include(I18n.t("components.asset_price.error_proveedor"))
     expect(response.body).not_to include(I18n.t("components.asset_price.desactualizado", minutes: Asset::STALE_AFTER.in_minutes.to_i))
-  end
-
-  it "distinguishes a real zero value from an unknown quote" do
-    asset.update!(current_price: 0)
-    get panorama_path
-
-    expect(response.body).to include("MXN 0")
-    expect(response.body).not_to include(I18n.t("shared.valuation_notice.titulo"))
-  end
-
-  it "does not report a flat day when yesterday's baseline is missing" do
-    asset.update!(current_price: 100)
-    get panorama_path
-
-    expect(response.body).to include(I18n.t("shared.day_change.sin_base"))
-    expect(response.body).not_to include("0.0% hoy")
   end
 end
