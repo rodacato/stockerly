@@ -50,4 +50,10 @@ RSpec.describe Administration::UseCases::Assets::TrackMissingSymbols do
     expect(result).to be_failure
     expect(result.failure.first).to eq(:validation)
   end
+
+  it "saves a delisted Mexican ticker in pesos" do
+    described_class.call(symbols: [ "DEAD.MX" ], user: create(:user, :admin), delisted: [ "DEAD.MX" ])
+
+    expect(Asset.find_by(symbol: "DEAD.MX")).to have_attributes(currency: "MXN", country: "MX")
+  end
 end

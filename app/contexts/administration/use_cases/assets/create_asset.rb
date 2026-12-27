@@ -4,6 +4,7 @@ module Administration
       class CreateAsset < ApplicationUseCase
         def call(admin:, params:)
           attrs = yield validate(Administration::Contracts::Assets::CreateContract, params)
+          attrs = resolve_market(attrs)
           attrs = resolve_logo_url(attrs)
           attrs = resolve_data_source(attrs)
           asset = yield persist(attrs)
@@ -34,6 +35,11 @@ module Administration
         # had not served it in months.
         def resolve_data_source(attrs)
           attrs.merge(data_source: nil)
+        end
+
+        def resolve_market(attrs)
+          country = attrs[:country].presence || ("MX" if attrs[:symbol].end_with?(".MX"))
+          attrs.merge(country: country, currency: attrs[:currency].presence || (country == "MX" ? "MXN" : "USD"))
         end
 
         def persist(attrs)

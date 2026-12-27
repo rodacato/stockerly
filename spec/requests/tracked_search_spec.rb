@@ -52,4 +52,13 @@ RSpec.describe "Tracked ticker search", type: :request do
       end
     end
   end
+
+  it "saves a Mexican stock from the search in pesos" do
+    user = create(:user, :admin)
+    login_as(user)
+
+    post track_asset_path, params: { asset: { symbol: "WALMEX.MX", name: "Walmart de México", asset_type: "stock", country: "MX", exchange: "Mexico" } }
+
+    expect(Asset.find_by(symbol: "WALMEX.MX").currency).to eq("MXN")
+  end
 end
