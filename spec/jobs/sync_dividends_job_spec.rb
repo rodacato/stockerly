@@ -96,6 +96,21 @@ RSpec.describe SyncDividendsJob, type: :job do
       expect { described_class.perform_now }.not_to change(DividendPayment, :count)
     end
 
+    it "pays nothing for shares bought on the ex-date itself" do
+      create(:trade, portfolio: portfolio, asset: asset, side: :buy, shares: 10, executed_at: ex_date + 15.hours)
+
+      expect { described_class.perform_now }.not_to change(DividendPayment, :count)
+    end
+
+    it "still pays the shares sold on the ex-date itself" do
+      create(:trade, portfolio: portfolio, asset: asset, side: :buy, shares: 10, executed_at: ex_date - 10.days)
+      create(:trade, portfolio: portfolio, asset: asset, side: :sell, shares: 10, executed_at: ex_date + 15.hours)
+
+      described_class.perform_now
+
+      expect(DividendPayment.sole.shares_held).to eq(10)
+    end
+
     it "pays a position that held through the ex-date and has since closed" do
       create(:trade, portfolio: portfolio, asset: asset, side: :buy, shares: 10,
                      executed_at: ex_date - 10.days)
