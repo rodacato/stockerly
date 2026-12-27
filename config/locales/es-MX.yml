@@ -2236,24 +2236,6 @@ es-MX:
       ya_tengo: 'Ya anotaste: %{names}'
     step_header:
       paso: Paso %{step} de %{total}
-  plans:
-    errors:
-      suma: Suman %{total}%, y deben sumar 100%%. Faltan %{missing} puntos.
-    flash:
-      guardado: Plan guardado.
-    show:
-      acciones: Acciones y ETF
-      aportacion: Aportación mensual
-      aportacion_ayuda: Cuánto planeas sumar cada mes. Es tuyo; la app solo lo compara
-        con lo que registras.
-      cripto: Cripto
-      descripcion: 'Tu plan es tuyo: la app solo compara lo que tienes con lo que
-        escribes aquí.'
-      guardar: Guardar plan
-      renta_fija: Renta fija · CETES
-      suma_hint: Los tres tipos deben sumar 100%.
-      suma_ok: Suman 100%.
-      titulo: Tu plan
   portfolios:
     show:
       aportado: Base inicial + aportaciones netas
@@ -2772,8 +2754,6 @@ es-MX:
       marcador_desc: Guarda con un clic lo que lees sobre una inversión
       moneda: Moneda preferida · en la que se te muestra todo tu patrimonio
       nombre_correo: Nombre y correo
-      plan: Tu plan
-      plan_desc: Cuánto quieres en cada tipo y cuánto aportas al mes
       push: Avisos en el teléfono
       push_bloqueado: Bloqueaste los avisos para este sitio. Se cambia desde el navegador.
       push_desc: Cuando una llega a tu precio de salida o se cumple una regla, aunque

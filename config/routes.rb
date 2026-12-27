@@ -63,8 +63,8 @@ Rails.application.routes.draw do
   get "panorama", to: redirect("/dashboard", status: 302)
   get "signals",  to: redirect("/dashboard", status: 302)
   get "discover", to: redirect("/dashboard", status: 302)
+  get "settings/plan", to: redirect("/settings", status: 302)
   post "usage-events/:name", to: "usage_events#create", as: :usage_events, constraints: { name: /[a-z_.]+/ }
-  resource :plan, only: [ :show, :update ], path: "settings/plan"
   # A symbol may carry a dot (IVVPESO.MX); the default segment would read ".MX" as a format.
   constraints symbol: %r{[^/]+} do
     get "market/:symbol",                to: "market#show",           as: :market_asset

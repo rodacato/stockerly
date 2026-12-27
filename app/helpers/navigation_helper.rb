@@ -7,7 +7,7 @@ module NavigationHelper
   ].freeze
 
   OFF_MENU = [
-    { key: "ajustes",  controllers: %w[settings settings/assistants settings/backups profiles totp_enrollments plans help] }
+    { key: "ajustes",  controllers: %w[settings settings/assistants settings/backups profiles totp_enrollments help] }
   ].freeze
 
   def current_section_key

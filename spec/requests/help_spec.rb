@@ -38,7 +38,7 @@ RSpec.describe "Help", type: :request do
     it "keeps the Ajustes tab lit, like the hub's other pages" do
       login_as(user)
 
-      [ help_path, plan_path ].each do |path|
+      [ help_path, settings_backup_path ].each do |path|
         get path
         expect(response.parsed_body.at_css("a[aria-current='page'][href='#{settings_path}']")).to be_present, path
       end
