@@ -117,7 +117,7 @@ goal; the layer is about where strings live, not about translating the product. 
 managed with `i18n-tasks` (`health` in CI, `normalize` to keep it sorted, `unused` / `missing` to
 keep it honest).
 
-Code stays English, **routes included** — `/dashboard`, `/assets`, `/alerts`, `/settings`.
+Code stays English, **routes included** — `/dashboard`, `/holdings`, `/alerts`, `/settings`.
 
 Adopted **surface by surface as the 2.0 redesign lands**. Hardcoded es-MX in a screen nobody has
 redesigned yet is expected, not a defect — do not open cleanup PRs for it. See

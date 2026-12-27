@@ -23,7 +23,7 @@ Stockerly has **8 bounded contexts** under `app/contexts/`. Each owns its contra
 | Context | Path | Responsibility |
 |---|---|---|
 | **Identity** | `app/contexts/identity/` | Single-user lifecycle: first-admin setup, login, TOTP second factor and recovery codes (ADR-018), profile, password change and reset, onboarding, audit logging |
-| **Trading** | `app/contexts/trading/` | Trades, positions, portfolios, watchlists, splits, snapshots, panorama and consolidado screens |
+| **Trading** | `app/contexts/trading/` | Trades, positions, portfolios, watchlists, splits, snapshots, purchase decisions and exits, the Hoy and Compras screens |
 | **Alerts** | `app/contexts/alerts/` | Alert rules, evaluation, triggering (price, indicator and calendar conditions; see the `AlertRule` conditions) |
 | **MarketData** | `app/contexts/market_data/` | External gateways, sync of prices/fundamentals/news/earnings, indices, F&G, the `Queries::*` read API |
 | **Administration** | `app/contexts/administration/` | Asset CRUD, provider-symbol mapping, integration management, system logs, health, the internal error tracker (ADR-020) |
@@ -47,8 +47,7 @@ app/contexts/{context_name}/
 ```
 
 Not every context has every folder: MarketData has no `contracts/`, and Assistant and
-Usage are smaller. `gateways/` exists in MarketData and Assistant, and MarketData also carries a
-`discover/` folder for the Descubrir surface. `ls app/contexts/*/` is the source.
+Usage are smaller. `gateways/` exists in MarketData and Assistant. `ls app/contexts/*/` is the source.
 
 ---
 

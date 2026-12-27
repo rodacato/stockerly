@@ -75,40 +75,6 @@ puts format("  overbought days   shipped %4d · Wilder %4d · disagree on %d of 
 puts format("  oversold days     shipped %4d · Wilder %4d · disagree on %d of %d (%.1f%%)",
             shipped_under, wilder_under, disagree_under, common.size, disagree_under * 100.0 / common.size)
 
-# ── The same number read two opposite ways ────────────────────────────────
-puts "\nWhat a high RSI means, in the two places that read it"
-hot = common.select { |i| shipped[i] >= 70 }
-scores = hot.filter_map do |i|
-  window = closes[[ 0, i - 59 ].max..i]
-  MarketData::Domain::TrendScoreCalculator.calculate(closes: window)&.fetch(:score)
-end
-summarise("TrendScore on overbought days", scores.map(&:to_f))
-puts "  IndicatorSignals calls those days :overbought — a state the detail draws as a warning."
-
-# ── The alert that names one indicator and reads another ──────────────────
-puts "\nAn `rsi_overbought` rule at 70, as worded against as evaluated"
-puts "  AlertEvaluator reads latest_trend_score; TriggerNotice says \"RSI(14) >= 70\"."
-
-both = (60...closes.size).filter_map do |i|
-  score = MarketData::Domain::TrendScoreCalculator.calculate(closes: closes[(i - 59)..i])&.fetch(:score)
-  next if score.nil? || shipped[i].nil?
-
-  [ shipped[i], score.to_f ]
-end
-
-by_rsi = both.count { |rsi, _| rsi >= 70 }
-by_score = both.count { |_, score| score >= 70 }
-disagree = both.count { |rsi, score| (rsi >= 70) != (score >= 70) }
-false_fire = both.count { |rsi, score| score >= 70 && rsi < 70 }
-missed = both.count { |rsi, score| rsi >= 70 && score < 70 }
-
-puts format("  days RSI(14) >= 70        %4d", by_rsi)
-puts format("  days TrendScore >= 70     %4d", by_score)
-puts format("  the rule fires and RSI does not say overbought   %4d", false_fire)
-puts format("  RSI says overbought and the rule stays silent    %4d", missed)
-puts format("  disagreement                                     %4d of %d (%.1f%%)",
-            disagree, both.size, disagree * 100.0 / both.size)
-
 # ── Fixed thresholds, on an asset that moves 3% a day ─────────────────────
 puts "\nFactors whose range is a constant, measured against this asset's own moves"
 seven_day = closes.each_cons(8).map { |w| (w.last - w.first) / w.first * 100.0 }

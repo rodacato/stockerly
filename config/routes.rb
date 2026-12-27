@@ -120,9 +120,7 @@ Rails.application.routes.draw do
   post "trades/import",         to: "trade_imports#create",  as: :trade_imports
   post "trades/import/tracked", to: "trade_imports#track_missing", as: :track_missing_trade_import
 
-  # No `index` since D60 — Historial holds the trade log, and /trades had no
-  # inbound link from anywhere in the app. The sheet and the inline row flows
-  # stay.
+  # No `index`: Compras holds the trade log.
   resources :trades, only: [ :new, :create, :edit, :update, :destroy ] do
     member { get :confirm_destroy }
   end

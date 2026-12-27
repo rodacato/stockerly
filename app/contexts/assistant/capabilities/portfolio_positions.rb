@@ -1,6 +1,6 @@
 module Assistant
   module Capabilities
-    # What the owner holds, valued as Activos values it: the screen's figures, never recomputed.
+    # What the owner holds, valued by Trading's own query, never recomputed.
     class PortfolioPositions < Capability
       MAX_CHARS = 1_200
       LISTED = 10

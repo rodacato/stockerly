@@ -21,8 +21,7 @@ module MarketHelper
     format_currency_mx(asset.current_price * rate, currency: user.preferred_currency, precision: 0)
   end
 
-  # The chart's range pills (CKP-2). Labels live in the locale keyed like
-  # Consolidado's, so the two period controls read the same in es-MX.
+  # The chart's range pills (CKP-2), whose labels live in the locale.
   CHART_RANGE_KEYS = { "1S" => "s1", "1M" => "m1", "3M" => "m3", "1A" => "y1", "MAX" => "max" }.freeze
 
   def chart_range_options(asset, active)

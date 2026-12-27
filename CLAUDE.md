@@ -113,8 +113,6 @@ app/contexts/{context_name}/
 └── use_cases/     # Dry::Monads orchestration (Success/Failure)
 ```
 
-A context may add its own folders (`market_data/discover/` holds the Discover screen's domain objects).
-
 ### Shared Infrastructure (`app/shared/`)
 
 Cross-cutting code with **no namespace change** — available everywhere:
@@ -214,7 +212,7 @@ No `repositories/` layer — ActiveRecord is used directly as the driven adapter
 - **CSS:** Tailwind CSS 4 with a custom theme. The code is the source of truth for the look; the Pencil files in `design/` trail it. Captures for the README and Pages: `design/screens/`, from `script/site/screens.rb`.
 - **Icons:** Material Symbols Outlined, inlined as SVG (ADR-028)
 - **Typography:** Archivo, served by the app (`app/assets/fonts/`); the system monospace where digits align
-- **Charts:** CSS/SVG inline (conic-gradient donut, SVG sparklines)
+- **Charts:** `lightweight-charts` for time series, inline CSS/SVG for the rest
 
 ### Layouts
 
@@ -224,12 +222,12 @@ Layouts live in `app/views/layouts/` (`application` is the base; the mailer layo
 
 - **Public:** `/` (302 → `/login`), `/login`. There are no legal pages ([ADR-026](docs/architecture/adr/0026-no-legal-pages-on-a-self-hosted-instance.md)): the MIT license carries the terms
 - **First boot:** `/setup` — `ApplicationController#redirect_to_setup` sends every request here while no user exists; `SetupController#require_no_users` redirects away once one does. Then `/onboarding` (one purchase or a statement) → `/onboarding/notices` → `/onboarding/security` → `/dashboard`; no step asks for an API key.
-- **Authenticated:** `/dashboard`, `/holdings` (Compras), `/decisions`, `/discover`, `/portfolio`, `/savings` (Ahorro en pesos), `/alerts`, `/assets`, `/tracked`, `/positions` (Historial), `/trades/import`, `/market/:symbol`, `/search`, `/signals`, `/notifications`, `/settings`, `/help`
+- **Authenticated:** `/dashboard`, `/holdings` (Compras), `/decisions`, `/savings` (Ahorro en pesos), `/alerts`, `/tracked` (from Ajustes), `/trades/import`, `/market/:symbol`, `/search`, `/notifications`, `/settings`, `/help`
 - **Password Reset:** `/forgot-password`, `/reset-password/:token`
 - **Second factor (ADR-018):** `/two-factor` and `/recovery-code` are reachable only with a pending login; `/two-factor/setup` and `/two-factor/codes` are enrolment, behind a full session
 - **Admin:** `/admin/integrations`, `/admin/logs`, `/admin/errors` (ADR-020, gated by the `developer_mode` switch), `/admin/settings`, `/admin/jobs` (Mission Control)
 
-The standalone `/market` listing, `/news` and `/earnings` were deleted in the 2.0 cleanup (D31 — see the comment in `config/routes.rb`); earnings now show as the next report date on the asset page's *Lo tuyo* card (`market/_mine`) and as an item in the Panorama's *Hoy* brief for assets you hold. There is no earnings-history view. `/admin/assets` is gone (D9): the catalogue is managed from `/tracked`.
+The standalone `/market` listing, `/news` and `/earnings` were deleted in the 2.0 cleanup (D31), and Panorama, Señales, Descubrir, Tu plan, Consolidado, Activos and Historial with [ADR-033](docs/architecture/adr/0033-the-unit-is-a-decision.md)'s last phase; their old addresses redirect (`config/routes.rb`). Earnings now show as the next report date on the asset page's *Lo tuyo* card (`market/_mine`) and in *Lo que viene* on Hoy for assets you hold. There is no earnings-history view. `/admin/assets` is gone (D9): the catalogue is managed from `/tracked`.
 
 ## Test Structure
 

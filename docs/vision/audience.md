@@ -55,7 +55,7 @@ is up or down.
 **Product language constraint (formalized in ADR-001):**
 - Stockerly speaks descriptively: *"AAPL appears oversold per RSI(14)"*.
 - Stockerly does NOT speak prescriptively: *"buy AAPL"*, *"consider selling"*, *"good time to..."*.
-- Technical indicators, composite scores (TrendScore, F&G), state interpretations ("oversold", "overbought", "breakout") are valid.
+- Technical indicators, composite scores (F&G), state interpretations ("oversold", "overbought", "breakout") are valid.
 - Probabilistic predictions and action recommendations are out.
 
 **Explicitly OUT of scope:** fiscal work of any kind. The list is in [`non-goals.md`](./non-goals.md#fiscal).
