@@ -84,7 +84,7 @@ RSpec.describe "Admin settings (Lumen)", type: :system do
   end
 
   it "persists toggle changes and writes an audit entry" do
-    SiteConfig.set("maintenance_mode", false)
+    %w[maintenance_mode auto_sync_enabled email_notifications_enabled].each { |key| SiteConfig.set(key, false) }
 
     expect {
       page.driver.submit :patch, admin_settings_path,

@@ -100,6 +100,22 @@ RSpec.describe "Admin settings", type: :request do
     end
   end
 
+  describe "switches nobody has touched" do
+    def switch(key) = response.parsed_body.css("form").find { |form| form.at_css("input[name='#{key}']") }
+
+    it "show the sync and the emails on, and one click turns them off" do
+      SiteConfig.where(key: %w[auto_sync_enabled email_notifications_enabled]).delete_all
+      get admin_settings_path
+
+      %w[auto_sync_enabled email_notifications_enabled].each do |key|
+        expect(switch(key).at_css("[role=switch]")["aria-checked"]).to eq("true")
+        patch admin_settings_path, params: { key => switch(key).at_css("input[name='#{key}']")["value"] }
+        expect(SiteConfig.enabled?(key, default: true)).to be(false)
+        get admin_settings_path
+      end
+    end
+  end
+
   describe "the maintenance section" do
     it "lists every task with what it does and a button" do
       get admin_settings_path
