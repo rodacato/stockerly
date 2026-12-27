@@ -173,6 +173,14 @@ RSpec.describe "Trade imports", type: :request do
       expect(Trade.first.asset.symbol).to eq("VT")
     end
 
+    it "remembers the choice when he confirms the preview" do
+      post preview_trade_import_path, params: { contenido: mixed, skip_unknown: "1" }
+      confirm = response.parsed_body.at_css("form[action='#{trade_imports_path}']")
+      post trade_imports_path, params: confirm.css("input[type=hidden]").to_h { |field| [ field["name"], field["value"] ] }
+
+      expect(Trade.sole.asset.symbol).to eq("VT")
+    end
+
     # Dropping some rows of a symbol would leave that position wrong by a
     # number, which is worse than not having it.
     it "drops whole symbols, never single rows" do
