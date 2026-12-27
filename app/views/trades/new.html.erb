@@ -48,7 +48,7 @@
         <div class="grid grid-cols-2 gap-3">
           <label class="flex flex-col gap-1.5">
             <span class="text-xs font-semibold uppercase tracking-wide text-fg-subtle"><%= t("trades.new.fecha") %></span>
-            <%= f.date_field :executed_at, value: Date.current,
+            <%= f.date_field :executed_at, value: LocalDay.today,
                              data: { trade_sheet_target: "date", action: "change->trade-sheet#refreshRate" },
                              class: field_classes %>
           </label>

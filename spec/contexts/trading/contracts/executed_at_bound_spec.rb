@@ -12,7 +12,7 @@ RSpec.describe Trading::Contracts::ExecuteTradeContract, "executed_at bound" do
   end
 
   it "rejects a date in the future, in es-MX" do
-    result = validate(1.day.from_now.to_date.to_s)
+    result = validate((LocalDay.today + 1).to_s)
 
     expect(result.errors[:executed_at]).to include(I18n.t("dry_validation.errors.future_trade_date"))
   end
@@ -23,7 +23,7 @@ RSpec.describe Trading::Contracts::ExecuteTradeContract, "executed_at bound" do
   end
 
   it "accepts today" do
-    expect(validate(Date.current.to_s).errors[:executed_at]).to be_blank
+    expect(validate(LocalDay.today.to_s).errors[:executed_at]).to be_blank
   end
 
   it "accepts a past date — recording late is the whole point of the field" do
@@ -44,7 +44,7 @@ RSpec.describe Trading::Contracts::UpdateTradeContract, "executed_at bound" do
   end
 
   it "rejects a date in the future, in es-MX" do
-    expect(validate(1.day.from_now.to_date.to_s).errors[:executed_at])
+    expect(validate((LocalDay.today + 1).to_s).errors[:executed_at])
       .to include(I18n.t("dry_validation.errors.future_trade_date"))
   end
 

@@ -1,12 +1,23 @@
 require "rails_helper"
 
 RSpec.describe "Trades", type: :request do
+  include ActiveSupport::Testing::TimeHelpers
+
   let!(:user) { create(:user, email: "trader@example.com", password: "password123") }
   let!(:portfolio) { create(:portfolio, user: user) }
   let!(:asset) { create(:asset, :stock, symbol: "AAPL") }
 
   let(:valid_buy_params) do
     { trade: { asset_symbol: "AAPL", side: "buy", shares: "10", price_per_share: "150.0" } }
+  end
+
+  it "proposes the day in Mexico, also in the evening" do
+    travel_to(Time.utc(2026, 12, 27, 1)) do
+      login_as(user)
+      get new_trade_path
+
+      expect(response.parsed_body.at_css("[name='trade[executed_at]']")["value"]).to eq("2026-12-26")
+    end
   end
 
   describe "POST /trades" do

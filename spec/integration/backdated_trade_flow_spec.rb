@@ -48,7 +48,7 @@ RSpec.describe "Recording a trade I made days ago", type: :request do
     it "states no loss after a purchase of days ago, nor of today" do
       buy_on(3.days.ago.to_date)
       expect(history).to include("valía 1,000: en ese tiempo quedaste igual", "no metiste ni sacaste nada")
-      buy_on(Date.current)
+      buy_on(LocalDay.today)
       expect(history).to include("en ese tiempo quedaste igual")
     end
 
@@ -59,7 +59,7 @@ RSpec.describe "Recording a trade I made days ago", type: :request do
     end
 
     it "values today again at the end of the day" do
-      buy_on(Date.current)
+      buy_on(LocalDay.today)
       expect { TakeSnapshotsJob.perform_now }.to change { portfolio.snapshots.current.find_by(date: Date.current)&.total_value }.from(nil).to(2_000)
       expect(history).to include("metiste 1,000 más", "valía 2,000: en ese tiempo quedaste igual")
     end
