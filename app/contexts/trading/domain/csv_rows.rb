@@ -9,6 +9,7 @@ module Trading
     # its own provenance (cusip, settle date, the source file) and none of it is
     # the importer's business.
     class CsvRows < SimpleUseCase
+      BOM = "\uFEFF".freeze
       KEYS = %i[asset_symbol side shares price_per_share fee currency executed_at external_id net_amount fx_rate_at_execution splits_applied].freeze
 
       MissingHeader = Class.new(StandardError)
@@ -18,7 +19,7 @@ module Trading
       REQUIRED = %i[asset_symbol side shares price_per_share currency executed_at].freeze
 
       def call(text:)
-        table = CSV.parse(text.to_s, headers: true)
+        table = CSV.parse(text.to_s.delete_prefix(BOM), headers: true)
         raise MissingHeader, missing_message(table.headers) unless required_present?(table.headers)
 
         # Numbered as he sees them in the file, where the header is the first.
