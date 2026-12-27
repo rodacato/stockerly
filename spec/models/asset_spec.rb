@@ -254,20 +254,6 @@ RSpec.describe Asset, type: :model do
     end
   end
 
-  describe "#latest_trend_score" do
-    let(:asset) { create(:asset) }
-
-    it "returns nil when no scores exist" do
-      expect(asset.latest_trend_score).to be_nil
-    end
-
-    it "returns the most recent trend score" do
-      create(:trend_score, asset: asset, calculated_at: 2.days.ago)
-      recent = create(:trend_score, asset: asset, calculated_at: 1.hour.ago)
-      expect(asset.latest_trend_score).to eq(recent)
-    end
-  end
-
   describe "#price_stale?" do
     it "returns true when price_updated_at is nil" do
       asset.price_updated_at = nil

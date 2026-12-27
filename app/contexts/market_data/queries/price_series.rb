@@ -37,13 +37,7 @@ module MarketData
                          .transform_values { |rows| rows.map(&:last) }
       end
 
-      # Volumes from rows already in hand, minus today's. A running total would
-      # drag the 5-day leg of a volume trend down by however early it is read.
-      def self.closed_volumes(rows)
-        rows.reject { |row| row.date >= Date.current }.map(&:volume)
-      end
-
-      # Same bargain for the fields ATR reads: today's high and low widen with
+      # The fields ATR reads, minus today's: its high and low widen with
       # every sync, so a range taken before the close understates itself. A row
       # missing either is dropped rather than half-read.
       def self.closed_bars(rows)

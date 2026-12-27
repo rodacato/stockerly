@@ -59,8 +59,8 @@ Rails.application.routes.draw do
   get  "help",        to: "help#show",        as: :help
 
   get "dashboard",           to: "today#show"
-  get "panorama",            to: "dashboard#show"
-  post "help-opens/:figure", to: "help_opens#create", as: :help_opens
+  # Screens that are gone, sent to the one that answers now.
+  get "panorama", to: redirect("/dashboard", status: 302)
   post "usage-events/:name", to: "usage_events#create", as: :usage_events, constraints: { name: /[a-z_.]+/ }
   resource :plan, only: [ :show, :update ], path: "settings/plan"
   # D31's disposability contract: zero tables, zero rows. Deleting Descubrir is

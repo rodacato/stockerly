@@ -86,13 +86,12 @@ RSpec.describe "Event Subscription Wiring" do
   # ---------------------------------------------------------------------------
   describe "Market Data subscriptions" do
     describe "MarketData::Events::AssetPriceUpdated" do
-      it "has alert evaluation, broadcast, price history, and trend score handlers" do
+      it "has alert evaluation, broadcast and price history handlers" do
         handlers = EventBus.handlers_for(MarketData::Events::AssetPriceUpdated)
 
         expect(handlers).to include(Alerts::Handlers::EvaluateAlertsOnPriceUpdate)
         expect(handlers).to include(MarketData::Handlers::BroadcastPriceUpdate)
         expect(handlers).to include(MarketData::Handlers::RecordPriceHistory)
-        expect(handlers).to include(MarketData::Handlers::RecalculateTrendScoreOnPriceUpdate)
       end
     end
 

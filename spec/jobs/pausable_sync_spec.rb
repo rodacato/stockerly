@@ -40,7 +40,6 @@ RSpec.describe PausableSync do
   end
 
   it "leaves local computation running — with no new data it is a no-op anyway" do
-    expect(CalculateTrendScoresJob.included_modules).not_to include(described_class)
     expect(TakeSnapshotsJob.included_modules).not_to include(described_class)
     expect(DetectTechnicalObservationsJob.included_modules).not_to include(described_class)
     expect(CalculateTechnicalReadingsJob.included_modules).not_to include(described_class)

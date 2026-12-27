@@ -82,10 +82,6 @@ class Asset < ApplicationRecord
     where.not(id: high_priority.select(:id))
   }
 
-  def latest_trend_score
-    trend_scores.order(calculated_at: :desc).first
-  end
-
   def price_stale?
     price_updated_at.nil? || price_updated_at < STALE_AFTER.ago
   end

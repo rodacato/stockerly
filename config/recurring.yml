@@ -56,10 +56,6 @@ production:
     class: SyncIndexHistoryJob
     schedule: "15 23 * * *"
 
-  calculate_trend_scores:
-    class: CalculateTrendScoresJob
-    schedule: at 11:30pm every day
-
   # D126: signals at each calendar's close. 15:30 CDMX is past the BMV (15:00)
   # and the NYSE (14:00 or 15:00 CDMX, with US daylight time) all year.
   detect_equity_observations:
@@ -81,10 +77,6 @@ production:
   cleanup_old_logs:
     command: "SystemLog.where('created_at < ?', 90.days.ago).delete_all"
     schedule: at 2:15am every day
-
-  prune_trend_scores:
-    class: PruneTrendScoresJob
-    schedule: at 2:30am every day
 
   # D31 clause 2: the one job Descubrir gets. Every 4h, written with a 24h TTL
   # so a failed run serves stale waves instead of an empty screen.

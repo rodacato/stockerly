@@ -14,7 +14,7 @@ RSpec.describe "Admin · Uso", type: :request do
     get admin_usage_path
 
     expect(response.body).to include(I18n.t("admin.usage.show.ajustes"), I18n.t("admin.usage.show.pantallas.dashboard"))
-    expect(response.body).to include(I18n.t("admin.usage.show.panorama_por_dia"), ">3<")
+    expect(response.body).to include(I18n.t("admin.usage.show.hoy_por_dia"), ">3<")
     expect(response.body.scan(%r{\d{1,2}/\d{2}</span>}).size).to eq(Usage::Queries::Report::OPEN_DAYS)
     expect(response.body).not_to include(I18n.t("admin.usage.show.embudos"), I18n.t("admin.usage.show.sin_datos"))
   end
@@ -42,7 +42,7 @@ RSpec.describe "Admin · Uso", type: :request do
       get admin_usage_path
 
       expect(response.body).to include(I18n.t("admin.usage.show.encendido", fecha: "22 oct"))
-      expect(response.body.scan(I18n.t("admin.usage.show.sin_datos")).size).to eq(4)
+      expect(response.body.scan(I18n.t("admin.usage.show.sin_datos")).size).to eq(3)
       expect(response.body).to match(%r{tabular-nums[^"]*">0</td>})
     end
   end

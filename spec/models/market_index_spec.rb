@@ -33,17 +33,6 @@ RSpec.describe MarketIndex, type: :model do
     end
   end
 
-  describe ".vix" do
-    it "returns the VIX index" do
-      vix = create(:market_index, symbol: "VIX", name: "CBOE Volatility")
-      expect(MarketIndex.vix).to eq(vix)
-    end
-
-    it "returns nil when VIX does not exist" do
-      expect(MarketIndex.vix).to be_nil
-    end
-  end
-
   describe "defaults" do
     it "has is_open false by default" do
       idx = MarketIndex.new

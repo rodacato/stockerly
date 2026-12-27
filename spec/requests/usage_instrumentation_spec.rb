@@ -54,13 +54,6 @@ RSpec.describe "Usage instrumentation", type: :request do
 
       expect(recorded("question.sent").map { |_, props| props["via"] }).to eq(%w[suggestion retry typed])
     end
-
-    it "records a ? that brought the question, and keeps its origin on the form" do
-      get assistant_path(from: "panorama", q: "Patrimonio", via: "help", figure: "patrimonio")
-
-      expect(recorded("help.ask_velita")).to eq([ [ "panorama", { "figure" => "patrimonio" } ] ])
-      expect(response.body).to match(/name="via"[^>]*value="help"/)
-    end
   end
 
   describe "the asset page" do
