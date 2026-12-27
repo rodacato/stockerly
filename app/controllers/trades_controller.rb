@@ -24,7 +24,7 @@ class TradesController < AuthenticatedController
 
     respond_to do |format|
       format.turbo_stream { render turbo_stream: turbo_stream.replace(trade, partial: "trades/edit_row", locals: { trade: trade }) }
-      format.html { redirect_to positions_path }
+      format.html { redirect_to movements_path }
     end
   end
   def create
@@ -40,16 +40,16 @@ class TradesController < AuthenticatedController
       if params[:and_another].present?
         render_another(trade)
       else
-        redirect_to assets_path, notice: trade_notice(trade)
+        redirect_to movements_path, notice: trade_notice(trade)
       end
     in Dry::Monads::Failure[ :validation, errors ]
-      respond_with_alert(errors.values.flatten.first, fallback: assets_path)
+      respond_with_alert(errors.values.flatten.first, fallback: movements_path)
     in Dry::Monads::Failure[ :insufficient_shares, _ ]
-      respond_with_alert(t("trades.errores.titulos_insuficientes"), fallback: assets_path)
+      respond_with_alert(t("trades.errores.titulos_insuficientes"), fallback: movements_path)
     in Dry::Monads::Failure[ :missing_fx_rate, currency ]
-      respond_with_alert(t("trades.errores.tc_faltante", currency: currency), fallback: assets_path)
+      respond_with_alert(t("trades.errores.tc_faltante", currency: currency), fallback: movements_path)
     in Dry::Monads::Failure[ _, _ ]
-      redirect_to assets_path, alert: t("trades.errores.portafolio_no_encontrado")
+      redirect_to movements_path, alert: t("trades.errores.portafolio_no_encontrado")
     end
   end
 
@@ -63,7 +63,7 @@ class TradesController < AuthenticatedController
 
     respond_to do |format|
       format.turbo_stream { render turbo_stream: turbo_stream.replace(trade, partial: "trades/confirm_delete_row", locals: { trade: trade }) }
-      format.html { redirect_to positions_path }
+      format.html { redirect_to movements_path }
     end
   end
 
@@ -82,12 +82,12 @@ class TradesController < AuthenticatedController
             flash_stream("notice", t("trades.flash.actualizado"))
           ]
         end
-        format.html { redirect_to positions_path, notice: t("trades.flash.actualizado") }
+        format.html { redirect_to movements_path, notice: t("trades.flash.actualizado") }
       end
     in Dry::Monads::Failure[ :validation, errors ]
-      respond_with_alert(errors.values.flatten.first, fallback: positions_path)
+      respond_with_alert(errors.values.flatten.first, fallback: movements_path)
     in Dry::Monads::Failure[ tag, _ ]
-      respond_with_alert(update_alert(tag), fallback: positions_path)
+      respond_with_alert(update_alert(tag), fallback: movements_path)
     end
   end
 
@@ -103,14 +103,16 @@ class TradesController < AuthenticatedController
             flash_stream("notice", t("trades.flash.eliminado"))
           ]
         end
-        format.html { redirect_to positions_path, notice: t("trades.flash.eliminado") }
+        format.html { redirect_to movements_path, notice: t("trades.flash.eliminado") }
       end
     in Dry::Monads::Failure[ tag, _ ]
-      respond_with_alert(destroy_alert(tag), fallback: positions_path)
+      respond_with_alert(destroy_alert(tag), fallback: movements_path)
     end
   end
 
   private
+
+  def movements_path = holdings_path(lista: 1, anchor: "compras")
 
   # JTBD #5: seconds from opening the sheet to saving it. Past an hour it was
   # left open, not slow, so it says nothing about capture.
@@ -166,7 +168,7 @@ class TradesController < AuthenticatedController
 
   def find_trade_or_redirect
     trade = current_user.portfolio&.trades&.find_by(id: params[:id])
-    redirect_to positions_path, alert: t("trades.flash.no_encontrado") if trade.nil?
+    redirect_to movements_path, alert: t("trades.flash.no_encontrado") if trade.nil?
     trade
   end
 

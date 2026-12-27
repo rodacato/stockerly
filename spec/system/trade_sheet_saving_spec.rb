@@ -36,7 +36,7 @@ RSpec.describe "Saving from the trade sheet", type: :system, js: true do
 
       click_button I18n.t("trades.new.guardar")
 
-      expect(page).to have_current_path(assets_path)
+      expect(page).to have_current_path(holdings_path(lista: 1))
       expect(page).to have_no_css("dialog[open]")
       expect(Trade.count).to eq(1)
     end
@@ -70,7 +70,7 @@ RSpec.describe "Saving from the trade sheet", type: :system, js: true do
       fill_movement(symbol: "AMXL", shares: "100", price: "15")
 
       click_button I18n.t("trades.new.guardar")
-      expect(page).to have_current_path(assets_path)
+      expect(page).to have_current_path(holdings_path(lista: 1))
 
       expect(Trade.includes(:asset).order(:created_at).map { |t| t.asset.symbol }).to eq(%w[WALMEX AMXL])
     end

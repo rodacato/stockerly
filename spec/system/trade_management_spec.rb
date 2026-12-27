@@ -23,10 +23,10 @@ RSpec.describe "Trade management", type: :system do
   end
 
   it "shows the trade log with its per-row actions" do
-    visit positions_path
+    visit holdings_path(lista: 1)
 
-    expect(page).to have_content("Movimientos")
-    expect(page).to have_content("AAPL")
+    expect(page).to have_content("Tu movimiento")
+    expect(page).to have_content("Apple Inc.")
     # The cards carry icon buttons with aria-labels, not a column header
     # (KIT-4), so the href is what identifies them.
     expect(page).to have_link(href: edit_trade_path(trade))
@@ -35,24 +35,25 @@ RSpec.describe "Trade management", type: :system do
 
   it "excludes soft-deleted trades from the list" do
     trade.discard!
-    visit positions_path
+    visit holdings_path(lista: 1)
 
-    expect(page).not_to have_content("AAPL")
-    expect(page).to have_content("Aún no registras movimientos")
+    expect(page).to have_content("Lo que tienes")
+    expect(page).to have_no_content("uno por uno")
   end
 
   it "shows edit and delete buttons for recent trades" do
-    visit positions_path
+    visit holdings_path(lista: 1)
 
-    expect(page).to have_css("[data-icon='edit']")
-    expect(page).to have_css("[data-icon='delete']")
+    expect(page).to have_link("Corregir")
+    expect(page).to have_link("Borrar")
   end
 
   it "hides action buttons for old trades" do
     trade.update_columns(executed_at: 31.days.ago, created_at: 31.days.ago)
-    visit positions_path
+    visit holdings_path(lista: 1)
 
-    expect(page).not_to have_css("[data-icon='edit']")
-    expect(page).not_to have_css("[data-icon='delete']")
+    expect(page).to have_content("Tu movimiento")
+    expect(page).to have_no_link("Corregir")
+    expect(page).to have_no_link("Borrar")
   end
 end

@@ -1,0 +1,10 @@
+<section aria-labelledby="con_el_tiempo">
+  <h2 id="con_el_tiempo" class="border-b border-fg-default pb-2 text-xl font-bold tracking-tight"><%= t("holdings.index.con_el_tiempo") %></h2>
+  <p class="py-3"><%= over_time_sentence(points, currency) %></p>
+  <div data-controller="chart" data-chart-height-value="220" data-chart-series-value="<%= over_time_series(points) %>" aria-hidden="true"></div>
+  <ul class="flex flex-wrap gap-x-6 gap-y-1 pt-3 text-sm">
+    <li class="flex items-center gap-2"><span class="h-0.5 w-5 bg-fg-default" aria-hidden="true"></span><%= t("holdings.index.lo_que_valia") %></li>
+    <li class="flex items-center gap-2"><span class="h-0.5 w-5 bg-border-strong" aria-hidden="true"></span><%= t("holdings.index.lo_que_llevabas") %></li>
+  </ul>
+  <p class="pt-3 text-sm text-fg-subtle"><%= t("holdings.index.con_el_tiempo_nota") %></p>
+</section>

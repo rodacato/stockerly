@@ -47,9 +47,9 @@ module PortfoliosHelper
   # initial valuation plus net contributions. lightweight-charts wants ISO dates as `time`.
   def chart_series_json(series)
     [
-      { data: series.map { |point| { time: point[:date].to_s, value: point[:value] } },
+      { data: series.map { |point| { time: point.date.to_s, value: point.value } },
         token: "--color-positive-fg", width: 2 },
-      { data: series.map { |point| { time: point[:date].to_s, value: point[:contributed] } },
+      { data: series.map { |point| { time: point.date.to_s, value: point.contributed } },
         token: "--color-fg-subtle", width: 2 }
     ].to_json
   end

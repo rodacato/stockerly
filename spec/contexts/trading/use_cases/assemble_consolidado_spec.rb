@@ -42,7 +42,7 @@ RSpec.describe Trading::UseCases::AssembleConsolidado do
       snapshot(5, 1_100)
 
       # MAX would otherwise reach back to the older snapshot.
-      expect(data(period: "MAX")[:series].pluck(:date)).to all(be >= 10.days.ago.to_date)
+      expect(data(period: "MAX")[:series].map(&:date)).to all(be >= 10.days.ago.to_date)
     end
   end
 
@@ -53,10 +53,10 @@ RSpec.describe Trading::UseCases::AssembleConsolidado do
 
       series = data[:series]
 
-      expect(series.first[:value]).to eq(1_000)
-      expect(series.first[:contributed]).to eq(1_000)
-      expect(series.last[:value]).to eq(1_100)
-      expect(series.last[:contributed]).to eq(1_000)
+      expect(series.first.value).to eq(1_000)
+      expect(series.first.contributed).to eq(1_000)
+      expect(series.last.value).to eq(1_100)
+      expect(series.last.contributed).to eq(1_000)
     end
 
     it "raises the contributed line by the capital added, not by the gain" do
@@ -66,8 +66,8 @@ RSpec.describe Trading::UseCases::AssembleConsolidado do
 
       series = data[:series]
 
-      expect(series.last[:value]).to eq(2_100)
-      expect(series.last[:contributed]).to eq(2_000)
+      expect(series.last.value).to eq(2_100)
+      expect(series.last.contributed).to eq(2_000)
     end
 
     it "returns nothing to draw with a single snapshot" do

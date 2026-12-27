@@ -70,6 +70,8 @@
     </div>
     <%= render "components/nav_row", icon: "power", path: admin_integrations_path,
                title: t(".integraciones"), description: t(".integraciones_desc"), badge: @integrations_count %>
+    <%= render "components/nav_row", icon: "radar", path: tracked_assets_path,
+               title: t("assets.index.ver_tracked"), description: t("assets.index.ver_tracked_desc") %>
     <%= render "components/nav_row", icon: "description", path: admin_logs_path,
                title: t(".registros"), description: t(".registros_desc") %>
     <%= render "components/nav_row", icon: "psychology", path: settings_assistant_path,

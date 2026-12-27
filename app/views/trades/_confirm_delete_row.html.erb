@@ -1,24 +1,11 @@
-<%# Confirms in place instead of through a JS dialog, which is hostile on a
-    phone. Same dom_id as the card it replaces. %>
-<li id="<%= dom_id(trade) %>" class="flex flex-col gap-3 rounded-2xl border border-negative bg-negative-bg px-4 py-3 sm:flex-row sm:items-center">
-  <%= icon_svg "delete", class: "shrink-0 text-negative-fg", "aria-hidden": "true" %>
-
-  <div class="min-w-0 flex-1">
-    <p class="text-sm font-semibold text-negative-fg"><%= t("positions.index.confirmar_borrado") %></p>
-    <p class="mt-0.5 text-xs text-negative-fg">
-      <span class="font-mono font-semibold"><%= asset_label(trade.asset) %></span> ·
-      <%= t("positions.index.movimiento_linea",
-             fecha: l(trade.executed_at.to_date, format: :short),
-             lado: t("positions.index.lado_#{trade.side}"),
-             titulos: t("assets.index.titulos", count: format_shares(trade.shares)),
-             precio: format_currency_mx(trade.price_per_share, currency: trade.currency, precision: 2)) %>
-    </p>
-  </div>
-
-  <div class="flex shrink-0 items-center gap-2">
-    <%= link_to t("comun.cancelar"), positions_path,
-          class: "rounded-lg border border-border-default bg-bg-surface px-3 py-1.5 text-sm font-semibold text-fg-subtle" %>
-    <%= button_to t("positions.index.si_eliminar"), trade_path(trade), method: :delete,
-          class: "cursor-pointer rounded-lg bg-negative px-3 py-1.5 text-sm font-semibold text-fg-inverse" %>
+<%# Asks in place, not in a dialog of the browser. Same id as the row it replaces. %>
+<li id="<%= dom_id(trade) %>" class="border-b border-border-default py-4">
+  <div class="flex flex-col gap-4 rounded-xl border-2 border-negative p-4">
+    <p><strong class="block font-semibold"><%= t("positions.index.confirmar_borrado") %></strong>
+      <%= trade.asset.name %>: <%= trade_sentence(trade) %></p>
+    <div class="flex flex-col gap-2">
+      <%= button_to t("positions.index.si_eliminar"), trade_path(trade), method: :delete, class: button_classes(:danger, :lg, "w-full cursor-pointer") %>
+      <%= link_to t("comun.cancelar"), holdings_path(lista: 1, anchor: "compras"), class: "flex min-h-11 items-center self-center underline" %>
+    </div>
   </div>
 </li>

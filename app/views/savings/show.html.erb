@@ -9,7 +9,7 @@
     <section class="flex flex-col gap-4">
       <h1 class="text-3xl font-extrabold leading-tight tracking-tight"><%= t(".sin_nada") %></h1>
       <p><%= t(".sin_nada_cuerpo") %></p>
-      <% if @savings[:typed] %><p><%= link_to t(".a_mano"), assets_path, class: "underline" %></p><% end %>
+      <% if @savings[:typed] %><p><%= link_to t(".a_mano"), holdings_path, class: "underline" %></p><% end %>
       <%= link_to t(".subir"), new_trade_import_path(de: "cetesdirecto"), class: button_classes(:primary, :lg, "text-center") %>
     </section>
     <%= render "savings/scheduled", purchases: @savings[:scheduled], charges: @savings[:charges], draft: @draft %>

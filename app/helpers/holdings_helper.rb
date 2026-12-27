@@ -8,7 +8,7 @@ module HoldingsHelper
 
   def worth_sentence(totals)
     percent = totals[:cost].positive? ? totals[:outcome].usd / totals[:cost] * 100 : 0
-    t("holdings.index.costo_y_valor", cost: number_with_delimiter(totals[:cost].round), worth: number_with_delimiter(totals[:worth].round),
+    t("holdings.index.costo_y_valor", cost: whole(totals[:cost]), worth: whole(totals[:worth]), pesos: whole(totals[:pesos]),
                                       change: t("holdings.index.cambio.#{standing(percent)}", percent: percent.abs.round))
   end
 
@@ -40,9 +40,60 @@ module HoldingsHelper
     top && top.percent.round >= 40 ? t("holdings.index.recargado", percent: top.percent.round, sector: sector_label(top.name)) : t("holdings.index.repartido")
   end
 
-  def since_purchase(percent) = percent.nil? ? t("today.sin_dato") : "#{signed_whole(percent)}%"
+  # In the asset's own currency: how the purchase did, without the dollar's part.
+  def since_purchase(trade)
+    now = trade.asset.current_price
+    return t("today.sin_dato") unless now && trade.currency == trade.asset.currency
+
+    "#{signed_whole((now - trade.price_per_share) / trade.price_per_share * 100)}%"
+  end
+
+  def trade_sentence(trade)
+    t("holdings.index.movimiento", lado: t("positions.index.lado_#{trade.side}").upcase_first, fecha: l(trade.executed_at.to_date, format: "%-d %b %Y"),
+                                   titulos: format_shares(trade.shares), price: plain_price(trade.price_per_share), currency: trade.currency)
+  end
+
+  def held_sentence(row)
+    return t("today.sin_precio") if row.worth.nil?
+
+    worth = "#{whole(row.worth)} #{row.asset.currency}"
+    return worth if row.share.nil?
+
+    t("holdings.index.vale_y_pesa", worth: worth, percent: row.share < 1 ? t("holdings.index.menos_de_uno").downcase_first : "#{row.share.round}%")
+  end
+
+  def over_time_sentence(points, currency)
+    last = points.last
+    t("holdings.index.valia_y_llevabas", desde: l(points.first.date, format: "%-d de %B de %Y"), hasta: l(last.date, format: "%-d de %B"),
+                                         value: whole(last.value), contributed: whole(last.contributed), currency: currency)
+  end
+
+  def over_time_series(points)
+    [ [ :contributed, "--color-border-strong" ], [ :value, "--color-fg-default" ] ].map do |line, token|
+      { data: points.map { |point| { time: point.date.to_s, value: point.public_send(line) } }, token: token, width: 2 }
+    end.to_json
+  end
+
+  # Nothing to say when nothing is in dollars, or a rate or a price is missing.
+  def dollar_weight(exposure)
+    return unless exposure && exposure.usd_value.positive?
+
+    move = Trading::Domain::CurrencyExposure::MOVE_PERCENT
+    t("holdings.index.peso_del_dolar", share: exposure.usd_share, move: move, effect: whole(exposure.effect_of(move)))
+  end
+
+  def sold_result(gain, currency) = gain ? past_gain(gain, currency) : t("holdings.index.sin_cambio_guardado")
+
+  def followed_sentence(item)
+    percent = followed_since_percent(item)
+    percent ? t("holdings.index.desde_que_la_sigues", percent: "#{signed_whole(percent)}%") : item.asset.symbol
+  end
 
   private
+
+  def whole(amount) = number_with_delimiter(amount.round)
+
+  def past_gain(gain, currency) = t("holdings.index.vendida.#{standing(gain)}", amount: whole(gain.abs), currency: currency)
 
   def standing(amount)
     return :igual if amount.round.zero?

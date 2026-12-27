@@ -41,7 +41,7 @@ module Trading
           to: to,
           currency: currency,
           summary: summary,
-          series: fx.figure([]) { series_for(portfolio, currency, from) },
+          series: fx.figure([]) { Domain::WorthOverTime.call(portfolio: portfolio, currency: currency, from: from) },
           twr: twr,
           vs_cetes: twr && currency == "MXN" ? Domain::CetesComparison.between(twr, from, to) : nil,
           vs_index: twr && currency == "MXN" ? Domain::IndexComparison.between(twr, from, to) : nil,
@@ -98,26 +98,6 @@ module Trading
 
       # Same degradation as every other screen: a missing rate makes the
       # consolidation impossible, not the page.
-
-      # Two lines that start together and separate by exactly the return: the
-      # portfolio's value, and the capital that was put into it.
-      def series_for(portfolio, currency, from)
-        snapshots = portfolio.snapshots.where(date: from..Date.current).order(:date).to_a
-        return [] if snapshots.size < 2
-
-        flows = Domain::ExternalFlows.new(portfolio, currency: currency)
-                                     .by_date(snapshots.first.date..snapshots.last.date)
-        contributed = value_of(portfolio, currency, snapshots.first)
-
-        snapshots.map do |snapshot|
-          contributed += flows[snapshot.date] unless snapshot == snapshots.first
-          { date: snapshot.date, value: value_of(portfolio, currency, snapshot).to_f, contributed: contributed.to_f }
-        end
-      end
-
-      def value_of(portfolio, currency, snapshot)
-        portfolio.convert(snapshot.total_value, from: snapshot.currency, to: currency, at_date: snapshot.date)
-      end
 
       # The counterfactual: the positions held at the start of the period,
       # valued at the last snapshot's date. Nil when there were none — there is nothing
