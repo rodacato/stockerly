@@ -248,6 +248,7 @@ module Trading
         return if batch.rows.empty?
 
         earliest = earliest_date(batch.rows)
+        batch.portfolio.outdate_snapshots(from: earliest)
         Trading::UseCases::RebuildSnapshots.call(portfolio: batch.portfolio, from: earliest)
 
         publish(Events::TradesImported.new(

@@ -63,6 +63,28 @@ RSpec.describe "Recording a trade I made days ago", type: :request do
       expect { TakeSnapshotsJob.perform_now }.to change { portfolio.snapshots.current.find_by(date: Date.current)&.total_value }.from(nil).to(2_000)
       expect(history).to include("metiste 1,000 más", "valía 2,000: en ese tiempo quedaste igual")
     end
+
+    it "values at night the days a late price left out" do
+      buy_on(3.days.ago.to_date)
+      create(:asset_price_history, asset: Asset.sole, date: 10.days.ago.to_date, close: 10)
+      expect { TakeSnapshotsJob.perform_now }.to change { portfolio.snapshots.current.count }.from(2).to(6)
+      expect(portfolio.snapshots.current.find_by(date: 1.day.ago.to_date).total_value).to eq(2_000)
+    end
+
+    it "values the days of someone who also holds CETES" do
+      cetes = create(:asset, symbol: "CETES_28D", asset_type: :fixed_income, currency: "MXN", current_price: 10)
+      create(:trade, portfolio: portfolio, asset: cetes, side: :buy, shares: 50, price_per_share: 10, currency: "MXN", executed_at: 6.days.ago)
+      create(:asset_price_history, asset: Asset.find_by(symbol: "WALMEX"), date: 10.days.ago.to_date, close: 10)
+      Trading::UseCases::RebuildSnapshots.call(portfolio: portfolio, from: 5.days.ago.to_date)
+
+      expect(portfolio.snapshots.find_by(date: 3.days.ago.to_date).total_value).to eq(1_500)
+    end
+
+    it "compares today with no yesterday it has not valued again" do
+      expect(portfolio.yesterday_snapshot).to be_present
+      delete trade_path(Trade.sole)
+      expect(portfolio.reload.yesterday_snapshot).to be_nil
+    end
   end
 
   it "refuses a trade dated in the future, in es-MX" do

@@ -54,11 +54,14 @@ module Trading
       private
 
       def value_of(asset, shares, date)
-        close = adjusted_close(asset, date)
+        close = adjusted_close(asset, date) || undated_price(asset)
         raise MissingPrice, "#{asset.symbol} on #{date}" if close.nil?
 
         @portfolio.convert(shares * close, from: asset.currency, to: @currency, at_date: date)
       end
+
+      # CETES have no daily series; their price barely moves, and without it no day of the portfolio could be valued.
+      def undated_price(asset) = (asset.current_price if asset.asset_type_fixed_income?)
 
       # The stored close is in the terms of its own day, while the shares above
       # are post-split. A 1:2 split doubles shares and halves price, so valuing
