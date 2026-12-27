@@ -9,7 +9,7 @@ Two kinds of executable live here. Rails puts scripts that set up, check, deploy
 |---|---|---|
 | `checks` | The ADR conventions a grep can see (boundaries, use cases, design tokens, number format). Runs in CI; the checks live in `script/checks/` | — |
 | `quality` | RubyCritic (flog, reek, flay) over the Ruby files changed vs `origin/master`, or over the paths you pass | — |
-| `rspec-parallel` | The whole suite, one process per CPU, each with its own databases; what GitHub runs. `PROCESSES=n` changes how many | — |
+| `rspec-parallel` | The whole suite, one process per CPU, each with its own databases; what GitHub runs. `PROCESSES=n` changes how many, `MACHINE=1/2` runs only that half | — |
 | `setup-hooks` | Installs `pre-commit` into `.git/hooks`. `.devcontainer/post-create.sh` runs it | — |
 | `pre-commit` | The hook itself: rejects a commit whose staged files match secret patterns (PEM key headers, GitHub and OpenAI tokens, hardcoded passwords and API keys), and runs `gitleaks` on the staged diff when it is installed | — |
 | `prod-sync` | Mirrors the production database into `prodmirror_development`, so local work spends no API quota ([docs/ops/prod-mirror.md](../docs/ops/prod-mirror.md)) | SSH to `HOST_IP` for the dump half |

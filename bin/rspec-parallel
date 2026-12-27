@@ -1,5 +1,6 @@
 #!/usr/bin/env ruby
-# The whole suite across processes, each with its own databases. PROCESSES=n overrides the CPU count.
+# The whole suite across processes, each with its own databases. PROCESSES=n overrides the CPU count;
+# MACHINE=1/2 runs only the first half, for a job that has a sibling running the other.
 require "etc"
 require "tmpdir"
 require_relative "../lib/stockerly/checkout"
@@ -13,13 +14,16 @@ def cost(file)
   File.read(file).scan(/^\s*(?:it|scenario|specify)\b/).size.clamp(1..) * COST.fetch(file.split("/")[1], 30)
 end
 
-groups = Array.new(Integer(ENV.fetch("PROCESSES", Etc.nprocessors))) { { files: [], cost: 0 } }
+machine, machines = ENV.fetch("MACHINE", "1/1").split("/").map { |part| Integer(part) }
+abort "MACHINE must be between 1/#{machines} and #{machines}/#{machines}" unless (1..machines).cover?(machine)
+
+groups = Array.new(Integer(ENV.fetch("PROCESSES", Etc.nprocessors)) * machines) { { files: [], cost: 0 } }
 Dir["spec/**/*_spec.rb"].map { |file| [ file, cost(file) ] }.sort_by { |file, cost| [ -cost, file ] }.each do |file, cost|
   lightest = groups.min_by { |group| group[:cost] }
   lightest[:files] << file
   lightest[:cost] += cost
 end
-groups.reject! { |group| group[:files].empty? }
+groups = groups.select.with_index { |group, index| index % machines == machine - 1 && group[:files].any? }
 
 prefix = Stockerly::Checkout.database_prefix
 Dir.mktmpdir do |logs|
