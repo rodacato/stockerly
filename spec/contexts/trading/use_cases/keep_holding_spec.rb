@@ -58,6 +58,13 @@ RSpec.describe Trading::UseCases::KeepHolding do
     expect(exits).to be_empty
   end
 
+  it "counts an exit as reached by a price that arrived while it was being saved" do
+    Asset.find(asset.id).update!(current_price: 130)
+    keep(exit_price: "135")
+
+    expect(portfolio.exit_prices.sole.crossed_price).to eq(130)
+  end
+
   it "does not decide over a stale price, or over something not held" do
     asset.update!(price_updated_at: 5.days.ago)
     expect(keep.failure).to eq([ :stale_price, asset.symbol ])

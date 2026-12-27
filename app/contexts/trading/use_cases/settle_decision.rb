@@ -4,7 +4,7 @@ module Trading
     # ends both exits; selling part, only the one that was reached. Buying starts
     # the exit written with the purchase, unless that side already has one.
     class SettleDecision < SimpleUseCase
-      def call(portfolio:, decision_id:, done: true)
+      def call(portfolio:, decision_id:, done: true, watch: true)
         decision = portfolio.decisions.where(kind: %i[sell buy]).find(decision_id)
 
         decision.with_lock do
@@ -13,16 +13,12 @@ module Trading
           exits = portfolio.exit_prices.where(asset_id: decision.asset_id)
           decision.buy? ? settle_purchase(decision, exits, done) : settle_sale(decision, exits, done)
         end
-        watch(decision.asset) if decision.buy? && done
+        # The price may have passed the exit between planning the purchase and making it.
+        WatchExitPrices.call(asset_id: decision.asset_id) if watch && decision.buy? && done
         decision
       end
 
       private
-
-      # The price may have passed the exit between planning the purchase and making it.
-      def watch(asset)
-        ActiveRecord.after_all_transactions_commit { WatchExitPrices.call(asset_id: asset.id, price: asset.current_price) }
-      end
 
       def settle_purchase(decision, exits, done)
         mine = exits.where(side: decision.exit_side)

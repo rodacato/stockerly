@@ -176,7 +176,7 @@ module Trading
 
       # What was bought and sold in the same file leaves no exit to watch.
       def settle(portfolio, kept_promises)
-        settled = kept_promises.all.map { |decision| SettleDecision.call(portfolio: portfolio, decision_id: decision.id) }
+        settled = kept_promises.all.map { |decision| SettleDecision.call(portfolio: portfolio, decision_id: decision.id, watch: false) }
         started = settled.select(&:buy?)
         portfolio.exit_prices.where(asset_id: started.map(&:asset_id), set_at: started.map(&:settled_at))
                  .where.not(asset_id: portfolio.open_positions.select(:asset_id)).destroy_all
@@ -249,7 +249,6 @@ module Trading
 
         earliest = earliest_date(batch.rows)
         Trading::UseCases::RebuildSnapshots.call(portfolio: batch.portfolio, from: earliest)
-        batch.assets.each_value { |asset| WatchExitPrices.call(asset_id: asset.id, price: asset.current_price) }
 
         publish(Events::TradesImported.new(
           portfolio_id: batch.portfolio.id,
@@ -257,6 +256,7 @@ module Trading
           trade_count: batch.rows.size,
           earliest_executed_on: earliest.to_s
         ))
+        batch.assets.each_value { |asset| WatchExitPrices.call(asset_id: asset.id) }
       end
 
       def build_report(fresh, skipped, dry_run, rates, currency)

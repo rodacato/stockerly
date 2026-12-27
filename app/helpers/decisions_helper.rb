@@ -1,8 +1,10 @@
 module DecisionsHelper
-  # A form shown again keeps the price its exit was typed against, unless that exit has to be typed again.
-  def seen_price(asset, typed, error)
-    kept = typed["seen_price"].presence if typed["exit_price"].present? && error.blank?
-    kept || asset.current_price
+  # The price on this page and, when a sent form is shown again, the one its exit was typed against.
+  def seen_price_fields(asset, typed, error, name: ->(field) { field })
+    typed = typed.symbolize_keys
+    fields = { seen_price: asset.current_price }
+    fields.update(kept_exit: typed[:exit_price], kept_price: Trading::Domain::SeenPrice.parse(typed, asset)) if request.post? && typed[:exit_price].present? && error.blank?
+    safe_join(fields.map { |field, value| hidden_field_tag(name.(field), value, id: nil) })
   end
 
   # A crossed exit asks for an answer; buying more is not one, and waiting is offered once.

@@ -34,11 +34,10 @@
   </div>
 
   <% if mode == "keep" %>
-    <% seen = seen_price(asset, params, errors&.dig(:exit_price)) %>
-    <%= form.hidden_field :seen_price, value: seen, id: nil %>
+    <%= seen_price_fields(asset, params.permit(:exit_price, *Trading::Domain::SeenPrice::FIELDS).to_h, errors&.dig(:exit_price)) %>
     <% holding.exits.select(&:crossed_at).each do |exit_price| %><%= hidden_field_tag "answered[]", exit_price.id, id: nil %><% end %>
     <div class="flex flex-col gap-2" data-controller="exit-price"
-         data-exit-price-current-value="<%= seen %>" data-exit-price-paid-value="<%= holding.paid %>" data-exit-price-shares-value="<%= holding.shares %>"
+         data-exit-price-current-value="<%= asset.current_price %>" data-exit-price-paid-value="<%= holding.paid %>" data-exit-price-shares-value="<%= holding.shares %>"
          data-exit-price-today-value="<%= t("market.show.precio_hoy") %>"
          data-exit-price-loses-value="<%= t("market.show.si_llega", outcome: t("market.show.perderias", amount: "{amount}", currency: asset.currency)) %>"
          data-exit-price-wins-value="<%= t("market.show.si_llega", outcome: t("market.show.ganarias", amount: "{amount}", currency: asset.currency)) %>">

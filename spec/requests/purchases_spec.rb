@@ -131,14 +131,27 @@ RSpec.describe "Pensar una compra", type: :request do
     expect(portfolio.exit_prices).to be_empty
   end
 
+  def shown_again(exit_price)
+    hidden = %i[seen_price kept_exit kept_price].index_with { |field| response.parsed_body.at_css("input[name='lines[NVDA][#{field}]']")&.[]("value") }
+    lines(NVDA: [ "100", exit_price ]).tap { |typed| typed[:lines][:NVDA].merge!(hidden.compact) }
+  end
+
+  it "reads an exit typed again against the price of the page that came back" do
+    answered
+    get new_purchase_path(symbols: %w[NVDA])
+    nvda.update!(current_price: 135)
+    post preview_purchases_path, params: shown_again("140")
+    save shown_again("145")
+
+    expect(portfolio.decisions.buy.sole).to have_attributes(exit_side: "above", exit_price: 145)
+  end
+
   it "keeps the side of an exit the price passed before he saved, and asks about it once he bought" do
     answered
-    post preview_purchases_path, params: lines(NVDA: [ "100", "140" ])
-    seen = response.parsed_body.at_css("input[name='lines[NVDA][seen_price]']")["value"]
+    get new_purchase_path(symbols: %w[NVDA])
     nvda.update!(current_price: 135)
-    typed = lines(NVDA: [ "100", "140" ])
-    typed[:lines][:NVDA][:seen_price] = seen
-    save typed
+    2.times { post preview_purchases_path, params: shown_again("140") }
+    save shown_again("140")
 
     purchase = portfolio.decisions.buy.sole
     expect(purchase).to have_attributes(exit_side: "below", exit_price: 140, price: 135)
