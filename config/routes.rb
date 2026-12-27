@@ -62,14 +62,9 @@ Rails.application.routes.draw do
   # Screens that are gone, sent to the one that answers now.
   get "panorama", to: redirect("/dashboard", status: 302)
   get "signals",  to: redirect("/dashboard", status: 302)
+  get "discover", to: redirect("/dashboard", status: 302)
   post "usage-events/:name", to: "usage_events#create", as: :usage_events, constraints: { name: /[a-z_.]+/ }
   resource :plan, only: [ :show, :update ], path: "settings/plan"
-  # D31's disposability contract: zero tables, zero rows. Deleting Descubrir is
-  # this line, one nav entry, one controller, one view folder and two YAMLs.
-  get "discover",            to: "discover#show"
-  # D31 deleted /market's listing, /news and /earnings: all three read the
-  # instance's own catalogue, which is the bubble Descubrir exists to leave.
-  # The asset detail below is a different screen and stays.
   # A symbol may carry a dot (IVVPESO.MX); the default segment would read ".MX" as a format.
   constraints symbol: %r{[^/]+} do
     get "market/:symbol",                to: "market#show",           as: :market_asset

@@ -4,7 +4,8 @@ require "rails_helper"
 RSpec.describe "Retired screens", type: :request do
   {
     "/panorama" => "/dashboard",
-    "/signals" => "/dashboard"
+    "/signals" => "/dashboard",
+    "/discover" => "/dashboard"
   }.each do |old, replacement|
     it "sends #{old} to #{replacement}" do
       login_as(create(:user, onboarded_at: Time.current))
