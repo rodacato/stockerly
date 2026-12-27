@@ -30,8 +30,13 @@ module Trading
       def enough_for(decision, left)
         spent = 0
         candidates = near(left, decision)
-        count = candidates.index { |line| (spent += line.shares * line.price) >= decision.amount * ENOUGH_BOUGHT }
+        count = candidates.index { |line| (spent += paid_in(decision.asset.currency, line)) >= decision.amount * ENOUGH_BOUGHT }
         candidates.first(count + 1) if count
+      end
+
+      # Without that day's rate it counts for nothing, and the plan stays open for him to close.
+      def paid_in(currency, line)
+        line.shares * line.price * (FxRateHistory.rate_on(base: line.currency, quote: currency, date: line.on) || 0)
       end
 
       def sold?(decision)
