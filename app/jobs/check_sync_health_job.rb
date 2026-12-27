@@ -44,12 +44,16 @@ class CheckSyncHealthJob < ApplicationJob
   CALENDAR_RUNWAY = 30.days
 
   def perform
-    LOG_WATCHES.each { |key, watch| check_log(key, watch) }
-    DataFreshness.stale_for_owner.each { |key, window| alert_stale(key, window) }
+    check_syncs if SiteConfig.enabled?(PausableSync::KEY, default: true)
     CALENDARS.each { |key, market| check_calendar(key, market) }
   end
 
   private
+
+  def check_syncs
+    LOG_WATCHES.each { |key, watch| check_log(key, watch) }
+    DataFreshness.stale_for_owner.each { |key, window| alert_stale(key, window) }
+  end
 
   def check_log(key, watch)
     task_name, window = watch.values_at(:task_name, :window)
