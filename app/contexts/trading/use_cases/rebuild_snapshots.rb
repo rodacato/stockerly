@@ -4,20 +4,20 @@ module Trading
     # else ever rewrites a past snapshot, so without it a trade recorded late
     # would leave every day since describing a portfolio that did not include it.
     class RebuildSnapshots < SimpleUseCase
-      def call(portfolio:, from:, to: Date.current)
+      def call(portfolio:, from:, to: Date.current, pending_only: false)
         currency = portfolio.user.preferred_currency
         range = bounded_range(portfolio, from, to)
         return 0 if range.nil?
 
-        portfolio.with_lock { rebuild(portfolio, currency, range) }
+        portfolio.with_lock { rebuild(portfolio, currency, pending_only ? range.to_a - portfolio.snapshots.current.pluck(:date) : range) }
       end
 
       private
 
-      def rebuild(portfolio, currency, range)
-        valuation = Domain::HistoricalValuation.new(portfolio, currency: currency)
+      def rebuild(portfolio, currency, days)
+        valuation = Domain::HistoricalValuation.new(portfolio, currency: currency, approximate: true)
 
-        values = range.filter_map do |date|
+        values = days.filter_map do |date|
           [ date, valuation.market_value_on(date) ]
         rescue Domain::MissingPrice, Domain::MissingFxRate
           # It stays outdated: an incomplete history cannot overwrite a recorded valuation with zero.

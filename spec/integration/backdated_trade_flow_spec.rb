@@ -67,8 +67,19 @@ RSpec.describe "Recording a trade I made days ago", type: :request do
     it "values at night the days a late price left out" do
       buy_on(3.days.ago.to_date)
       create(:asset_price_history, asset: Asset.sole, date: 10.days.ago.to_date, close: 10)
-      expect { TakeSnapshotsJob.perform_now }.to change { portfolio.snapshots.current.count }.from(2).to(6)
+      expect { TakeSnapshotsJob.perform_now }.to change { portfolio.snapshots.current.count }.from(2).to(7)
       expect(portfolio.snapshots.current.find_by(date: 1.day.ago.to_date).total_value).to eq(2_000)
+    end
+
+    it "values at night the days that never had a valuation, and leaves the good ones alone" do
+      portfolio.snapshots.where(date: [ 4.days.ago.to_date, Date.current ]).delete_all
+      portfolio.snapshots.find_by(date: 2.days.ago.to_date).update!(total_value: 1_234)
+      create(:asset_price_history, asset: Asset.sole, date: 10.days.ago.to_date, close: 10)
+      create(:position, portfolio: portfolio, asset: create(:asset, symbol: "NEW", currency: "MXN", current_price: nil), shares: 1)
+
+      expect { TakeSnapshotsJob.perform_now }.to raise_error(Trading::Domain::MissingPrice)
+      expect(portfolio.snapshots.find_by(date: 4.days.ago.to_date).total_value).to eq(1_000)
+      expect(portfolio.snapshots.find_by(date: 2.days.ago.to_date).total_value).to eq(1_234)
     end
 
     it "values the days of someone who also holds CETES" do
