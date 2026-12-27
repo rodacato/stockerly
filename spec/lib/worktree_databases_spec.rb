@@ -46,6 +46,14 @@ RSpec.describe WorktreeDatabases do
       expect(orphans.map(&:prefix)).not_to include("stockerly_486")
     end
 
+    it "leaves the databases of a parallel run to the checkout that made them" do
+      shards = %w[stockerly_p0_test stockerly_486_p3_test_queue stockerly_501_p0_test]
+
+      orphans = described_class.orphans(database_names: databases + shards, worktree_paths: worktrees)
+
+      expect(orphans.map(&:prefix)).to eq(%w[stockerly_501 stockerly_501_p0])
+    end
+
     it "refuses to work when git reports no worktrees, rather than calling everything an orphan" do
       expect { described_class.orphans(database_names: databases, worktree_paths: []) }
         .to raise_error(described_class::Error, /refusing/)
