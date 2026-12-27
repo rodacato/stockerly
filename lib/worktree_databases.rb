@@ -7,6 +7,9 @@ module WorktreeDatabases
 
   NAME = /\A(?<prefix>.+)_(?:development|test)(?:_cache|_queue|_cable)?\z/
 
+  # What bin/rspec-parallel adds for each of its processes.
+  SHARD = /_p\d+\z/
+
   Group = Struct.new(:prefix, :databases, :worktree, keyword_init: true) do
     def orphan?
       worktree.nil?
@@ -25,7 +28,7 @@ module WorktreeDatabases
       .filter_map { |name| [ name[NAME, :prefix], name ] }
       .select { |prefix, _| prefix&.start_with?(scope) }
       .group_by(&:first)
-      .map { |prefix, pairs| Group.new(prefix: prefix, databases: pairs.map(&:last).sort, worktree: by_prefix[prefix]) }
+      .map { |prefix, pairs| Group.new(prefix: prefix, databases: pairs.map(&:last).sort, worktree: by_prefix[prefix] || by_prefix[prefix.sub(SHARD, "")]) }
       .sort_by(&:prefix)
   end
 
