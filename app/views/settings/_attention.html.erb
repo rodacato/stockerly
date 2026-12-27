@@ -1,0 +1,22 @@
+<section aria-labelledby="ajustes_atencion">
+  <% if items.empty? %>
+    <p id="ajustes_atencion" class="flex items-center gap-2 font-semibold">
+      <%= icon_svg "check_circle", class: "shrink-0 text-xl", "aria-hidden": "true" %><%= t("settings.atencion.todo_bien") %>
+    </p>
+  <% else %>
+    <h2 id="ajustes_atencion" class="text-xl font-bold tracking-tight"><%= t("settings.atencion.titulo", count: items.size) %></h2>
+    <ul class="mt-3 rounded-xl border-2 border-fg-default px-4">
+      <% items.each do |item| %>
+        <li class="border-b border-border-default last:border-0">
+          <%= link_to attention_path(item), class: "flex items-center gap-3 py-4" do %>
+            <span class="min-w-0 flex-1">
+              <span class="block font-semibold"><%= attention_title(item) %></span>
+              <span class="block text-sm text-fg-subtle"><%= attention_detail(item) %></span>
+            </span>
+            <%= icon_svg "chevron_right", class: "shrink-0 text-xl text-fg-subtle", "aria-hidden": "true" %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</section>

@@ -2839,6 +2839,43 @@ es-MX:
         verificar: Verificar conexión
       update:
         guardada: Conexión guardada. Verifícala para saber si responde.
+    atencion:
+      assistant:
+        detalle: Platícalo no puede contestar. Revisa la conexión.
+        titulo: Tu modelo de IA no responde
+      failed_jobs:
+        detalle: Ahí puedes ver por qué y volver a intentarlo.
+        titulo:
+          one: Una tarea automática falló
+          other: "%{count} tareas automáticas fallaron"
+      key:
+        titulo: Falta la llave de %{subject}
+      paused:
+        detalle: Los precios y avisos no se mueven hasta que las vuelvas a encender.
+        titulo: Las actualizaciones están en pausa
+      queue:
+        detalle: No llegan precios ni avisos. Falta arrancar bin/jobs en el servidor.
+        titulo: Las tareas automáticas no están corriendo
+      recovery_codes:
+        detalle: Si pierdes el teléfono, no podrías entrar. Genera unos nuevos.
+        titulo: Ya no te quedan códigos de recuperación
+      ruta:
+        fx_rates: el tipo de cambio
+        indices: los índices del mercado
+        prices_crypto: tus criptos
+        prices_fixed_income: los CETES
+        prices_mx: tus acciones de México
+        prices_us: tus acciones de EE. UU.
+      source:
+        detalle: Puede ser la llave o la fuente misma. Ahí la revisas.
+        titulo: "%{subject} no responde"
+      stale:
+        detalle: En los registros se ve qué pasó.
+        titulo: 'Sin datos nuevos: %{subject}'
+      titulo:
+        one: Una cosa necesita tu atención
+        other: "%{count} cosas necesitan tu atención"
+      todo_bien: 'Todo funciona: tus datos se están actualizando.'
     backups:
       show:
         compras: Descargar solo mis compras y ventas (CSV)
@@ -2869,6 +2906,7 @@ es-MX:
       avisos_titulo: Avisos
       ayuda: Ayuda
       ayuda_desc: Por dónde empezar y cómo reportar un error
+      borrar: Borrar mis datos
       borrar_cuenta: Borrar mi cuenta y empezar de cero
       borrar_cuenta_confirmar: Esto elimina tu cuenta y todos tus datos, y cierra
         la sesión. No se puede deshacer. ¿Continuar?
@@ -2894,8 +2932,6 @@ es-MX:
       contrasena: Contraseña
       contrasena_desc: Cámbiala cuando quieras
       cuenta: Cuenta
-      datos_cuerpo: Tus movimientos, posiciones y reglas viven en la base de datos
-        de esta instancia. Nadie los sincroniza a ningún lado.
       datos_titulo: Tus datos
       digest: Resumen por correo
       digest_desc: Cada mañana a las 8:00 CDMX, lo que Hoy diría; los domingos, tu
@@ -2906,23 +2942,23 @@ es-MX:
         one: Activa · te queda 1 código de recuperación
         other: Activa · te quedan %{count} códigos de recuperación
         zero: Activa · ya no te queda ningún código de recuperación
-      dos_pasos_desc: TOTP y códigos de recuperación
+      dos_pasos_desc: Un código de tu teléfono, además de la contraseña
       errores: Errores
       errores_desc: Qué falló, dónde y cuántas veces
       estado: Estado y mantenimiento
-      estado_desc: Diagnóstico, correo para los reportes, modo mantenimiento y cambios
-        recientes
+      estado_desc: Actualizar ahora, pausar, correo para los reportes y cambios recientes
+      fuentes_titulo: Fuentes y asistente
       importar: Importar movimientos
-      importar_desc: Carga movimientos en el formato de Stockerly, de archivo o pegados.
-      instancia_cuerpo: 'Esto es tuyo: corre en tu servidor y nadie más lo ve.'
-      instancia_titulo: Tu instancia
-      integraciones: Integraciones
-      integraciones_desc: Fuentes de datos, API keys y salud
+      importar_desc: Sube el estado de cuenta de Bitso o de cetesdirecto, o un CSV
+        en el formato de Stockerly
+      instancia_cuerpo: Todo esto corre en tu servidor.
+      integraciones: Fuentes de datos
+      integraciones_desc: De dónde vienen los precios y qué llave usa cada una
+      mantenimiento_titulo: Mantenimiento
       marcador: Guardar desde el navegador
       marcador_desc: Guarda con un clic lo que lees sobre una inversión
       moneda: Moneda preferida · en la que se te muestra todo tu patrimonio
       nombre_correo: Nombre y correo
-      nombre_correo_desc: Cómo te llamas y a dónde llegan los correos
       plan: Tu plan
       plan_desc: Cuánto quieres en cada tipo y cuánto aportas al mes
       push: Avisos en el teléfono
@@ -2933,21 +2969,22 @@ es-MX:
         de activarlos.
       push_no_disponible: Este navegador no admite avisos push.
       registros: Registros
-      registros_desc: Sincronizaciones y avisos de los últimos 90 días
+      registros_desc: Qué se actualizó y qué falló en los últimos 90 días
       respaldo: Mi respaldo
       respaldo_desc: Descarga tus compras y lo que has escrito
       resumen_hoy: Resumen en el teléfono
       resumen_hoy_desc: Cada mañana a las 8:00 CDMX, lo que Hoy diría; los domingos,
         tu semana. Necesita los avisos en el teléfono activados.
+      seguimiento: Lo que sigues
+      seguimiento_desc: Agrega, pausa, repara o quita una inversión
       tema: Apariencia y región
       tema_claro: Claro
       tema_control: Tema
       tema_oscuro: Oscuro
       tema_sistema: Sistema
       titulo: Ajustes
-      trabajos: Trabajos en segundo plano
-      trabajos_desc: 'Mission Control: colas, reintentos y fallos'
-      unica_cuenta: única cuenta
+      trabajos: Tareas automáticas
+      trabajos_desc: Qué corre solo y qué falló; pausar o volver a correr
       urgente: Avisos urgentes por correo
       urgente_desc: Un correo aparte cuando una llega a tu precio de salida o se cumple
         una regla.
