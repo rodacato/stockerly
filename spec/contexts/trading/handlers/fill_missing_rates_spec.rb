@@ -43,6 +43,18 @@ RSpec.describe Trading::Handlers::FillMissingRates do
     expect(a_request(:get, /banxico/)).to have_been_made.once
   end
 
+  it "values in dollars the first days of a peso purchase, even when the daily fix brought the rate" do
+    trade.portfolio.user.update!(preferred_currency: "USD")
+    trade.portfolio.update!(inception_date: Date.new(2026, 3, 10))
+    trade.asset.update!(currency: "MXN")
+    trade.update!(currency: "MXN", fx_rate_at_execution: 1)
+    create(:asset_price_history, asset: trade.asset, date: Date.new(2026, 3, 10), close: 175)
+    FxRateHistory.record(base: "USD", quote: "MXN", date: Date.new(2026, 3, 10), rate: 17.5, source: "banxico")
+    described_class.call({})
+
+    expect(trade.portfolio.snapshots.find_by!(date: Date.new(2026, 3, 10))).to have_attributes(currency: "USD", total_value: trade.shares * 10)
+  end
+
   it "ignores a deleted trade" do
     trade.update!(discarded_at: Time.current)
     described_class.call({})
