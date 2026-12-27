@@ -4,7 +4,7 @@ module Trading
     class LoadHoldings < SimpleUseCase
       LATEST = 20
 
-      Sold = Data.define(:position, :gain)
+      Sold = Data.define(:asset, :on, :gain)
 
       def call(user:, all_trades: false)
         portfolio = user.portfolio
@@ -48,9 +48,11 @@ module Trading
       end
 
       def sold(portfolio, currency)
-        portfolio.closed_positions.includes(:asset, :trades).order(closed_at: :desc).map do |position|
-          Sold.new(position: position, gain: Domain::FxDegradation.new.figure { Domain::RealizedGain.new(position, currency: currency).amount })
+        closed = portfolio.closed_positions.includes(:asset, :trades).filter_map do |position|
+          last = position.trades.select { |trade| trade.sell? && !trade.discarded? }.max_by(&:executed_at)
+          Sold.new(asset: position.asset, on: last.executed_at.to_date, gain: Domain::FxDegradation.new.figure { Domain::RealizedGain.new(position, currency: currency).amount }) if last
         end
+        closed.sort_by(&:on).reverse
       end
     end
   end

@@ -39,10 +39,9 @@ module Trading
           .kept
           .where(executed_at: ...@ex_date)
           .find_each do |trade|
-            trade.update!(
-              shares: trade.shares * @ratio,
-              price_per_share: trade.price_per_share / @ratio
-            )
+            trade.assign_attributes(shares: trade.shares * @ratio, price_per_share: trade.price_per_share / @ratio)
+            # Its worth is the same, so the days already valued with it stay good (WorthOverTime).
+            trade.save!(touch: false)
           end
       end
 

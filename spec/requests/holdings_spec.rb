@@ -168,4 +168,30 @@ RSpec.describe "Compras", type: :request do
 
     expect(response.parsed_body.css("main a").pluck("href")).not_to include(assets_path, portfolio_path, positions_path(todos: 1))
   end
+
+  it "dates a sale by the day it happened, and does not call sold what was typed by mistake" do
+    hold("NVDA", cost: 100, price: 80)
+    sold = hold("KO", cost: 50, price: 60)
+    position = portfolio.positions.find_by(asset: sold)
+    create(:trade, portfolio: portfolio, asset: sold, position: position, side: :sell, shares: 10, price_per_share: 60, currency: "USD", fx_rate_at_execution: 20, executed_at: Time.zone.local(2026, 11, 10, 12))
+    mistake = hold("PEP", cost: 50, price: 60)
+    portfolio.trades.find_by(asset: mistake).discard!
+    portfolio.positions.where(asset: [ sold, mistake ]).update_all(status: Position.statuses[:closed], shares: 0, closed_at: Time.current)
+
+    expect(page).to include("La que ya vendiste completa KO Vendida el 10 nov 2026")
+  end
+
+  it "says what the only part is when it is not a sector" do
+    hold("BTC", cost: 100, price: 80, asset_type: :crypto)
+
+    expect(page).to include("En qué está lo que tienes Cripto 100%")
+  end
+
+  it "calls a CETES by its name in Spanish" do
+    hold("CETES_28D", cost: 10, price: 10, name: "Mexican Treasury 28 days", asset_type: :fixed_income)
+
+    text = page
+    expect(text).to include("CETES")
+    expect(text).not_to include("Mexican Treasury")
+  end
 end

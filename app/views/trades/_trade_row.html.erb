@@ -1,14 +1,15 @@
+<% correctable = trade.editable? && local_assigns.fetch(:actions, true) %>
 <%# The id is what the edit and delete streams replace. %>
 <li id="<%= dom_id(trade) %>" class="border-b border-border-default">
-  <%= link_to market_asset_path(trade.asset.symbol, from: "compras"), class: "flex min-h-12 items-center justify-between gap-4 pt-3 #{"pb-3" unless trade.editable?}" do %>
-    <span class="min-w-0"><strong class="block truncate font-semibold"><%= trade.asset.name %></strong>
+  <%= link_to market_asset_path(trade.asset.symbol, from: "compras"), class: "flex min-h-12 items-center justify-between gap-4 pt-3 #{"pb-3" unless correctable}" do %>
+    <span class="min-w-0"><strong class="block truncate font-semibold"><%= asset_display_name(trade.asset) %></strong>
       <span class="block text-sm text-fg-subtle"><%= trade_sentence(trade) %></span></span>
     <% if trade.buy? %><span class="shrink-0 tabular-nums"><%= since_purchase(trade) %></span><% end %>
   <% end %>
-  <% if trade.editable? %>
+  <% if correctable %>
     <div class="flex gap-6 text-sm">
-      <%= link_to t("positions.index.editar"), edit_trade_path(trade, todas: params[:todas].presence), data: { turbo_method: :get, turbo_stream: true }, "aria-label": t("positions.index.editar_este", movimiento: "#{trade.asset.name}, #{trade_sentence(trade)}"), class: "flex min-h-11 items-center underline" %>
-      <%= link_to t("positions.index.eliminar"), confirm_destroy_trade_path(trade, todas: params[:todas].presence), data: { turbo_method: :get, turbo_stream: true }, "aria-label": t("positions.index.eliminar_este", movimiento: "#{trade.asset.name}, #{trade_sentence(trade)}"), class: "flex min-h-11 items-center underline" %>
+      <%= link_to t("positions.index.editar"), edit_trade_path(trade, todas: params[:todas].presence), data: { turbo_method: :get, turbo_stream: true }, "aria-label": t("positions.index.editar_este", movimiento: "#{asset_display_name(trade.asset)}, #{trade_sentence(trade)}"), class: "flex min-h-11 items-center underline" %>
+      <%= link_to t("positions.index.eliminar"), confirm_destroy_trade_path(trade, todas: params[:todas].presence), data: { turbo_method: :get, turbo_stream: true }, "aria-label": t("positions.index.eliminar_este", movimiento: "#{asset_display_name(trade.asset)}, #{trade_sentence(trade)}"), class: "flex min-h-11 items-center underline" %>
     </div>
   <% end %>
 </li>

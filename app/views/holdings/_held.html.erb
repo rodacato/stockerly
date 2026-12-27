@@ -1,7 +1,7 @@
 <% row = held_row %>
 <li class="border-b border-border-default">
   <%= link_to market_asset_path(row.asset.symbol, from: "compras"), class: "flex min-h-14 items-center justify-between gap-4 py-3" do %>
-    <span class="min-w-0"><strong class="block truncate font-semibold"><%= row.asset.name %></strong>
+    <span class="min-w-0"><strong class="block truncate font-semibold"><%= asset_display_name(row.asset) %></strong>
       <span class="block text-sm text-fg-subtle"><%= held_sentence(row) %></span></span>
     <span class="shrink-0 text-right text-sm tabular-nums"><%= plain_gain(row.gain, row.asset.currency) %></span>
   <% end %>

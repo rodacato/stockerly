@@ -2532,6 +2532,7 @@ es-MX:
       cerradas_vacio_cuerpo: Cuando vendas todo lo que tienes de un activo, aparecerá
         aquí con lo que dejó.
       confirmar_borrado: "¿Borrar este movimiento?"
+      corregir_en_compras: Corregir o borrar un movimiento, en Compras
       dividendo_linea: "%{fecha} · %{titulos} · %{por_titulo} por título"
       dividendos: Dividendos cobrados
       dividendos_moneda: Valores en la moneda de cada pago
