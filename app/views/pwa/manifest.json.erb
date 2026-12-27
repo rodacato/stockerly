@@ -55,8 +55,8 @@
       "purpose": "monochrome"
     }
   ],
-  <%# The menu's own entries, so an installed icon never opens a screen the menu left behind. %>
-  <% shortcuts = NavigationHelper::MAIN_NAV.first(3).map { |item| { name: t("nav.#{item[:key]}"), url: send(item[:path]) } } %>
+  <%# The menu's own entries, never a screen it left behind. Android shows about three, and the icon itself opens Hoy. %>
+  <% shortcuts = NavigationHelper::MAIN_NAV[1, 2].map { |item| { name: t("nav.#{item[:key]}"), url: send(item[:path]) } } %>
   <%# nosemgrep: avoid-raw -- Locale text through to_json; escaping it would break the JSON. %>
-  "shortcuts": <%= raw (shortcuts + [ { name: t(".registrar"), url: new_trade_path } ]).to_json %>
+  "shortcuts": <%= raw ([ { name: t(".registrar"), url: new_trade_path } ] + shortcuts).to_json %>
 }
