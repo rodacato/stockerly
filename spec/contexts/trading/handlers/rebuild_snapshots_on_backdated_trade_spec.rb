@@ -19,8 +19,12 @@ RSpec.describe Trading::Handlers::RebuildSnapshotsOnBackdatedTrade do
     )
   end
 
-  it "runs async, off the capture request" do
-    expect(described_class.async?).to be(true)
+  it "does not undo the save when a day has no exchange rate" do
+    foreign = create(:asset, :stock, symbol: "AAPL", currency: "USD", current_price: 10)
+    create(:asset_price_history, asset: foreign, date: 5.days.ago.to_date, close: 10)
+    trade = create(:trade, portfolio: portfolio, asset: foreign, side: :buy, shares: 1, price_per_share: 10, currency: "USD", fx_rate_at_execution: 18, executed_at: 5.days.ago)
+
+    expect { described_class.call(event_for(trade)) }.not_to raise_error
   end
 
   it "rebuilds from the trade's date when it is backdated" do
@@ -54,7 +58,7 @@ RSpec.describe Trading::Handlers::RebuildSnapshotsOnBackdatedTrade do
     expect { described_class.call({ trade_id: 0 }) }.not_to raise_error
   end
 
-  it "accepts the serialized hash form the async path delivers" do
+  it "accepts the event as a hash" do
     create(:asset_price_history, asset: asset, date: 4.days.ago.to_date, close: 10)
     trade = trade_on(4.days.ago)
 

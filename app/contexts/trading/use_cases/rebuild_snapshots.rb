@@ -14,7 +14,7 @@ module Trading
 
         values = range.filter_map do |date|
           [ date, valuation.market_value_on(date) ]
-        rescue Domain::MissingPrice
+        rescue Domain::MissingPrice, Domain::MissingFxRate
           # An incomplete history cannot overwrite a recorded valuation with zero.
           nil
         end
