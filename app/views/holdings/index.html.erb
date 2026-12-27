@@ -110,7 +110,7 @@
             <% @holdings[:dividends].each do |payment| %>
               <li class="flex min-h-14 items-center justify-between gap-4 border-b border-border-default py-3">
                 <span class="min-w-0"><strong class="block truncate font-semibold"><%= asset_display_name(payment.dividend.asset) %></strong>
-                  <span class="block text-sm text-fg-subtle"><%= t(".dividendo_de", fecha: l(payment.dividend.pay_date || payment.created_at.to_date, format: "%-d %b %Y"), titulos: format_shares(payment.shares_held), symbol: payment.dividend.asset.symbol) %></span></span>
+                  <span class="block text-sm text-fg-subtle"><%= t(".dividendo_de", fecha: l(payment.on, format: "%-d %b %Y"), titulos: format_shares(payment.shares_held), symbol: payment.dividend.asset.symbol) %></span></span>
                 <span class="shrink-0 text-right text-sm tabular-nums"><%= plain_price(payment.total_amount) %> <%= payment.dividend.currency %></span>
               </li>
             <% end %>

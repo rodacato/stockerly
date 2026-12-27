@@ -27,6 +27,16 @@ RSpec.describe Trading::UseCases::UndoImport do
     expect(portfolio.trades.pluck(:external_id)).to eq([ "order-2" ])
   end
 
+  it "takes back the dividends when no trade of that asset is left" do
+    import([ row, row(external_id: "order-2") ])
+    create(:dividend_payment, portfolio: portfolio, dividend: create(:dividend, asset: asset))
+    other = create(:dividend_payment, portfolio: portfolio)
+
+    expect { described_class.call(portfolio: portfolio, external_ids: [ "order-1" ]) }.not_to change(DividendPayment, :count)
+    described_class.call(portfolio: portfolio, external_ids: [ "order-2" ])
+    expect(DividendPayment.all).to eq([ other ])
+  end
+
   it "leaves the position holding only what survives" do
     import([ row, row(external_id: "order-2", shares: "3.0") ])
 

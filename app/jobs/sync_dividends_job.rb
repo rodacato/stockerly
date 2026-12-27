@@ -36,25 +36,13 @@ class SyncDividendsJob < ApplicationJob
            unreachable: unreachable, total: assets.size)
   end
 
-  # Open positions, plus the ones closed recently: a dividend is declared and
-  # paid weeks after its ex-date, and selling does not undo an entitlement
-  # already earned. The window keeps the list from growing forever, which is
-  # what asking about every asset ever held would do to the call budget.
-  RECENTLY_CLOSED = 90.days
-
   private
 
   def chain_for(asset)
     GatewayChain.for_capability(:dividends, market: asset.market, asset_type: asset.asset_type)
   end
 
-  def assets_to_check
-    recently_closed = Position.where(status: :closed)
-                              .where(closed_at: RECENTLY_CLOSED.ago..)
-                              .select(:asset_id)
-
-    Asset.where(id: Position.open.select(:asset_id)).or(Asset.where(id: recently_closed)).distinct
-  end
+  def assets_to_check = Asset.where(id: Position.held_lately.select(:asset_id))
 
   def sync_dividends_for(asset, dividend_data)
     synced = 0
@@ -67,11 +55,10 @@ class SyncDividendsJob < ApplicationJob
         currency: data[:currency] || asset.currency
       )
 
-      next unless dividend.new_record? || dividend.changed?
-
+      changed = dividend.new_record? || dividend.changed?
       dividend.save!
-      create_payments(dividend) if dividend.previously_new_record?
-      synced += 1
+      settle_payments(dividend, split_adjusted: data[:split_adjusted])
+      synced += 1 if changed
     rescue ActiveRecord::RecordInvalid
       next
     end
@@ -83,27 +70,28 @@ class SyncDividendsJob < ApplicationJob
   # too late, and selling it keeps the payment, held now or not. Reading the open position
   # instead got both directions wrong — it credited shares bought after the
   # ex-date, and paid nothing at all to a position since closed.
-  def create_payments(dividend)
-    portfolios_trading_before(dividend).find_each do |portfolio|
-      shares = portfolio.shares_held_on(dividend.asset, dividend.ex_date.yesterday)
-      next unless shares.positive?
+  # Settled again on every sync, because a trade can be noted, corrected or deleted long after.
+  def settle_payments(dividend, split_adjusted:)
+    portfolios_concerned(dividend).find_each do |portfolio|
+      shares = entitled_shares(portfolio, dividend, split_adjusted)
+      payment = DividendPayment.find_or_initialize_by(portfolio: portfolio, dividend: dividend)
+      next payment.destroy unless shares > Position::SHARE_RESIDUE
 
-      DividendPayment.find_or_create_by!(
-        portfolio: portfolio,
-        dividend: dividend
-      ) do |payment|
-        payment.shares_held = shares
-        payment.total_amount = shares * dividend.amount_per_share
-      end
+      payment.update!(shares_held: shares, total_amount: shares * dividend.amount_per_share)
     rescue ActiveRecord::RecordNotUnique
       next
     end
   end
 
-  def portfolios_trading_before(dividend)
-    Portfolio.where(id: Trade.kept
-                            .where(asset: dividend.asset)
-                            .where(executed_at: ...dividend.ex_date.beginning_of_day)
-                            .select(:portfolio_id))
+  # An amount is per share of its own day, unless the source already restated it for later splits.
+  def entitled_shares(portfolio, dividend, split_adjusted)
+    shares = portfolio.shares_held_on(dividend.asset, dividend.ex_date.yesterday)
+    split_adjusted ? shares : shares / Trading::Domain::SplitsSince.new(dividend.asset, dividend.ex_date).ratio
+  end
+
+  # Whoever traded before it, and whoever was paid by a trade that is no longer there.
+  def portfolios_concerned(dividend)
+    traded = Trade.kept.where(asset: dividend.asset).where(executed_at: ...dividend.ex_date.beginning_of_day)
+    Portfolio.where(id: traded.select(:portfolio_id)).or(Portfolio.where(id: dividend.dividend_payments.select(:portfolio_id)))
   end
 end

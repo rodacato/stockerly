@@ -70,4 +70,11 @@ RSpec.describe SyncSplitsJob, type: :job do
       expect(SystemLog.where(task_name: "Splits Sync", severity: :success)).to be_empty
     end
   end
+
+  it "asks for what was sold lately too, because its dividends are still settled" do
+    position.update!(status: :closed, shares: 0, closed_at: 20.days.ago)
+    allow(gateway).to receive(:fetch_splits).and_return(Dry::Monads::Success([ { date: Date.new(2026, 2, 15), numerator: 4, denominator: 1 } ]))
+
+    expect { described_class.perform_now }.to change(StockSplit, :count).by(1)
+  end
 end

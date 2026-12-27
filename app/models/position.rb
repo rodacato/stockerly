@@ -11,6 +11,11 @@ class Position < ApplicationRecord
 
   enum :status, { open: 0, closed: 1 }
 
+  # Open, plus closed recently: a dividend is declared and paid weeks after its ex-date, and
+  # selling does not undo one already earned. The window keeps the list from growing forever.
+  RECENTLY_CLOSED = 90.days
+  scope :held_lately, -> { open.or(closed.where(closed_at: RECENTLY_CLOSED.ago..)) }
+
   validates :shares,   presence: true, numericality: { greater_than_or_equal_to: 0 }
   validates :avg_cost, presence: true, numericality: { greater_than: 0 }
 

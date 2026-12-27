@@ -28,10 +28,19 @@ module Trading
 
       def settle(position)
         remaining = position.trades.kept.buys.sum(:shares) - position.trades.kept.sells.sum(:shares)
-        return position.destroy if remaining <= 0
+        return remove(position) if remaining <= 0
 
         position.update!(shares: remaining)
         position.recalculate_avg_cost!
+      end
+
+      # The dividend sync only looks at what is or was held, so it would never take these back.
+      def remove(position)
+        position.destroy
+        portfolio = position.portfolio
+        return if portfolio.trades.kept.exists?(asset_id: position.asset_id)
+
+        portfolio.dividend_payments.joins(:dividend).where(dividends: { asset_id: position.asset_id }).destroy_all
       end
     end
   end
