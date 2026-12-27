@@ -1,35 +1,14 @@
-<%# The kit's MovementItem, not a table row (KIT-4). It renders inside
-    Historial and is the target of the Turbo Stream replaces that the inline
-    edit and delete flows send, so the dom_id is load-bearing. %>
-<% is_buy = trade.buy? %>
-<li id="<%= dom_id(trade) %>" class="<%= card_classes("group flex items-center gap-3 px-4 py-3") %>">
-  <div class="min-w-0 flex-1">
-    <p class="font-mono text-sm font-bold text-fg-default"><%= asset_label(trade.asset) %></p>
-    <p class="text-xs text-fg-subtle">
-      <%= t("positions.index.movimiento_linea",
-             fecha: l(trade.executed_at.to_date, format: :short),
-             lado: t("positions.index.lado_#{trade.side}"),
-             titulos: t("assets.index.titulos", count: format_shares(trade.shares)),
-             precio: format_currency_mx(trade.price_per_share, currency: trade.currency, precision: 2)) %>
-    </p>
-  </div>
-
-  <span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold <%= is_buy ? "bg-positive-bg text-positive-fg" : "bg-warning-bg text-warning-fg" %>">
-    <%= t("positions.index.lado_#{trade.side}") %>
-  </span>
-
+<%# The id is what the edit and delete streams replace. %>
+<li id="<%= dom_id(trade) %>" class="border-b border-border-default">
+  <%= link_to market_asset_path(trade.asset.symbol, from: "compras"), class: "flex min-h-12 items-center justify-between gap-4 pt-3 #{"pb-3" unless trade.editable?}" do %>
+    <span class="min-w-0"><strong class="block truncate font-semibold"><%= trade.asset.name %></strong>
+      <span class="block text-sm text-fg-subtle"><%= trade_sentence(trade) %></span></span>
+    <% if trade.buy? %><span class="shrink-0 tabular-nums"><%= since_purchase(trade) %></span><% end %>
+  <% end %>
   <% if trade.editable? %>
-    <div class="flex shrink-0 items-center gap-1">
-      <%= link_to edit_trade_path(trade), data: { turbo_method: :get, turbo_stream: true },
-            class: "flex size-8 items-center justify-center rounded-lg text-fg-subtle transition-colors hover:text-primary",
-            aria: { label: t("positions.index.editar") } do %>
-        <%= icon_svg "edit", class: "text-lg", "aria-hidden": "true" %>
-      <% end %>
-      <%= link_to confirm_destroy_trade_path(trade), data: { turbo_method: :get, turbo_stream: true },
-            class: "flex size-8 items-center justify-center rounded-lg text-fg-subtle transition-colors hover:text-negative",
-            aria: { label: t("positions.index.eliminar") } do %>
-        <%= icon_svg "delete", class: "text-lg", "aria-hidden": "true" %>
-      <% end %>
+    <div class="flex gap-6 text-sm">
+      <%= link_to t("positions.index.editar"), edit_trade_path(trade), data: { turbo_method: :get, turbo_stream: true }, "aria-label": t("positions.index.editar_este", movimiento: "#{trade.asset.name}, #{trade_sentence(trade)}"), class: "flex min-h-11 items-center underline" %>
+      <%= link_to t("positions.index.eliminar"), confirm_destroy_trade_path(trade), data: { turbo_method: :get, turbo_stream: true }, "aria-label": t("positions.index.eliminar_este", movimiento: "#{trade.asset.name}, #{trade_sentence(trade)}"), class: "flex min-h-11 items-center underline" %>
     </div>
   <% end %>
 </li>

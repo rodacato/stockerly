@@ -142,10 +142,10 @@ RSpec.describe "Historial", type: :request do
       expect(response.body).to include("Sí, eliminar")
     end
 
-    it "sends the reader back to Historial, not to the route that is gone" do
+    it "sends the reader back to his trades in Compras" do
       delete trade_path(trade)
 
-      expect(response).to redirect_to(positions_path)
+      expect(response).to redirect_to(holdings_path(lista: 1, anchor: "compras"))
     end
   end
 

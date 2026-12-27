@@ -17,7 +17,7 @@ RSpec.describe "Trades", type: :request do
         post trades_path, params: valid_buy_params
       }.to change(Trade, :count).by(1)
 
-      expect(response).to redirect_to(assets_path)
+      expect(response).to redirect_to(holdings_path(lista: 1, anchor: "compras"))
       follow_redirect!
       expect(response.body).to include("Compra registrada")
     end
@@ -29,7 +29,7 @@ RSpec.describe "Trades", type: :request do
         post trades_path, params: { trade: { asset_symbol: "AAPL", side: "sell", shares: "5", price_per_share: "160.0" } }
       }.to change(Trade, :count).by(1)
 
-      expect(response).to redirect_to(assets_path)
+      expect(response).to redirect_to(holdings_path(lista: 1, anchor: "compras"))
     end
 
     it "opens a fixed-income lot with the maturity the sheet sent" do
@@ -39,14 +39,14 @@ RSpec.describe "Trades", type: :request do
       post trades_path, params: { trade: { asset_symbol: "CETES_28D", side: "buy", shares: "100",
                                            price_per_share: "9.85", currency: "MXN", maturity_date: maturity.iso8601 } }
 
-      expect(response).to redirect_to(assets_path)
+      expect(response).to redirect_to(holdings_path(lista: 1, anchor: "compras"))
       expect(portfolio.positions.last.maturity_date).to eq(maturity)
     end
 
     it "redirects with alert on invalid params" do
       post trades_path, params: { trade: { asset_symbol: "", side: "buy", shares: "0", price_per_share: "0" } }
 
-      expect(response).to redirect_to(assets_path)
+      expect(response).to redirect_to(holdings_path(lista: 1, anchor: "compras"))
       follow_redirect!
       expect(response.body).to include("alert")
     end
@@ -54,7 +54,7 @@ RSpec.describe "Trades", type: :request do
     it "redirects with alert on insufficient shares" do
       post trades_path, params: { trade: { asset_symbol: "AAPL", side: "sell", shares: "5", price_per_share: "150.0" } }
 
-      expect(response).to redirect_to(assets_path)
+      expect(response).to redirect_to(holdings_path(lista: 1, anchor: "compras"))
       expect(flash[:alert]).to eq(I18n.t("trades.errores.titulos_insuficientes"))
     end
 
@@ -75,7 +75,7 @@ RSpec.describe "Trades", type: :request do
                                              currency: "MXN", executed_at: "2026-03-10" } }
       }.not_to change(Trade, :count)
 
-      expect(response).to redirect_to(assets_path)
+      expect(response).to redirect_to(holdings_path(lista: 1, anchor: "compras"))
       expect(flash[:alert]).to eq(I18n.t("trades.errores.tc_faltante", currency: "USD"))
     end
 
@@ -88,7 +88,7 @@ RSpec.describe "Trades", type: :request do
       it "redirects on success rather than streaming into a target nothing mounts" do
         post trades_path, params: valid_buy_params, as: :turbo_stream
 
-        expect(response).to redirect_to(assets_path)
+        expect(response).to redirect_to(holdings_path(lista: 1, anchor: "compras"))
       end
 
       it "streams a fresh sheet when asked to record another" do
@@ -125,7 +125,7 @@ RSpec.describe "Trades", type: :request do
 
     it "redirects when trade not found" do
       get edit_trade_path(id: 999999)
-      expect(response).to redirect_to(positions_path)
+      expect(response).to redirect_to(holdings_path(lista: 1, anchor: "compras"))
     end
   end
 
@@ -141,7 +141,7 @@ RSpec.describe "Trades", type: :request do
     it "updates trade and redirects with notice" do
       patch trade_path(trade), params: { trade: { shares: "15" } }
 
-      expect(response).to redirect_to(positions_path)
+      expect(response).to redirect_to(holdings_path(lista: 1, anchor: "compras"))
       follow_redirect!
       expect(response.body).to include("Movimiento actualizado.")
       expect(trade.reload.shares).to eq(15.0)
@@ -157,7 +157,7 @@ RSpec.describe "Trades", type: :request do
     it "refuses an edit the contract rejects, leaving the trade as it was" do
       patch trade_path(trade), params: { trade: { shares: "0" } }
 
-      expect(response).to redirect_to(positions_path)
+      expect(response).to redirect_to(holdings_path(lista: 1, anchor: "compras"))
       expect(flash[:alert]).to eq(I18n.t("dry_validation.errors.greater_than_zero"))
       expect(trade.reload.shares).to eq(10.0)
     end
@@ -167,7 +167,7 @@ RSpec.describe "Trades", type: :request do
 
       patch trade_path(trade), params: { trade: { shares: "15" } }
 
-      expect(response).to redirect_to(positions_path)
+      expect(response).to redirect_to(holdings_path(lista: 1, anchor: "compras"))
       follow_redirect!
       expect(response.body).to include(I18n.t("trades.errores.muy_antiguo_editar", dias: 30))
     end
@@ -185,7 +185,7 @@ RSpec.describe "Trades", type: :request do
     it "soft-deletes the trade and redirects" do
       delete trade_path(trade)
 
-      expect(response).to redirect_to(positions_path)
+      expect(response).to redirect_to(holdings_path(lista: 1, anchor: "compras"))
       follow_redirect!
       expect(response.body).to include("Movimiento eliminado")
       expect(trade.reload.discarded?).to be true
@@ -203,7 +203,7 @@ RSpec.describe "Trades", type: :request do
 
       delete trade_path(trade)
 
-      expect(response).to redirect_to(positions_path)
+      expect(response).to redirect_to(holdings_path(lista: 1, anchor: "compras"))
       follow_redirect!
       expect(response.body).to include(I18n.t("trades.errores.muy_antiguo_eliminar", dias: 30))
     end

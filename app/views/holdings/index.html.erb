@@ -28,6 +28,19 @@
       <% if @holdings[:last_trade_on] %><p class="text-sm text-fg-subtle"><%= t(".hasta", fecha: l(@holdings[:last_trade_on], format: "%-d de %B")) %></p><% end %>
     </header>
 
+    <% if @holdings[:held].any? %>
+      <section aria-labelledby="lo_que_tienes">
+        <h2 id="lo_que_tienes" class="border-b border-fg-default pb-2 text-xl font-bold tracking-tight"><%= t(".lo_que_tienes") %></h2>
+        <ul><%= render partial: "holdings/held", collection: @holdings[:held].first(5), as: :held_row %></ul>
+        <% if @holdings[:held].size > 5 %>
+          <details class="group">
+            <%= render "components/fold_summary", label: t(".ver_las_demas", count: @holdings[:held].size - 5), class_name: "font-semibold" %>
+            <ul><%= render partial: "holdings/held", collection: @holdings[:held].drop(5), as: :held_row %></ul>
+          </details>
+        <% end %>
+      </section>
+    <% end %>
+
     <% if @holdings[:elsewhere].any? %>
       <section aria-labelledby="otro_lado">
         <h2 id="otro_lado" class="border-b border-fg-default pb-2 text-xl font-bold tracking-tight"><%= t(".otro_lado") %></h2>
@@ -55,36 +68,77 @@
           <% end %>
         </ul>
         <% if @holdings[:concentration].any? { |part| part.kind == :funds } %><p class="pt-3 text-sm text-fg-subtle"><%= t(".fondos_nota") %></p><% end %>
+        <% if (dollars = dollar_weight(@holdings[:dollars])) %><p class="pt-3"><%= dollars %></p><% end %>
       </section>
     <% end %>
 
+    <% if @holdings[:over_time].any? %>
+      <%= render "holdings/over_time", points: @holdings[:over_time], currency: @holdings[:currency] %>
+    <% end %>
+
     <section id="compras" class="scroll-mt-20">
-      <details class="group" <%= "open" if params[:todas] || params[:lista] %>>
-        <%= render "components/fold_summary", label: t(".una_por_una", count: @holdings[:buys_count]), class_name: "border-b border-fg-default text-xl font-bold tracking-tight" %>
-        <p class="pt-3 text-sm text-fg-subtle"><%= t(".una_por_una_nota") %></p>
+      <% if @holdings[:trades].any? %>
+        <details class="group" <%= "open" if params[:todas] || params[:lista] %>>
+          <%= render "components/fold_summary", label: t(".uno_por_uno", count: @holdings[:trades_count]), class_name: "border-b border-fg-default text-xl font-bold tracking-tight" %>
+          <p class="pt-3 text-sm text-fg-subtle"><%= t(".uno_por_uno_nota", dias: Trade::MODIFICATION_WINDOW.in_days.to_i) %></p>
+          <ul id="trades"><%= render partial: "trades/trade_row", collection: @holdings[:trades], as: :trade %></ul>
+          <% if @holdings[:trades].size < @holdings[:trades_count] %>
+            <%= link_to t(".ver_todos"), holdings_path(todas: 1, anchor: "compras"), class: "flex min-h-12 items-center underline" %>
+          <% end %>
+        </details>
+      <% end %>
+
+      <% if @holdings[:sold].any? %>
+        <details class="group">
+          <%= render "components/fold_summary", label: t(".vendiste_todo", count: @holdings[:sold].size), class_name: "border-b border-fg-default text-xl font-bold tracking-tight" %>
+          <ul>
+            <% @holdings[:sold].each do |sold| %>
+              <li class="flex min-h-14 items-center justify-between gap-4 border-b border-border-default py-3">
+                <span class="min-w-0"><strong class="block truncate font-semibold"><%= sold.position.asset.name %></strong>
+                  <span class="block text-sm text-fg-subtle"><%= t(".vendida_el", fecha: l((sold.position.closed_at || sold.position.updated_at).to_date, format: "%-d %b %Y")) %></span></span>
+                <span class="shrink-0 text-right text-sm tabular-nums"><%= sold_result(sold.gain, @holdings[:currency]) %></span>
+              </li>
+            <% end %>
+          </ul>
+        </details>
+      <% end %>
+
+      <% if @holdings[:dividends].any? %>
+        <details class="group">
+          <%= render "components/fold_summary", label: t(".dividendos", count: @holdings[:dividends].size), class_name: "border-b border-fg-default text-xl font-bold tracking-tight" %>
+          <ul>
+            <% @holdings[:dividends].each do |payment| %>
+              <li class="flex min-h-14 items-center justify-between gap-4 border-b border-border-default py-3">
+                <span class="min-w-0"><strong class="block truncate font-semibold"><%= payment.dividend.asset.name %></strong>
+                  <span class="block text-sm text-fg-subtle"><%= t(".dividendo_de", fecha: l(payment.dividend.pay_date || payment.created_at.to_date, format: "%-d %b %Y"), titulos: format_shares(payment.shares_held), symbol: payment.dividend.asset.symbol) %></span></span>
+                <span class="shrink-0 text-right text-sm tabular-nums"><%= plain_price(payment.total_amount) %> <%= payment.dividend.currency %></span>
+              </li>
+            <% end %>
+          </ul>
+        </details>
+      <% end %>
+    </section>
+
+    <% if @holdings[:followed].any? %>
+      <section aria-labelledby="lo_que_sigues">
+        <h2 id="lo_que_sigues" class="border-b border-fg-default pb-2 text-xl font-bold tracking-tight"><%= t(".lo_que_sigues") %></h2>
         <ul>
-          <% @holdings[:buys].each do |buy| %>
-            <% trade = buy.trade %>
+          <% @holdings[:followed].each do |item| %>
             <li class="border-b border-border-default">
-              <%= link_to market_asset_path(trade.asset.symbol, from: "compras"), class: "flex min-h-12 items-center justify-between gap-4 py-3" do %>
-                <span><strong class="font-semibold"><%= trade.asset.name %></strong>
-                  <span class="block text-sm text-fg-subtle"><%= t(".compra", fecha: l(trade.executed_at.to_date, format: "%-d %b %Y"), price: plain_price(trade.price_per_share), currency: trade.currency) %></span></span>
-                <span class="tabular-nums"><%= since_purchase(buy.percent) %></span>
+              <%= link_to market_asset_path(item.asset.symbol, from: "compras"), class: "flex min-h-14 items-center justify-between gap-4 py-3" do %>
+                <span class="min-w-0"><strong class="block truncate font-semibold"><%= item.asset.name %></strong>
+                  <span class="block text-sm text-fg-subtle"><%= followed_sentence(item) %></span></span>
+                <span class="shrink-0 text-right text-sm tabular-nums"><%= item.asset.current_price ? "#{plain_price(item.asset.current_price)} #{item.asset.currency}" : t("today.sin_precio") %></span>
               <% end %>
             </li>
           <% end %>
         </ul>
-        <% if @holdings[:buys].size < @holdings[:buys_count] %>
-          <%= link_to t(".ver_todas"), holdings_path(todas: 1, anchor: "compras"), class: "flex min-h-12 items-center underline" %>
-        <% end %>
-        <%= link_to t(".corregir"), positions_path(todos: 1), class: "flex min-h-12 items-center underline" %>
-      </details>
-    </section>
+      </section>
+    <% end %>
 
     <nav aria-label="<%= t(".mas") %>" class="flex flex-col gap-3">
       <%= link_to t("today.show.importar"), new_trade_import_path, class: button_classes(:secondary, :lg, "text-center") %>
-      <%= link_to t(".cada_una"), assets_path, class: "flex min-h-11 items-center underline" %>
-      <%= link_to t(".mas_numeros"), portfolio_path, class: "flex min-h-11 items-center underline" %>
+      <%= link_to t(".a_mano"), new_trade_path, class: "flex min-h-11 items-center self-center underline" %>
     </nav>
   <% end %>
 </div>

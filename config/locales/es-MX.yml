@@ -1217,16 +1217,23 @@ es-MX:
       titulo: Ayuda y soporte
   holdings:
     index:
+      a_mano: Registrar un movimiento a mano
       acciones: Acciones y cripto
       ahorro: Ahorro en pesos
-      cada_una: Lo que tienes hoy, con gráficas
       cambio:
         ganando: "%{percent}% más"
         igual: lo mismo
         perdiendo: "%{percent}% menos"
-      compra: "%{fecha}, a %{price} %{currency}"
-      corregir: Corregir o borrar una compra
-      costo_y_valor: 'Lo que tienes te costó %{cost} USD. Hoy vale %{worth}: %{change}.'
+      con_el_tiempo: Cómo ha cambiado
+      con_el_tiempo_nota: Lo puesto cuenta lo que ya valía el primer día, más lo que
+        compraste y menos lo que vendiste. No incluye dividendos.
+      costo_y_valor: 'Lo que tienes te costó %{cost} USD. Hoy vale %{worth} (%{pesos}
+        MXN): %{change}.'
+      desde_que_la_sigues: "%{percent} desde que la sigues"
+      dividendo_de: "%{fecha}, por %{titulos} %{symbol}"
+      dividendos:
+        one: Un dividendo que te tocó
+        other: Los %{count} dividendos que te tocaron
       dolar: Lo pagaste a %{antes} pesos en promedio y hoy cuesta %{hoy}.
       falta_cambio: Me falta el tipo de cambio de alguna fecha, así que no puedo decirte
         cuánto llevas ni compararlo.
@@ -1237,14 +1244,18 @@ es-MX:
         que puede haber más de lo mismo adentro.
       hasta: Cuento lo que me has dado hasta el %{fecha}. Lo que tengas en otro lado
         no está aquí.
+      lo_que_llevabas: Lo que llevabas puesto
+      lo_que_sigues: Lo que sigues sin tener
+      lo_que_tienes: Lo que tienes
+      lo_que_valia: Lo que valía
       lugar:
         cetes: En CETES
         index: En el S&P 500
         mine: Tus inversiones
         mine_with_sales: Tus inversiones, con lo que ya vendiste
       mas: Más sobre tus compras
-      mas_numeros: Cómo ha cambiado con el tiempo
       menos_de_uno: Menos de 1%
+      movimiento: "%{lado}, %{fecha}: %{titulos} a %{price} %{currency}"
       no_alcanzaba: Ya no quedaría nada
       otro_lado: El mismo dinero en otro lado
       otro_lado_nota: En pesos, con las mismas fechas y montos, incluido lo que ya
@@ -1257,27 +1268,45 @@ es-MX:
         funds: Fondos, sin saber qué traen dentro
         unclassified: Sin clasificar
       partes: Partes de Compras
+      peso_del_dolar: El %{share}% está en dólares. Si el dólar bajara %{move}%, valdría
+        %{effect} MXN menos en pesos.
       precios_viejos: 'Algunos precios son viejos: %{names}. Los números de esta página
         pueden haber cambiado.'
       recargado: "%{percent}% de lo que tienes es %{sector}"
       repartido: En qué está lo que tienes
+      sin_cambio_guardado: Me falta el tipo de cambio
       sin_nada_hoy: Hoy no tienes ninguna inversión
       sin_nada_hoy_nota: Ya vendiste todo lo que me habías dado. Tu historial sigue
         aquí.
       solo_lo_de_hoy: El número de arriba solo cuenta lo que tienes hoy; aquí entra
         también lo que vendiste.
       titulo: Compras
-      una_por_una:
-        one: Tu compra
-        other: Tus %{count} compras, una por una
-      una_por_una_nota: El porcentaje dice cuánto ha cambiado el precio desde ese
-        día. No dice si la compra fue buena; para eso está tu porqué.
+      uno_por_uno:
+        one: Tu movimiento
+        other: Tus %{count} movimientos, uno por uno
+      uno_por_uno_nota: El porcentaje dice cuánto ha cambiado el precio desde ese
+        día. No dice si la compra fue buena; para eso está tu porqué. Puedes corregir
+        o borrar los de los últimos %{dias} días.
       vacio: Sube tus compras y aquí ves cómo te ha ido.
+      vale_y_pesa: "%{worth}, %{percent} de lo que tienes"
+      valia_y_llevabas: Empecé a contar el %{desde}. El %{hasta} valía %{value} %{currency}
+        y llevabas puestos %{contributed}.
       van:
         ganando: Vas ganando
         igual: Vas igual
         perdiendo: Vas perdiendo
-      ver_todas: Ver todas
+      vendida:
+        ganando: Ganaste %{amount} %{currency}
+        igual: Saliste igual
+        perdiendo: Perdiste %{amount} %{currency}
+      vendida_el: Vendida el %{fecha}
+      vendiste_todo:
+        one: La que ya vendiste completa
+        other: Las %{count} que ya vendiste completas
+      ver_las_demas:
+        one: Ver la que falta
+        other: Ver las otras %{count}
+      ver_todos: Ver todos
   instrumentos:
     cetes: CETES a %{dias} días
   mantenimiento:
@@ -2501,11 +2530,12 @@ es-MX:
       dividendos_moneda: Valores en la moneda de cada pago
       dividendos_vacio: Aún no has cobrado dividendos
       dividendos_vacio_cuerpo: Los pagos aparecen aquí cuando la fuente los reporta.
-      editar: Editar movimiento
-      eliminar: Eliminar movimiento
+      editar: Corregir
+      editar_este: 'Corregir: %{movimiento}'
+      eliminar: Borrar
+      eliminar_este: 'Borrar: %{movimiento}'
       lado_buy: compra
       lado_sell: venta
-      movimiento_linea: "%{fecha} · %{lado} %{titulos} · %{precio}"
       movimientos: Movimientos
       movimientos_moneda: Valores en la moneda de cada operación
       movimientos_vacio: Aún no registras movimientos

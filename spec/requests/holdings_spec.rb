@@ -32,7 +32,7 @@ RSpec.describe "Compras", type: :request do
     hold("KO", cost: 50, price: 60, sector: "Consumer Defensive")
 
     text = page
-    expect(text).to include("Vas perdiendo", "−100 USD", "Lo que tienes te costó 1,500 USD. Hoy vale 1,400: 7% menos.", "En pesos pierdes 6,200 MXN.", "20.00 pesos en promedio y hoy cuesta 17.00")
+    expect(text).to include("Vas perdiendo", "−100 USD", "Lo que tienes te costó 1,500 USD. Hoy vale 1,400 (23,800 MXN): 7% menos.", "En pesos pierdes 6,200 MXN.", "20.00 pesos en promedio y hoy cuesta 17.00")
     expect(portfolio.open_positions.sum(&:total_gain)).to eq(-100)
   end
 
@@ -43,16 +43,16 @@ RSpec.describe "Compras", type: :request do
     expect(page).to include("63% de lo que tienes es Tecnología", "Fondos, sin saber qué traen dentro 38%", "No sé cuáles trae cada uno")
   end
 
-  it "keeps the purchases one by one behind a tap, the latest first" do
+  it "keeps the trades one by one behind a tap, the latest first" do
     asset = hold("NVDA", cost: 100, price: 80)
     21.times { |n| create(:trade, portfolio: portfolio, asset: asset, position: portfolio.positions.sole, side: :buy, shares: 1, price_per_share: 160, currency: "USD", fx_rate_at_execution: 20, executed_at: (n + 1).days.ago) }
 
-    expect(page).to include("Tus 22 compras, una por una", "−50%", "Ver todas")
-    expect(response.parsed_body.at_css("details")["open"]).to be_nil
-    expect(response.parsed_body.css("details li").size).to eq(20)
+    expect(page).to include("Tus 22 movimientos, uno por uno", "−50%", "Ver todos")
+    expect(response.parsed_body.at_css("#compras details")["open"]).to be_nil
+    expect(response.parsed_body.css("#trades > li").size).to eq(20)
 
-    expect(page(todas: 1)).not_to include("Ver todas")
-    expect(response.parsed_body.css("details li").size).to eq(22)
+    expect(page(todas: 1)).not_to include("Ver todos")
+    expect(response.parsed_body.css("#trades > li").size).to eq(22)
   end
 
   it "keeps the history when everything was sold, without saying it knows nothing" do
@@ -61,7 +61,7 @@ RSpec.describe "Compras", type: :request do
     create(:trade, portfolio: portfolio, asset: asset, position: position, side: :sell, shares: 10, price_per_share: 90, currency: "USD", fx_rate_at_execution: 20, executed_at: 1.month.ago)
     position.update!(status: :closed, shares: 0, closed_at: 1.month.ago)
 
-    expect(page).to include("Hoy no tienes ninguna inversión", "Tus inversiones, con lo que ya vendiste", "Tu compra")
+    expect(page).to include("Hoy no tienes ninguna inversión", "Tus inversiones, con lo que ya vendiste", "Tus 2 movimientos", "La que ya vendiste completa", "Perdiste 2,000 MXN")
     get dashboard_path
     expect(response.body).to include("Hoy no tienes ninguna inversión")
     expect(response.body).not_to include("Todavía no conozco")
@@ -69,13 +69,13 @@ RSpec.describe "Compras", type: :request do
 
   it "comes back here from a purchase" do
     hold("NVDA", cost: 100, price: 80)
-    back = Nokogiri::HTML(page && response.body).at_css("details li a")["href"]
+    back = Nokogiri::HTML(page && response.body).at_css("#trades li a")["href"]
     get back
 
     back = response.parsed_body.at_css("main header a")
     expect(back.text).to include("Volver a Compras")
     get back["href"]
-    expect(response.parsed_body.at_css("details")["open"]).not_to be_nil
+    expect(response.parsed_body.at_css("#compras details")["open"]).not_to be_nil
   end
 
   it "sets the result beside the same money elsewhere, and says what is missing" do
@@ -95,5 +95,71 @@ RSpec.describe "Compras", type: :request do
     asset.update!(current_price: 80)
     FxRate.delete_all
     expect(page).not_to include("Vas perdiendo")
+  end
+
+  it "lists what he holds, the largest first, with its part of the whole" do
+    hold("KO", cost: 50, price: 60)
+    hold("NVDA", cost: 100, price: 80)
+    page
+
+    rows = response.parsed_body.css("[aria-labelledby=lo_que_tienes] li").map { |row| row.text.squish }
+    expect(rows).to eq([ "NVDA 800 USD, 57% de lo que tienes Pierdes 200 USD", "KO 600 USD, 43% de lo que tienes Ganas 100 USD" ])
+  end
+
+  it "keeps the list without the parts when one has no price" do
+    hold("NVDA", cost: 100, price: 80)
+    hold("KO", cost: 50, price: nil)
+
+    expect(page).to include("NVDA 800 USD Pierdes 200 USD", "KO Sin precio")
+  end
+
+  it "says how much rides on the dollar, and nothing when it cannot tell" do
+    hold("NVDA", cost: 100, price: 100)
+    expect(page).to include("El 100% está en dólares. Si el dólar bajara 5%, valdría 850 MXN menos en pesos.")
+
+    FxRate.delete_all
+    expect(page).not_to include("Si el dólar bajara")
+  end
+
+  it "sets what it was worth beside what had been put in" do
+    hold("NVDA", cost: 100, price: 80)
+    expect(page).not_to include("Cómo ha cambiado")
+
+    { 3 => 20_000, 1 => 21_000 }.each { |days, worth| create(:portfolio_snapshot, portfolio: portfolio, date: days.days.ago.to_date, currency: "MXN", total_value: worth) }
+    expect(page).to include("Cómo ha cambiado", "valía 21,000 MXN y llevabas puestos 20,000.")
+  end
+
+  it "corrects and deletes a recent trade in its place, and only a recent one" do
+    asset = hold("NVDA", cost: 100, price: 80)
+    portfolio.trades.sole.update!(created_at: 2.months.ago)
+    page
+    expect(response.parsed_body.at_css("#trades").text).not_to include("Corregir")
+
+    recent = create(:trade, portfolio: portfolio, asset: asset, position: portfolio.positions.sole, side: :sell, shares: 1, price_per_share: 90, currency: "USD", fx_rate_at_execution: 20, executed_at: 2.days.ago)
+    page
+    row = response.parsed_body.at_css("#trade_#{recent.id}")
+    expect(row.text.squish).to include("Venta,", "1 a 90 USD", "Corregir", "Borrar")
+    expect(row.text).not_to include("%")
+    expect(row.css("a").pluck("href")).to include(edit_trade_path(recent), confirm_destroy_trade_path(recent))
+  end
+
+  it "keeps the dividends and what he follows, and shows neither when there is none" do
+    asset = hold("NVDA", cost: 100, price: 80)
+    expect(page).not_to include("Un dividendo", "Lo que sigues")
+
+    create(:dividend_payment, portfolio: portfolio, dividend: create(:dividend, asset: asset, pay_date: Date.new(2026, 12, 1)), shares_held: 10, total_amount: 4.5)
+    WatchlistItem.create!(user: user, asset: create(:asset, symbol: "GOOG", name: "Alphabet", current_price: 300), entry_price: 250)
+    WatchlistItem.create!(user: user, asset: asset)
+
+    text = page
+    expect(text).to include("Un dividendo que te tocó", "1 dic 2026, por 10 NVDA", "4.5 USD", "Lo que sigues sin tener", "Alphabet +20% desde que la sigues 300 USD")
+    expect(response.parsed_body.css("[aria-labelledby=lo_que_sigues] li").size).to eq(1)
+  end
+
+  it "no longer sends him to the screens it took over" do
+    hold("NVDA", cost: 100, price: 80)
+    page
+
+    expect(response.parsed_body.css("main a").pluck("href")).not_to include(assets_path, portfolio_path, positions_path(todos: 1))
   end
 end

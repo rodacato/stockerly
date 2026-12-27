@@ -1,34 +1,24 @@
-<%# Replaces the movement card in place. Same dom_id, so the Turbo Stream
-    lands on the row the reader clicked. %>
-<li id="<%= dom_id(trade) %>" class="rounded-2xl border border-primary bg-primary-muted px-4 py-3">
-  <%= form_with(url: trade_path(trade), scope: :trade, method: :patch, class: "flex flex-col gap-3") do |f| %>
-    <div class="flex items-center gap-2">
-      <span class="font-mono text-sm font-bold text-fg-default"><%= asset_label(trade.asset) %></span>
-      <span class="rounded-full px-2 py-0.5 text-xs font-semibold <%= trade.buy? ? "bg-positive-bg text-positive-fg" : "bg-warning-bg text-warning-fg" %>">
-        <%= t("positions.index.lado_#{trade.side}") %>
-      </span>
-    </div>
-
-    <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+<%# Takes the place of the row it came from, by id. %>
+<li id="<%= dom_id(trade) %>" class="border-b border-border-default py-4">
+  <%= form_with(url: trade_path(trade), scope: :trade, method: :patch, class: "flex flex-col gap-4 rounded-xl border-2 border-fg-default p-4") do |f| %>
+    <p><strong class="block font-semibold"><%= trade.asset.name %></strong>
+      <span class="text-sm text-fg-subtle"><%= t("positions.index.lado_#{trade.side}").upcase_first %></span></p>
+    <div class="grid gap-4 sm:grid-cols-2">
       <% [ [ :executed_at, t("trades.new.fecha") ], [ :shares, t("trades.new.titulos") ],
-           [ :price_per_share, t("trades.new.precio") ], [ :fee, t("trades.new.comision") ] ].each do |field, label| %>
-        <label class="flex flex-col gap-1">
-          <span class="text-[11px] font-semibold uppercase tracking-wide text-fg-subtle"><%= label %></span>
-          <% classes = "rounded-lg border border-border-default bg-bg-surface px-2 py-1.5 font-mono text-sm text-fg-default focus:outline-none focus:ring-2 focus:ring-primary" %>
+           [ :price_per_share, "#{t("trades.new.precio")} (#{trade.currency})" ], [ :fee, "#{t("trades.new.comision")} (#{trade.currency})" ] ].each do |field, label| %>
+        <label class="flex min-w-0 flex-col gap-2">
+          <span class="font-semibold"><%= label %></span>
           <% if field == :executed_at %>
-            <%= f.datetime_local_field field, value: trade.executed_at.strftime("%Y-%m-%dT%H:%M"), class: classes %>
+            <%= f.datetime_local_field field, value: trade.executed_at.strftime("%Y-%m-%dT%H:%M"), class: field_classes(:lg, "w-full min-w-0") %>
           <% else %>
-            <%= f.number_field field, value: trade.public_send(field), step: "any", min: 0, class: "#{classes} text-right" %>
+            <%= f.number_field field, value: trade.public_send(field), step: "any", min: 0, inputmode: "decimal", class: field_classes(:lg, "w-full min-w-0") %>
           <% end %>
         </label>
       <% end %>
     </div>
-
-    <div class="flex items-center justify-end gap-2">
-      <%= link_to t("comun.cancelar"), positions_path,
-            class: "rounded-lg border border-border-default px-3 py-1.5 text-sm font-semibold text-fg-subtle transition-colors hover:border-border-strong" %>
-      <%= f.submit t("comun.guardar"),
-            class: button_classes(:primary, :sm, "cursor-pointer") %>
+    <div class="flex flex-col gap-2">
+      <%= f.submit t("comun.guardar"), class: button_classes(:primary, :lg, "w-full cursor-pointer") %>
+      <%= link_to t("comun.cancelar"), holdings_path(lista: 1, anchor: "compras"), class: "flex min-h-11 items-center self-center underline" %>
     </div>
   <% end %>
 </li>

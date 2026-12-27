@@ -1,19 +1,20 @@
 module Trading
   module UseCases
-    # Compras: how the purchases have done, and what they lean on.
+    # Compras: how the purchases have done, what they lean on, and every trade behind them.
     class LoadHoldings < SimpleUseCase
       LATEST = 20
 
-      Buy = Data.define(:trade, :percent)
+      Sold = Data.define(:position, :gain)
 
-      def call(user:, all_buys: false)
+      def call(user:, all_trades: false)
         portfolio = user.portfolio
         positions = portfolio ? portfolio.open_positions.includes(:asset).to_a : []
         last_trade = portfolio&.trades&.kept&.maximum(:executed_at)
         return { empty: true } unless last_trade || positions.any?
 
         fx = Domain::FxDegradation.new
-        buys = portfolio.trades.kept.buys.order(executed_at: :desc, id: :desc)
+        trades = portfolio.trades.kept.order(executed_at: :desc, id: :desc)
+        currency = user.preferred_currency
 
         {
           empty: false,
@@ -22,10 +23,17 @@ module Trading
           totals: (fx.figure { totals(portfolio) } if positions.any?),
           unpriced: positions.map(&:asset).select { |asset| asset.current_price.nil? },
           stale: positions.map(&:asset).reject { |asset| asset.current_price.nil? || Domain::QuoteFreshness.current?(asset) },
+          held: Domain::HeldNow.call(portfolio: portfolio, positions: positions),
           elsewhere: Domain::FxDegradation.new.figure([]) { Domain::SameMoneyElsewhere.call(portfolio: portfolio) },
           concentration: Domain::FxDegradation.new.figure([]) { Domain::Concentration.call(portfolio: portfolio, assets: positions.map(&:asset), currency: "USD") },
-          buys: buys.limit(all_buys ? nil : LATEST).includes(:asset).map { |trade| Buy.new(trade: trade, percent: since(trade)) },
-          buys_count: buys.count
+          dollars: Domain::FxDegradation.new.figure { Domain::CurrencyExposure.call(by_currency: portfolio.allocation_by_currency(currency: "MXN")) },
+          currency: currency,
+          over_time: Domain::FxDegradation.new.figure([]) { Domain::WorthOverTime.call(portfolio: portfolio, currency: currency) },
+          trades: trades.limit(all_trades ? nil : LATEST).includes(:asset).to_a,
+          trades_count: trades.count,
+          sold: sold(portfolio, currency),
+          dividends: portfolio.dividend_payments.recent.includes(dividend: :asset).to_a,
+          followed: user.watchlist_items.where.not(asset_id: positions.map(&:asset_id)).includes(:asset).sort_by { |item| item.asset.symbol }
         }
       end
 
@@ -35,14 +43,14 @@ module Trading
         usd, mxn = %w[USD MXN].map { |currency| portfolio.total_unrealized_gain(currency: currency) }
         worth, pesos = %w[USD MXN].map { |currency| portfolio.total_value(currency: currency) }
         cost = worth - usd
-        { worth: worth, cost: cost, dollar: ({ paid: (pesos - mxn) / cost, today: pesos / worth } if cost.positive? && worth.positive?),
+        { worth: worth, pesos: pesos, cost: cost, dollar: ({ paid: (pesos - mxn) / cost, today: pesos / worth } if cost.positive? && worth.positive?),
           outcome: Domain::Outcome.for(portfolio, usd: usd, mxn: mxn) }
       end
 
-      # In the asset's own currency: how the purchase did, without the dollar's part.
-      def since(trade)
-        now = trade.asset.current_price
-        (now - trade.price_per_share) / trade.price_per_share * 100 if now && trade.currency == trade.asset.currency
+      def sold(portfolio, currency)
+        portfolio.closed_positions.includes(:asset, :trades).order(closed_at: :desc).map do |position|
+          Sold.new(position: position, gain: Domain::FxDegradation.new.figure { Domain::RealizedGain.new(position, currency: currency).amount })
+        end
       end
     end
   end
