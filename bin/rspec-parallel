@@ -14,23 +14,29 @@ def cost(file)
   File.read(file).scan(/^\s*(?:it|scenario|specify)\b/).size.clamp(1..) * COST.fetch(file.split("/")[1], 30)
 end
 
+def split(files, parts)
+  groups = Array.new(parts) { { files: [], cost: 0 } }
+  files.map { |file| [ file, cost(file) ] }.sort_by { |file, cost| [ -cost, file ] }.each do |file, cost|
+    lightest = groups.min_by { |group| group[:cost] }
+    lightest[:files] << file
+    lightest[:cost] += cost
+  end
+  groups.filter_map { |group| group[:files] if group[:files].any? }
+end
+
 machine, machines = ENV.fetch("MACHINE", "1/1").split("/").map { |part| Integer(part) }
 abort "MACHINE must be between 1/#{machines} and #{machines}/#{machines}" unless (1..machines).cover?(machine)
 
-groups = Array.new(Integer(ENV.fetch("PROCESSES", Etc.nprocessors)) * machines) { { files: [], cost: 0 } }
-Dir["spec/**/*_spec.rb"].map { |file| [ file, cost(file) ] }.sort_by { |file, cost| [ -cost, file ] }.each do |file, cost|
-  lightest = groups.min_by { |group| group[:cost] }
-  lightest[:files] << file
-  lightest[:cost] += cost
-end
-groups = groups.select.with_index { |group, index| index % machines == machine - 1 && group[:files].any? }
+# Machines first and CPUs after: two runners with different CPU counts must still agree on their halves.
+mine = split(Dir["spec/**/*_spec.rb"], machines).fetch(machine - 1)
+groups = split(mine, Integer(ENV.fetch("PROCESSES", Etc.nprocessors)))
 
 prefix = Stockerly::Checkout.database_prefix
 Dir.mktmpdir do |logs|
-  runs = groups.each_with_index.map do |group, index|
+  runs = groups.each_with_index.map do |files, index|
     log = File.join(logs, "#{index}.log")
     env = { "RAILS_ENV" => "test", "DATABASE_PREFIX" => "#{prefix}_p#{index}", "COVERAGE" => "0" }
-    pid = Process.spawn(env, "sh", "-c", 'bin/rails db:create db:schema:load > /dev/null && exec bundle exec rspec "$@"', "rspec", *group[:files], %i[out err] => log)
+    pid = Process.spawn(env, "sh", "-c", 'bin/rails db:create db:schema:load > /dev/null && exec bundle exec rspec "$@"', "rspec", *files, %i[out err] => log)
     [ pid, log ]
   end
 
