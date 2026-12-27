@@ -36,6 +36,7 @@ class SyncSplitsJob < ApplicationJob
           ratio_from: split.ratio_from,
           ratio_to: split.ratio_to
         ))
+        restate_price(asset, split)
         detected += 1
       end
     end
@@ -44,6 +45,12 @@ class SyncSplitsJob < ApplicationJob
   end
 
   private
+
+  # Until the market opens the last price is in the old shares, and the holding is about to be in the new ones.
+  def restate_price(asset, split)
+    before = Asset.where(id: asset.id, price_updated_at: ...split.ex_date.beginning_of_day)
+    before.update_all([ "current_price = current_price * ? / ?", split.ratio_from, split.ratio_to ]) # rubocop:disable Rails/SkipsModelValidations -- in one statement, so a price that just arrived is never overwritten
+  end
 
   def chain_for(asset)
     GatewayChain.for_capability(:splits, market: asset.market, asset_type: asset.asset_type)
