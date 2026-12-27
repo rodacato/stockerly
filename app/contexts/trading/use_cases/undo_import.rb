@@ -18,6 +18,7 @@ module Trading
 
         removed = trades.destroy_all.size
         positions.each { |position| settle(position) }
+        portfolio.outdate_snapshots(from: earliest)
         Trading::UseCases::RebuildSnapshots.call(portfolio: portfolio, from: earliest)
 
         { removed: removed, positions_closed: positions.count(&:destroyed?), from: earliest }

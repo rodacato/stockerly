@@ -70,7 +70,12 @@ class Portfolio < ApplicationRecord
   end
 
   def yesterday_snapshot
-    snapshots.where(date: Date.yesterday).first
+    snapshots.current.where(date: Date.yesterday).first
+  end
+
+  # Waits for a rebuild that read the trades before this change, or it would clear the mark.
+  def outdate_snapshots(from:)
+    with_lock { snapshots.where(date: from..).update_all(outdated: true) } # rubocop:disable Rails/SkipsModelValidations -- one flag, no rule to check
   end
 
   # Public so PortfolioSummary and PeriodReturnsCalculator can route through

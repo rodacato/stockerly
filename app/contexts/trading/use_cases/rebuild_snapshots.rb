@@ -1,16 +1,20 @@
 module Trading
   module UseCases
     # Recomputes portfolio_snapshots for a date range from the trades. Nothing
-    # else ever rewrites a past snapshot: TakeSnapshotsJob only writes today,
-    # so a trade recorded late left every day before it describing a portfolio
-    # that did not include it.
+    # else ever rewrites a past snapshot, so without it a trade recorded late
+    # would leave every day since describing a portfolio that did not include it.
     class RebuildSnapshots < SimpleUseCase
       def call(portfolio:, from:, to: Date.current)
         currency = portfolio.user.preferred_currency
         range = bounded_range(portfolio, from, to)
         return 0 if range.nil?
 
-        portfolio.snapshots.outdate_from(range.first)
+        portfolio.with_lock { rebuild(portfolio, currency, range) }
+      end
+
+      private
+
+      def rebuild(portfolio, currency, range)
         valuation = Domain::HistoricalValuation.new(portfolio, currency: currency)
 
         values = range.filter_map do |date|
@@ -21,8 +25,6 @@ module Trading
         end
         write(portfolio, currency, values)
       end
-
-      private
 
       # Never before the portfolio existed, never past today.
       def bounded_range(portfolio, from, to)

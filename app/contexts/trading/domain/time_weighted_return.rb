@@ -13,7 +13,7 @@ module Trading
     # doubles the portfolio and a day that halves it cancel out — which is what
     # "time-weighted" means and what a plain start-to-end diff cannot express.
     class TimeWeightedReturn
-      Period = Data.define(:date, :value, :flow)
+      Period = Data.define(:date, :value)
 
       def initialize(portfolio, currency: nil)
         @portfolio = portfolio
@@ -28,8 +28,10 @@ module Trading
         periods = periods_in(from, to)
         return nil if periods.size < 2
 
+        flows = @flows.by_date(periods.first.date.tomorrow..periods.last.date)
+
         growth = periods.each_cons(2).reduce(1.0) do |acc, (previous, current)|
-          acc * (1 + sub_period_return(previous, current))
+          acc * (1 + sub_period_return(previous, current, flows))
         end
 
         ((growth - 1) * 100).to_f
@@ -43,23 +45,21 @@ module Trading
       #
       # A sub-period that starts from nothing has no capital at risk and no
       # return to speak of: the first deposit is not a gain.
-      def sub_period_return(previous, current)
-        base = previous.value
-        return 0.0 unless base.positive?
+      #
+      # Where days in between have no valuation, the money that came in is at risk
+      # only for the days it was there. Over a single day that is nothing.
+      def sub_period_return(previous, current, flows)
+        inside = (previous.date.tomorrow..current.date).index_with { |date| flows[date] }
+        length = (current.date - previous.date).to_i
+        at_risk = previous.value + inside.sum { |date, flow| flow * (current.date - date).to_i / length }
+        return 0.0 unless previous.value.positive? && at_risk.positive?
 
-        (current.value - current.flow - base) / base
+        (current.value - inside.values.sum - previous.value) / at_risk
       end
 
       def periods_in(from, to)
         snapshots = @portfolio.snapshots.current.where(date: from..to).order(:date).to_a
-        return [] if snapshots.empty?
-
-        flows = @flows.between_each(snapshots.map(&:date))
-
-        snapshots.map do |snapshot|
-          date = snapshot.date
-          Period.new(date: date, value: value_of(snapshot), flow: flows[date])
-        end
+        snapshots.map { |snapshot| Period.new(date: snapshot.date, value: value_of(snapshot)) }
       end
 
       # ADR-009: a past snapshot is worth what it was worth on its own date,

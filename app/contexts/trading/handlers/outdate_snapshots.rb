@@ -4,7 +4,7 @@ module Trading
     class OutdateSnapshots
       def self.call(event)
         trade = Trade.find_by(id: event.trade_id)
-        trade&.portfolio&.snapshots&.outdate_from(RebuildSnapshotsOnBackdatedTrade.first_day(trade, event))
+        trade&.portfolio&.outdate_snapshots(from: RebuildSnapshotsOnBackdatedTrade.first_day(trade, event))
       end
     end
   end
