@@ -4,7 +4,7 @@ class SettingsController < AuthenticatedController
   # exist rather than reimplementing them.
   def show
     @user = current_user
-    @attention = Administration::Queries::NeedsAttention.call(user: current_user)
+    @attention = Administration::Queries::NeedsAttention.call(user: current_user, held: Trading::Queries::OpenHoldings.call(user: current_user).pluck(:symbol))
     @preferences = current_user.alert_preference
     @integrations_count = Integration.where.not(provider_type: Administration::Queries::AssistantConnection::PROVIDER_TYPE).count
     @developer_mode = SiteConfig.developer_mode?

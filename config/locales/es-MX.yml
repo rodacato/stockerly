@@ -3362,6 +3362,7 @@ es-MX:
           Si es la misma, no la guardes: contaría doble.'
         other: "%{count} se parecen a otras que ya tienes: misma acción, mismo día
           y mismo monto. Si son las mismas, no las guardes: contarían doble."
+      seguir: Seguir
       sin_comparar: Por eso tampoco comparé lo que tienes con tu reporte.
       sin_tipo_de_cambio:
         one: A 1 movimiento le falta el tipo de cambio de su día. Lo lleno solo cuando

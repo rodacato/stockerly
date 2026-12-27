@@ -79,9 +79,14 @@ RSpec.describe "First boot", type: :request do
     expect(response.parsed_body.css("a").pluck("href")).to include(onboarding_start_path)
 
     create(:asset, symbol: "AAPL")
-    post trade_imports_path, params: { contenido: "asset_symbol,side,shares,price_per_share,currency,executed_at\nAAPL,buy,1,100,USD,2026-01-05\n" }
+    file = "asset_symbol,side,shares,price_per_share,currency,executed_at,external_id\nAAPL,buy,1,100,USD,2026-01-05,order-1\n"
+    post trade_imports_path, params: { contenido: file }
     expect(response).to redirect_to(onboarding_notices_path)
     expect(portfolio.trades.count).to eq(1)
+
+    post preview_trade_import_path, params: { contenido: file }
+    expect(response.parsed_body.css("main a").pluck("href")).to include(onboarding_notices_path)
+    expect(response.parsed_body.css("main a").pluck("href")).not_to include(holdings_path)
   end
 
   it "really saves a notice switch before first boot ends" do

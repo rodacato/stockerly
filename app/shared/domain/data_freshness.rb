@@ -81,7 +81,7 @@ class DataFreshness
         next unless due?(key)
         next unless measurable?(key)
 
-        last = last_sync_at(key)
+        last = last_sync_at(key) || waiting_since(key)
         stale[key] = check[:owner] if last.nil? || last < check[:owner].ago
       end
     end
@@ -132,6 +132,11 @@ class DataFreshness
     end
 
     private
+
+    # An asset added today has been waiting since today.
+    def waiting_since(key)
+      price_scope(key).minimum(:created_at) if PRICE_CHECKS.key?(key)
+    end
 
     def check_status(key)
       return "ok" unless due?(key)

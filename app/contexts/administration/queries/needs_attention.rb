@@ -11,7 +11,8 @@ module Administration
         "Banxico" => [ { asset_type: :fixed_income }, { currency: "USD" } ]
       }.freeze
 
-      def call(user:)
+      def call(user:, held: [])
+        @held = held
         [ queue, paused, *broken_sources, assistant, *missing_keys, *stale_data, failed_jobs, recovery_codes(user) ].compact
       end
 
@@ -38,8 +39,11 @@ module Administration
 
       def missing_keys
         without_key = with_state(:no_key)
-        KEY_NEEDED_BY.filter_map { |provider, assets| item(:key, provider) if without_key.include?(provider) && assets.any? { |kind| Asset.syncing.exists?(kind) } }
+        KEY_NEEDED_BY.filter_map { |provider, assets| item(:key, provider) if without_key.include?(provider) && assets.any? { |kind| chosen.exists?(kind) } }
       end
+
+      # The benchmark is followed for him, so it asks for a key only when he holds it.
+      def chosen = Asset.syncing.where.not(symbol: UseCases::Onboarding::LaunchInitialSync::BENCHMARK).or(Asset.syncing.where(symbol: @held))
 
       # Silence is expected while it is paused, unattended or newer than the wait itself.
       def stale_data

@@ -45,6 +45,14 @@ RSpec.describe Administration::Queries::NeedsAttention do
     expect(without_stale).to eq([ [ :key, "CoinGecko" ], [ :key, "Banxico" ] ])
   end
 
+  it "asks no key for the benchmark it follows for him, unless he holds it" do
+    create(:integration, :keyless, provider_name: "Banxico", requires_api_key: true)
+    create(:asset, :etf, symbol: "SPY", currency: "USD")
+    expect(without_stale).to be_empty
+
+    expect(described_class.call(user: user, held: [ "SPY" ]).map(&:subject)).to include("Banxico")
+  end
+
   it "asks no provider anything" do
     create(:integration, provider_name: "DataBursatil", api_key_encrypted: "token")
     asked = stub_request(:any, /./)

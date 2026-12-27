@@ -5,7 +5,7 @@ module Trading
     # and the importer's — and each phrases the refusal for its own reader.
     module TradeDate
       # A mistyped year would ask for centuries of rates and history.
-      EARLIEST = Date.new(1990)
+      EARLIEST = Date.new(1992)
 
       module_function
 
