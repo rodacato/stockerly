@@ -15,7 +15,23 @@ permissions:
   contents: read
 
 jobs:
+  # The name the ruleset on master requires, whatever number of machines ran the suite.
   test:
+    needs: rspec
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Every machine passed
+        env:
+          RESULT: ${{ needs.rspec.result }}
+        run: test "$RESULT" = success
+
+  rspec:
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: ["1/2", "2/2"]
     # Pull requests and master both. Branches no longer have to be up to date
     # before merging, so the tree that lands is not necessarily the tree that was
     # tested — two pull requests can each be green and disagree once combined.
@@ -72,6 +88,7 @@ jobs:
       - name: Run tests
         env:
           CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
+          MACHINE: ${{ matrix.machine }}
         # One process per CPU, each creating its own databases.
         run: bin/rspec-parallel
 
