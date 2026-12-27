@@ -15,7 +15,8 @@ class SyncBulkCryptoJob < ApplicationJob
 
     if result.success?
       update_assets(assets, result.value!)
-      log_sync_success("Bulk Crypto Sync", message: "#{assets.size} assets")
+      priced = result.value!.pluck(:symbol)
+      report("Bulk Crypto Sync", "#{priced.size} assets", unreachable: assets.keys - priced, total: assets.size)
     elsif result.failure[0] == :rate_limited || result.failure[0] == :circuit_open
       log_sync_failure("Bulk Crypto Sync", result.failure[1], severity: :warning)
     else
@@ -39,7 +40,9 @@ class SyncBulkCryptoJob < ApplicationJob
       asset.update!(
         current_price: data[:price],
         market_cap: data[:market_cap] || asset.market_cap,
-        price_updated_at: Time.current
+        price_updated_at: Time.current,
+        last_synced_at: Time.current,
+        last_sync_error: nil
       )
 
       next unless price_changed?(old_price, data[:price])

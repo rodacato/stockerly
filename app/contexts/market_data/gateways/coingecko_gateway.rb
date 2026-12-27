@@ -27,7 +27,8 @@ module MarketData
 
     def self.max_history_days = MAX_HISTORY_DAYS
 
-    # CoinGecko uses lowercase IDs, not ticker symbols.
+    # CoinGecko uses lowercase IDs, not ticker symbols. A ticker is not unique
+    # there, so each one is written down rather than looked up.
     SYMBOL_TO_ID = {
       "BTC" => "bitcoin",
       "ETH" => "ethereum",
@@ -38,8 +39,54 @@ module MarketData
       "AVAX" => "avalanche-2",
       "MATIC" => "matic-network",
       "LINK" => "chainlink",
-      "UNI" => "uniswap"
+      "UNI" => "uniswap",
+      "POL" => "polygon-ecosystem-token",
+      "XRP" => "ripple",
+      "BNB" => "binancecoin",
+      "TRX" => "tron",
+      "LTC" => "litecoin",
+      "BCH" => "bitcoin-cash",
+      "ETC" => "ethereum-classic",
+      "XLM" => "stellar",
+      "XMR" => "monero",
+      "ZEC" => "zcash",
+      "DASH" => "dash",
+      "ATOM" => "cosmos",
+      "NEAR" => "near",
+      "ALGO" => "algorand",
+      "HBAR" => "hedera-hashgraph",
+      "ICP" => "internet-computer",
+      "FIL" => "filecoin",
+      "VET" => "vechain",
+      "APT" => "aptos",
+      "ARB" => "arbitrum",
+      "INJ" => "injective-protocol",
+      "AAVE" => "aave",
+      "RENDER" => "render-token",
+      "TAO" => "bittensor",
+      "SHIB" => "shiba-inu",
+      "PEPE" => "pepe",
+      "USDT" => "tether",
+      "USDC" => "usd-coin",
+      "DAI" => "dai",
+      "PAXG" => "pax-gold",
+      "XAUT" => "tether-gold"
     }.freeze
+
+    # The search is Yahoo's, which names a coin by its pair. Where two coins share
+    # a ticker it numbers one, and the plain pair is the other: ARB-USD is not Arbitrum.
+    NUMBERED_PAIRS = {
+      "UNI7083-USD" => "UNI",
+      "ARB11841-USD" => "ARB",
+      "APT21794-USD" => "APT",
+      "PEPE24478-USD" => "PEPE",
+      "TAO22974-USD" => "TAO",
+      "POL28321-USD" => "POL"
+    }.freeze
+    PAIR_TO_ID = SYMBOL_TO_ID.except("MATIC", *NUMBERED_PAIRS.values).transform_keys { |ticker| "#{ticker}-USD" }
+                             .merge(NUMBERED_PAIRS.transform_values { |ticker| SYMBOL_TO_ID.fetch(ticker) }).freeze
+
+    def self.coin_id(symbol) = SYMBOL_TO_ID[symbol.upcase] || PAIR_TO_ID[symbol.upcase]
 
     def initialize(api_key: nil, pro: nil)
       @api_key = api_key || resolve_api_key
@@ -49,7 +96,7 @@ module MarketData
     # Fetch price for a single crypto symbol.
     # Returns Success({ symbol:, price:, market_cap: })
     def fetch_price(symbol)
-      coin_id = SYMBOL_TO_ID[symbol.upcase]
+      coin_id = self.class.coin_id(symbol)
       return Failure([ :not_found, "Unknown crypto symbol: #{symbol}" ]) unless coin_id
 
       fetch_bulk_prices([ symbol ]).bind do |results|
@@ -63,7 +110,7 @@ module MarketData
     # CoinGecko counts back from today, so to_date only sets the window length.
     def fetch_historical(symbol, from_date = 30.days.ago.to_date, to_date = Date.current)
       days = (to_date.to_date - from_date.to_date).to_i
-      coin_id = SYMBOL_TO_ID[symbol.upcase]
+      coin_id = self.class.coin_id(symbol)
       return Failure([ :not_found, "Unknown crypto symbol: #{symbol}" ]) unless coin_id
 
       result = get_json("/api/v3/coins/#{coin_id}/market_chart", {
@@ -77,7 +124,7 @@ module MarketData
     # Fetch prices for multiple crypto symbols in a single API call.
     # Returns Success([{ symbol:, price:, ... }, ...])
     def fetch_bulk_prices(symbols)
-      ids = symbols.filter_map { |s| SYMBOL_TO_ID[s.upcase] }
+      ids = symbols.filter_map { |s| self.class.coin_id(s) }
       return Success([]) if ids.empty?
 
       result = get_json("/api/v3/simple/price", {
@@ -92,7 +139,7 @@ module MarketData
     # Fetch extended market data via /coins/markets endpoint.
     # Returns richer data including supply, FDV, ATH/ATL, and volume.
     def fetch_market_data(symbols)
-      ids = symbols.filter_map { |s| SYMBOL_TO_ID[s.upcase] }
+      ids = symbols.filter_map { |s| self.class.coin_id(s) }
       return Success([]) if ids.empty?
 
       result = get_json("/api/v3/coins/markets", {
@@ -120,7 +167,7 @@ module MarketData
 
     def parse_bulk(symbols, body)
       results = symbols.filter_map do |symbol|
-        coin_id = SYMBOL_TO_ID[symbol.upcase]
+        coin_id = self.class.coin_id(symbol)
         data = body[coin_id]
         next unless data&.dig(QUOTE_CURRENCY)
 
@@ -158,13 +205,12 @@ module MarketData
     def parse_market_data(symbols, body)
       return Success([]) unless body.is_a?(Array)
 
-      id_to_symbol = SYMBOL_TO_ID.invert
-      results = body.filter_map do |coin|
-        symbol = id_to_symbol[coin["id"]]&.upcase
-        next unless symbol && symbols.map(&:upcase).include?(symbol)
+      coins = body.index_by { |coin| coin["id"] }
+      results = symbols.filter_map do |symbol|
+        next unless (coin = coins[self.class.coin_id(symbol)])
 
         {
-          symbol: symbol,
+          symbol: symbol.upcase,
           price: coin["current_price"]&.to_d,
           change_percent: coin["price_change_percentage_24h"]&.to_d&.round(4) || 0,
           market_cap: coin["market_cap"]&.to_d,
