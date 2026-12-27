@@ -18,7 +18,7 @@ module MarketData
         "Finnhub"        => Info.new("Cotización del momento de acciones de EE. UU., reportes trimestrales y búsqueda de tickers.", "https://finnhub.io/register", true,
                                      "El precio de tus acciones de EE. UU. queda en el cierre del día anterior, y la búsqueda de tickers deja de funcionar."),
         "ExchangeRate"   => Info.new("Tipo de cambio del momento, para ver todo en tu moneda base. El histórico por fecha lo trae Banxico.", "https://www.exchangerate-api.com/", true,
-                                     "Tu patrimonio se consolida con el último tipo de cambio que se haya guardado, sin actualizarse — y sin decírtelo."),
+                                     "Tu patrimonio se consolida con el último tipo de cambio que se haya guardado, sin actualizarse."),
         "Banxico"        => Info.new("Tipo de cambio FIX (el que liquida un broker mexicano) y CETES.", "https://www.banxico.org.mx/SieAPIRest/service/v1/token", true,
                                      "Un movimiento con fecha pasada se valúa al tipo de cambio de hoy, no al del día en que ocurrió."),
         "CoinGecko"      => Info.new("Precios de criptomonedas. La Demo API key (gratis) sube los límites.", "https://www.coingecko.com/en/api/pricing", true,

@@ -24,20 +24,42 @@ RSpec.describe "Ajustes", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.body).to include(I18n.t("settings.show.cuenta"))
     expect(response.body).to include(I18n.t("settings.show.avisos_titulo"))
-    expect(response.body).to include(I18n.t("settings.show.instancia_titulo"))
+    expect(response.body).to include(I18n.t("settings.show.fuentes_titulo"))
     expect(response.body).to include(I18n.t("settings.show.datos_titulo"))
   end
 
-  # D164: one solid brand surface on the screen, the account card; the instance
-  # note beside it is only a wash.
-  it "puts the account card on the brand surface and the instance note on a wash" do
-    get settings_path
-    page = response.parsed_body
+  describe "what needs attention" do
+    def attention = response.parsed_body.at_css("section[aria-labelledby=ajustes_atencion]")
 
-    card = page.css("section").find { |section| section.text.include?(user.email) }
-    expect(card["class"]).to include("bg-primary-fg")
-    expect(page.css("section[class*='bg-primary-fg']").size).to eq(1)
-    expect(page.at_css("div.bg-primary-muted").text).to include(I18n.t("settings.show.instancia_cuerpo"))
+    it "comes before anything else and names each thing with its way out" do
+      create(:integration, provider_name: "Finnhub", connection_status: :disconnected, last_failure_tag: "unauthorized", last_failure_at: 1.hour.ago)
+
+      get settings_path
+
+      expect(attention.css("li").map { |li| li.at_css("span.font-semibold").text }).to eq([ "Las tareas automáticas no están corriendo", "Finnhub no responde" ])
+      expect(attention.css("a").pluck("href")).to eq([ admin_settings_path, admin_integrations_path ])
+      expect(response.body.index("ajustes_atencion")).to be < response.body.index(edit_account_settings_path)
+    end
+
+    it "is one line when all is well" do
+      register_queue_worker
+
+      get settings_path
+
+      expect(attention.text.squish).to eq(I18n.t("settings.atencion.todo_bien"))
+      expect(attention.css("a")).to be_empty
+    end
+  end
+
+  it "reaches every maintenance screen" do
+    SiteConfig.set("developer_mode", true)
+    get settings_path
+
+    expect(response.parsed_body.css("main a").pluck("href")).to include(
+      edit_account_settings_path, edit_password_settings_path, totp_enrollment_path, tracked_assets_path, admin_integrations_path,
+      settings_assistant_path, new_trade_import_path, settings_backup_path, bookmark_saved_links_path, admin_settings_path, "/admin/jobs",
+      admin_logs_path, admin_errors_path, admin_usage_path, help_path
+    )
   end
 
   # The tile earns its place by carrying a distinct glyph per destination, and
@@ -204,13 +226,11 @@ RSpec.describe "Ajustes", type: :request do
     expect(response.body).to include(I18n.t("settings.show.importar"))
   end
 
-  # The importer reads Stockerly's own columns (Trading::Domain::CsvRows), so a
-  # broker's export fails; the row used to promise exactly that.
-  it "describes the importer by the format it actually reads" do
+  it "describes the importer by what it actually reads" do
     get settings_path
 
-    expect(response.body).to include("formato de Stockerly")
-    expect(response.body).not_to include("CSV de tu broker")
+    expect(response.body).to include("CSV en el formato de Stockerly")
+    expect(response.body).to include("estado de cuenta de Bitso o de cetesdirecto")
   end
 
   it "offers both deletions, and says which one keeps the account" do

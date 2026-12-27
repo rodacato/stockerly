@@ -21,6 +21,7 @@ RSpec.describe "Ajustes — Datos", type: :system, js: true do
 
   it "clears the movements and leaves the account signed in" do
     visit settings_path
+    find("summary", text: "Borrar mis datos").click
     expect(page).to have_content("Borrar mis movimientos")
 
     accept_confirm { click_button "Borrar movimientos" }
@@ -38,6 +39,7 @@ RSpec.describe "Ajustes — Datos", type: :system, js: true do
   # would prove nothing about a real instance.
   it "deletes the account and lands on the setup wizard", setup_bypass: false do
     visit settings_path
+    find("summary", text: "Borrar mis datos").click
 
     accept_confirm { click_button "Borrar cuenta" }
 

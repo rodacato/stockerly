@@ -1,22 +1,18 @@
 <% content_for :page_title, t(".titulo") %>
+<% content_for :own_heading, true %>
 
-<div class="flex flex-col gap-8">
-  <%# D164: the one solid brand surface of the screen; dark takes the softer pair. %>
-  <section class="flex items-center gap-4 rounded-2xl bg-primary-fg p-5 text-fg-inverse dark:bg-primary-muted dark:text-fg-default">
-    <span class="flex size-12 shrink-0 items-center justify-center rounded-full bg-fg-inverse font-display text-lg font-bold text-primary-fg dark:bg-primary dark:text-fg-inverse">
-      <%= @user.full_name.to_s.strip.first&.upcase || "?" %>
-    </span>
-    <span class="min-w-0 flex-1">
-      <span class="block font-display text-base font-semibold"><%= @user.full_name %></span>
-      <span class="block truncate text-sm dark:text-fg-subtle"><%= @user.email %></span>
-    </span>
-    <span class="shrink-0 rounded-full bg-bg-muted px-3 py-1 text-xs text-fg-subtle"><%= t(".unica_cuenta") %></span>
-  </section>
+<div class="mx-auto flex max-w-xl flex-col gap-10">
+  <header>
+    <h1 class="text-3xl font-extrabold leading-tight tracking-tight"><%= t(".titulo") %></h1>
+    <p class="mt-1 text-sm text-fg-subtle"><%= t(".instancia_cuerpo") %></p>
+  </header>
+
+  <%= render "settings/attention", items: @attention %>
 
   <section class="flex flex-col gap-3">
-    <h2 class="font-display text-lg font-bold tracking-tight text-fg-default"><%= t(".cuenta") %></h2>
+    <h2 class="border-b border-fg-default pb-2 text-xl font-bold tracking-tight"><%= t(".cuenta") %></h2>
     <%= render "components/nav_row", icon: "person", path: edit_account_settings_path,
-               title: t(".nombre_correo"), description: t(".nombre_correo_desc") %>
+               title: t(".nombre_correo"), description: @user.email %>
     <%= render "components/nav_row", icon: "lock", path: edit_password_settings_path,
                title: t(".contrasena"), description: t(".contrasena_desc") %>
     <%# D52's Seguridad surface is a row only while there is somewhere to go:
@@ -24,7 +20,7 @@
         straight back here and ADR-018's regeneration is the real destination. %>
     <% if @user.otp_enrolled? %>
       <% codes_left = @user.unused_recovery_codes_count %>
-      <div class="<%= card_classes("p-5") %>">
+      <div id="dos_pasos" class="<%= card_classes("scroll-mt-20 p-5") %>">
         <p class="text-sm font-semibold text-fg-default"><%= t(".dos_pasos") %></p>
         <%# Out of codes, the authenticator is the only door left, and on a
             self-hosted box losing it locks the owner out for good. %>
@@ -47,68 +43,29 @@
     <% end %>
   </section>
 
-  <%= render "settings/appearance", user: @user %>
-
-  <section class="flex flex-col gap-3">
-    <h2 class="font-display text-lg font-bold tracking-tight text-fg-default"><%= t(".plan") %></h2>
-    <%= render "components/nav_row", icon: "target", path: plan_path,
-               title: t(".plan"), description: t(".plan_desc") %>
-  </section>
-
   <section id="avisos" class="flex scroll-mt-20 flex-col gap-3">
-    <div>
-      <h2 class="font-display text-lg font-bold tracking-tight text-fg-default"><%= t(".avisos_titulo") %></h2>
+    <div class="border-b border-fg-default pb-2">
+      <h2 class="text-xl font-bold tracking-tight"><%= t(".avisos_titulo") %></h2>
       <p class="mt-1 text-sm text-fg-subtle"><%= t(".avisos_campana") %></p>
     </div>
     <%= render "settings/notification_switches", preferences: @preferences %>
   </section>
 
   <section class="flex flex-col gap-3">
-    <div class="rounded-xl bg-primary-muted px-4 py-3.5">
-      <h2 class="font-display text-lg font-bold tracking-tight text-fg-default"><%= t(".instancia_titulo") %></h2>
-      <p class="mt-1 text-sm text-fg-default"><%= t(".instancia_cuerpo") %></p>
-    </div>
-    <%= render "components/nav_row", icon: "power", path: admin_integrations_path,
-               title: t(".integraciones"), description: t(".integraciones_desc"), badge: @integrations_count %>
-    <%= render "components/nav_row", icon: "radar", path: tracked_assets_path,
-               title: t("assets.index.ver_tracked"), description: t("assets.index.ver_tracked_desc") %>
-    <%= render "components/nav_row", icon: "description", path: admin_logs_path,
-               title: t(".registros"), description: t(".registros_desc") %>
-    <%= render "components/nav_row", icon: "psychology", path: settings_assistant_path,
-               title: t(".asistente"), description: t(".asistente_desc") %>
-    <%= render "components/nav_row", icon: "monitor_heart", path: admin_settings_path,
-               title: t(".estado"), description: t(".estado_desc") %>
-    <%# No failed-jobs badge: it lives in another database, and counting it on
-        every hub load put a cross-database query in the request path for a
-        number Mission Control shows accurately the moment you open it. %>
-    <%= render "components/nav_row", icon: "checklist", path: "/admin/jobs", external: true,
-               title: t(".trabajos"), description: t(".trabajos_desc") %>
-    <%= render "components/nav_row", icon: "analytics", path: admin_usage_path,
-               title: t(".uso"), description: t(".uso_desc"), badge: (t(".uso_apagado") unless @usage_tracking) %>
-    <%# ADR-020: only when the switch is on — the row is the developer surface,
-        not a permanent part of the hub. %>
-    <% if @developer_mode %>
-      <%= render "components/nav_row", icon: "bug_report", path: admin_errors_path,
-                 title: t(".errores"), description: t(".errores_desc") %>
-    <% end %>
-  </section>
-
-  <section class="flex flex-col gap-3">
-    <h2 class="font-display text-lg font-bold tracking-tight text-fg-default"><%= t(".datos_titulo") %></h2>
-    <%# The hub's door to the importer. Assets already has one, but the data a
-        person wants to load is what this section is about. %>
+    <h2 class="border-b border-fg-default pb-2 text-xl font-bold tracking-tight"><%= t(".datos_titulo") %></h2>
     <%= render "components/nav_row", icon: "upload_file", path: new_trade_import_path,
                title: t(".importar"), description: t(".importar_desc") %>
+    <%= render "components/nav_row", icon: "radar", path: tracked_assets_path,
+               title: t(".seguimiento"), description: t(".seguimiento_desc") %>
     <%= render "components/nav_row", icon: "bookmark", path: bookmark_saved_links_path,
                title: t(".marcador"), description: t(".marcador_desc") %>
+    <%= render "components/nav_row", icon: "target", path: plan_path,
+               title: t(".plan"), description: t(".plan_desc") %>
     <%= render "components/nav_row", icon: "download", path: settings_backup_path,
                title: t(".respaldo"), description: t(".respaldo_desc") %>
-    <div class="<%= card_classes("p-5") %>">
-      <p class="text-sm text-fg-subtle"><%= t(".datos_cuerpo") %></p>
-
-      <%# Two doors, because they undo different amounts. Clearing the movements
-          is what a re-import needs; deleting the account is what leaving needs. %>
-      <div class="mt-5 border-t border-border-default pt-5">
+    <details class="group rounded-2xl border border-border-default bg-bg-surface px-4">
+      <%= render "components/fold_summary", label: t(".borrar"), class_name: "text-sm font-semibold" %>
+      <div class="border-t border-border-default py-5">
         <p class="text-sm font-semibold text-fg-default"><%= t(".borrar_trading") %></p>
         <p class="mt-1 text-xs text-fg-subtle"><%= t(".borrar_trading_desc") %></p>
         <p class="mt-2 font-mono text-xs text-fg-subtle">
@@ -124,21 +81,46 @@
                       class: button_classes(:secondary, :sm, "mt-3 disabled:cursor-not-allowed disabled:opacity-40") %>
       </div>
 
-      <div class="mt-5 border-t border-border-default pt-5">
+      <div class="border-t border-border-default py-5">
         <p class="text-sm font-semibold text-negative"><%= t(".borrar_cuenta") %></p>
         <p class="mt-1 text-xs text-fg-subtle"><%= t(".borrar_cuenta_desc") %></p>
         <%= button_to t(".borrar_cuenta_cta"), account_settings_path, method: :delete,
                       form: { data: { turbo_confirm: t(".borrar_cuenta_confirmar") } },
                       class: button_classes(:danger, :sm, "mt-3") %>
       </div>
-    </div>
+    </details>
   </section>
 
   <section class="flex flex-col gap-3">
-    <h2 class="font-display text-lg font-bold tracking-tight text-fg-default"><%= t(".ayuda") %></h2>
-    <%= render "components/nav_row", icon: "help", path: help_path,
-               title: t(".ayuda"), description: t(".ayuda_desc") %>
+    <h2 class="border-b border-fg-default pb-2 text-xl font-bold tracking-tight"><%= t(".fuentes_titulo") %></h2>
+    <%= render "components/nav_row", icon: "power", path: admin_integrations_path,
+               title: t(".integraciones"), description: t(".integraciones_desc"), badge: @integrations_count %>
+    <%= render "components/nav_row", icon: "psychology", path: settings_assistant_path,
+               title: t(".asistente"), description: t(".asistente_desc") %>
   </section>
+
+  <section class="flex flex-col gap-3">
+    <h2 class="border-b border-fg-default pb-2 text-xl font-bold tracking-tight"><%= t(".mantenimiento_titulo") %></h2>
+    <%= render "components/nav_row", icon: "monitor_heart", path: admin_settings_path,
+               title: t(".estado"), description: t(".estado_desc") %>
+    <%= render "components/nav_row", icon: "checklist", path: "/admin/jobs", external: true,
+               title: t(".trabajos"), description: t(".trabajos_desc") %>
+    <%= render "components/nav_row", icon: "description", path: admin_logs_path,
+               title: t(".registros"), description: t(".registros_desc") %>
+    <%= render "components/nav_row", icon: "analytics", path: admin_usage_path,
+               title: t(".uso"), description: t(".uso_desc"), badge: (t(".uso_apagado") unless @usage_tracking) %>
+    <%# ADR-020: only when the switch is on — the row is the developer surface,
+        not a permanent part of the hub. %>
+    <% if @developer_mode %>
+      <%= render "components/nav_row", icon: "bug_report", path: admin_errors_path,
+                 title: t(".errores"), description: t(".errores_desc") %>
+    <% end %>
+  </section>
+
+  <%= render "settings/appearance", user: @user %>
+
+  <%= render "components/nav_row", icon: "help", path: help_path,
+             title: t(".ayuda"), description: t(".ayuda_desc") %>
 
   <%= button_to logout_path, method: :delete,
                 class: button_classes(:secondary, :lg, "flex w-full items-center justify-center gap-2") do %>
