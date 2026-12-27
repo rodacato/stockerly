@@ -55,21 +55,8 @@
       "purpose": "monochrome"
     }
   ],
-  "shortcuts": [
-    {
-      <%# nosemgrep: avoid-raw -- Locale text through to_json; escaping it would break the JSON. %>
-      "name": <%= raw t(".registrar").to_json %>,
-      "url": "/trades/new"
-    },
-    {
-      <%# nosemgrep: avoid-raw -- Locale text through to_json; escaping it would break the JSON. %>
-      "name": <%= raw t("nav.activos").to_json %>,
-      "url": "/assets"
-    },
-    {
-      <%# nosemgrep: avoid-raw -- Locale text through to_json; escaping it would break the JSON. %>
-      "name": <%= raw t("nav.reglas").to_json %>,
-      "url": "/alerts"
-    }
-  ]
+  <%# The menu's own entries, so an installed icon never opens a screen the menu left behind. %>
+  <% shortcuts = NavigationHelper::MAIN_NAV.first(3).map { |item| { name: t("nav.#{item[:key]}"), url: send(item[:path]) } } %>
+  <%# nosemgrep: avoid-raw -- Locale text through to_json; escaping it would break the JSON. %>
+  "shortcuts": <%= raw (shortcuts + [ { name: t(".registrar"), url: new_trade_path } ]).to_json %>
 }
