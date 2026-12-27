@@ -1173,6 +1173,7 @@ es-MX:
   dry_validation:
     errors:
       already_exists: ya existe
+      amount_mismatch: no coincide con los títulos por el precio (difiere en %{drift})
       asset_not_found: no está en tu catálogo
       date?: debe ser una fecha
       decimal?: debe ser un número
@@ -3271,6 +3272,7 @@ es-MX:
       revisar: Revisar
       sin_archivo: Elige un archivo primero.
       sin_claves: Nunca te voy a pedir la contraseña de ninguno de los dos.
+      sin_filas: Ese archivo no trae ningún movimiento.
       titulo: Subir mis compras
       uno_por_mes: Cada reporte trae solo un mes. Súbelos todos, empezando por el
         más antiguo.
@@ -3304,6 +3306,7 @@ es-MX:
         deslistado: ya no se compra ni se vende en la bolsa
         en_catalogo: la conozco
         faltan: Las que no conozco
+        fila: 'Fila %{numero}: %{errores}'
         invalid_rows:
           one: 'Hay 1 fila que no puedo leer:'
           other: 'Hay %{count} filas que no puedo leer:'

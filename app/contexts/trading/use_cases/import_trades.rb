@@ -60,7 +60,7 @@ module Trading
 
       def validate_rows(rows)
         contract = Trading::Contracts::ImportTradeRowContract.new
-        results = rows.each_with_index.map { |row, index| [ index + 1, contract.call(row) ] }
+        results = rows.each_with_index.map { |row, index| [ row[:line] || (index + 1), contract.call(row) ] }
         invalid = results.reject { |_, result| result.success? }
 
         return Failure([ :invalid_rows, invalid.map { |number, result| { row: number, errors: result.errors.to_h } } ]) if invalid.any?

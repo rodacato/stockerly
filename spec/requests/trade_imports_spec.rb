@@ -112,6 +112,28 @@ RSpec.describe "Trade imports", type: :request do
     end
   end
 
+  it "says which row is wrong and why, and skips an empty one" do
+    post preview_trade_import_path, params: { contenido: "#{good}\n,,,,,,\nVT,buy,0,10.0,2025-12-08,order-2,USD\nVT,buy,2,10.0,2025-12-09,order-3,USD" }
+
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(response.parsed_body.at_css("main").text.squish).to include("Hay 1 fila que no puedo leer: Fila 4: shares debe ser mayor que 0")
+    expect(response.body).not_to include("{&quot;")
+  end
+
+  it "says so when a file has no trades in it" do
+    post preview_trade_import_path, params: { contenido: "#{header}\n,,,,,," }
+
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(response.body).to include("Ese archivo no trae ningún movimiento.")
+  end
+
+  it "previews a file that ends in empty rows" do
+    post preview_trade_import_path, params: { contenido: "#{good}\n,,,,,,\n" }
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Encontré 1 compra")
+  end
+
   # The view builds this key from the Failure tag, so i18n-tasks cannot see it.
   # This is the guarantee that replaces the scan.
   describe "every refusal the importer can return" do

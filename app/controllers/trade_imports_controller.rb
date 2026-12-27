@@ -21,8 +21,10 @@ class TradeImportsController < AuthenticatedController
     in Dry::Monads::Failure[ reason, details ]
       @reason = reason
       @details = details
-      @catalogued = catalogued(details)
-      @blocked_rows, @importable_rows = split_by_symbol(details)
+      if reason == :unknown_symbols
+        @catalogued = catalogued(details)
+        @blocked_rows, @importable_rows = split_by_symbol(details)
+      end
       render :preview, status: :unprocessable_content
     end
   end
@@ -102,7 +104,7 @@ class TradeImportsController < AuthenticatedController
       return []
     end
 
-    @rows ||= Trading::Domain::CsvRows.call(text: csv_text)
+    @rows ||= Trading::Domain::CsvRows.call(text: csv_text).tap { |found| @error = t("trade_imports.new.sin_filas") if found.empty? }
   rescue Trading::Domain::CsvRows::MissingHeader => e
     @error = e.message
     []

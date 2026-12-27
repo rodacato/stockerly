@@ -21,7 +21,9 @@ module Trading
         table = CSV.parse(text.to_s, headers: true)
         raise MissingHeader, missing_message(table.headers) unless required_present?(table.headers)
 
-        table.map { |row| row.to_h.symbolize_keys.slice(*KEYS) }
+        # Numbered as he sees them in the file, where the header is the first.
+        rows = table.each.with_index(2).map { |row, number| [ row.to_h.symbolize_keys.slice(*KEYS), number ] }
+        rows.reject { |row, _| row.values.all?(&:blank?) }.map { |row, number| row.merge(line: number) }
       rescue CSV::MalformedCSVError => e
         raise MissingHeader, e.message
       end
