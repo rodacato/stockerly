@@ -12,8 +12,7 @@ export default class TradeSheetController extends Controller {
   }
 
   connect() {
-    // Until a lookup lands, one reference unit is worth one reference unit.
-    this.displayDivisor = 1
+    this.displayDivisor = null
     this.toggleMaturity()
     this.refreshRate()
   }
@@ -59,22 +58,21 @@ export default class TradeSheetController extends Controller {
     // The card shows whenever there is a rate to capture — the trade stores its
     // currency against the reference, not against what the user reads in.
     const currency = this.currencyTarget.value
-    if (!currency || currency === this.referenceCurrencyValue) {
-      this.fxCardTarget.hidden = true
-      this.fxRateTarget.value = ""
-      this.displayDivisor = 1
-      this.recalculate()
-      return
-    }
-
-    this.fxCardTarget.hidden = false
-    this.fxLabelTarget.textContent = this.label(currency)
+    const captured = currency && currency !== this.referenceCurrencyValue
+    this.displayDivisor = null
+    this.fxCardTarget.hidden = !captured
+    if (captured) this.fxLabelTarget.textContent = this.label(currency)
+    else this.fxRateTarget.value = ""
+    this.recalculate()
+    if (!currency || (!captured && currency === this.preferredCurrencyValue)) return
 
     const params = new URLSearchParams({ currency, date: this.dateTarget.value })
     try {
       const response = await fetch(`${this.fxUrlValue}?${params}`, { headers: { Accept: "application/json" } })
       const data = await response.json()
-      this.applyRate(data)
+      if (currency !== this.currencyTarget.value) return
+      this.displayDivisor = data.display_divisor
+      if (captured) this.applyRate(data)
     } catch {
       // A failed lookup must not block entry: the field stays editable and the
       // note says so, rather than leaving a silent empty box.
@@ -83,8 +81,7 @@ export default class TradeSheetController extends Controller {
     this.recalculate()
   }
 
-  applyRate({ rate, date_label: dateLabel, display_divisor: divisor }) {
-    this.displayDivisor = divisor || 1
+  applyRate({ rate, date_label: dateLabel }) {
     if (rate) {
       this.fxRateTarget.value = rate
       this.fxNoteTarget.textContent = this.fxNoteTarget.dataset.banxico.replace("%{date}", dateLabel)
@@ -105,15 +102,19 @@ export default class TradeSheetController extends Controller {
     }
 
     const fee = parseFloat(this.feeTarget.value) || 0
-    // Stored against the reference, shown in the preferred currency: the
-    // divisor is the preference's own rate on the same day.
-    const fx = parseFloat(this.fxRateTarget.value) || 1
-    const total = ((shares * price + fee) * fx) / (this.displayDivisor || 1)
+    const rate = this.displayRate
+    const currency = rate ? this.preferredCurrencyValue : this.currencyTarget.value
+    this.totalTarget.textContent = `${currency} ${this.money((shares * price + fee) * (rate || 1))}`
+  }
 
-    this.totalTarget.textContent = `${this.preferredCurrencyValue} ${total.toLocaleString("es-MX", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
-    })}`
+  // From the trade's currency to the preferred one, through the reference; null when a rate is missing.
+  get displayRate() {
+    const currency = this.currencyTarget.value
+    if (!currency || currency === this.preferredCurrencyValue) return 1
+
+    const fx = currency === this.referenceCurrencyValue ? 1 : parseFloat(this.fxRateTarget.value)
+    const divisor = this.preferredCurrencyValue === this.referenceCurrencyValue ? 1 : this.displayDivisor
+    return fx && divisor ? fx / divisor : null
   }
 
   // Where this buy leaves the average of a position already held. Stated in the
