@@ -14,7 +14,9 @@ module Trading
         parsed = parse(value)
         return :invalid if parsed.nil? || parsed.to_date < EARLIEST
 
-        :future if parsed.to_date > Date.current
+        # A date alone means that day in Mexico; one with an hour is a moment.
+        ahead = value.to_s.match?(/\d:\d/) ? parsed > Time.current : parsed.to_date > LocalDay.today
+        :future if ahead
       end
 
       # Time.zone, not Date: it is what ExecuteTrade and UpdateTrade persist
