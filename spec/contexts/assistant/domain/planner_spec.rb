@@ -87,7 +87,7 @@ RSpec.describe Assistant::Domain::Planner do
   end
 
   it "tells the model what the user's screen shows, and nothing for an unknown one" do
-    expect(described_class.system(nil, screen: "senales")).to include("User's screen: Señales:")
+    expect(described_class.system(nil, screen: "reglas")).to include("User's screen: Decisiones:")
     expect(described_class.system(nil, screen: "nope")).not_to include("User's screen")
   end
 end

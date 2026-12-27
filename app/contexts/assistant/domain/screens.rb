@@ -5,7 +5,6 @@ module Assistant
     module Screens
       DESCRIBED = {
         "panorama" => "Hoy: what waits for the user's answer, how the market is, and what is coming for their holdings.",
-        "senales" => "Señales: the indicator signals of the last week for what the user holds and watches.",
         "activos" => "Compras: what the user bought and how it is going.",
         "consolidado" => "Consolidado: the portfolio's value and return over time.",
         "reglas" => "Decisiones: what the user wrote when they decided, and the exits they set.",
@@ -15,7 +14,6 @@ module Assistant
 
       READS = {
         "panorama" => [ [ "market.pulse", {} ], [ "portfolio.events", {} ] ],
-        "senales" => [ [ "signals.recent", {} ] ],
         "activos" => [ [ "portfolio.positions", {} ] ],
         "consolidado" => [ [ "portfolio.positions", {} ] ],
         "reglas" => [ [ "portfolio.decisions", {} ] ]

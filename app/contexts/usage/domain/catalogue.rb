@@ -25,7 +25,7 @@ module Usage
         event("rule.created", properties: { via: %w[rule_suggestion direct] }, answers: "Suggestions on a cadence"),
         event("assistant.suggestion_shown", answers: "D166"),
         event("question.sent", properties: { via: %w[suggestion typed retry] }, answers: "D166 · JTBD #8 · #890"),
-        event("asset.opened", properties: { from: %w[senales hoy radar activos search discover direct] }, answers: "JTBD #4 · JTBD #6 · D74"),
+        event("asset.opened", properties: { from: %w[hoy radar activos search discover direct] }, answers: "JTBD #4 · JTBD #6 · D74"),
         event("news.opened", answers: "JTBD #7", client: true),
         event("trade.created", properties: { seconds: :integer }, answers: "JTBD #5"),
         event("velita.colour_changed", properties: { colour: :key }, answers: "#899")

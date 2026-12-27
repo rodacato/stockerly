@@ -41,7 +41,7 @@ module VelitaHelper
   end
 
   # A page that answers its own question gets its own key; the rest go by their tab.
-  PAGES = { "signals" => "senales", "portfolios" => "consolidado" }.freeze
+  PAGES = { "portfolios" => "consolidado" }.freeze
 
   def velita_screen = PAGES[controller_path] || main_nav_items.find { |item| item[:active] }&.dig(:key)
 
@@ -52,9 +52,9 @@ module VelitaHelper
 
   # Drawn per screen (D166) and kept to questions the selector can answer:
   # each one retrieves at least one card, or it would open on a blank answer.
-  def assistant_suggestions(from:, symbol:, mine: false)
+  def assistant_suggestions(symbol:, mine: false)
     own = mine ? own_suggestions(symbol) : []
-    return own + screen_suggestions(from) unless symbol
+    return own unless symbol
 
     (own + [ t("assistant.questions.new.sugerencias.activo.rango"), t("assistant.questions.new.sugerencias.activo.titulares", symbol: symbol),
             t("assistant.questions.new.sugerencias.activo.rsi", symbol: symbol) ]).first(3)
@@ -67,10 +67,6 @@ module VelitaHelper
     questions << (symbol ? t("assistant.questions.new.sugerencias.mio.que_escribi_de", symbol: symbol) : t("assistant.questions.new.sugerencias.mio.que_decidi")) if written[:entries].any?
     questions << (symbol ? t("assistant.questions.new.sugerencias.mio.que_me_haria_salir_de", symbol: symbol) : t("assistant.questions.new.sugerencias.mio.que_me_haria_salir")) if written[:exits].any?
     questions
-  end
-
-  def screen_suggestions(from)
-    from == "senales" ? [ t("assistant.questions.new.sugerencias.senales.semana") ] : []
   end
 
   # Today's questions say only the hour; older ones, the day too.

@@ -13,9 +13,9 @@ RSpec.describe Usage do
     before { switch(true) }
 
     it "records a catalogued event with its screen and declared properties" do
-      described_class.record("question.sent", screen: "senales", via: "suggestion")
+      described_class.record("question.sent", screen: "activos", via: "suggestion")
 
-      expect(UsageEvent.sole).to have_attributes(name: "question.sent", screen: "senales", properties: { "via" => "suggestion" })
+      expect(UsageEvent.sole).to have_attributes(name: "question.sent", screen: "activos", properties: { "via" => "suggestion" })
     end
 
     it "refuses a name the catalogue does not declare" do

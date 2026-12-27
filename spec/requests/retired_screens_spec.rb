@@ -3,7 +3,8 @@ require "rails_helper"
 # A bookmark or an old notification still leads somewhere.
 RSpec.describe "Retired screens", type: :request do
   {
-    "/panorama" => "/dashboard"
+    "/panorama" => "/dashboard",
+    "/signals" => "/dashboard"
   }.each do |old, replacement|
     it "sends #{old} to #{replacement}" do
       login_as(create(:user, onboarded_at: Time.current))
