@@ -6,5 +6,5 @@
     <li class="flex items-center gap-2"><span class="h-0.5 w-5 bg-fg-default" aria-hidden="true"></span><%= t("holdings.index.lo_que_valia") %></li>
     <li class="flex items-center gap-2"><span class="h-0.5 w-5 bg-border-strong" aria-hidden="true"></span><%= t("holdings.index.lo_que_llevabas") %></li>
   </ul>
-  <p class="pt-3 text-sm text-fg-subtle"><%= t("holdings.index.con_el_tiempo_nota") %></p>
+  <p class="pt-3 text-sm text-fg-subtle"><%= t("holdings.index.con_el_tiempo_nota", desde: l(points.first.date, format: "%-d de %B")) %></p>
 </section>

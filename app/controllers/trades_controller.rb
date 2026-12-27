@@ -74,16 +74,8 @@ class TradesController < AuthenticatedController
     )
 
     case result
-    in Dry::Monads::Success(trade)
-      respond_to do |format|
-        format.turbo_stream do
-          render turbo_stream: [
-            turbo_stream.replace(trade, partial: "trades/trade_row", locals: { trade: trade }),
-            flash_stream("notice", t("trades.flash.actualizado"))
-          ]
-        end
-        format.html { redirect_to movements_path, notice: t("trades.flash.actualizado") }
-      end
+    in Dry::Monads::Success
+      redirect_to movements_path, notice: t("trades.flash.actualizado"), status: :see_other
     in Dry::Monads::Failure[ :validation, errors ]
       respond_with_alert(errors.values.flatten.first, fallback: movements_path)
     in Dry::Monads::Failure[ tag, _ ]
@@ -95,16 +87,8 @@ class TradesController < AuthenticatedController
     result = Trading::UseCases::DeleteTrade.call(user: current_user, trade_id: params[:id].to_i)
 
     case result
-    in Dry::Monads::Success(trade)
-      respond_to do |format|
-        format.turbo_stream do
-          render turbo_stream: [
-            turbo_stream.remove(trade),
-            flash_stream("notice", t("trades.flash.eliminado"))
-          ]
-        end
-        format.html { redirect_to movements_path, notice: t("trades.flash.eliminado") }
-      end
+    in Dry::Monads::Success
+      redirect_to movements_path, notice: t("trades.flash.eliminado"), status: :see_other
     in Dry::Monads::Failure[ tag, _ ]
       respond_with_alert(destroy_alert(tag), fallback: movements_path)
     end
@@ -112,7 +96,8 @@ class TradesController < AuthenticatedController
 
   private
 
-  def movements_path = holdings_path(lista: 1, anchor: "compras")
+  def movements_path = holdings_path(lista: 1, todas: params[:todas].presence, anchor: "compras")
+  helper_method :movements_path
 
   # JTBD #5: seconds from opening the sheet to saving it. Past an hour it was
   # left open, not slow, so it says nothing about capture.

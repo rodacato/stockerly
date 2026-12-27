@@ -34,7 +34,7 @@
         <ul><%= render partial: "holdings/held", collection: @holdings[:held].first(5), as: :held_row %></ul>
         <% if @holdings[:held].size > 5 %>
           <details class="group">
-            <%= render "components/fold_summary", label: t(".ver_las_demas", count: @holdings[:held].size - 5), class_name: "font-semibold" %>
+            <%= render "components/fold_summary", label: rest_of_holdings(@holdings[:held].drop(5)), class_name: "font-semibold" %>
             <ul><%= render partial: "holdings/held", collection: @holdings[:held].drop(5), as: :held_row %></ul>
           </details>
         <% end %>
@@ -52,21 +52,21 @@
             </li>
           <% end %>
         </ul>
-        <p class="pt-3 text-sm text-fg-subtle"><%= t(".solo_lo_de_hoy") if @holdings[:elsewhere].any? { |row| row.place == :mine_with_sales } %> <%= t(".otro_lado_nota") %></p>
+        <p class="pt-3 text-sm text-fg-subtle"><%= t(".solo_lo_de_hoy") if @holdings[:totals] && @holdings[:elsewhere].any? { |row| row.place == :mine_with_sales } %> <%= t(".otro_lado_nota") %></p>
       </section>
     <% end %>
 
     <% if @holdings[:concentration].any? %>
       <section aria-labelledby="concentracion">
         <h2 id="concentracion" class="border-b border-fg-default pb-2 text-xl font-bold tracking-tight"><%= concentration_title(@holdings[:concentration]) %></h2>
-        <ul>
+        <% if @holdings[:concentration].many? %><ul>
           <% @holdings[:concentration].each do |part| %>
             <li class="flex items-baseline justify-between gap-4 border-b border-border-default py-3">
               <span><%= concentration_name(part) %></span>
               <span class="font-semibold tabular-nums"><%= part.percent < 1 ? t(".menos_de_uno") : "#{part.percent.round}%" %></span>
             </li>
           <% end %>
-        </ul>
+        </ul><% end %>
         <% if @holdings[:concentration].any? { |part| part.kind == :funds } %><p class="pt-3 text-sm text-fg-subtle"><%= t(".fondos_nota") %></p><% end %>
         <% if (dollars = dollar_weight(@holdings[:dollars])) %><p class="pt-3"><%= dollars %></p><% end %>
       </section>

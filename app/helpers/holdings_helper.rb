@@ -63,14 +63,21 @@ module HoldingsHelper
   end
 
   def over_time_sentence(points, currency)
-    last = points.last
-    t("holdings.index.valia_y_llevabas", desde: l(points.first.date, format: "%-d de %B de %Y"), hasta: l(last.date, format: "%-d de %B"),
-                                         value: whole(last.value), contributed: whole(last.contributed), currency: currency)
+    first, last = points.values_at(0, -1)
+    added = last.contributed - first.value
+    change = last.value - last.contributed
+    t("holdings.index.desde_que_cuento", desde: l(first.date, format: "%-d de %B de %Y"), start: whole(first.value), hasta: l(last.date, format: "%-d de %B"), value: whole(last.value), currency: currency,
+                                         movido: t("holdings.index.movido.#{standing(added)}", amount: whole(added.abs)), cambio: t("holdings.index.cambio_en_ese_tiempo.#{standing(change)}", amount: whole(change.abs)))
+  end
+
+  def rest_of_holdings(rows)
+    gains = rows.filter_map(&:gain)
+    t("holdings.index.ver_las_demas", count: rows.size, ganan: gains.count(&:positive?), pierden: gains.count(&:negative?))
   end
 
   def over_time_series(points)
     [ [ :contributed, "--color-border-strong" ], [ :value, "--color-fg-default" ] ].map do |line, token|
-      { data: points.map { |point| { time: point.date.to_s, value: point.public_send(line) } }, token: token, width: 2 }
+      { data: points.map { |point| { time: point.date.to_s, value: point.public_send(line) } }, token: token, width: 2, whole: true }
     end.to_json
   end
 

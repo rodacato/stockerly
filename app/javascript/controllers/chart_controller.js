@@ -161,6 +161,9 @@ export default class ChartController extends Controller {
         lineWidth: spec.width || 2,
         priceLineVisible: !spec.layer,
         lastValueVisible: !spec.layer,
+        ...(spec.whole && {
+          priceFormat: { type: "custom", minMove: 1, formatter: (amount) => Math.round(amount).toLocaleString("en-US") }
+        }),
         ...(spec.scale && {
           autoscaleInfoProvider: () => ({ priceRange: { minValue: spec.scale.min, maxValue: spec.scale.max } })
         })
