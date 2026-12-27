@@ -79,13 +79,13 @@ class SyncDividendsJob < ApplicationJob
     synced
   end
 
-  # Entitlement is settled on the ex-date: whoever held the shares that day is
-  # paid, whether or not they still hold them now. Reading the open position
+  # Whoever held the shares when the ex-date began is paid: buying that day is
+  # too late, and selling it keeps the payment, held now or not. Reading the open position
   # instead got both directions wrong — it credited shares bought after the
   # ex-date, and paid nothing at all to a position since closed.
   def create_payments(dividend)
     portfolios_trading_before(dividend).find_each do |portfolio|
-      shares = portfolio.shares_held_on(dividend.asset, dividend.ex_date)
+      shares = portfolio.shares_held_on(dividend.asset, dividend.ex_date.yesterday)
       next unless shares.positive?
 
       DividendPayment.find_or_create_by!(
@@ -103,7 +103,7 @@ class SyncDividendsJob < ApplicationJob
   def portfolios_trading_before(dividend)
     Portfolio.where(id: Trade.kept
                             .where(asset: dividend.asset)
-                            .where(executed_at: ..dividend.ex_date.end_of_day)
+                            .where(executed_at: ...dividend.ex_date.beginning_of_day)
                             .select(:portfolio_id))
   end
 end
