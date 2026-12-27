@@ -16,7 +16,7 @@ RSpec.describe Trading::Domain::HistoricalValuation do
   end
 
   def close(price, on:, which: asset)
-    create(:asset_price_history, asset: which, date: on, close: price)
+    create(:asset_price_history, asset: which, date: on, close: price, fetched_at: on)
   end
 
   def valuation = described_class.new(portfolio.reload, currency: "MXN")
@@ -77,6 +77,14 @@ RSpec.describe Trading::Domain::HistoricalValuation do
       buy(200, 50, on: 10.days.ago)                 # 100 @ 100 pre-split, as SplitAdjuster left it
       close(100, on: 10.days.ago.to_date)           # the close of that day, in its own terms
       create(:stock_split, asset: asset, ex_date: 5.days.ago.to_date, ratio_from: 1, ratio_to: 2)
+
+      expect(valuation.market_value_on(10.days.ago.to_date)).to eq(10_000)
+    end
+
+    it "takes as it is a past close stored after the split, already in today's shares" do
+      buy(200, 50, on: 10.days.ago)
+      create(:stock_split, asset: asset, ex_date: 5.days.ago.to_date, ratio_from: 1, ratio_to: 2)
+      create(:asset_price_history, asset: asset, date: 10.days.ago.to_date, close: 50, fetched_at: 1.day.ago)
 
       expect(valuation.market_value_on(10.days.ago.to_date)).to eq(10_000)
     end
