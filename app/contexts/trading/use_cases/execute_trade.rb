@@ -7,6 +7,7 @@ module Trading
         return Failure([ :not_found, "Portfolio not found" ]) unless portfolio
 
         asset = Asset.find_by!(symbol: attrs[:asset_symbol].upcase)
+        attrs = in_todays_shares(asset, attrs)
         trade_currency = attrs[:currency] || asset.currency
         fx_rate = yield capture_fx(trade_currency, attrs)
         missing = missing_rate(trade_currency, asset, fx_rate, attrs)
@@ -24,13 +25,21 @@ module Trading
           user_id: user.id,
           position_id: position.id,
           side: attrs[:side],
-          shares: attrs[:shares].to_s
+          shares: trade.shares.to_s
         ))
 
         Success(trade)
       end
 
       private
+
+      # He types the shares and price of that day; a split applied since then already rewrote the rest.
+      def in_todays_shares(asset, attrs)
+        since = Trading::Domain::SplitsSince.new(asset, parse_executed_at(attrs[:executed_at]).to_date)
+        return attrs unless since.any?
+
+        attrs.merge(shares: since.shares(attrs[:shares]), price_per_share: since.price(attrs[:price_per_share]))
+      end
 
       # Against MXN, never against the user's current preference: a rate stored
       # relative to a setting stops being true the moment the setting changes,
@@ -108,7 +117,7 @@ module Trading
 
       def sell_exceeds_position?(attrs, position)
         return false unless attrs[:side] == "sell"
-        return true if position.nil? || attrs[:shares] > position.shares
+        return true if position.nil? || attrs[:shares] > position.shares + Position::SHARE_RESIDUE
 
         # A history that was incomplete or already short is not this sale's doing.
         position.fully_recorded? && !position.oversold? && position.oversold?([ [ parse_executed_at(attrs[:executed_at]), "sell", attrs[:shares] ] ])
@@ -135,8 +144,8 @@ module Trading
           position.update!(shares: position.shares + attrs[:shares])
         elsif attrs[:side] == "sell"
           remaining = position.shares - attrs[:shares]
-          if remaining.zero?
-            position.update!(status: :closed, shares: remaining, closed_at: Time.current)
+          if remaining.abs < Position::SHARE_RESIDUE
+            position.update!(status: :closed, shares: 0, closed_at: Time.current)
           else
             position.update!(shares: remaining)
           end

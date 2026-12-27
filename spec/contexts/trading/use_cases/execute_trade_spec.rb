@@ -263,6 +263,41 @@ RSpec.describe Trading::UseCases::ExecuteTrade do
     end
   end
 
+  describe "a trade from before a split already applied" do
+    def buy(date) = described_class.call(user: user, params: buy_params.merge(shares: 2.0, price_per_share: 1_000.0, executed_at: date)).value!
+
+    before { Trading::Domain::SplitAdjuster.new(asset_id: asset.id, ex_date: Date.new(2026, 5, 10), ratio_from: 1, ratio_to: 10).adjust! }
+
+    it "is saved in today's shares, as one typed before the split was known" do
+      expect(buy("2026-05-09")).to have_attributes(shares: 20, price_per_share: 100, total_amount: 2_000)
+      expect(portfolio.positions.sole).to have_attributes(shares: 20, avg_cost: 100)
+    end
+
+    it "closes the holding when all of it was sold before a split that leaves fractions" do
+      [ [ 3, 1 ], [ 3, 2 ] ].each_with_index do |(from, to), index|
+        other = create(:asset, :stock, symbol: "RS#{index}")
+        trade = ->(side, date) { described_class.call(user: user, params: { asset_symbol: other.symbol, side: side, shares: 10.0, price_per_share: 9.0, executed_at: date }) }
+        trade.call("buy", "2026-01-10")
+        Trading::Domain::SplitAdjuster.new(asset_id: other.id, ex_date: Date.new(2026, 5, 10), ratio_from: from, ratio_to: to).adjust!
+
+        expect(trade.call("sell", "2026-02-10").value!.position.reload).to have_attributes(status: "closed", shares: 0)
+      end
+    end
+
+    it "is converted again when a wrong day is corrected across the split" do
+      trade = buy("2026-05-09")
+      move = ->(date) { Trading::UseCases::UpdateTrade.call(user: user, params: { trade_id: trade.id, shares: trade.reload.shares.to_f, price_per_share: trade.price_per_share.to_f, executed_at: date }).value! }
+
+      expect(move.call("2026-05-12")).to have_attributes(shares: 2, price_per_share: 1_000, total_amount: 2_000)
+      expect(move.call("2026-05-09")).to have_attributes(shares: 20, price_per_share: 100)
+      expect(portfolio.positions.sole.shares).to eq(20)
+    end
+
+    it "stays as typed from the day of the split on" do
+      expect(buy("2026-05-10")).to have_attributes(shares: 2, price_per_share: 1_000)
+    end
+  end
+
   describe "event publishing" do
     it "publishes TradeExecuted event" do
       handler = class_double(Trading::Handlers::RecalculateAvgCostOnTrade, call: nil).as_stubbed_const

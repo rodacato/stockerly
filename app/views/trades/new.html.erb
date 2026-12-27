@@ -12,6 +12,7 @@
        data-trade-sheet-held-avg-cost-value="<%= @held&.avg_cost %>"
        data-trade-sheet-held-symbol-value="<%= @held&.asset&.symbol %>"
        data-trade-sheet-held-currency-value="<%= @held&.asset&.currency %>"
+       data-trade-sheet-last-split-on-value="<%= @last_split_on %>"
        data-trade-sheet-fixed-income-symbols-value="<%= @fixed_income_symbols.to_json %>">
 
     <%= form_with url: trades_path, scope: :trade, class: "flex min-h-0 flex-col" do |f| %>
@@ -23,7 +24,7 @@
             just emptied, or the save looks like nothing happened. %>
         <% if @saved_notice %>
           <p class="rounded-lg bg-positive-bg px-3 py-2.5 text-sm text-positive-fg" role="status">
-            <%= t("trades.new.guardado_otro") %>
+            <%= [ t("trades.new.guardado_otro"), @split_notice ].compact.join(" ") %>
           </p>
         <% end %>
 
@@ -49,7 +50,7 @@
           <label class="flex flex-col gap-1.5">
             <span class="text-xs font-semibold uppercase tracking-wide text-fg-subtle"><%= t("trades.new.fecha") %></span>
             <%= f.date_field :executed_at, value: LocalDay.today,
-                             data: { trade_sheet_target: "date", action: "change->trade-sheet#refreshRate" },
+                             data: { trade_sheet_target: "date", action: "change->trade-sheet#dateChanged" },
                              class: field_classes %>
           </label>
 
@@ -73,6 +74,7 @@
           <label class="flex flex-col gap-1.5">
             <span class="text-xs font-semibold uppercase tracking-wide text-fg-subtle"><%= t("trades.new.titulos") %></span>
             <%= f.number_field :shares, value: @shares, step: "any", required: true, inputmode: "decimal",
+                               placeholder: (t("trades.new.titulos_de_ese_dia") if @last_split_on),
                                data: { trade_sheet_target: "shares", action: "input->trade-sheet#recalculate" },
                                class: field_classes(:md, "text-right font-mono") %>
           </label>

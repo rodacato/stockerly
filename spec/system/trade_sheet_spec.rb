@@ -54,6 +54,18 @@ RSpec.describe "Registrar movimiento", type: :system, js: true do
     expect(page).to have_field("trade[fx_rate_at_execution]", with: "17")
   end
 
+  it "asks again for the shares to close when the day is before a split" do
+    SplitAdjustment.create!(asset: asset, ex_date: Date.new(2026, 5, 10), ratio_from: 1, ratio_to: 10)
+    visit new_trade_path(side: "sell", symbol: "AAPL", shares: "100")
+    expect(page).to have_field("trade[shares]", with: "100")
+
+    fill_in "trade[executed_at]", with: "2026-05-09"
+    expect(page).to have_field("trade[shares]", with: "")
+
+    fill_in "trade[executed_at]", with: "2026-05-20"
+    expect(page).to have_field("trade[shares]", with: "100")
+  end
+
   it "asks for the maturity only when buying fixed income" do
     create(:asset, :fixed_income, symbol: "CETES_28D", name: "CETES 28 días")
     click_link "Registrar movimiento"

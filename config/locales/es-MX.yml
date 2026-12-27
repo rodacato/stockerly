@@ -3415,6 +3415,7 @@ es-MX:
       registrado: "%{side} registrada: %{shares} títulos de %{symbol}"
       side_compra: Compra
       side_venta: Venta
+      tras_split: Lo convertí a títulos de hoy, por el split %{splits}.
     new:
       activo: Activo
       activo_ayuda: Ticker
@@ -3436,6 +3437,7 @@ es-MX:
       tc_titulo: Tipo de cambio · %{base}/%{target}
       titulo: Registrar movimiento
       titulos: Títulos
+      titulos_de_ese_dia: Los de ese día
       total: Total
       vencimiento: Vencimiento
       venta: Venta
