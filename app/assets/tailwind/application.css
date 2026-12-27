@@ -57,7 +57,7 @@
      the correct implementation for both: they composite over whatever
      surface they land on, so the row carries it (D76). ------------------- */
   --color-scrim:             #14151A99;
-  --color-focus:             #2442D633;
+  --color-focus:             #14151A33;
   --radius-card:             8px;
 
   /* --- Typography ------------------------------------------------------ */
@@ -76,7 +76,7 @@
   /* --- Data-viz — closed token sets for chart encoding only. Chrome stays
      one-accent (primary); these exist solely so multi-series charts and the
      sentiment heatmap stop hardcoding hex. ------------------------------- */
-  --color-chart-1:           #2442D6;
+  --color-chart-1:           #14151A;
   --color-chart-2:           #38BDF8;
   --color-chart-3:           #10B981;
   --color-chart-4:           #F59E0B;
@@ -128,7 +128,7 @@
 
     --color-fall-deep:         #7A1B30;
 
-    --color-chart-1:           #8FA0FF;
+    --color-chart-1:           #F4F4F1;
     --color-chart-2:           #5CC8F5;
     --color-chart-3:           #34D399;
     --color-chart-4:           #FBBF24;
@@ -139,7 +139,7 @@
     --color-chart-neutral:     #94A3B8;
 
     --color-scrim:             #000000B3;
-    --color-focus:             #8FA0FF33;
+    --color-focus:             #F4F4F133;
 
     --color-sentiment-1:       #FB7185;
     --color-sentiment-2:       #FBBF24;

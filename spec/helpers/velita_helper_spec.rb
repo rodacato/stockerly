@@ -133,7 +133,7 @@ RSpec.describe VelitaHelper, type: :helper do
 
     it "gives a light body dark eyes, in both themes" do
       expect(helper.velita_paint(:idle, "cielo").last).to eq("fill-fg-default dark:fill-fg-inverse")
-      expect(helper.velita_paint(:idle, "indigo").last).to eq("fill-fg-inverse")
+      expect(helper.velita_paint(:idle, "violeta").last).to eq("fill-fg-inverse")
     end
   end
 end
