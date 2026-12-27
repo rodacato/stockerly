@@ -61,6 +61,13 @@ RSpec.describe "PWA", type: :request do
       end
     end
 
+    it "opens the same screens as the menu" do
+      get "/manifest.json"
+      shortcuts = JSON.parse(response.body)["shortcuts"].to_h { |shortcut| shortcut.values_at("name", "url") }
+
+      expect(shortcuts).to include("Hoy" => "/dashboard", "Compras" => "/holdings", "Decisiones" => "/decisions")
+    end
+
     it "is revalidated on every load instead of inheriting the one-year asset cache" do
       get "/manifest.json"
 
