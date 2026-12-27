@@ -123,6 +123,7 @@
     <%= form_with url: trade_imports_path, class: "flex flex-col items-center gap-2 pt-1",
                   data: { turbo_submits_with: t(".confirmando") } do |f| %>
       <%= f.hidden_field :contenido, value: @csv_text %>
+      <%= f.hidden_field :skip_unknown, value: "1" if params[:skip_unknown].present? %>
       <%= f.submit t(".confirmar", count: lines.size), class: button_classes(doubtful ? :secondary : :primary, :lg, "w-full cursor-pointer") %>
       <%= link_to t(".cancelar"), new_trade_import_path, class: doubtful ? button_classes(:primary, :lg, "order-first w-full text-center") : "flex min-h-11 items-center underline" %>
     <% end %>
