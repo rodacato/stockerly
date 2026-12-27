@@ -1,17 +1,19 @@
 module Admin
   class SettingsController < BaseController
     TOGGLE_KEYS = %w[maintenance_mode auto_sync_enabled email_notifications_enabled developer_mode usage_tracking].freeze
+    # What their readers assume while no row exists.
+    ON_BY_DEFAULT = %w[auto_sync_enabled email_notifications_enabled].freeze
 
     rate_limit to: 5, within: 1.minute, only: %i[trigger_data_source run_maintenance]
 
     def show
       configs = SiteConfig.where(key: TOGGLE_KEYS).index_by(&:key)
 
-      @maintenance_mode            = enabled?(configs["maintenance_mode"])
-      @auto_sync_enabled           = enabled?(configs["auto_sync_enabled"])
-      @email_notifications_enabled = enabled?(configs["email_notifications_enabled"])
-      @developer_mode              = enabled?(configs["developer_mode"])
-      @usage_tracking              = enabled?(configs["usage_tracking"])
+      @maintenance_mode            = enabled?(configs, "maintenance_mode")
+      @auto_sync_enabled           = enabled?(configs, "auto_sync_enabled")
+      @email_notifications_enabled = enabled?(configs, "email_notifications_enabled")
+      @developer_mode              = enabled?(configs, "developer_mode")
+      @usage_tracking              = enabled?(configs, "usage_tracking")
 
       @sec_contact_email = MarketData::Gateways::SecEdgarGateway.contact
       @recent_changes = SiteConfigChange.recent.includes(:admin).limit(8)
@@ -59,7 +61,7 @@ module Admin
       changes = TOGGLE_KEYS.each_with_object([]) do |key, memo|
         next unless params.key?(key)
         new_value = (params[key] == "1").to_s
-        old_value = enabled?(configs[key]).to_s
+        old_value = enabled?(configs, key).to_s
         next if old_value == new_value
         memo << [ key, old_value, new_value ]
       end
@@ -76,8 +78,8 @@ module Admin
 
     private
 
-    def enabled?(config)
-      config&.value == "true"
+    def enabled?(configs, key)
+      configs.key?(key) ? configs[key].value == "true" : ON_BY_DEFAULT.include?(key)
     end
 
     def build_diagnostics
