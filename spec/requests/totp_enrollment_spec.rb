@@ -97,6 +97,14 @@ RSpec.describe "TOTP enrollment", type: :request do
       expect(response.body).to include("<svg")
       expect(user.reload.otp_enrolled?).to be false
     end
+
+    it "still takes the right code from the QR already scanned" do
+      scanned = ROTP::TOTP.new(user.reload.otp_secret)
+      post totp_enrollment_path, params: { code: "000000" }
+      post totp_enrollment_path, params: { code: scanned.now }
+
+      expect(user.reload.otp_enrolled?).to be true
+    end
   end
 
   describe "GET /two-factor/codes" do

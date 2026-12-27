@@ -38,7 +38,8 @@ class TotpEnrollmentsController < AuthenticatedController
       session[:fresh_recovery_codes] = codes
       redirect_to recovery_codes_path
     in Dry::Monads::Failure[ _, message ]
-      @enrollment = Identity::UseCases::BeginTotpEnrollment.call(user: current_user)
+      # The pending secret stays: a new one would void the QR already scanned.
+      @enrollment = Identity::UseCases::BeginTotpEnrollment.call(user: current_user, secret: current_user.otp_secret.presence)
       flash.now[:alert] = message
       render :new, status: :unprocessable_content
     end
