@@ -101,4 +101,27 @@ RSpec.describe "Registrar movimiento", type: :system, js: true do
 
     expect(page).to have_no_css("[data-trade-sheet-target='fxCard']", visible: :visible)
   end
+
+  context "when he reads his money in dollars" do
+    let!(:user) { create(:user, email: "sheet@test.com", password: "password123", onboarded_at: Time.current, preferred_currency: "USD") }
+
+    before do
+      click_link "Registrar movimiento"
+      select "MXN", from: "trade[currency]"
+      fill_in "trade[shares]", with: "10"
+      fill_in "trade[price_per_share]", with: "170"
+    end
+
+    it "converts the total of a trade in pesos" do
+      fill_in "trade[executed_at]", with: "2026-05-12"
+
+      expect(page).to have_css("[data-trade-sheet-target='total']", text: "USD 100.00")
+    end
+
+    it "leaves it in pesos when that day has no rate" do
+      fill_in "trade[executed_at]", with: "2020-05-12"
+
+      expect(page).to have_css("[data-trade-sheet-target='total']", text: "MXN 1,700.00")
+    end
+  end
 end
