@@ -4,12 +4,12 @@ module Trading
     # else ever rewrites a past snapshot, so without it a trade recorded late
     # would leave every day since describing a portfolio that did not include it.
     class RebuildSnapshots < SimpleUseCase
-      def call(portfolio:, from:, to: Date.current, pending_only: false)
+      def call(portfolio:, from:, to: Date.current, outdated_only: false)
         currency = portfolio.user.preferred_currency
         range = bounded_range(portfolio, from, to)
         return 0 if range.nil?
 
-        portfolio.with_lock { rebuild(portfolio, currency, pending_only ? range.to_a - portfolio.snapshots.current.pluck(:date) : range) }
+        portfolio.with_lock { rebuild(portfolio, currency, outdated_only ? portfolio.snapshots.where(outdated: true, date: range).pluck(:date) : range) }
       end
 
       private
