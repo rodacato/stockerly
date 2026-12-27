@@ -30,7 +30,7 @@
 | `fall-sharp-fg` | `#FFFFFF` | `#FFFFFF` |
 | `fall-deep` | `#5B1020` | `#7A1B30` |
 | `fall-deep-fg` | `#FFFFFF` | `#FFFFFF` |
-| `chart-1` | `#2442D6` | `#8FA0FF` |
+| `chart-1` | `#14151A` | `#F4F4F1` |
 | `chart-2` | `#38BDF8` | `#5CC8F5` |
 | `chart-3` | `#10B981` | `#34D399` |
 | `chart-4` | `#F59E0B` | `#FBBF24` |

@@ -17,7 +17,6 @@ module VelitaHelper
   # D173: a light body takes dark eyes, or the expression does not read on it.
   DARK_EYES = "fill-fg-default dark:fill-fg-inverse".freeze
   VELITA_PAINT = {
-    "indigo" => [ "text-chart-1", "fill-fg-inverse" ],
     "cielo" => [ "text-chart-2", DARK_EYES ],
     "violeta" => [ "text-chart-6", "fill-fg-inverse" ],
     "naranja" => [ "text-chart-7", DARK_EYES ],
@@ -28,7 +27,7 @@ module VelitaHelper
   def velita_paint(state, colour = nil)
     return [ "text-fg-subtle", "fill-fg-inverse" ] if state == :offline
 
-    VELITA_PAINT.fetch(colour || velita_connection&.dig(:velita_colour), VELITA_PAINT["indigo"])
+    VELITA_PAINT.fetch(colour || velita_connection&.dig(:velita_colour), VELITA_PAINT["violeta"])
   end
 
   # The figure beside an answer says what the pipeline is doing (ADR-031 §7).

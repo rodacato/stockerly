@@ -107,13 +107,13 @@ RSpec.describe "Velita", type: :request do
     end
   end
 
-  # D173: five colours that carry no verdict.
+  # D173 and D177: four colours that carry no verdict.
   describe "her colour" do
-    it "starts índigo, and the one picked is pressed" do
+    it "starts violet, and the one picked is pressed" do
       connect
       get settings_assistant_path
 
-      expect(response.body).to include(%(aria-pressed="true" aria-label="#{I18n.t("settings.assistants.show.colores.indigo")}"))
+      expect(response.body).to include(%(aria-pressed="true" aria-label="#{I18n.t("settings.assistants.show.colores.violeta")}"))
       expect(response.body).to include(%(aria-pressed="false" aria-label="#{I18n.t("settings.assistants.show.colores.cielo")}"))
     end
 
@@ -125,10 +125,19 @@ RSpec.describe "Velita", type: :request do
       get dashboard_path
 
       expect(response.body).to include("text-chart-2")
-      expect(response.body).not_to include("text-chart-1")
+      expect(response.body).not_to include("text-chart-6")
     end
 
-    it "refuses a colour outside the five" do
+    it "falls back to violet for whoever had picked índigo" do
+      connect
+      row = Integration.find_by(provider_name: "Asistente")
+      row.update!(settings: row.settings.merge("velita_colour" => "indigo"))
+      get settings_assistant_path
+
+      expect(response.body).to include(%(aria-pressed="true" aria-label="#{I18n.t("settings.assistants.show.colores.violeta")}"))
+    end
+
+    it "refuses a colour outside the four" do
       connect
 
       patch appearance_settings_assistant_path, params: { velita_colour: "verde" }

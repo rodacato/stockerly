@@ -9,7 +9,8 @@ module Administration
       DEFAULT_BASE_URL = "https://api.anthropic.com".freeze
       DEFAULT_MODEL = "claude-haiku-5-5".freeze
       # D173: no green, amber or rose (gain, warning, loss), and no grey, which is "Sin conexión".
-      VELITA_COLOURS = %w[indigo cielo violeta naranja cian].freeze
+      # D177: no blue either. The first is the default, and what a retired colour falls back to.
+      VELITA_COLOURS = %w[violeta cielo naranja cian].freeze
 
       def self.call
         row = Integration.find_by(provider_name: PROVIDER_NAME)

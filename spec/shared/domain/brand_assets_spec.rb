@@ -7,6 +7,13 @@ RSpec.describe BrandAssets do
     linear.zip([ 0.2126, 0.7152, 0.0722 ]).sum { |value, weight| value * weight }
   end
 
+  # D177: a colour of the thermometer says how far something fell, so nothing else may wear it.
+  it "gives the thermometer's blue to nothing else" do
+    css = Rails.root.join("app/assets/tailwind/application.css").read
+
+    expect(css.scan(/--color-([\w-]+):\s*#2442D6/i).flatten).to eq([ "fall-near" ])
+  end
+
   it "keeps reading, button and status label pairs above WCAG AA in both modes" do
     pairs = [ [ "fg-inverse", "primary-fg" ], [ "positive-fg", "positive-bg" ],
               [ "negative-fg", "negative-bg" ], [ "warning-fg", "warning-bg" ] ]
