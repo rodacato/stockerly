@@ -2,7 +2,7 @@ require "rails_helper"
 require "rake"
 
 RSpec.describe "stockerly:import_trades" do
-  before(:all) { Rails.application.load_tasks if Rake::Task.tasks.empty? }
+  before(:all) { Rails.application.load_tasks unless Rake::Task.task_defined?("stockerly:import_trades") }
 
   let(:task) { Rake::Task["stockerly:import_trades"] }
 
