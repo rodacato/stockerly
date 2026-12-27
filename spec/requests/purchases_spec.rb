@@ -131,6 +131,27 @@ RSpec.describe "Pensar una compra", type: :request do
     expect(portfolio.exit_prices).to be_empty
   end
 
+  it "keeps the side of an exit the price passed before he saved, and asks about it once he bought" do
+    answered
+    post preview_purchases_path, params: lines(NVDA: [ "100", "140" ])
+    seen = response.parsed_body.at_css("input[name='lines[NVDA][seen_price]']")["value"]
+    nvda.update!(current_price: 135)
+    typed = lines(NVDA: [ "100", "140" ])
+    typed[:lines][:NVDA][:seen_price] = seen
+    save typed
+
+    purchase = portfolio.decisions.buy.sole
+    expect(purchase).to have_attributes(exit_side: "below", exit_price: 140, price: 135)
+
+    post market_asset_decision_path("NVDA", purchase)
+    expect(portfolio.exit_prices.sole).to have_attributes(side: "below", crossed_price: 135)
+    get dashboard_path
+    expect(text).to include("Tienes 1 cosa por contestar")
+
+    delete market_asset_decision_path("NVDA", purchase)
+    expect(portfolio.exit_prices).to be_empty
+  end
+
   it "keeps the exit an asset already has" do
     answered
     create(:exit_price, portfolio: portfolio, asset: nvda, price: 110)

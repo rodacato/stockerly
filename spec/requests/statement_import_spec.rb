@@ -265,6 +265,18 @@ RSpec.describe "Uploading a Bitso statement", type: :request do
       expect(portfolio.exit_prices.reload.map(&:price)).to include(200)
     end
 
+    it "asks about an exit the price had passed when the purchase was uploaded" do
+      FxRateHistory.record(base: "USD", quote: "MXN", date: Date.new(2026, 10, 21), rate: 18)
+      nvda.update!(current_price: 90, price_updated_at: Time.current)
+      plan = create(:decision, portfolio: portfolio, asset: nvda, kind: :buy, amount: 300, exit_side: "below", exit_price: 95, created_at: Time.utc(2026, 10, 20, 18))
+      portfolio.exit_prices.destroy_all
+      reads([ "10/21/2026   Trade Entry   buy    NVDA    2.000000000   $150.00   -$300.00    $ --" ])
+      upload
+
+      expect(plan.reload.settled_at).to be_present
+      expect(portfolio.exit_prices.reload.sole).to have_attributes(price: 95, crossed_price: 90)
+    end
+
     it "leaves both open when he sold and bought it again as planned, and each closes by hand without losing the exit" do
       FxRateHistory.record(base: "USD", quote: "MXN", date: Date.new(2026, 10, 21), rate: 18)
       sale = create(:decision, portfolio: portfolio, asset: nvda, kind: :sell, part: "all", created_at: Time.utc(2026, 10, 18, 18))
