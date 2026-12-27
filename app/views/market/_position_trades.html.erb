@@ -1,11 +1,11 @@
 <%# Locals: trades, asset. The five most recent, with a way to all of them —
-    the global list lives at /positions since the Consolidado took /portfolio. %>
+    the global list lives in Compras. %>
 <section class="<%= card_classes("p-5") %>">
   <div class="flex items-baseline justify-between gap-4">
     <h3 class="font-display text-base font-semibold tracking-tight text-fg-default">
       <%= t("posicion.movimientos") %>
     </h3>
-    <%= link_to positions_path(tab: "trades"), class: "shrink-0 text-sm font-semibold text-primary-fg hover:underline" do %>
+    <%= link_to holdings_path(todas: 1, anchor: "compras"), class: "shrink-0 text-sm font-semibold text-primary-fg hover:underline" do %>
       <%= t("posicion.ver_todas") %> <span aria-hidden="true">→</span>
     <% end %>
   </div>

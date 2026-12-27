@@ -2,7 +2,7 @@
 <li id="<%= dom_id(trade) %>" class="border-b border-border-default py-4">
   <div class="flex flex-col gap-4 rounded-xl border-2 border-negative p-4">
     <p tabindex="-1" autofocus><strong class="block font-semibold"><%= t("positions.index.confirmar_borrado") %></strong>
-      <%= trade.asset.name %>: <%= trade_sentence(trade) %></p>
+      <%= asset_display_name(trade.asset) %>: <%= trade_sentence(trade) %></p>
     <div class="flex flex-col gap-2">
       <%= button_to t("positions.index.si_eliminar"), trade_path(trade, todas: params[:todas].presence), method: :delete, class: button_classes(:danger, :lg, "w-full cursor-pointer") %>
       <%= link_to t("comun.cancelar"), movements_path, class: "flex min-h-11 items-center self-center underline" %>

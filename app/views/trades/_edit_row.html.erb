@@ -1,7 +1,7 @@
 <%# Takes the place of the row it came from, by id. %>
 <li id="<%= dom_id(trade) %>" class="border-b border-border-default py-4">
   <%= form_with(url: trade_path(trade, todas: params[:todas].presence), scope: :trade, method: :patch, class: "flex flex-col gap-4 rounded-xl border-2 border-fg-default p-4") do |f| %>
-    <p tabindex="-1" autofocus><strong class="block font-semibold"><%= trade.asset.name %></strong>
+    <p tabindex="-1" autofocus><strong class="block font-semibold"><%= asset_display_name(trade.asset) %></strong>
       <span class="text-sm text-fg-subtle"><%= t("positions.index.lado_#{trade.side}").upcase_first %></span></p>
     <div class="grid gap-4 sm:grid-cols-2">
       <% [ [ :executed_at, t("trades.new.fecha") ], [ :shares, t("trades.new.titulos") ],

@@ -19,8 +19,9 @@
 
     <% if @trades.any? %>
       <ul id="trades" class="flex flex-col gap-3">
-        <%= render partial: "trades/trade_row", collection: @trades, as: :trade %>
+        <%= render partial: "trades/trade_row", collection: @trades, as: :trade, locals: { actions: false } %>
       </ul>
+      <%= link_to t(".corregir_en_compras"), holdings_path(lista: 1, anchor: "compras"), class: "flex min-h-11 items-center underline" %>
       <% if @trades.size < @trades_count %>
         <%= link_to t(".ver_todos", count: @trades_count), positions_path(todos: 1), class: "flex min-h-11 items-center underline" %>
       <% end %>
