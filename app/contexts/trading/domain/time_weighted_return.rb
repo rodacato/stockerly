@@ -51,10 +51,10 @@ module Trading
       end
 
       def periods_in(from, to)
-        snapshots = @portfolio.snapshots.where(date: from..to).order(:date).to_a
+        snapshots = @portfolio.snapshots.current.where(date: from..to).order(:date).to_a
         return [] if snapshots.empty?
 
-        flows = @flows.by_date(snapshots.first.date..snapshots.last.date)
+        flows = @flows.between_each(snapshots.map(&:date))
 
         snapshots.map do |snapshot|
           date = snapshot.date

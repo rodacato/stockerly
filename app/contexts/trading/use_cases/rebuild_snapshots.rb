@@ -10,12 +10,13 @@ module Trading
         range = bounded_range(portfolio, from, to)
         return 0 if range.nil?
 
+        portfolio.snapshots.outdate_from(range.first)
         valuation = Domain::HistoricalValuation.new(portfolio, currency: currency)
 
         values = range.filter_map do |date|
           [ date, valuation.market_value_on(date) ]
         rescue Domain::MissingPrice, Domain::MissingFxRate
-          # An incomplete history cannot overwrite a recorded valuation with zero.
+          # It stays outdated: an incomplete history cannot overwrite a recorded valuation with zero.
           nil
         end
         write(portfolio, currency, values)
@@ -42,10 +43,10 @@ module Trading
 
         now = Time.current
         rows = values.map do |date, market_value|
-          { portfolio_id: portfolio.id, date: date, currency: currency, total_value: market_value,
+          { portfolio_id: portfolio.id, date: date, currency: currency, total_value: market_value, outdated: false,
             created_at: now, updated_at: now }
         end
-        PortfolioSnapshot.upsert_all(rows, unique_by: %i[portfolio_id date], update_only: %i[currency total_value updated_at], record_timestamps: false) # rubocop:disable Rails/SkipsModelValidations -- rows are built from typed values above
+        PortfolioSnapshot.upsert_all(rows, unique_by: %i[portfolio_id date], update_only: %i[currency total_value outdated updated_at], record_timestamps: false) # rubocop:disable Rails/SkipsModelValidations -- rows are built from typed values above
         rows.size
       end
     end

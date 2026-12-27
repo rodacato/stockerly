@@ -18,11 +18,10 @@ class TakeSnapshotsJob < ApplicationJob
   def take_snapshot(portfolio)
     currency = portfolio.user.preferred_currency
 
-    portfolio.snapshots.create!(
-      date: Date.current,
-      currency: currency,
-      total_value: portfolio.total_value(currency: currency)
-    )
+    snapshot = portfolio.snapshots.find_or_initialize_by(date: Date.current)
+    return if snapshot.persisted? && !snapshot.outdated?
+
+    snapshot.update!(currency: currency, total_value: portfolio.total_value(currency: currency), outdated: false)
   rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotUnique
     # Snapshot already taken for today — idempotent
   end

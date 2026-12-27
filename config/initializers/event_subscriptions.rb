@@ -36,10 +36,13 @@ Rails.application.config.after_initialize do
   EventBus.subscribe(MarketData::Events::AssetPriceUpdated, Trading::Handlers::WatchExitPricesOnPriceUpdate)
   EventBus.subscribe(Trading::Events::TradeExecuted, Trading::Handlers::RecalculateAvgCostOnTrade)
   EventBus.subscribe(Trading::Events::TradeExecuted, Trading::Handlers::LogTradeActivity)
+  EventBus.subscribe(Trading::Events::TradeExecuted, Trading::Handlers::OutdateSnapshots)
   EventBus.subscribe(Trading::Events::TradeExecuted, Trading::Handlers::RebuildSnapshotsOnBackdatedTrade)
   EventBus.subscribe(Trading::Events::TradeUpdated, Trading::Handlers::LogTradeUpdate)
   EventBus.subscribe(Trading::Events::TradeDeleted, Trading::Handlers::LogTradeDelete)
+  EventBus.subscribe(Trading::Events::TradeUpdated, Trading::Handlers::OutdateSnapshots)
   EventBus.subscribe(Trading::Events::TradeUpdated, Trading::Handlers::RebuildSnapshotsOnBackdatedTrade)
+  EventBus.subscribe(Trading::Events::TradeDeleted, Trading::Handlers::OutdateSnapshots)
   EventBus.subscribe(Trading::Events::TradeDeleted, Trading::Handlers::RebuildSnapshotsOnBackdatedTrade)
 
   # News

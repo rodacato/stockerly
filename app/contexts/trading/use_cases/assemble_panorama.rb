@@ -163,7 +163,7 @@ module Trading
       # return that ignores deposits, against CETES rolled into new auctions.
       def vs_cetes(fx, portfolio, currency)
         from = [ VS_CETES_PERIOD.ago.to_date, portfolio.inception_date || Date.current ].max
-        dates = portfolio.snapshots.where(date: from..Date.current).order(:date).pluck(:date)
+        dates = portfolio.snapshots.current.where(date: from..Date.current).order(:date).pluck(:date)
         from = dates.first || from
         to = dates.last || Date.current
         twr = fx.figure { Domain::TimeWeightedReturn.new(portfolio, currency: currency).between(from: from, to: to) }

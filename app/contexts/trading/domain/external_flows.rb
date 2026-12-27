@@ -39,6 +39,13 @@ module Trading
               .each_with_object(Hash.new(0)) { |(date, group), acc| acc[date] = total_of(group) }
       end
 
+      # Flows since the previous of these days, so one with no valuation in between is not lost.
+      def between_each(dates)
+        by_date(dates.first.tomorrow..dates.last).each_with_object(Hash.new(0)) do |(date, amount), acc|
+          acc[dates.bsearch { |day| day >= date }] += amount
+        end
+      end
+
       private
 
       def trades
