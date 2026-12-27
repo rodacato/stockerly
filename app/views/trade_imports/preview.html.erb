@@ -89,7 +89,7 @@
       <p class="text-lg font-bold"><%= @report[:dropped].any? ? t(".tenias_lo_demas") : t(".ya_lo_tenias") %></p>
       <%= render "trade_imports/left_out", dropped: @report[:dropped] %>
       <%= render "trade_imports/check", differences: @differences %>
-      <%= link_to t(".ir_a_compras"), holdings_path, class: button_classes(:primary, :lg, "text-center") %>
+      <%= link_to (current_user.onboarded? ? t(".ir_a_compras") : t(".seguir")), unless_first_boot(holdings_path), class: button_classes(:primary, :lg, "text-center") %>
     </div>
   <% else %>
     <% lines = @report[:lines] %>

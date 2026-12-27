@@ -201,6 +201,16 @@ RSpec.describe DataFreshness do
       end
     end
 
+    it "waits for a new asset's first price as long as for any other" do
+      travel_to(session) do
+        added = create(:asset, :crypto, price_updated_at: nil)
+        expect(described_class.stale_for_owner).not_to have_key(:prices_crypto)
+
+        added.update!(created_at: 7.hours.ago)
+        expect(described_class.stale_for_owner).to have_key(:prices_crypto)
+      end
+    end
+
     it "gives CETES the same nine days the dashboard gives it" do
       travel_to(session) do
         create(:asset, :fixed_income, sync_status: :active, price_updated_at: 6.days.ago)

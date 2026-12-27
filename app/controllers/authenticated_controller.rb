@@ -2,6 +2,8 @@ class AuthenticatedController < ApplicationController
   # Before first boot ends only a few screens open, and the app's menu would bounce out of them.
   layout -> { current_user && !current_user.onboarded? ? "onboarding" : "app" }
 
+  helper_method :unless_first_boot
+
   before_action :check_session_timeout
   before_action :require_authentication
   before_action :redirect_to_onboarding

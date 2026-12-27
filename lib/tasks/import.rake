@@ -46,7 +46,8 @@ module ImportTradesCli
   def self.print_report(report)
     puts "#{report[:dry_run] ? 'DRY RUN — nothing written' : 'Imported'}: #{report[:imported]} trade(s)"
     puts "  range    #{report[:earliest_on]} -> #{report[:latest_on]}"
-    puts "  invested #{format('%.2f', report[:invested])}"
+    puts "  invested #{report[:invested] ? format('%.2f', report[:invested]) : 'unknown until every rate is in'}"
+    puts "  unrated  #{report[:unrated]} (no exchange rate for their day yet)" if report[:unrated].positive?
     puts "  symbols  #{report[:symbols].join(' ')}"
     report[:skipped].each { |s| puts "  skipped  #{s[:asset_symbol]} #{s[:external_id]} (already imported)" }
     puts "\nRe-run with COMMIT=1 to write." if report[:dry_run]

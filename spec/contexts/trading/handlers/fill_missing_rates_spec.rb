@@ -23,6 +23,26 @@ RSpec.describe Trading::Handlers::FillMissingRates do
     expect(trade.reload.fx_rate_at_execution).to be_nil
   end
 
+  it "tries a corrected key at once, though the wrong one was just refused" do
+    breaker = GatewayChain.breaker_for("banxico")
+    breaker.call { Dry::Monads::Failure([ :unauthorized, "no" ]) }
+    described_class.call({})
+    expect(trade.reload.fx_rate_at_execution).to be_nil
+
+    described_class.call({ provider_name: "Banxico" })
+    expect(trade.reload.fx_rate_at_execution).to eq(BigDecimal("17.5"))
+  ensure
+    breaker.reset!
+  end
+
+  it "asks for the day of a peso purchase, which dollars need, and only once" do
+    trade.update!(currency: "MXN", fx_rate_at_execution: 1)
+    2.times { described_class.call({}) }
+
+    expect(FxRateHistory.rate_on(base: "USD", quote: "MXN", date: Date.new(2026, 3, 10))).to eq(BigDecimal("17.5"))
+    expect(a_request(:get, /banxico/)).to have_been_made.once
+  end
+
   it "ignores a deleted trade" do
     trade.update!(discarded_at: Time.current)
     described_class.call({})
