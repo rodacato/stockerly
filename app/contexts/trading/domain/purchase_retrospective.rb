@@ -21,10 +21,12 @@ module Trading
 
         Summary.new(
           count: buys.size,
-          average_price: buys.sum { |t| t.shares * t.price_per_share } / shares,
+          average_price: buys.sum { |trade| trade.shares * trade.price_per_share * ExecutionRate.multiplier(trade: trade, target: position.asset.currency) } / shares,
           average_rsi: rsi,
           currency: position.asset.currency
         )
+      rescue MissingFxRate
+        nil
       end
 
       # Absent when no buy date has enough history behind it — the block does

@@ -73,4 +73,22 @@ RSpec.describe Trading::Domain::PurchaseRetrospective do
     expect(summary.count).to eq(1)
     expect(summary.average_price).to be_within(0.01).of(110)
   end
+
+  it "states a purchase in pesos in the asset's currency, at the rate of its day" do
+    seed_closes
+    FxRateHistory.record(base: "USD", quote: "MXN", date: 40.days.ago.to_date, rate: 20)
+    buy(1, 200, days_ago: 30)
+    create(:trade, portfolio: portfolio, position: position, asset: asset, side: :buy, shares: 1, price_per_share: 4_000,
+                   currency: "MXN", fx_rate_at_execution: 1, executed_at: 30.days.ago)
+
+    expect(described_class.call(position.reload)).to have_attributes(average_price: 200, currency: "USD")
+  end
+
+  it "says nothing when a rate is missing" do
+    seed_closes
+    create(:trade, portfolio: portfolio, position: position, asset: asset, side: :buy, shares: 1, price_per_share: 4_000,
+                   currency: "MXN", fx_rate_at_execution: 1, executed_at: 30.days.ago)
+
+    expect(described_class.call(position.reload)).to be_nil
+  end
 end
