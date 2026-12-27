@@ -39,6 +39,7 @@ create four demo users, all non-admin; sign in as `demo@stockerly.com` / `passwo
 
 ```bash
 bundle exec rspec                                    # Full suite
+bin/rspec-parallel                                   # Full suite, one process per CPU, as GitHub runs it
 bundle exec rspec spec/contexts/trading/             # One context
 bundle exec rspec spec/contexts/trading/use_cases/execute_trade_spec.rb      # One file
 bundle exec rspec spec/contexts/trading/use_cases/execute_trade_spec.rb:15   # One example

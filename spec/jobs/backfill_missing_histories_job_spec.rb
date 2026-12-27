@@ -11,7 +11,7 @@ RSpec.describe BackfillMissingHistoriesJob, type: :job do
   end
 
   def histories_for(asset, count)
-    count.times { |i| create(:asset_price_history, asset: asset, date: i.days.ago.to_date) }
+    insert_price_history(asset, Array.new(count) { |i| { date: i.days.ago.to_date } })
   end
 
   describe "#perform" do

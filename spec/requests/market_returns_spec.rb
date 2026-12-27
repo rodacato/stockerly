@@ -15,11 +15,10 @@ RSpec.describe "Market Rendimiento block", type: :request do
                                  avg_cost: price_from, status: :open, opened_at: days.days.ago)
     create(:trade, portfolio: portfolio, asset: asset, position: position, side: :buy,
                    shares: 10, price_per_share: price_from, executed_at: days.days.ago)
-    days.downto(0) do |d|
+    insert_price_history(asset, days.downto(0).map do |d|
       close = price_from + ((price_to - price_from) * (days - d) / days.to_f)
-      create(:asset_price_history, asset: asset, date: d.days.ago.to_date,
-                                   open: close, high: close, low: close, close: close)
-    end
+      { date: d.days.ago.to_date, open: close, high: close, low: close, close: close }
+    end)
   end
 
   it "shows what the position made over each window, in money" do

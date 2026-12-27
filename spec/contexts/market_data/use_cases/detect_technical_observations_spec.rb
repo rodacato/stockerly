@@ -5,9 +5,7 @@ RSpec.describe MarketData::UseCases::DetectTechnicalObservations do
 
   # Builds N price history rows oldest → newest with given closes
   def seed_history(asset, closes)
-    closes.each_with_index do |close, i|
-      create(:asset_price_history, asset: asset, date: (closes.size - i).days.ago.to_date, close: close)
-    end
+    insert_price_history(asset, closes.each_with_index.map { |close, i| { date: (closes.size - i).days.ago.to_date, close: close } })
   end
 
   # #306: the detector already computed these to test for a crossing and threw

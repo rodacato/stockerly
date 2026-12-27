@@ -4,9 +4,7 @@ RSpec.describe MarketData::Queries::IndicatorSeries do
   let(:asset) { create(:asset, :stock, symbol: "NVDA") }
 
   def seed(days)
-    days.downto(0) do |i|
-      create(:asset_price_history, asset: asset, date: i.days.ago.to_date, close: 100 + (i % 10))
-    end
+    insert_price_history(asset, days.downto(0).map { |i| { date: i.days.ago.to_date, close: 100 + (i % 10) } })
   end
 
   it "answers with one point per date for each line the chart draws" do
