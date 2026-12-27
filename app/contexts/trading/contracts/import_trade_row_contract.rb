@@ -45,7 +45,7 @@ module Trading
 
         computed = values[:shares] * values[:price_per_share]
         drift = (computed - values[:net_amount].abs).abs
-        key(:net_amount).failure("does not match shares x price (off by #{drift.round(4)})") if drift > 0.01
+        key(:net_amount).failure(:amount_mismatch, drift: drift.round(4).to_s("F")) if drift > 0.01
       end
     end
   end

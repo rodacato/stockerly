@@ -73,7 +73,7 @@ RSpec.describe Trading::UseCases::ImportTrades do
 
       reason, details = result.failure
       expect(reason).to eq(:invalid_rows)
-      expect(details.first[:errors][:net_amount].first).to match(/does not match shares x price/)
+      expect(details.first[:errors][:net_amount].first).to match(/no coincide con los títulos por el precio/)
     end
 
     it "refuses a trade dated in the future" do

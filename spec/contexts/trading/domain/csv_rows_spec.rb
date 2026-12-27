@@ -6,13 +6,13 @@ RSpec.describe Trading::Domain::CsvRows do
   it "returns one hash per row, keyed by symbol" do
     rows = described_class.call(text: "#{header}\nVT,buy,2.0,100.0,USD,2025-12-08")
 
-    expect(rows).to eq([ { asset_symbol: "VT", side: "buy", shares: "2.0", price_per_share: "100.0", currency: "USD", executed_at: "2025-12-08" } ])
+    expect(rows).to eq([ { asset_symbol: "VT", side: "buy", shares: "2.0", price_per_share: "100.0", currency: "USD", executed_at: "2025-12-08", line: 2 } ])
   end
 
   it "drops the broker's own provenance columns instead of rejecting them" do
     rows = described_class.call(text: "#{header},cusip,settle_date,source_file\nVT,buy,2.0,100.0,USD,2025-12-08,922042742,2025-12-09,a.pdf")
 
-    expect(rows.first.keys).to contain_exactly(:asset_symbol, :side, :shares, :price_per_share, :currency, :executed_at)
+    expect(rows.first.keys).to contain_exactly(:asset_symbol, :side, :shares, :price_per_share, :currency, :executed_at, :line)
   end
 
   it "keeps the optional columns the importer does use" do
