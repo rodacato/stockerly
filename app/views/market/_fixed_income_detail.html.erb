@@ -7,9 +7,10 @@
   parsed_term     = asset.symbol.to_s.match(/\ACETES_(\d+)D\z/i)
   total_days      = parsed_term ? parsed_term[1].to_i : nil
   days_remaining  = yield_data[:days_to_maturity].to_i
+  maturity_date   = asset.maturity_date unless total_days && days_remaining.zero?
   days_elapsed    = total_days ? [ total_days - days_remaining, 0 ].max : nil
   progress_pct    = total_days ? (days_elapsed.to_f / total_days * 100).clamp(0, 100) : nil
-  show_progress   = total_days.present? && asset.maturity_date.present?
+  show_progress   = total_days.present? && maturity_date.present?
   label_class     = "font-mono text-[10.5px] uppercase tracking-widest text-fg-subtle"
   figure_class    = "mt-1 font-mono text-lg font-medium text-fg-default"
 %>
@@ -39,7 +40,7 @@
 
       <div class="border-t border-border-default pt-3">
         <p class="<%= label_class %>"><%= t(".vencimiento") %></p>
-        <p class="<%= figure_class %>"><%= short_date_upper_es(asset.maturity_date) %></p>
+        <p class="<%= figure_class %>"><%= short_date_upper_es(maturity_date) %></p>
         <% if days_remaining.positive? %>
           <p class="text-[11px] text-fg-subtle"><%= t(".faltan", count: days_remaining) %></p>
         <% end %>
@@ -83,10 +84,10 @@
         <span class="text-primary-fg"><%= t(".restantes", count: days_remaining) %></span>
       </div>
     </div>
-  <% elsif asset.maturity_date.present? %>
+  <% elsif maturity_date.present? %>
     <div class="flex flex-col gap-1">
       <p class="text-sm text-fg-subtle">
-        <%= t(".vence_el", date: short_date_upper_es(asset.maturity_date), count: days_remaining) %>
+        <%= t(".vence_el", date: short_date_upper_es(maturity_date), count: days_remaining) %>
       </p>
       <p class="text-[11px] text-fg-subtle"><%= t(".sin_avance") %></p>
     </div>
