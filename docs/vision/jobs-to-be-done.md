@@ -44,7 +44,7 @@
 **App surface:**
 - Hoy (`/dashboard`) — one line: what the owner is up or down, in USD and in MXN
 - Compras (`/holdings`) — the result, and the same money in the S&P 500 and in CETES
-- Consolidado (`/portfolio`), linked from Compras — the total and its history
+- Compras also carries the value over time, against what was put in
 
 **Triggers:** none. It's data always visible when opening the app.
 
@@ -58,7 +58,7 @@ threshold met sixty times over is not a threshold.
 
 **Blocked by:** nothing. The P0 is fixed — `ExecuteTrade` takes the currency from the trade or the asset and captures `fx_rate_at_execution` against MXN through `Trading::Domain::ExecutionRate`, and `PortfolioSummary#total_invested` derives cost basis at historical FX (ADR-009).
 
-**Current status:** delivered. Hoy says the result every day and Compras explains it, both in USD and in MXN. The Consolidado (`/portfolio`) keeps the total and its history. `day_gain` subtracts capital flows so a late-recorded purchase no longer reads as a gain (D27).
+**Current status:** delivered. Hoy says the result every day and Compras explains it, both in USD and in MXN, with its history. `day_gain` subtracts capital flows so a late-recorded purchase no longer reads as a gain (D27).
 
 ---
 
@@ -180,12 +180,11 @@ threshold met sixty times over is not a threshold.
   both directions, because it was copied from what someone last looked at: re-derive it, do not read
   it: `SELECT count(*) FROM (SELECT asset_id, count(*) n FROM asset_price_histories GROUP BY asset_id) t WHERE n >= 200`
 - Per-asset computed indicators (RSI(14), MACD, BB, MA50, MA200, EMA9/21)
-- TrendScore 5-factor (already exists)
 - User holdings + watchlist
 
 **App surface:**
-- *Ver los números* (`/market/:symbol/numbers`) — indicators with their interpretation, and the TrendScore breakdown
-- Señales (`/signals`)
+- *Ver los números* (`/market/:symbol/numbers`) — indicators with their interpretation
+- Platícalo, when asked about recent signals
 
 **Triggers:**
 - Daily EOD job: recompute indicators, detect transitions (asset entered oversold today / crossed MA50 today)
@@ -203,7 +202,7 @@ threshold met sixty times over is not a threshold.
 and `sma_200` from the closes, and `IndicatorSignals` renders them. Dedup and copy were never the
 problem (`persist_if_fresh` and `MarketHelper::OBSERVATION_PHRASES`).
 
-**Current status:** delivered, and moved behind a link by ADR-033: the numbers page and Señales carry it, and the asset page does not. The verdict card reads a state out loud under [ADR-014](../architecture/adr/0014-state-phrases-from-a-closed-catalogue.md); the observations block stays purely descriptive. Threshold tuning is still untouched.
+**Current status:** delivered, and moved behind a link by ADR-033: the numbers page carries it, and the asset page does not. The verdict card reads a state out loud under [ADR-014](../architecture/adr/0014-state-phrases-from-a-closed-catalogue.md); the observations block stays purely descriptive. Threshold tuning is still untouched.
 
 ---
 
@@ -229,8 +228,8 @@ the detail *before* the event — cannot measure it. Two mechanisms, two metrics
   `MarketData::Queries::RecentNews::WINDOW_DAYS`. No article means no block
 
 **Triggers:** none, deliberately. This is read where the reader already is. It is **not** a
-notification and **not** a listing — D31 deleted `/news` and was right to; a river of headlines is
-the bubble Descubrir exists to leave.
+notification and **not** a listing — D31 deleted `/news` and was right to; a river of headlines
+answers no question.
 
 **Usage metric:** Adrian clicks through to ≥1 article per fortnight from an asset detail. Below
 that, the block is a headline river on a screen built to avoid one, and it is **deleted** — along

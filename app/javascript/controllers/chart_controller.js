@@ -4,8 +4,8 @@ import { createChart, LineSeries, createTextWatermark } from "lightweight-charts
 // D2: our own series, never a third-party iframe. Colors read the resolved
 // @theme tokens, so the chart follows the palette and the dark class for free.
 //
-// `series` is an array of { data: [{time, value}], token, width } — the
-// Consolidado draws two (value and contributed), the asset detail one.
+// `series` is an array of { data: [{time, value}], token, width } —
+// Compras draws two (value and contributed), the asset detail one.
 // `levels` are the ATR price lines (D96) and a series carrying `layer` is one
 // the legend adds and removes; both choices are remembered per browser.
 //

@@ -2,7 +2,7 @@
 # nothing. It guards the jobs that go out to the network for market data —
 # what consumes provider quota and what pausing is actually for.
 #
-# Local computation (trend scores, observation detection, snapshots) keeps
+# Local computation (observation detection, snapshots) keeps
 # running: with no new data it is a no-op, and stopping it would make the
 # switch mean something wider than its label.
 #

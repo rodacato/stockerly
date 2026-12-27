@@ -21,8 +21,8 @@ module NavigationHelper
   private
 
   # Matching on the controller rather than the exact path keeps a tab lit across
-  # the screens it owns — /trades belongs to Activos even though the tab links
-  # to /portfolio.
+  # the screens it owns — /trades belongs to Compras even though the tab links
+  # to /holdings.
   def nav_active?(item)
     item[:controllers].include?(controller_path.delete_prefix("admin/")) ||
       (item[:key] == "ajustes" && controller_path.start_with?("admin/"))

@@ -75,3 +75,14 @@ be advice.
   keep their own evaluator and know nothing about them.
 - `docs/vision/README.md`, `non-goals.md` and `jobs-to-be-done.md` change in the same commit.
 - MCP, a public API and more providers wait for a real use.
+
+## Amendment, 2026-12-27 — the screens it left behind are gone
+
+Panorama, Señales, Descubrir, Tu plan, Consolidado, Activos and Historial were deleted, as point 7
+announced. Their addresses redirect to Hoy, Compras or Ajustes.
+
+- **What was lost on purpose:** the comparison with the IPC and with having held, the split by asset
+  type, the mood gauges, the thematic baskets, and the comparison of the holdings with a written plan.
+- **What stayed:** no table was dropped. The trend scores and the written plan keep their rows, and the
+  plan travels in the backup. The assistant still reads the recent signals.
+- **ADR-013's labels** remain only on the numbers page and in what the assistant reads.
