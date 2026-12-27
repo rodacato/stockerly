@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
   static targets = ["input", "output"]
-  static values = { current: Number, paid: Number, shares: Number, loses: String, wins: String, today: String }
+  static values = { current: Number, kept: Number, paid: Number, shares: Number, loses: String, wins: String, today: String }
 
   connect() { this.show() }
   disconnect() { clearTimeout(this.timer) }
@@ -18,7 +18,8 @@ export default class extends Controller {
   }
 
   sentence(price) {
-    if (price === this.currentValue) return this.todayValue
+    // One kept from before the price moved is still accepted, even if it is now today's.
+    if (price === this.currentValue && price !== this.keptValue) return this.todayValue
 
     const amount = (price - this.paidValue) * this.sharesValue
     const template = amount < 0 ? this.losesValue : this.winsValue

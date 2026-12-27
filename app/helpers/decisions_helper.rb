@@ -3,9 +3,12 @@ module DecisionsHelper
   def seen_price_fields(asset, typed, error, name: ->(field) { field })
     typed = typed.symbolize_keys
     fields = { seen_price: asset.current_price }
-    fields.update(kept_exit: typed[:exit_price], kept_price: Trading::Domain::SeenPrice.parse(typed, asset)) if request.post? && typed[:exit_price].present? && error.blank?
+    kept = kept_exit(typed[:exit_price], error)
+    fields.update(kept_exit: kept, kept_price: Trading::Domain::SeenPrice.parse(typed, asset)) if kept
     safe_join(fields.map { |field, value| hidden_field_tag(name.(field), value, id: nil) })
   end
+
+  def kept_exit(text, error) = (text.presence if request.post? && error.blank?)
 
   # A crossed exit asks for an answer; buying more is not one, and waiting is offered once.
   def decision_forms(holding)
