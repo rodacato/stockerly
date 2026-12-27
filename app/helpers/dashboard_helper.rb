@@ -1,10 +1,4 @@
 module DashboardHelper
-  # ADR-013: the verb exists only as a lookup over a persisted observation.
-  # No row, no chip — this returns nil and the caller renders nothing.
-  def observation_reading(observation)
-    MarketData::Domain::ObservationAction.reading(observation.observation_type)
-  end
-
   # Percentage points, which is not a percentage: the difference between two
   # returns is stated in points so it is never read as a return of its own.
   def signed_points(points)

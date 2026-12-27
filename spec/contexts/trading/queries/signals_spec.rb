@@ -27,7 +27,7 @@ RSpec.describe Trading::Queries::Signals do
   end
 
   it "keeps to the screen's window" do
-    create(:technical_observation, asset: watched, observed_at: (Trading::UseCases::LoadSignals::WINDOW_DAYS + 1).days.ago)
+    create(:technical_observation, asset: watched, observed_at: (described_class::WINDOW_DAYS + 1).days.ago)
 
     expect(described_class.call(include_held: false, user: user).size).to eq(1)
   end

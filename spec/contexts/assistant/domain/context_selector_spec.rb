@@ -152,17 +152,16 @@ RSpec.describe Assistant::Domain::ContextSelector do
   describe "the screen it was asked on" do
     before do
       user = create(:user, onboarded_at: Time.current)
-      watched = create(:asset, symbol: "ASML")
-      create(:watchlist_item, user: user, asset: watched)
-      create(:technical_observation, asset: watched)
+      portfolio = user.portfolio || create(:portfolio, user: user)
+      create(:decision, portfolio: portfolio, asset: create(:asset, symbol: "ASML"), kind: :keep, reason: "Crece")
     end
 
     it "reads what the screen shows when the question does not say what it is about" do
-      expect(described_class.call(question: "¿Cuáles son interesantes?", screen: "senales").map(&:kind)).to eq(%w[signals])
+      expect(described_class.call(question: "¿Cuáles son interesantes?", screen: "reglas", holdings: true).map(&:kind)).to eq(%w[decisions])
     end
 
     it "keeps to what the question asks when it does say" do
-      expect(described_class.call(question: "¿Qué es el RSI?", screen: "senales").map(&:kind)).to eq(%w[glossary])
+      expect(described_class.call(question: "¿Qué es el RSI?", screen: "reglas", holdings: true).map(&:kind)).to eq(%w[glossary])
     end
   end
 end

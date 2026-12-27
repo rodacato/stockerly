@@ -18,7 +18,7 @@ module MarketData
           .limit(limit)
       end
 
-      # ADR-031: the same rows as plain data, phrased as the Señales row phrases them.
+      # ADR-031: the same rows as plain data, in the app's own phrases.
       def self.readings(asset_ids:, limit: 3, window_days: WINDOW_DAYS)
         call(asset_ids: asset_ids, limit: limit, window_days: window_days).map do |row|
           { symbol: row.asset.symbol, type: row.observation_type, observed_at: row.observed_at,

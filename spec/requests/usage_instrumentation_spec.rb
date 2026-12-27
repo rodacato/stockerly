@@ -45,12 +45,12 @@ RSpec.describe "Usage instrumentation", type: :request do
     before { connect_velita }
 
     it "records the suggestions it offered and how each question was asked" do
-      get assistant_path(from: "senales")
-      expect(recorded("assistant.suggestion_shown")).to eq([ [ "senales", {} ] ])
+      get assistant_path(from: "activos", symbol: "AAPL")
+      expect(recorded("assistant.suggestion_shown")).to eq([ [ "activos", {} ] ])
 
-      post assistant_questions_path, params: { via: "suggestion", question: { question: "¿Qué dicen las señales?", token: "t1", screen: "senales" } }
-      post assistant_questions_path, params: { via: "retry", question: { question: "¿Qué dicen las señales?", token: "t1", screen: "senales" } }
-      post assistant_questions_path, params: { via: "typed", question: { question: "¿Y el IPC?", token: "t1", screen: "senales" } }
+      post assistant_questions_path, params: { via: "suggestion", question: { question: "¿Qué dicen las señales?", token: "t1", screen: "activos" } }
+      post assistant_questions_path, params: { via: "retry", question: { question: "¿Qué dicen las señales?", token: "t1", screen: "activos" } }
+      post assistant_questions_path, params: { via: "typed", question: { question: "¿Y el IPC?", token: "t1", screen: "activos" } }
 
       expect(recorded("question.sent").map { |_, props| props["via"] }).to eq(%w[suggestion retry typed])
     end
@@ -58,11 +58,11 @@ RSpec.describe "Usage instrumentation", type: :request do
 
   describe "the asset page" do
     it "records where it was opened from, and not a change of chart range" do
-      get market_asset_path("AAPL", from: "senales")
+      get market_asset_path("AAPL", from: "hoy")
       get market_asset_path("AAPL")
       get market_asset_numbers_path("AAPL", range: "1Y")
 
-      expect(recorded("asset.opened").map { |_, props| props["from"] }).to eq(%w[senales direct])
+      expect(recorded("asset.opened").map { |_, props| props["from"] }).to eq(%w[hoy direct])
     end
 
     it "lets the browser report a headline opened, and nothing the catalogue keeps server-side" do
@@ -98,12 +98,12 @@ RSpec.describe "Usage instrumentation", type: :request do
     end
   end
 
-  it "counts opens of Señales whatever the switch says" do
+  it "counts opens of Hoy whatever the switch says" do
     SiteConfig.set(Usage::SWITCH, false)
 
-    get signals_path
+    get dashboard_path
 
-    expect(AppOpen.where(path: "/signals").sum(:count)).to eq(1)
+    expect(AppOpen.where(path: "/dashboard").sum(:count)).to eq(1)
     expect(UsageEvent.count).to eq(0)
   end
 

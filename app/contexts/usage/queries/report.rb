@@ -7,7 +7,7 @@ module Usage
       WEEKS = 8
       CAPTURE_DAYS = 30
       OPEN_DAYS = 14
-      OPEN_PATHS = %w[/dashboard /alerts /signals /admin/usage].freeze
+      OPEN_PATHS = %w[/dashboard /alerts /admin/usage].freeze
 
       def self.call(now: Time.current) = new(now).to_h
 

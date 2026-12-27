@@ -17,7 +17,7 @@ RSpec.describe VelitaHelper, type: :helper do
     end
 
     it "brings the card each suggestion names" do
-      range, headlines, rsi = helper.assistant_suggestions(from: "activos", symbol: "NVDA")
+      range, headlines, rsi = helper.assistant_suggestions(symbol: "NVDA")
 
       expect(kinds(rsi, symbol: "NVDA").map(&:first)).to eq(%w[glossary reading])
       expect(kinds(range, symbol: "NVDA").map(&:first)).to eq(%w[range])
@@ -38,17 +38,17 @@ RSpec.describe VelitaHelper, type: :helper do
 
     it "brings his own cards, and only while he shares them" do
       [ nil, "NVDA" ].each do |symbol|
-        wrote, leaves = helper.assistant_suggestions(from: "reglas", symbol: symbol, mine: true)
+        wrote, leaves = helper.assistant_suggestions(symbol: symbol, mine: true)
         found = [ wrote, leaves ].map { |question| Assistant::Domain::ContextSelector.call(question: question, symbol: symbol, holdings: true).map(&:kind) }
         expect(found).to all(include("exits", "decisions"))
       end
 
-      expect(helper.assistant_suggestions(from: "reglas", symbol: "NVDA").join).not_to include("escribí", "salir")
+      expect(helper.assistant_suggestions(symbol: "NVDA").join).not_to include("escribí", "salir")
     end
   end
 
-  it "suggests nothing on a screen with no drawn suggestions" do
-    expect(helper.assistant_suggestions(from: "reglas", symbol: nil)).to be_empty
+  it "suggests nothing outside an asset while nothing of his is shared" do
+    expect(helper.assistant_suggestions(symbol: nil)).to be_empty
   end
   describe "an answer's citations (D171)" do
     let(:message) do
