@@ -69,7 +69,6 @@ Pragmatic DDD + Hexagonal Architecture with 8 Bounded Contexts:
 |---------|---------------|
 | **Identity** | Single-user auth, two-factor, profile, onboarding |
 | **Trading** | Decisions, exit prices, purchases, savings, imports, watchlist |
-| **Alerts** | Rule management, evaluation, triggering |
 | **Market Data** | External data: prices, fundamentals, earnings, FX, company filings |
 | **Administration** | Integrations, sync logs, error tracker, instance settings |
 | **Notifications** | Notification creation and delivery |

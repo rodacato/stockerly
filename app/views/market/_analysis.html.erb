@@ -3,7 +3,7 @@
     gone (D36): Estados financieros keeps its lazy frame at the foot, and the
     rest reads top to bottom. Locals: asset. %>
 <%= render "market/range_52w", range: @range_52w, currency: @asset.currency,
-           cost: @anchors[:cost]&.reference if @range_52w %>
+           cost: @cost_anchor&.reference if @range_52w %>
 
 <%= render "market/state_verdict", state: @state, state_source: @state_source, holding: @holding %>
 
@@ -19,7 +19,7 @@
            data-chart-series-value="<%= asset_chart_series_json(@price_histories, @indicator_series) %>"
            data-chart-bars-value="<%= chart_bars_json(@price_histories) %>"
            data-chart-levels-value="<%= chart_levels_json(@layers, holding: @holding) %>"
-           data-chart-anchors-value="<%= chart_anchors_json(@anchors[:cost]&.reference, @price_histories) %>">
+           data-chart-anchors-value="<%= chart_anchors_json(@cost_anchor&.reference, @price_histories) %>">
     <h3 class="font-display text-base font-semibold tracking-tight text-fg-default">
       <%= t("market.precio.titulo", currency: @asset.currency) %>
     </h3>
@@ -39,7 +39,7 @@
         in this window, so the legend is where the chart says so rather than
         leaving the reader to notice a mark that is missing. %>
     <% keys = chart_layer_keys(@layers, @indicator_series) %>
-    <% cost = @anchors[:cost]&.reference %>
+    <% cost = @cost_anchor&.reference %>
     <% cost_outside = cost_outside_plot?(cost, @price_histories) %>
     <% if keys.any? || cost_outside %>
       <div class="mt-3">
@@ -83,14 +83,8 @@
   <% end %>
 <% end %>
 
-<%# The artboard closes on two actions. Registrar movimiento opens
-    as a sheet; Crear regla lands on the rule form with the
-    symbol filled in. %>
+<%# Registrar movimiento opens as a sheet over the page. %>
 <div class="flex flex-wrap gap-3">
-  <%= link_to new_alert_path(asset_symbol: @asset.symbol),
-        class: "flex-1 rounded-lg border border-border-default px-4 py-2.5 text-center text-sm font-semibold text-fg-default transition-colors hover:border-primary hover:text-primary-fg" do %>
-    <%= t("market.actions.crear_regla") %>
-  <% end %>
   <%= render "components/sheet_dialog", frame_id: "trade_sheet", url: new_trade_path(symbol: @asset.symbol),
              label: t("trades.new.titulo") %>
 </div>

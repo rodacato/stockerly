@@ -1,6 +1,6 @@
 # ADR-025 — Alerts may read Trading's public API, and holdings cross as plain data
 
-- **Status:** Accepted
+- **Status:** Accepted; the Alerts context was removed on 2026-12-27 ([ADR-033](./0033-the-unit-is-a-decision.md))
 - **Date:** 2026-09-12
 - **Author:** Adrian Castillo
 - **Related:** [ADR-002](./0002-trading-marketdata-boundary.md) (this amends its 2026-09-04 amendment), [ADR-024](./0024-asset-ownership-by-column.md), [ADR-001](./0001-descriptive-not-prescriptive-language.md), `ALR-2`

@@ -101,7 +101,7 @@ threshold met sixty times over is not a threshold.
 **App surface:**
 - Hoy — *Lo que viene*
 - Compras, *Ahorro en pesos* (`/savings`) — what matures and when
-- Alerts — notification at 7d, 3d, 1d before
+- Notification at 7d, 3d, 1d before
 
 **Triggers:** Daily cron job; check positions against maturity_date.
 
@@ -134,7 +134,7 @@ threshold met sixty times over is not a threshold.
 
 **Blocked by:** nothing. `Trading::UseCases::NotifyApproachingEarnings` runs it; the lookahead is its `LOOKAHEAD_DAYS`, which is the number to trust over the "2 days" in the statement.
 
-**Current status:** working. Notification copy goes through `Alerts::Domain::TriggerNotice` — fact in the title, provenance in the body.
+**Current status:** working. Notification copy puts the fact in the title and the provenance in the body.
 
 ---
 

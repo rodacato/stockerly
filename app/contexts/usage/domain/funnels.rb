@@ -6,7 +6,6 @@ module Usage
       Funnel = Data.define(:key, :offer, :action, :via)
 
       ALL = [
-        Funnel.new(key: "rule_suggestion", offer: "rule_suggestion.shown", action: "rule.created", via: "rule_suggestion"),
         Funnel.new(key: "assistant_suggestion", offer: "assistant.suggestion_shown", action: "question.sent", via: "suggestion")
       ].freeze
     end

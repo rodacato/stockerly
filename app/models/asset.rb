@@ -71,11 +71,8 @@ class Asset < ApplicationRecord
   scope :high_priority, -> {
     watched = WatchlistItem.select(:asset_id)
     held = Position.where(status: :open).select(:asset_id)
-    alerted_symbols = AlertRule.where(status: :active).select(:asset_symbol).distinct
 
-    where(id: watched)
-      .or(where(id: held))
-      .or(where(symbol: alerted_symbols))
+    where(id: watched).or(where(id: held))
   }
 
   scope :low_priority, -> {

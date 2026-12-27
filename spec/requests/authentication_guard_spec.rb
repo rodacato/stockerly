@@ -13,13 +13,13 @@ RSpec.describe "Authentication guard", type: :request do
     expect(response).to redirect_to(login_path)
   end
 
-  it "redirects /portfolio to login when not authenticated" do
+  it "redirects /holdings to login when not authenticated" do
     get holdings_path
     expect(response).to redirect_to(login_path)
   end
 
-  it "redirects /alerts to login when not authenticated" do
-    get alerts_path
+  it "redirects /decisions to login when not authenticated" do
+    get decisions_path
     expect(response).to redirect_to(login_path)
   end
 

@@ -10,12 +10,12 @@ RSpec.describe "HeaderBar", type: :request do
   before { login_as(user) }
 
   # The two flows the artboards cover: settings.pen goes back to the hub,
-  # alerts.pen's Bandeja back to the rules it belongs to (D13).
+  # and the inbox to Decisiones, whose tab it belongs to.
   {
     "/admin/logs" => :settings_path,
     "/admin/settings" => :settings_path,
     "/admin/integrations" => :settings_path,
-    "/notifications" => :alerts_path
+    "/notifications" => :decisions_path
   }.each do |path, back|
     it "gives #{path} a way back to #{back}" do
       get path

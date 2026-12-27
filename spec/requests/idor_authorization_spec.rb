@@ -16,27 +16,6 @@ RSpec.describe "IDOR authorization", type: :request do
     end
   end
 
-  describe "Alerts" do
-    let!(:rule_b) { create(:alert_rule, user: user_b) }
-
-    it "prevents updating another user's alert rule" do
-      patch alert_path(rule_b), params: { alert: { threshold_value: 999.0 } }
-      expect(rule_b.reload.threshold_value).not_to eq(999.0)
-    end
-
-    it "prevents deleting another user's alert rule" do
-      expect {
-        delete alert_path(rule_b)
-      }.not_to change(AlertRule, :count)
-    end
-
-    it "prevents toggling another user's alert rule" do
-      original_status = rule_b.status
-      patch toggle_alert_path(rule_b)
-      expect(rule_b.reload.status).to eq(original_status)
-    end
-  end
-
   describe "Notifications" do
     let!(:notification_b) { create(:notification, user: user_b, read: false) }
 

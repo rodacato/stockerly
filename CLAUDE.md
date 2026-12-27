@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Stockerly is a **self-hosted, single-user** companion for investment decisions — stocks (USD), crypto, and Mexican fixed income (CETES), with correct MXN/USD figures. The unit is a decision, not a metric ([ADR-033](docs/architecture/adr/0033-the-unit-is-a-decision.md)). Built with Rails 8.1 (exact version in `Gemfile.lock`), PostgreSQL 16, Hotwire, and Tailwind CSS 4. It uses a pragmatic DDD + Hexagonal Architecture with 8 Bounded Contexts: Identity, Trading (includes Watchlist), Alerts, Market Data, Administration, Notifications, Assistant, Usage.
+Stockerly is a **self-hosted, single-user** companion for investment decisions — stocks (USD), crypto, and Mexican fixed income (CETES), with correct MXN/USD figures. The unit is a decision, not a metric ([ADR-033](docs/architecture/adr/0033-the-unit-is-a-decision.md)). Built with Rails 8.1 (exact version in `Gemfile.lock`), PostgreSQL 16, Hotwire, and Tailwind CSS 4. It uses a pragmatic DDD + Hexagonal Architecture with 7 Bounded Contexts: Identity, Trading (includes Watchlist and exit prices), Market Data, Administration, Notifications, Assistant, Usage.
 
 The multi-user closed beta was run and failed on UX grounds; the audience was dropped and the multi-user surface deleted in place — see [ADR-0010](docs/architecture/adr/0010-pivot-to-self-hosted-single-user-tracker.md). There is one account, created by the first-boot Setup Wizard. "Self-hosted for anyone" is packaging discipline, not a mandate to build for hypothetical users.
 
@@ -27,8 +27,8 @@ bundle exec rspec
 bin/rspec-parallel
 
 # Run single file or line
-bundle exec rspec spec/contexts/alerts/use_cases/create_rule_spec.rb
-bundle exec rspec spec/contexts/alerts/use_cases/create_rule_spec.rb:15
+bundle exec rspec spec/contexts/trading/use_cases/execute_trade_spec.rb
+bundle exec rspec spec/contexts/trading/use_cases/execute_trade_spec.rb:15
 
 # Linting
 bin/rubocop
@@ -96,7 +96,6 @@ Turbo Stream / HTML response                                           Handlers 
 |---------|-----------|--------|
 | **Identity** | `Identity::` | Single-user lifecycle: auth, profile, onboarding |
 | **Trading** | `Trading::` | Trade execution, portfolio management, watchlists, dashboard, trends |
-| **Alerts** | `Alerts::` | Alert rule management, evaluation, triggering |
 | **Market Data** | `MarketData::` | External data: prices, fundamentals, news, earnings, indices, gateways |
 | **Administration** | `Administration::` | Instance ops: integrations, sync logs, instance settings (asset CRUD moved to `/tracked` per D9) |
 | **Notifications** | `Notifications::` | Notification creation and delivery |
@@ -134,7 +133,7 @@ Cross-cutting code with **no namespace change** — available everywhere:
 
 Configured in `config/application.rb`. Context subdirectories map to explicit Ruby modules:
 
-- `app/contexts/alerts/domain/alert_evaluator.rb` → `Alerts::Domain::AlertEvaluator`
+- `app/contexts/trading/domain/quote_freshness.rb` → `Trading::Domain::QuoteFreshness`
 - `app/contexts/market_data/gateways/banxico_gateway.rb` → `MarketData::Gateways::BanxicoGateway`
 - `app/contexts/identity/events/first_admin_created.rb` → `Identity::Events::FirstAdminCreated`
 
@@ -145,27 +144,27 @@ Shared infrastructure uses Zeitwerk collapse — no namespace prefix:
 
 **Writes** that cross context boundaries flow exclusively through domain events. **Reads** follow the customer/supplier pattern documented in [ADR-002](docs/architecture/adr/0002-trading-marketdata-boundary.md): a downstream context may call the supplier's public read API (use cases and `Queries::*` objects, plus domain services explicitly marked as read API), but never reaches into the supplier's ActiveRecord models or gateways.
 
-Declared customer/supplier pairs, each one-directional: **Trading → MarketData** (ADR-002), **Alerts → MarketData** (ADR-002's 2026-09-04 amendment), and **Alerts → Trading** ([ADR-025](docs/architecture/adr/0025-alerts-reads-trading.md)), whose read crosses as plain data — `Trading::Queries::OpenHoldings` returns hashes, not `Position` records — and **Assistant → Trading** (ADR-031's 2026-10-22 amendment), the same way, behind the owner's switch. Further pairs adopt the pattern via additional ADRs.
+Declared customer/supplier pairs, each one-directional: **Trading → MarketData** (ADR-002) and **Assistant → Trading** (ADR-031's 2026-10-22 amendment), whose read crosses as plain data behind the owner's switch — `Trading::Queries::*` returns hashes, not records. Further pairs adopt the pattern via additional ADRs.
 
 Where two contexts write the same table, [ADR-024](docs/architecture/adr/0024-asset-ownership-by-column.md) settles it **by column**: Administration owns `Asset`'s identity and lifecycle (`symbol`, `name`, `asset_type`, `currency`, `country`, `exchange`, `sector`, `logo_url`, `sync_status`, `provider_symbols`, `former_symbols`) and publishes `Administration::Events::AssetCreated` / `AssetDeleted`; MarketData and the sync jobs own the observed data (`current_price`, `volume`, `market_cap`, `data_source`, `last_synced_at`, `yield_rate`, …) and publish `AssetPriceUpdated` / `AssetFundamentalsUpdated`. A context needing a write across that seam calls the owner's use case (`Administration::UseCases::Assets::EnsureListed`). Reads of `Asset` stay shared. `SystemLog` and `AuditLog` are infrastructure, not shared kernel — any context may write them.
 
 ```ruby
 # Writes: events (unchanged)
-EventBus.subscribe(MarketData::Events::AssetPriceUpdated, Alerts::Handlers::EvaluateAlertsOnPriceUpdate)
+EventBus.subscribe(MarketData::Events::AssetPriceUpdated, Trading::Handlers::WatchExitPricesOnPriceUpdate)
 
 # Reads: supplier's public API
-sentiment    = MarketData::Queries::CurrentFearGreed.call
+fall         = MarketData::Queries::MarketFall.call
 observations = MarketData::Queries::NotableObservations.call(asset_ids: ids)
 ```
 
 Forbidden in Trading: direct AR model access (`MarketIndex.major`, `FearGreedReading.latest_*`, `TechnicalObservation`) and direct gateway instantiation (`MarketData::Gateways::*.new`).
 
 Key cross-context flows:
-- `MarketData::Events::AssetPriceUpdated` → `Alerts::Handlers::EvaluateAlertsOnPriceUpdate` (write event)
+- `MarketData::Events::AssetPriceUpdated` → `Trading::Handlers::WatchExitPricesOnPriceUpdate` (write event)
 - `Trading::Events::SplitDetected` → `Trading::Handlers::AdjustPositionsOnSplit` (write event)
 - `Identity::Events::FirstAdminCreated` → `Identity::Handlers::CreatePortfolioOnRegistration` (write event) — public registration is gone; the single account is created by the Setup Wizard
 - `Administration::Events::AssetCreated` → `MarketData::Handlers::SyncAssetOnCreation` (write event, ADR-024)
-- `MarketData::Queries::*` consumed by Trading and Alerts, `Notifications::Queries::AlreadySent` consumed by Trading and MarketData (read API per ADR-002)
+- `MarketData::Queries::*` consumed by Trading, `Notifications::Queries::AlreadySent` consumed by Trading and MarketData (read API per ADR-002)
 
 ### Use Case Base Classes
 
@@ -222,12 +221,12 @@ Layouts live in `app/views/layouts/` (`application` is the base; the mailer layo
 
 - **Public:** `/` (302 → `/login`), `/login`. There are no legal pages ([ADR-026](docs/architecture/adr/0026-no-legal-pages-on-a-self-hosted-instance.md)): the MIT license carries the terms
 - **First boot:** `/setup` — `ApplicationController#redirect_to_setup` sends every request here while no user exists; `SetupController#require_no_users` redirects away once one does. Then `/onboarding` (one purchase or a statement) → `/onboarding/notices` → `/onboarding/security` → `/dashboard`; no step asks for an API key.
-- **Authenticated:** `/dashboard`, `/holdings` (Compras), `/decisions`, `/savings` (Ahorro en pesos), `/alerts`, `/tracked` (from Ajustes), `/trades/import`, `/market/:symbol`, `/search`, `/notifications`, `/settings`, `/help`
+- **Authenticated:** `/dashboard`, `/holdings` (Compras), `/decisions`, `/savings` (Ahorro en pesos), `/tracked` (from Ajustes), `/trades/import`, `/market/:symbol`, `/search`, `/notifications`, `/settings`, `/help`
 - **Password Reset:** `/forgot-password`, `/reset-password/:token`
 - **Second factor (ADR-018):** `/two-factor` and `/recovery-code` are reachable only with a pending login; `/two-factor/setup` and `/two-factor/codes` are enrolment, behind a full session
 - **Admin:** `/admin/integrations`, `/admin/logs`, `/admin/errors` (ADR-020, gated by the `developer_mode` switch), `/admin/settings`, `/admin/jobs` (Mission Control)
 
-The standalone `/market` listing, `/news` and `/earnings` were deleted in the 2.0 cleanup (D31), and Panorama, Señales, Descubrir, Tu plan, Consolidado, Activos and Historial with [ADR-033](docs/architecture/adr/0033-the-unit-is-a-decision.md)'s last phase; their old addresses redirect (`config/routes.rb`). Earnings now show as the next report date on the asset page's *Lo tuyo* card (`market/_mine`) and in *Lo que viene* on Hoy for assets you hold. There is no earnings-history view. `/admin/assets` is gone (D9): the catalogue is managed from `/tracked`.
+The standalone `/market` listing, `/news` and `/earnings` were deleted in the 2.0 cleanup (D31), and Panorama, Señales, Descubrir, Tu plan, Consolidado, Activos, Historial and Reglas with [ADR-033](docs/architecture/adr/0033-the-unit-is-a-decision.md)'s last phase; their old addresses redirect (`config/routes.rb`). Earnings now show as the next report date on the asset page's *Lo tuyo* card (`market/_mine`) and in *Lo que viene* on Hoy for assets you hold. There is no earnings-history view. `/admin/assets` is gone (D9): the catalogue is managed from `/tracked`.
 
 ## Test Structure
 
@@ -267,7 +266,7 @@ The example count is deterministic across seeds; coverage is not, because which 
 | Repo artifacts (commits, issues, PRs, code, comments, docs in `docs/`) | English |
 | User-facing UI (views, flashes, mailers, page titles, controller error strings) | **es-MX** |
 
-**Rails I18n, single locale (`es-MX`), managed with `i18n-tasks`.** User-facing copy lives in `config/locales/es-MX.yml` behind lazy lookups (`t(".key")`); code artifacts stay English **including routes** (`/dashboard`, `/assets`, `/alerts`, `/settings`). Adopted **surface by surface as the 2.0 redesign is translated** — a screen gets its keys when its slice lands, so hardcoded es-MX in a not-yet-redesigned view is expected, not a defect. See [ADR-0011](docs/architecture/adr/0011-adopt-i18n-for-the-2.0-redesign.md), which supersedes ADR-0007: deferring was right while the alternative was rewriting working screens, and stopped being right once every string was being rewritten anyway.
+**Rails I18n, single locale (`es-MX`), managed with `i18n-tasks`.** User-facing copy lives in `config/locales/es-MX.yml` behind lazy lookups (`t(".key")`); code artifacts stay English **including routes** (`/dashboard`, `/holdings`, `/decisions`, `/settings`). Adopted **surface by surface as the 2.0 redesign is translated** — a screen gets its keys when its slice lands, so hardcoded es-MX in a not-yet-redesigned view is expected, not a defect. See [ADR-0011](docs/architecture/adr/0011-adopt-i18n-for-the-2.0-redesign.md), which supersedes ADR-0007: deferring was right while the alternative was rewriting working screens, and stopped being right once every string was being rewritten anyway.
 
 ### Other
 

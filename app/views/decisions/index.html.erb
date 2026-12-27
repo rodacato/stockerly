@@ -27,6 +27,5 @@
 
   <nav aria-label="<%= t(".avisos") %>" class="flex flex-col border-t border-fg-default">
     <%= link_to t(".ver_avisos"), notifications_path, class: "flex min-h-12 items-center border-b border-border-default" %>
-    <% if @old_rules %><%= link_to t(".ver_reglas"), alerts_path, class: "flex min-h-12 items-center border-b border-border-default" %><% end %>
   </nav>
 </div>

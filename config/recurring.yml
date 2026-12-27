@@ -148,10 +148,6 @@ production:
     class: NotifyMaturitiesJob
     schedule: "15 7 * * * America/Mexico_City"
 
-  evaluate_date_based_alerts:
-    class: EvaluateDateBasedAlertsJob
-    schedule: "30 7 * * * America/Mexico_City"
-
   send_daily_brief:
     class: SendDailyBriefJob
     schedule: "0 8 * * * America/Mexico_City"

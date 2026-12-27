@@ -14,7 +14,7 @@
   <% [
     { icon: "add_chart",            title: t(".guia_movimiento_titulo"), body: t(".guia_movimiento_cuerpo"), door: "new_trade" },
     { icon: "visibility",           title: t(".guia_watchlist_titulo"),  body: t(".guia_watchlist_cuerpo"),  door: "search" },
-    { icon: "notifications_active", title: t(".guia_regla_titulo"),      body: t(".guia_regla_cuerpo"),      door: "alerts" }
+    { icon: "notifications_active", title: t(".guia_salida_titulo"),     body: t(".guia_salida_cuerpo"),     door: "holdings" }
   ].each do |card| %>
     <% door_classes = card_classes("group flex h-full w-full flex-col p-5 text-left text-fg-default no-underline transition-colors hover:border-primary hover:bg-bg-muted cursor-pointer") %>
     <% content = capture do %>

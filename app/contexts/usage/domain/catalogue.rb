@@ -21,8 +21,6 @@ module Usage
       def self.event(name, answers:, properties: {}, client: false) = Event.new(name:, properties:, answers:, client:)
 
       EVENTS = [
-        event("rule_suggestion.shown", properties: { condition: :key }, answers: "Suggestions on a cadence"),
-        event("rule.created", properties: { via: %w[rule_suggestion direct] }, answers: "Suggestions on a cadence"),
         event("assistant.suggestion_shown", answers: "D166"),
         event("question.sent", properties: { via: %w[suggestion typed retry] }, answers: "D166 · JTBD #8 · #890"),
         event("asset.opened", properties: { from: %w[hoy radar activos search direct] }, answers: "JTBD #4 · JTBD #6 · D74"),

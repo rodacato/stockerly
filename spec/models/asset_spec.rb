@@ -209,7 +209,6 @@ RSpec.describe Asset, type: :model do
   describe ".high_priority" do
     let!(:watched_asset) { create(:asset, symbol: "AAPL") }
     let!(:held_asset) { create(:asset, symbol: "MSFT") }
-    let!(:alerted_asset) { create(:asset, symbol: "GOOGL") }
     let!(:ignored_asset) { create(:asset, symbol: "NFLX") }
 
     before do
@@ -218,8 +217,6 @@ RSpec.describe Asset, type: :model do
 
       portfolio = create(:portfolio, user: user)
       create(:position, portfolio: portfolio, asset: held_asset, status: :open)
-
-      create(:alert_rule, user: user, asset_symbol: "GOOGL", status: :active)
     end
 
     it "includes assets in watchlists" do
@@ -228,10 +225,6 @@ RSpec.describe Asset, type: :model do
 
     it "includes assets with open positions" do
       expect(Asset.high_priority).to include(held_asset)
-    end
-
-    it "includes assets with active alert rules" do
-      expect(Asset.high_priority).to include(alerted_asset)
     end
 
     it "excludes assets nobody is watching, holding, or alerting on" do

@@ -86,3 +86,7 @@ announced. Their addresses redirect to Hoy, Compras or Ajustes.
 - **What stayed:** no table was dropped. The trend scores and the written plan keep their rows, and the
   plan travels in the backup. The assistant still reads the recent signals.
 - **ADR-013's labels** remain only on the numbers page and in what the assistant reads.
+- **Reglas went the same day**, with its engine: the owner had no rule. Exit prices cover the price; day
+  change, RSI, volume, ex-dividend dates, CETES auctions and BMV holidays no longer announce anything.
+  The rows of rules and what they announced stay in their tables. With no Alerts context left, ADR-025
+  has nothing to apply to, and the notice preferences belong to Notifications.

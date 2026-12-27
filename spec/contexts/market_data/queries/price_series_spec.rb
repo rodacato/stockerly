@@ -65,29 +65,6 @@ RSpec.describe MarketData::Queries::PriceSeries do
     end
   end
 
-  describe "#average_volume" do
-    it "averages only the window asked for" do
-      bar(1, close: 103, volume: 200)
-      bar(3, close: 102, volume: 400)
-      bar(60, close: 100, volume: 10_000)
-
-      expect(described_class.for(asset).average_volume(30)).to eq(300)
-    end
-
-    it "returns zero rather than nil when there is nothing to average" do
-      expect(described_class.for(asset).average_volume(30)).to eq(0)
-    end
-
-    # Today's volume is a running total, so averaging it against whole days
-    # drags the mean down by however early in the session the read happens.
-    it "leaves today out, because its volume is still accumulating" do
-      bar(1, close: 100, volume: 1_000)
-      bar(0, close: 100, volume: 5)
-
-      expect(described_class.for(asset).average_volume(30)).to eq(1_000)
-    end
-  end
-
   describe ".closed_bars" do
     def ohlc(days_ago, high:, low:, close:)
       create(:asset_price_history, asset: asset, date: days_ago.days.ago.to_date,

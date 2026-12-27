@@ -41,19 +41,16 @@ class MarketController < AuthenticatedController
       @layers = data[:layers]
       @indicator_series = data[:indicator_series]
 
-      # ADR-002 forbids MarketData reading Trading or Alerts, so the user-side
-      # readings are composed here from their own contexts.
+      # ADR-002 forbids MarketData reading Trading, so the user-side readings are
+      # composed here.
       @position_data = Trading::UseCases::LoadAssetPosition.call(user: current_user, asset: @asset)
       @holding = @position_data.present?
       @returns = if @holding && current_user.portfolio
                    Trading::Domain::PositionReturns.new(current_user.portfolio, @asset,
                                                         currency: current_user.preferred_currency)
       end
-      @asset_rules = Alerts::UseCases::LoadAssetRules.call(user: current_user, symbol: @asset.symbol)
       @is_watchlisted = current_user.watchlist_items.exists?(asset_id: @asset.id)
-      @anchors = Trading::UseCases::LoadAssetAnchors.call(
-        asset: @asset, position_data: @position_data, rules: @asset_rules
-      )
+      @cost_anchor = PriceAnchor.against_cost(price: @asset.current_price, cost: @position_data&.dig(:position)&.avg_cost)
     in Dry::Monads::Failure[ :not_found, _ ]
       render_unknown(params[:symbol].to_s.upcase)
     end

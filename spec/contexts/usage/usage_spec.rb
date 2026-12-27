@@ -24,7 +24,7 @@ RSpec.describe Usage do
 
     it "keeps no undeclared property and no free text in a declared one" do
       described_class.record("question.sent", via: "¿Cuánto llevo en NVDA?", email: "a@b.c")
-      described_class.record("rule_suggestion.shown", condition: "price above 200")
+      described_class.record("velita.colour_changed", colour: "price above 200")
 
       expect(UsageEvent.pluck(:properties)).to eq([ {}, {} ])
     end
@@ -43,7 +43,7 @@ RSpec.describe Usage do
   end
 
   it "counts a day open whatever the switch says" do
-    expect { described_class.opened("/alerts") }.to change { AppOpen.where(path: "/alerts").sum(:count) }.by(1)
+    expect { described_class.opened("/dashboard") }.to change { AppOpen.where(path: "/dashboard").sum(:count) }.by(1)
   end
 
   it "keeps 90 days and no more" do

@@ -67,6 +67,7 @@ Rails.application.routes.draw do
   get "portfolio", to: redirect("/holdings", status: 302), as: nil
   get "assets",    to: redirect("/holdings", status: 302), as: nil
   get "positions", to: redirect("/holdings", status: 302), as: nil
+  get "alerts",    to: redirect("/decisions", status: 302), as: nil
   post "usage-events/:name", to: "usage_events#create", as: :usage_events, constraints: { name: /[a-z_.]+/ }
   # A symbol may carry a dot (IVVPESO.MX); the default segment would read ".MX" as a format.
   constraints symbol: %r{[^/]+} do
@@ -98,9 +99,6 @@ Rails.application.routes.draw do
   delete "tracked/:id",             to: "assets#untrack",       as: :untrack_asset
   patch  "tracked/:id/toggle_sync", to: "assets#toggle_sync",   as: :toggle_sync_asset
   patch  "tracked/:id/source_symbol", to: "assets#map_source_symbol", as: :map_source_symbol_asset
-  resources :alerts, only: [ :index, :new, :edit, :create, :update, :destroy ] do
-    member { patch :toggle }
-  end
   resources :decisions, only: [ :index, :show, :update ]
   resources :holdings, only: [ :index ]
   resource  :savings, only: [ :show ], controller: "savings"
