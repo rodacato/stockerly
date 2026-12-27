@@ -55,7 +55,7 @@ class PurchasesController < AuthenticatedController
   end
 
   def plan(dry_run:)
-    @lines = params.permit(lines: {}).to_h.fetch(:lines, {}).transform_values { |line| line.is_a?(Hash) ? line.slice("amount", "exit_price", "seen_price") : {} }
+    @lines = params.permit(lines: {}).to_h.fetch(:lines, {}).transform_values { |line| line.is_a?(Hash) ? line.slice("amount", "exit_price", *Trading::Domain::SeenPrice::FIELDS.map(&:to_s)) : {} }
     @symbols = chosen(@lines.keys)
     dry_run ||= !seen?(@lines)
     result = Trading::UseCases::PlanPurchase.call(portfolio: @portfolio, lines: @lines, params: params.permit(:reason, :exit_note).to_h,

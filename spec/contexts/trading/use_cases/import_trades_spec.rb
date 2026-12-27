@@ -192,6 +192,14 @@ RSpec.describe Trading::UseCases::ImportTrades do
       expect(Position.sole.avg_cost).to eq(BigDecimal("175.0"))
     end
 
+    it "rebuilds the history even when telling him about an exit fails" do
+      AssetPriceHistory.create!(asset: vt, date: Date.new(2025, 12, 8), interval: "1d", close: 142, source: "t")
+      allow(Trading::UseCases::WatchExitPrices).to receive(:call).and_raise(IOError)
+
+      expect { described_class.call(user: user, rows: [ row ], dry_run: false) }.to raise_error(IOError)
+      expect(portfolio.snapshots.minimum(:date)).to eq(Date.new(2025, 12, 8))
+    end
+
     it "publishes one batch event, not one per trade" do
       published = []
       EventBus.subscribe(Trading::Events::TradesImported, ->(event) { published << event })

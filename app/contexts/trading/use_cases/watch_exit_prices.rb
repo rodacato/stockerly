@@ -1,8 +1,10 @@
 module Trading
   module UseCases
     class WatchExitPrices < SimpleUseCase
-      def call(asset_id:, price:)
-        asset = Asset.find_by(id: asset_id)
+      # With no price it reads the current one, after the exit is saved, so a sync in between is not missed.
+      def call(asset_id:, price: nil)
+        asset = Asset.uncached { Asset.find_by(id: asset_id) }
+        price ||= asset&.current_price
         return [] unless asset && price.to_d.positive? && Domain::QuoteFreshness.current?(asset)
 
         held = Portfolio.joins(:positions).merge(Position.open.where(asset: asset))

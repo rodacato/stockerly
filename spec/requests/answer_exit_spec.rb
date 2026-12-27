@@ -150,10 +150,27 @@ RSpec.describe "Answering a crossed exit price", type: :request do
     it "remembers that side when the form comes back for another mistake" do
       nvda(decidir: "keep")
       asset.update!(current_price: 115)
-      answer(**shown, reason: "", exit_price: "125")
+      2.times { answer(**shown, reason: "", exit_price: "125") }
       answer(**shown, exit_price: "125")
 
       expect(portfolio.exit_prices.below.sole).to have_attributes(price: 125, crossed_price: 115)
+    end
+
+    it "reads an exit typed again against the price of the form that came back" do
+      above.destroy!
+      nvda(decidir: "keep")
+      asset.update!(current_price: 115)
+      answer(**shown, reason: "", exit_price: "118")
+      answer(**shown, exit_price: "125")
+
+      expect(portfolio.exit_prices.above.sole).to have_attributes(price: 125, crossed_at: nil)
+    end
+
+    it "takes no price from a link" do
+      nvda(decidir: "keep", exit_price: "95", seen_price: "1", kept_exit: "95", kept_price: "1")
+
+      expect(shown).to include("seen_price" => "130.0")
+      expect(shown.keys).not_to include("kept_exit", "kept_price")
     end
   end
 

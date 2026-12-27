@@ -5,7 +5,7 @@ module Trading
     class PlanPurchase < ApplicationUseCase
       Line = Data.define(:asset, :amount, :exit_price, :exit_side)
 
-      # `lines` is symbol => { amount:, exit_price:, seen_price: }, as typed.
+      # `lines` is symbol => { amount:, exit_price: }, as typed, with the prices the form showed.
       # `form_key` names one form: sending the same thing twice from it saves it once.
       def call(portfolio:, lines:, params:, form_key: nil, dry_run: false)
         assets = yield priced(lines.keys)
@@ -37,7 +37,7 @@ module Trading
 
       def line_params(typed, asset)
         line = strip(typed)
-        line.merge(current_price: Domain::SeenPrice.parse(line[:seen_price], asset))
+        line.merge(current_price: Domain::SeenPrice.parse(line, asset))
       end
 
       def line_from(asset, line)

@@ -2,15 +2,16 @@ module Trading
   module UseCases
     class KeepHolding < ApplicationUseCase
       # `answered` are the crossed exits the form showed: one crossed since then still waits for him.
-      def call(portfolio:, asset:, params:, replaces: nil, seen_price: nil, answered: [])
+      def call(portfolio:, asset:, params:, replaces: nil, answered: [])
         refusal = Domain::DecisionGate.refusal(portfolio: portfolio, asset: asset)
         return Failure([ refusal, asset.symbol ]) if refusal
 
-        seen = Domain::SeenPrice.parse(seen_price, asset)
-        attrs = yield validate(Contracts::KeepHoldingContract, typed(params).merge(current_price: seen))
+        given = typed(params)
+        seen = Domain::SeenPrice.parse(given, asset)
+        attrs = yield validate(Contracts::KeepHoldingContract, given.merge(current_price: seen))
 
         decision = save(portfolio, asset, attrs, replaces, seen, answered)
-        WatchExitPrices.call(asset_id: asset.id, price: asset.current_price)
+        WatchExitPrices.call(asset_id: asset.id)
         Success(decision)
       end
 

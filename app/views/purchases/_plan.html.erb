@@ -39,7 +39,7 @@
         <p><%= t("purchases.new.ya_tiene_salida", when: exits.map { |exit_price| exit_condition(exit_price) }.join(" o ")) %></p>
       <% else %>
         <div class="flex flex-col gap-2">
-          <%= hidden_field_tag "lines[#{asset.symbol}][seen_price]", seen_price(asset, line, @errors&.dig(asset.symbol, :exit_price)), id: nil %>
+          <%= seen_price_fields(asset, line, @errors&.dig(asset.symbol, :exit_price), name: ->(field) { "lines[#{asset.symbol}][#{field}]" }) %>
           <%= label_tag "exit_#{asset.id}", "#{t("market.show.a_que_precio")} (#{asset.currency})", class: "font-semibold" %>
           <%= text_field_tag "lines[#{asset.symbol}][exit_price]", line["exit_price"], id: "exit_#{asset.id}", inputmode: "decimal", autocomplete: "off", "aria-describedby": "exit_error_#{asset.id}", "aria-invalid": (true if @errors&.dig(asset.symbol, :exit_price)), class: field_classes(:lg) %>
           <%= render "market/field_error", id: "exit_error_#{asset.id}", message: line_error(@errors&.dig(asset.symbol), :exit_price, line["exit_price"]) %>
