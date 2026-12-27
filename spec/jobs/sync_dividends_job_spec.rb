@@ -133,6 +133,48 @@ RSpec.describe SyncDividendsJob, type: :job do
       expect(DividendPayment.last.shares_held).to eq(10)
       expect(DividendPayment.last.total_amount).to eq(5.00)
     end
+
+    it "follows the trades noted, added to or deleted after the dividend was known" do
+      described_class.perform_now
+      late = create(:trade, portfolio: portfolio, asset: asset, side: :buy, shares: 10, executed_at: ex_date - 10.days)
+      described_class.perform_now
+      expect(DividendPayment.sole).to have_attributes(shares_held: 10, total_amount: 5)
+
+      more = create(:trade, portfolio: portfolio, asset: asset, side: :buy, shares: 4, executed_at: ex_date - 5.days)
+      described_class.perform_now
+      expect(DividendPayment.sole).to have_attributes(shares_held: 14, total_amount: 7)
+
+      [ late, more ].each(&:discard!)
+      described_class.perform_now
+      expect(DividendPayment.count).to eq(0)
+    end
+
+    it "takes the payment back when the trade is moved past the ex-date" do
+      trade = create(:trade, portfolio: portfolio, asset: asset, side: :buy, shares: 10, executed_at: ex_date - 10.days)
+      described_class.perform_now
+      trade.update!(executed_at: ex_date + 1.day)
+
+      expect { described_class.perform_now }.to change(DividendPayment, :count).from(1).to(0)
+    end
+
+    it "pays nothing for what only the rounding of a split left" do
+      [ [ :buy, 5 ], [ :buy, 5 ], [ :sell, 10 ] ].each { |side, shares| create(:trade, portfolio: portfolio, asset: asset, side: side, shares: shares, executed_at: ex_date - 10.days) }
+      Trading::Domain::SplitAdjuster.new(asset_id: asset.id, ex_date: ex_date + 20.days, ratio_from: 3, ratio_to: 1).adjust!
+
+      expect { described_class.perform_now }.not_to change(DividendPayment, :count)
+    end
+
+    it "keeps to the shares of that day after a split, unless the amount is already in today's" do
+      create(:trade, portfolio: portfolio, asset: asset, side: :buy, shares: 10, executed_at: ex_date - 10.days)
+      Trading::Domain::SplitAdjuster.new(asset_id: asset.id, ex_date: ex_date + 20.days, ratio_from: 1, ratio_to: 10).adjust!
+      described_class.perform_now
+      expect(DividendPayment.sole).to have_attributes(shares_held: 10, total_amount: 5)
+
+      adjusted = dividend_data.map { |data| data.merge(amount_per_share: 0.05, split_adjusted: true) }
+      allow(gateway).to receive(:fetch_dividends).and_return(Dry::Monads::Success(adjusted))
+      described_class.perform_now
+      expect(DividendPayment.sole).to have_attributes(shares_held: 100, total_amount: 5)
+    end
   end
 
   it "does not duplicate existing dividends" do

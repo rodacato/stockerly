@@ -22,11 +22,11 @@ RSpec.describe DividendPayment, type: :model do
     end
   end
 
-  describe "scopes" do
-    it ".recent orders by created_at desc" do
-      create(:dividend_payment, created_at: 2.days.ago)
-      recent = create(:dividend_payment, created_at: 1.hour.ago)
-      expect(DividendPayment.recent.first).to eq(recent)
-    end
+  it "goes by the dividend's day, not by when it was worked out" do
+    paid = create(:dividend_payment, dividend: create(:dividend, ex_date: Date.new(2026, 1, 10), pay_date: Date.new(2026, 2, 1)))
+    late = create(:dividend_payment, dividend: create(:dividend, ex_date: Date.new(2026, 1, 15), pay_date: nil))
+
+    expect(late.on).to eq(Date.new(2026, 1, 15))
+    expect(described_class.recent).to eq([ paid, late ])
   end
 end

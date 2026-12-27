@@ -94,7 +94,7 @@ module MarketData
         run("dividends", symbol).fmap do |entries|
           entries.map do |entry|
             { ex_date: Date.parse(entry["date"]), pay_date: nil,
-              amount_per_share: entry["amount"].to_d, currency: nil }
+              amount_per_share: entry["amount"].to_d, currency: nil, split_adjusted: true }
           end
         end
       end
