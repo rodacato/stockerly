@@ -124,7 +124,7 @@ production:
     class: SyncCetesJob
     schedule: "0 10 * * 0"
 
-  # Auctions are weekly; this keeps the rate series the Consolidado's benchmark
+  # Auctions are weekly; this keeps the rate series the CETES comparison
   # reinvests against (D28). Monday morning, after the week's auction settled.
   sync_cetes_history:
     class: SyncCetesHistoryJob

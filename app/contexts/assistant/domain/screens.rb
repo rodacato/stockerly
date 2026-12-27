@@ -6,7 +6,6 @@ module Assistant
       DESCRIBED = {
         "panorama" => "Hoy: what waits for the user's answer, how the market is, and what is coming for their holdings.",
         "activos" => "Compras: what the user bought and how it is going.",
-        "consolidado" => "Consolidado: the portfolio's value and return over time.",
         "reglas" => "Decisiones: what the user wrote when they decided, and the exits they set.",
         "ajustes" => "Ajustes: settings."
       }.freeze
@@ -14,7 +13,6 @@ module Assistant
       READS = {
         "panorama" => [ [ "market.pulse", {} ], [ "portfolio.events", {} ] ],
         "activos" => [ [ "portfolio.positions", {} ] ],
-        "consolidado" => [ [ "portfolio.positions", {} ] ],
         "reglas" => [ [ "portfolio.decisions", {} ] ]
       }.freeze
 

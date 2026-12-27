@@ -40,15 +40,12 @@ module VelitaHelper
     end
   end
 
-  # A page that answers its own question gets its own key; the rest go by their tab.
-  PAGES = { "portfolios" => "consolidado" }.freeze
-
-  def velita_screen = PAGES[controller_path] || main_nav_items.find { |item| item[:active] }&.dig(:key)
+  def velita_screen = main_nav_items.find { |item| item[:active] }&.dig(:key)
 
   # Where a question about this page starts.
   def velita_path = assistant_path(from: velita_screen, symbol: content_for(:assistant_symbol).presence)
 
-  def assistant_screen_label(key) = t("assistant.pantallas.#{key}", default: :"nav.#{key}")
+  def assistant_screen_label(key) = t("nav.#{key}")
 
   # Drawn per screen (D166) and kept to questions the selector can answer:
   # each one retrieves at least one card, or it would open on a blank answer.

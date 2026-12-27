@@ -1,30 +1,4 @@
 module AssetsHelper
-  # D10: a list declares its currency once in the header and rows drop the
-  # symbol; anything NOT in the declared currency keeps its ISO prefix, because
-  # a bare figure across a mixed MXN+USD portfolio is the exact ambiguity the
-  # multi-currency work exists to kill.
-  def money_cell(amount, currency:, declared:, precision: 2)
-    return "—" if amount.nil?
-    return format_currency_mx(amount, currency: currency, precision: precision) if currency.to_s != declared.to_s
-
-    number_with_precision(amount || 0, precision: precision, delimiter: ",")
-  end
-
-  # Returns [amount, currency]. Portfolio#convert fails loud on a missing rate,
-  # which is right for a calculation and wrong for a screen — a 500 instead of
-  # your holdings. D10 already allows the honest fallback: show the figure in
-  # its own currency with its ISO prefix rather than invent a conversion.
-  def position_amount(position, declared)
-    native = position.market_value
-    from = position.asset.currency
-    return [ nil, from ] if native.nil?
-    return [ native, declared ] if from == declared
-
-    [ position.portfolio.convert(native, from: from, to: declared), declared ]
-  rescue Trading::Domain::MissingFxRate
-    [ native, from ]
-  end
-
   # One percent format, two readings. A change that moved carries its sign, and
   # the sign is the typographic minus — a hyphen is a separator, not a sign. A
   # flat change has no direction to sign, and a distance ("falta 3.2%",
@@ -55,12 +29,6 @@ module AssetsHelper
     return :flat if percent.nil? || percent.zero?
 
     percent.negative? ? :down : :up
-  end
-
-  # D69's first emphasis slot: a fixed-income lot near its maturity reports the
-  # days left instead of a day change it does not have.
-  def maturity_days(position)
-    Trading::Domain::MaturityWindow.days_until(position)
   end
 
   # D9's ladder, cheapest first: owning implies following implies tracked.

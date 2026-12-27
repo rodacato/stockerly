@@ -62,12 +62,6 @@ class Portfolio < ApplicationRecord
     end
   end
 
-  def allocation_by_asset_type(currency: user.preferred_currency)
-    open_positions_with_assets.group_by { |p| p.asset.asset_type }.transform_values do |group|
-      group.sum { |p| position_market_value_in(p, currency) }
-    end
-  end
-
   def allocation_by_currency(currency: user.preferred_currency)
     open_positions_with_assets.group_by { |p| p.asset.currency }.transform_values do |group|
       group.sum { |p| position_market_value_in(p, currency) }

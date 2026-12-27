@@ -59,11 +59,14 @@ Rails.application.routes.draw do
   get  "help",        to: "help#show",        as: :help
 
   get "dashboard",           to: "today#show"
-  # Screens that are gone, sent to the one that answers now.
-  get "panorama", to: redirect("/dashboard", status: 302)
-  get "signals",  to: redirect("/dashboard", status: 302)
-  get "discover", to: redirect("/dashboard", status: 302)
-  get "settings/plan", to: redirect("/settings", status: 302)
+  # Screens that are gone, sent to the one that answers now. No helper, so nothing links to them.
+  get "panorama", to: redirect("/dashboard", status: 302), as: nil
+  get "signals",  to: redirect("/dashboard", status: 302), as: nil
+  get "discover", to: redirect("/dashboard", status: 302), as: nil
+  get "settings/plan", to: redirect("/settings", status: 302), as: nil
+  get "portfolio", to: redirect("/holdings", status: 302), as: nil
+  get "assets",    to: redirect("/holdings", status: 302), as: nil
+  get "positions", to: redirect("/holdings", status: 302), as: nil
   post "usage-events/:name", to: "usage_events#create", as: :usage_events, constraints: { name: /[a-z_.]+/ }
   # A symbol may carry a dot (IVVPESO.MX); the default segment would read ".MX" as a format.
   constraints symbol: %r{[^/]+} do
@@ -81,12 +84,9 @@ Rails.application.routes.draw do
     post "market/:symbol/fundamentals",  to: "market#request_fundamentals", as: :market_asset_fundamentals
   end
 
-  # Propshaft owns the /assets prefix. It lets the exact path /assets through to
-  # the router, but swallows anything nested under it — /assets/tracked is
-  # recognised by the router and still 404s. Sub-screens of Activos therefore
-  # live at their own top-level paths. Moving config.assets.prefix instead was
+  # Propshaft owns the /assets prefix and swallows anything nested under it:
+  # /assets/tracked is recognised by the router and still 404s. Moving config.assets.prefix instead was
   # rejected: the Cloudflare cache rules key on asset paths.
-  get    "assets",                  to: "assets#index"
   get    "tracked",                 to: "assets#tracked",      as: :tracked_assets
   get    "fx_rate",                 to: "fx_rates#show"
   # Tracked absorbed the last of /admin/assets (D9): the catalogue is added
@@ -98,13 +98,9 @@ Rails.application.routes.draw do
   delete "tracked/:id",             to: "assets#untrack",       as: :untrack_asset
   patch  "tracked/:id/toggle_sync", to: "assets#toggle_sync",   as: :toggle_sync_asset
   patch  "tracked/:id/source_symbol", to: "assets#map_source_symbol", as: :map_source_symbol_asset
-  resource  :portfolio, only: [ :show ]
   resources :alerts, only: [ :index, :new, :edit, :create, :update, :destroy ] do
     member { patch :toggle }
   end
-  # Historial. `update` went with the four-tab table: `notes` and `labels` were
-  # written by an endpoint no view ever posted to, and no artboard draws them.
-  resources :positions, only: [ :index ]
   resources :decisions, only: [ :index, :show, :update ]
   resources :holdings, only: [ :index ]
   resource  :savings, only: [ :show ], controller: "savings"

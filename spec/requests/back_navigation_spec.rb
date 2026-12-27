@@ -1,8 +1,7 @@
 require "rails_helper"
 
-# The screens Activos reaches through its foot-of-list rows carry a way back
-# on a phone, the way the settings sub-screens do, instead of the root bar.
-RSpec.describe "Activos sub-screens › way back", type: :request do
+# A screen opened from another carries a way back on a phone instead of the root bar.
+RSpec.describe "Sub-screens › way back", type: :request do
   let(:user) { create(:user, preferred_currency: "USD", onboarded_at: Time.current) }
 
   before do
@@ -16,11 +15,11 @@ RSpec.describe "Activos sub-screens › way back", type: :request do
     "header a[aria-label='Regresar'][href='#{path}']"
   end
 
-  it "leads Tracked, Historial and the importer back to Activos" do
-    [ tracked_assets_path, positions_path, new_trade_import_path ].each do |screen|
+  it "leads each screen back to the one that opens it" do
+    { tracked_assets_path => settings_path, new_trade_import_path => holdings_path }.each do |screen, opener|
       get screen
 
-      expect(page_body).to have_css(back_link_to(screen == tracked_assets_path ? assets_path : holdings_path)), screen
+      expect(page_body).to have_css(back_link_to(opener)), screen
       expect(page_body).to have_no_css("header a[aria-label='Ir a Hoy']"), screen
     end
   end
@@ -29,8 +28,10 @@ RSpec.describe "Activos sub-screens › way back", type: :request do
     get new_trade_import_path
     expect(page_body).to have_css("a[aria-current='page']", text: "Compras")
 
-    get totp_enrollment_path
-    expect(page_body).to have_css("a[aria-current='page'][aria-label='Ajustes']")
+    [ totp_enrollment_path, tracked_assets_path ].each do |screen|
+      get screen
+      expect(page_body).to have_css("a[aria-current='page'][aria-label='Ajustes']"), screen
+    end
   end
 
   it "leads the import review back to the file picker" do

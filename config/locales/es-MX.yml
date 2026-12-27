@@ -414,29 +414,6 @@ es-MX:
       titulo_editar: Editar regla
       ventana: Días antes
   assets:
-    index:
-      cartera: Holdings
-      del_patrimonio: "%{percent} del patrimonio"
-      falta: falta %{percent}
-      importar: Importar movimientos
-      importar_desc: Carga movimientos en el formato de Stockerly, de archivo o pegados.
-      invertido: Invertido %{amount}
-      no_realizada: No realizada %{amount}
-      sigues: sigues %{percent}
-      titulo: Activos
-      titulos:
-        one: 1 título
-        other: "%{count} títulos"
-      vacio_cartera_cuerpo: Registra tu primer movimiento y tu patrimonio empieza
-        a contarse solo.
-      vacio_cartera_titulo: Aún no tienes posiciones
-      vacio_watchlist_cuerpo: Sigue un activo y verás cómo se mueve desde que lo agregaste.
-      vacio_watchlist_titulo: Tu watchlist está vacía
-      valor_de_mercado: VALOR DE MERCADO · %{currency}
-      ver_historial_desc: Movimientos, dividendos cobrados y posiciones cerradas
-      ver_tracked: Tracked
-      ver_tracked_desc: Lo que tu instancia sincroniza y cuánto presupuesto queda
-      watchlist: Watchlist
     tracked:
       agregado: "%{symbol} se agregó a Tracked."
       agregar: Agregar activo
@@ -606,14 +583,12 @@ es-MX:
           no una regla. Describe el mercado de EE. UU., no tu cartera.
         titulo: Volatilidad
       vs_cetes:
-        cuerpo: Tu rendimiento del último mes, sin contar lo que depositaste o retiraste,
-          menos lo que habrían rendido CETES a 28 días reinvertidos. Se dice en puntos,
-          porque es la diferencia entre dos rendimientos.
+        cuerpo: Lo que habrías ganado, en pesos, si en las mismas fechas y con los
+          mismos montos de tus compras hubieras metido el dinero en CETES a 28 días
+          y lo reinvirtieras. Compras lo pone junto a lo que ganaron tus inversiones.
         titulo: Contra CETES
     launcher:
       abrir: Pregúntale a Velita
-    pantallas:
-      consolidado: Consolidado
     questions:
       answer:
         buscando: Buscando…
@@ -811,10 +786,6 @@ es-MX:
       fixed_income: Renta fija
       index: Índice
       stock: Acción
-    vencimiento:
-      one: vence mañana
-      other: vence en %{count} días
-      zero: vence hoy
   data_sources:
     alpaca_us: Acciones EE. UU. — Alpaca
     banxico_cetes: CETES — Banxico
@@ -2236,70 +2207,6 @@ es-MX:
       ya_tengo: 'Ya anotaste: %{names}'
     step_header:
       paso: Paso %{step} de %{total}
-  portfolios:
-    show:
-      aportado: Base inicial + aportaciones netas
-      como_ha_ido: Cómo ha ido
-      como_repartido: Cómo está repartido
-      dolar_cuerpo: "%{share}% de tu patrimonio (%{amount}) está en activos que cotizan
-        en dólares."
-      dolar_nota: Es una cuenta sobre lo que tienes hoy, no un pronóstico del tipo
-        de cambio.
-      dolar_si_baja: Si el dólar bajara %{percent}% frente al peso, ese tramo valdría
-        %{effect} menos en pesos.
-      dolar_titulo: Cuánto pesa el dólar
-      en_el_periodo: "%{percent} en el periodo"
-      igual_cetes: Igual que CETES
-      igual_hold: Igual que comprar y mantener
-      igual_ipc: Igual que el IPC
-      patrimonio_total: PATRIMONIO TOTAL · %{currency}
-      periodo:
-        m1: 1M
-        m3: 3M
-        max: Máx
-        y1: 1A
-        ytd: YTD
-      por_sector: por sector · %{currency}
-      por_tipo: por tipo · %{currency}
-      rango_real: Del %{from} al %{to} · %{currency} · rendimiento acumulado, no anualizado
-      sector:
-        otros: Otros
-        sin_sector: Sin sector
-      sin_comparacion: Aún no hay datos suficientes para comparar este periodo.
-      sin_historial_cuerpo: El gráfico aparece cuando haya al menos dos días de historial.
-      sin_historial_titulo: Todavía no hay curva que dibujar
-      titulo: Consolidado
-      toggle:
-        sector: Sector
-        tipo: Tipo
-      tu_patrimonio: TU PATRIMONIO · %{currency}
-      twr_nota: Las comparaciones en puntos se calculan con rendimiento ponderado
-        por tiempo, para que meter o sacar dinero no las infle.
-      valio_la_pena: "¿Valió la pena?"
-      valor: Valor de tu patrimonio
-      vas_abajo: vas abajo
-      vas_arriba: vas arriba
-      vs_cetes: VS CETES %{term}D
-      vs_cetes_cuerpo: Tu %{mine} contra el %{benchmark} que habrían rendido los mismos
-        MXN en CETES a %{term} días, reinvertidos del %{from} al %{to}.
-      vs_hold: VS SÓLO MANTENER
-      vs_hold_cuerpo: Si no hubieras movido nada desde el %{from}, al %{to} tendrías
-        %{value}. Tus compras y ventas restaron %{points} puntos.
-      vs_hold_cuerpo_igual: Si no hubieras movido nada desde el %{from}, al %{to}
-        tendrías %{value}. Tus compras y ventas no cambiaron el resultado.
-      vs_hold_cuerpo_positivo: Si no hubieras movido nada desde el %{from}, al %{to}
-        tendrías %{value}. Tus compras y ventas sumaron %{points} puntos.
-      vs_ipc: VS IPC
-      vs_ipc_cuerpo: Tu %{mine} contra el %{benchmark} del IPC del %{from} al %{to}.
-        El IPC es un índice de precio, sin dividendos.
-      vs_spy: EL MISMO DINERO EN SPY
-      vs_spy_cuerpo: Lo tuyo vale %{mine}. Lo mismo que compraste, los mismos días,
-        en SPY valdría %{benchmark}.
-      vs_spy_no_alcanzaba: Sacaste más dinero del que habría quedado en SPY, así que
-        no hay con qué comparar.
-      vs_spy_nota: Desde tu primera compra. Sin contar dividendos ni comisiones.
-      vs_spy_sin_precio: No hay precio de SPY para el %{date}, así que no hay con
-        qué comparar.
   posicion:
     cerrar: Cerrar posición
     costo_prom: Costo prom.
@@ -2320,34 +2227,14 @@ es-MX:
     ver_todas: Ver todas
   positions:
     index:
-      cerrada_linea: cerrada el %{fecha} · %{titulos}
-      cerradas: Posiciones cerradas
-      cerradas_moneda: Ganancia realizada, en %{currency}
-      cerradas_vacio: Aún no cierras ninguna posición
-      cerradas_vacio_cuerpo: Cuando vendas todo lo que tienes de un activo, aparecerá
-        aquí con lo que dejó.
       confirmar_borrado: "¿Borrar este movimiento?"
-      corregir_en_compras: Corregir o borrar un movimiento, en Compras
-      dividendo_linea: "%{fecha} · %{titulos} · %{por_titulo} por título"
-      dividendos: Dividendos cobrados
-      dividendos_moneda: Valores en la moneda de cada pago
-      dividendos_vacio: Aún no has cobrado dividendos
-      dividendos_vacio_cuerpo: Los pagos aparecen aquí cuando la fuente los reporta.
       editar: Corregir
       editar_este: 'Corregir: %{movimiento}'
       eliminar: Borrar
       eliminar_este: 'Borrar: %{movimiento}'
       lado_buy: compra
       lado_sell: venta
-      movimientos: Movimientos
-      movimientos_moneda: Valores en la moneda de cada operación
-      movimientos_vacio: Aún no registras movimientos
-      movimientos_vacio_cuerpo: Cada compra y venta que registres queda aquí.
       si_eliminar: Sí, borrar
-      sin_cartera: No encontramos tu cartera.
-      sin_tc: sin TC
-      titulo: Historial
-      ver_todos: Ver los %{count} movimientos
   profiles:
     flash:
       actualizado: Perfil actualizado.
@@ -2804,23 +2691,8 @@ es-MX:
       titulo: Crea tu cuenta
     ya_completado: Esta instancia ya está configurada.
   shared:
-    day_change:
-      cambio: "%{percent} · vs. registro de ayer"
-      sin_base: 'Cambio diario: sin registro previo comparable'
     flash_message:
       cerrar: Cerrar
-    valuation_caption:
-      desactualizado: Hay cotizaciones desactualizadas · más de %{minutes} minutos
-        sin actualizar.
-      error_proveedor: Falló la última sincronización de uno o más activos. La valuación
-        usa las últimas cotizaciones disponibles.
-      fecha: 'Cotización más antigua: %{date} · CDMX'
-      fuentes: Fuentes y fechas por activo en su detalle
-      sin_fecha: Fecha de cotización sin registrar
-    valuation_notice:
-      cuerpo: Falta el precio de una o más posiciones. El patrimonio y el resultado
-        se mostrarán cuando haya cotizaciones; tus títulos y costos siguen registrados.
-      titulo: Valuación no disponible
     welcome_body:
       bug_enlace: Ábrelo en GitHub.
       bug_pregunta: "¿Encontraste un bug?"

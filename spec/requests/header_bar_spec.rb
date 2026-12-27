@@ -39,11 +39,10 @@ RSpec.describe "HeaderBar", type: :request do
   # The negative case: a tab destination keeps the logo+bell bar. A back arrow
   # on a root screen would point at nothing.
   it "leaves the logo+bell bar on a tab destination" do
-    get assets_path
+    get holdings_path
 
     expect(response).to have_http_status(:ok)
     expect(response.body).not_to include(%(aria-label="#{I18n.t("nav.regresar")}"))
-    expect(response.parsed_body.css("h1.sr-only")).not_to be_empty
   end
 
   def page_title_for(path)

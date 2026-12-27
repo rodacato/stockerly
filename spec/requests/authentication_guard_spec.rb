@@ -14,7 +14,7 @@ RSpec.describe "Authentication guard", type: :request do
   end
 
   it "redirects /portfolio to login when not authenticated" do
-    get portfolio_path
+    get holdings_path
     expect(response).to redirect_to(login_path)
   end
 

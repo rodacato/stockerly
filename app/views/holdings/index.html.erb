@@ -10,6 +10,7 @@
       <p><%= t(".vacio") %></p>
       <%= link_to t("today.show.importar"), new_trade_import_path, class: button_classes(:primary, :lg, "text-center") %>
     </section>
+    <%= render "holdings/followed", items: @holdings[:followed] if @holdings[:followed].any? %>
   <% else %>
     <% totals = @holdings[:totals] %>
     <header class="flex flex-col gap-2">
@@ -119,22 +120,7 @@
       <% end %>
     </section>
 
-    <% if @holdings[:followed].any? %>
-      <section aria-labelledby="lo_que_sigues">
-        <h2 id="lo_que_sigues" class="border-b border-fg-default pb-2 text-xl font-bold tracking-tight"><%= t(".lo_que_sigues") %></h2>
-        <ul>
-          <% @holdings[:followed].each do |item| %>
-            <li class="border-b border-border-default">
-              <%= link_to market_asset_path(item.asset.symbol, from: "compras"), class: "flex min-h-14 items-center justify-between gap-4 py-3" do %>
-                <span class="min-w-0"><strong class="block truncate font-semibold"><%= asset_display_name(item.asset) %></strong>
-                  <span class="block text-sm text-fg-subtle"><%= followed_sentence(item) %></span></span>
-                <span class="shrink-0 text-right text-sm tabular-nums"><%= item.asset.current_price ? "#{plain_price(item.asset.current_price)} #{item.asset.currency}" : t("today.sin_precio") %></span>
-              <% end %>
-            </li>
-          <% end %>
-        </ul>
-      </section>
-    <% end %>
+    <%= render "holdings/followed", items: @holdings[:followed] if @holdings[:followed].any? %>
 
     <nav aria-label="<%= t(".mas") %>" class="flex flex-col gap-3">
       <%= link_to t("today.show.importar"), new_trade_import_path, class: button_classes(:secondary, :lg, "text-center") %>

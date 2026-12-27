@@ -1,4 +1,4 @@
-# The auction yields the Consolidado's benchmark reinvests against. Keyed by
+# The auction yields the CETES comparison reinvests against. Keyed by
 # date the way FxRateHistory is, and for the same reason: a comparison over a
 # period needs the rates of that period, not today's.
 class CetesRateHistory < ApplicationRecord

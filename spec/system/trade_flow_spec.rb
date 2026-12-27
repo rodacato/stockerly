@@ -21,7 +21,7 @@ RSpec.describe "Trade flow", type: :system do
       asset_symbol: "AAPL", side: "buy", shares: "10", price_per_share: "150.0"
     }
 
-    visit positions_path
+    visit holdings_path
     expect(page).to have_content("AAPL")
     expect(page).to have_content("10")
   end
@@ -33,7 +33,7 @@ RSpec.describe "Trade flow", type: :system do
       asset_symbol: "AAPL", side: "sell", shares: "5", price_per_share: "150.0"
     }
 
-    visit positions_path
+    visit holdings_path
     expect(page).to have_content("AAPL")
     expect(page).to have_content("15")
   end
@@ -45,16 +45,16 @@ RSpec.describe "Trade flow", type: :system do
       asset_symbol: "AAPL", side: "sell", shares: "10", price_per_share: "150.0"
     }
 
-    visit positions_path(tab: "closed")
+    visit holdings_path
     expect(page).to have_content("AAPL")
   end
 
-  it "shows trade in Trade Log tab after execution" do
+  it "lists the trade after execution" do
     page.driver.post trades_path, trade: {
       asset_symbol: "AAPL", side: "buy", shares: "5", price_per_share: "150.0"
     }
 
-    visit positions_path(tab: "trades")
+    visit holdings_path
     expect(page).to have_content("AAPL")
     expect(page).to have_content("Compra")
   end

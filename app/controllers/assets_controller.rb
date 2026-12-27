@@ -2,23 +2,6 @@ class AssetsController < AuthenticatedController
   rate_limit to: 10, within: 1.minute, only: [ :toggle_sync, :track ]
   rate_limit to: 15, within: 1.minute, only: :search_ticker
 
-  def index
-    data = Trading::UseCases::LoadAssets.call(user: current_user, tab: params[:tab])
-
-    @tab             = data[:tab]
-    @currency        = data[:currency]
-    @portfolio       = data[:portfolio]
-    @summary         = data[:summary]
-    @positions       = data[:positions]
-    @holdings        = data[:holdings]
-    @watchlist_items = data[:watchlist_items]
-    @watchlist_gaps  = data[:watchlist_gaps]
-    @sparkline_closes = data[:sparkline_closes]
-    @day_changes     = data[:day_changes]
-    @fx_unavailable  = data[:fx_unavailable]
-    @prices_unavailable = data[:prices_unavailable]
-  end
-
   def tracked
     @query = params[:q].presence
     data = Trading::UseCases::LoadTrackedAssets.call(user: current_user, query: @query)
