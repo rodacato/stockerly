@@ -41,6 +41,8 @@
       <%= render "components/nav_row", icon: "verified_user", path: totp_enrollment_path,
                  title: t(".dos_pasos"), description: t(".dos_pasos_desc") %>
     <% end %>
+    <%= render "components/nav_row", icon: "help", path: help_path,
+               title: t(".ayuda"), description: t(".ayuda_desc") %>
   </section>
 
   <section id="avisos" class="flex scroll-mt-20 flex-col gap-3">
@@ -99,28 +101,27 @@
                title: t(".asistente"), description: t(".asistente_desc") %>
   </section>
 
-  <section class="flex flex-col gap-3">
-    <h2 class="border-b border-fg-default pb-2 text-xl font-bold tracking-tight"><%= t(".mantenimiento_titulo") %></h2>
-    <%= render "components/nav_row", icon: "monitor_heart", path: admin_settings_path,
-               title: t(".estado"), description: t(".estado_desc") %>
-    <%= render "components/nav_row", icon: "checklist", path: "/admin/jobs", external: true,
-               title: t(".trabajos"), description: t(".trabajos_desc") %>
-    <%= render "components/nav_row", icon: "description", path: admin_logs_path,
-               title: t(".registros"), description: t(".registros_desc") %>
-    <%= render "components/nav_row", icon: "analytics", path: admin_usage_path,
-               title: t(".uso"), description: t(".uso_desc"), badge: (t(".uso_apagado") unless @usage_tracking) %>
-    <%# ADR-020: only when the switch is on — the row is the developer surface,
-        not a permanent part of the hub. %>
-    <% if @developer_mode %>
-      <%= render "components/nav_row", icon: "bug_report", path: admin_errors_path,
-                 title: t(".errores"), description: t(".errores_desc") %>
-    <% end %>
-  </section>
-
   <%= render "settings/appearance", user: @user %>
 
-  <%= render "components/nav_row", icon: "help", path: help_path,
-             title: t(".ayuda"), description: t(".ayuda_desc") %>
+  <details class="group">
+    <%= render "components/fold_summary", label: t(".mantenimiento_titulo"), class_name: "border-b border-fg-default text-xl font-bold tracking-tight" %>
+    <div class="flex flex-col gap-3 pt-3">
+      <%= render "components/nav_row", icon: "monitor_heart", path: admin_settings_path,
+                 title: t(".estado"), description: t(".estado_desc") %>
+      <%= render "components/nav_row", icon: "checklist", path: "/admin/jobs", external: true,
+                 title: t(".trabajos"), description: t(".trabajos_desc") %>
+      <%= render "components/nav_row", icon: "description", path: admin_logs_path,
+                 title: t(".registros"), description: t(".registros_desc") %>
+      <%= render "components/nav_row", icon: "analytics", path: admin_usage_path,
+                 title: t(".uso"), description: t(".uso_desc"), badge: (t(".uso_apagado") unless @usage_tracking) %>
+      <%# ADR-020: only when the switch is on — the row is the developer surface,
+          not a permanent part of the hub. %>
+      <% if @developer_mode %>
+        <%= render "components/nav_row", icon: "bug_report", path: admin_errors_path,
+                   title: t(".errores"), description: t(".errores_desc") %>
+      <% end %>
+    </div>
+  </details>
 
   <%= button_to logout_path, method: :delete,
                 class: button_classes(:secondary, :lg, "flex w-full items-center justify-center gap-2") do %>

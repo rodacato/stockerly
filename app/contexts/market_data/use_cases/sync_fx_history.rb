@@ -8,7 +8,7 @@ module MarketData
       DEFAULT_LOOKBACK = 7
 
       def call(from: nil, to: Date.current, gateway: nil)
-        from ||= to - DEFAULT_LOOKBACK
+        from = [ from || (to - DEFAULT_LOOKBACK), MarketData::Gateways::BanxicoGateway::FIX_SERIES_START ].max
         gateway ||= MarketData::Gateways::BanxicoGateway.new
 
         fixes = yield banxico_breaker.call { gateway.fetch_fx_fixes(from: from, to: to) }

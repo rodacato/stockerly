@@ -20,8 +20,11 @@
   <% when :savings %>
     <% if today.values_at(:upcoming, :landed).all?(&:empty?) %><p><%= t("today.show.ahorro.nada") %> <%= link_to t("today.show.ahorro.ver"), savings_path, class: "underline" %></p><% end %>
   <% when :first_prices %>
-    <p><%= t("today.show.primeros_precios") %></p>
-    <p class="text-sm text-fg-subtle"><%= link_to t("today.show.si_no_llegan"), settings_path, class: "underline" %></p>
+    <% attended = HealthMetrics.queue_attended? %>
+    <p class="font-semibold"><%= t("today.show.ya_anote", names: today[:rows].first(5).map { |row| row.asset.name }.to_sentence) %></p>
+    <p><%= attended ? t("today.show.primeros_precios") : t("today.show.precios_detenidos") %></p>
+    <p><%= link_to(attended ? t("today.show.si_no_llegan") : t("today.show.ver_ajustes"), settings_path, class: "underline") %></p>
+    <%= link_to t("today.show.anotar_otra"), new_trade_path, class: button_classes(:primary, :lg, "text-center") %>
   <% when :calm %>
     <p><%= watching_sentence(today[:rows]) %></p>
   <% end %>

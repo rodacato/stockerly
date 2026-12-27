@@ -31,7 +31,15 @@ module MarketData
 
       def self.all = new.all
 
+      # Without the quotas, which may ask the provider: safe on a screen that has to open at once.
+      def self.states = new.states
+
       def self.for_capability(capability) = new.for_capability(capability)
+
+      def states
+        DataSourceRegistry.all.map(&:integration_name).uniq.filter_map { |provider| integrations[provider] }
+                          .to_h { |integration| [ integration.provider_name, state_for(integration) ] }
+      end
 
       def all
         DataSourceRegistry.all

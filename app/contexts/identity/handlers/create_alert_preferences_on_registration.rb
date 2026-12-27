@@ -8,7 +8,7 @@ module Identity
 
         user.create_alert_preference!(
           email_digest: true,
-          urgent_email: false
+          urgent_email: true
         )
       end
     end

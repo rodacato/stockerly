@@ -6,9 +6,9 @@ module Administration
 
       # What stops updating without each key, as the assets that depend on it.
       KEY_NEEDED_BY = {
-        "CoinGecko" => { asset_type: :crypto },
-        "ExchangeRate" => { currency: "USD" },
-        "Banxico" => { asset_type: :fixed_income }
+        "CoinGecko" => [ { asset_type: :crypto } ],
+        "ExchangeRate" => [ { currency: "USD" } ],
+        "Banxico" => [ { asset_type: :fixed_income }, { currency: "USD" } ]
       }.freeze
 
       def call(user:)
@@ -28,7 +28,7 @@ module Administration
       # A source nobody has asked yet is also disconnected; only a failed answer counts.
       def broken_sources
         failed = Integration.where.not(last_failure_at: nil).pluck(:provider_name)
-        sources.select { |source| source.state == :blocked && failed.include?(source.provider) }.map { |source| item(:source, source.name) }
+        with_state(:blocked).intersection(failed).sort.map { |provider| item(:source, provider) }
       end
 
       def assistant
@@ -37,8 +37,8 @@ module Administration
       end
 
       def missing_keys
-        without_key = sources.select { |source| source.state == :no_key }.map(&:provider)
-        KEY_NEEDED_BY.filter_map { |provider, assets| item(:key, provider) if without_key.include?(provider) && Asset.syncing.exists?(assets) }
+        without_key = with_state(:no_key)
+        KEY_NEEDED_BY.filter_map { |provider, assets| item(:key, provider) if without_key.include?(provider) && assets.any? { |kind| Asset.syncing.exists?(kind) } }
       end
 
       # Silence is expected while it is paused, unattended or newer than the wait itself.
@@ -56,7 +56,9 @@ module Administration
 
       def recovery_codes(user) = (item(:recovery_codes) if user.otp_enrolled? && user.unused_recovery_codes_count.zero?)
 
-      def sources = @sources ||= MarketData::Domain::SourceCatalogue.all
+      def with_state(state) = states.select { |_, current| current == state }.keys
+
+      def states = @states ||= MarketData::Domain::SourceCatalogue.states
     end
   end
 end

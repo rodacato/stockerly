@@ -46,7 +46,11 @@ module TodayHelper
     t("today.sales", when: row.exits.map { |exit_price| exit_condition(exit_price) }.join(" o "))
   end
 
-  def today_title(today) = t("today.show.estado.#{today[:state]}", count: today.values_at(:pending, :sales, :purchases, :questions).sum(&:size))
+  def today_title(today)
+    return t("today.show.estado.sin_precios") if today[:state] == :first_prices && !HealthMetrics.queue_attended?
+
+    t("today.show.estado.#{today[:state]}", count: today.values_at(:pending, :sales, :purchases, :questions).sum(&:size))
+  end
 
   # Hoy in a few lines, for the summary: what waits for him first, then the market and what he holds.
   def today_lines(today, notices)

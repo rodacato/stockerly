@@ -18,6 +18,11 @@ class Portfolio < ApplicationRecord
   # week leaves room for a missed publication on either side of it.
   MAX_RATE_STALENESS_DAYS = 7
 
+  # Nothing before the inception is valued, so a trade recorded late moves it back.
+  def started_by(date)
+    update!(inception_date: date) if inception_date.nil? || date < inception_date
+  end
+
   def open_positions
     positions.where(status: :open)
   end

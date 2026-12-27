@@ -2410,10 +2410,10 @@ es-MX:
       llaves_sin: 'No para empezar. Sin llaves tienes: precios de acciones y ETFs,
         tus compras, tus decisiones y tu ahorro en cetesdirecto. El resultado en pesos
         espera a tener el tipo de cambio.'
-      moneda: En dólares; en pesos si es de México.
+      moneda: En dólares, aunque hayas pagado en pesos. Si es de México, en pesos.
       nada: Todavía no tengo nada, seguir
       no_esta: "¿No está la tuya? Sigue sin ella; después la agregas desde Buscar."
-      precio: "¿A qué precio?"
+      precio: "¿A cuánto cada una?"
       seguir: Seguir
       sin_llaves: No necesitas ninguna llave ni conectar tu broker.
       subir: Subir mi estado de cuenta
@@ -2947,7 +2947,7 @@ es-MX:
       estado: Estado y mantenimiento
       estado_desc: Actualizar ahora, pausar, correo para los reportes y cambios recientes
       fuentes_titulo: Fuentes y asistente
-      importar: Importar movimientos
+      importar: Subir mis compras
       importar_desc: Sube el estado de cuenta de Bitso o de cetesdirecto, o un CSV
         en el formato de Stockerly
       instancia_cuerpo: Todo esto corre en tu servidor.
@@ -2975,7 +2975,7 @@ es-MX:
       resumen_hoy_desc: Cada mañana a las 8:00 CDMX, lo que Hoy diría; los domingos,
         tu semana. Necesita los avisos en el teléfono activados.
       seguimiento: Lo que sigues
-      seguimiento_desc: Agrega, pausa, repara o quita una inversión
+      seguimiento_desc: 'Las que vigilo: agrega, pausa o quita'
       tema: Apariencia y región
       tema_claro: Claro
       tema_control: Tema
@@ -3003,8 +3003,8 @@ es-MX:
       nombre: Nombre
       nombre_placeholder: Ej. Adrian
       sin_correo: 'Guarda bien tu contraseña: si tu servidor no envía correos, no
-        se puede recuperar. Los códigos de recuperación solo sustituyen al segundo
-        factor.'
+        se puede recuperar. Los códigos de recuperación solo reemplazan al teléfono,
+        no a la contraseña.'
       submit: Crear cuenta y continuar
       subtitulo: Es la única cuenta de esta instalación.
       titulo: Crea tu cuenta
@@ -3124,6 +3124,7 @@ es-MX:
         vencio: El %{fecha} te tocaba recibir %{amount} de %{issuers}. No sé si se
           volvieron a invertir; lo puedes ver en cetesdirecto.
         ver: Ver mi ahorro
+      anotar_otra: Anotar otra compra
       aviso_detalle: Pusiste %{price} %{currency}. Llegó a %{crossed} y hoy está en
         %{now}.
       aviso_titulo: "%{name} llegó a tu precio de salida"
@@ -3143,6 +3144,7 @@ es-MX:
           one: Tienes 1 cosa por contestar
           other: Tienes %{count} cosas por contestar
         savings: Hoy no tienes que hacer nada
+        sin_precios: Todavía no hay precios
         sold_out: Hoy no tienes ninguna inversión
         unsure: No sé si hoy tienes algo por contestar
       evento:
@@ -3168,8 +3170,10 @@ es-MX:
       no_vigilo: No has puesto precios de salida, así que no vigilo ninguno.
       nunca: nunca lo he tenido
       precio_viejo: mi último precio es de %{edad}.
-      primeros_precios: Tardan unos minutos. Vuelve a abrir Hoy y ya puedes escribir
-        a qué precio saldrías.
+      precios_detenidos: Su precio no va a llegar hasta que arranquen las tareas automáticas
+        de tu servidor.
+      primeros_precios: Su precio tarda unos minutos. Vuelve a abrir Hoy y ya puedes
+        escribir a cuánto saldrías.
       revisa_broker: Mis precios son viejos. Revisa estos en tu broker.
       revisar: Cómo salió lo que decidiste de %{name} el %{fecha}
       seguir: Buscar una que me interesa
@@ -3181,12 +3185,14 @@ es-MX:
       vacio: Súbelas y te digo cada día si algo espera tu respuesta.
       venta_detalle: Yo no vendo. Hazlo en tu broker y dímelo aquí.
       venta_titulo: 'Quedaste en vender %{name}: %{part}'
+      ver_ajustes: Ver cómo en Ajustes
       ver_otras:
         one: Ver la otra
         other: Ver las otras %{count}
       vigilo:
         one: Vigilo 1 precio de salida.
         other: Vigilo %{count} precios de salida.
+      ya_anote: Ya anoté %{names}
     sin_dato: Sin dato
     sin_precio: Sin precio
     sin_salida: Sin precio de salida
@@ -3301,6 +3307,10 @@ es-MX:
         invalid_rows:
           one: 'Hay 1 fila que no puedo leer:'
           other: 'Hay %{count} filas que no puedo leer:'
+        missing_fx_history:
+          one: 'Se pagó en otra moneda y me falta el tipo de cambio de ese día:'
+          other: 'Se pagaron en otra moneda y me falta el tipo de cambio de %{count}
+            días:'
         not_found: No encontré tu cartera.
         otro_archivo: Elegir otro archivo
         oversold:
