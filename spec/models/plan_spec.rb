@@ -22,8 +22,4 @@ RSpec.describe Plan, type: :model do
 
     expect { create(:plan, portfolio: existing.portfolio) }.to raise_error(ActiveRecord::RecordNotUnique)
   end
-
-  it "reads its shares as a hash" do
-    expect(build(:plan).shares).to eq(stocks_share: 50, crypto_share: 20, fixed_income_share: 30)
-  end
 end

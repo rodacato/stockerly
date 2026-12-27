@@ -44,7 +44,7 @@ RSpec.describe "Icons", type: :system, js: true do
   end
 
   it "draws the empty state's icon at the size the artboard does" do
-    visit signals_path
+    visit market_asset_path("NOPE")
 
     expect(page).to have_css("svg.icon.text-6xl", wait: 5)
     expect(computed("svg.icon.text-6xl", "width")).to eq("60px")
