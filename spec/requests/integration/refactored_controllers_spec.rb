@@ -7,27 +7,6 @@ RSpec.describe "Refactored controller flows", type: :request do
     login_as(user)
   end
 
-  describe "Alerts dashboard via Use Case" do
-    it "loads rules, events, and preferences from database" do
-      create(:asset, symbol: "AAPL", currency: "USD")
-      create(:alert_rule, user: user, asset_symbol: "AAPL", condition: "price_crosses_above", threshold_value: 200.0)
-      create(:alert_preference, user: user, email_digest: true)
-
-      get alerts_path
-
-      expect(response).to have_http_status(:ok)
-      expect(response.body).to include("AAPL")
-      # The card states the condition in words; the bare number never meant
-      # anything to a reader.
-      expect(response.body).to include("cruza USD 200 al alza")
-    end
-
-    it "renders empty state when no alerts" do
-      get alerts_path
-      expect(response).to have_http_status(:ok)
-    end
-  end
-
   describe "Notifications via Use Case" do
     it "lists notifications and shows unread count" do
       create(:notification, user: user, title: "Price Alert: AAPL", read: false)

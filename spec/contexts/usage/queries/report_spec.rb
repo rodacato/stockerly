@@ -26,12 +26,12 @@ RSpec.describe Usage::Queries::Report do
   end
 
   it "sets each offer against the actions that came from it, and only those" do
-    event("rule_suggestion.shown", at: now)
-    event("rule_suggestion.shown", at: now)
-    event("rule.created", at: now, via: "rule_suggestion")
-    event("rule.created", at: now, via: "direct")
+    event("assistant.suggestion_shown", at: now)
+    event("assistant.suggestion_shown", at: now)
+    event("question.sent", at: now, via: "suggestion")
+    event("question.sent", at: now, via: "typed")
 
-    funnel = described_class.call(now: now)[:funnels].find { |entry| entry[:funnel].key == "rule_suggestion" }
+    funnel = described_class.call(now: now)[:funnels].find { |entry| entry[:funnel].key == "assistant_suggestion" }
 
     expect(funnel[:rows].first.drop(1)).to eq([ 2, 1 ])
   end

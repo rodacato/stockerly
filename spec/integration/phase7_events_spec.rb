@@ -13,14 +13,6 @@ RSpec.describe "Phase 7 Domain Events" do
     end
   end
 
-  describe Alerts::Events::AlertRuleTriggered do
-    it "has required attributes" do
-      event = described_class.new(alert_rule_id: 1, user_id: 2, asset_symbol: "AAPL", triggered_price: "200.0")
-
-      expect(event.triggered_price).to eq("200.0")
-    end
-  end
-
   describe Trading::Events::TradeExecuted do
     it "has required attributes" do
       event = described_class.new(trade_id: 1, user_id: 2, position_id: 3, side: "buy", shares: "10")

@@ -8,10 +8,7 @@ module Checks
   # *bare* constant — MarketIndex.major, FearGreedReading.latest_* — which is
   # why this looks for model names rather than namespaces.
   #
-  # Only that pair is enforced. ADR-002's amendment of 2026-09-04 declares the
-  # Alerts pairs too — Alerts→MarketData on the same terms, Alerts→Trading as a
-  # dependency that does not exist — and extending this check to Alerts would
-  # land green today. Identity reaching for Integration and MarketIndex in
+  # Only that pair is enforced. Identity reaching for Integration and MarketIndex in
   # CreateFirstAdmin is BND-02, still undecided; a check that invented that rule
   # would be enforcing an opinion.
   #
@@ -23,7 +20,6 @@ module Checks
 
     OWNERS = {
       "administration" => %w[ErrorEvent Integration SiteConfig SiteConfigChange],
-      "alerts"         => %w[AlertEvent AlertPreference AlertRule],
       "assistant"      => %w[AssistantConversation AssistantMessage],
       "identity"       => %w[OtpRecoveryCode],
       "market_data"    => %w[
@@ -31,7 +27,7 @@ module Checks
         FearGreedReading FinancialStatement InflationReading MarketHoliday MarketIndex MarketIndexHistory
         NewsArticle ReportCheck StockSplit TechnicalObservation TechnicalReading TrendScore
       ],
-      "notifications"  => %w[Notification PushSubscription],
+      "notifications"  => %w[AlertEvent AlertPreference AlertRule Notification PushSubscription],
       "usage"          => %w[AppOpen UsageEvent],
       "trading"        => %w[
         Decision DividendPayment ExitPrice Plan Portfolio PortfolioSnapshot Position SavedLink

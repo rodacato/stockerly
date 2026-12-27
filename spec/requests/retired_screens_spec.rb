@@ -9,7 +9,8 @@ RSpec.describe "Retired screens", type: :request do
     "/settings/plan" => "/settings",
     "/portfolio" => "/holdings",
     "/assets" => "/holdings",
-    "/positions" => "/holdings"
+    "/positions" => "/holdings",
+    "/alerts" => "/decisions"
   }.each do |old, replacement|
     it "sends #{old} to #{replacement}" do
       login_as(create(:user, onboarded_at: Time.current))

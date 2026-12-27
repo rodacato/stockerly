@@ -46,7 +46,7 @@ class ProfilesController < AuthenticatedController
   end
 
   def update_preferences
-    Alerts::UseCases::UpdatePreferences.call(
+    Notifications::UseCases::UpdatePreferences.call(
       user: current_user,
       params: preference_params.to_h.symbolize_keys
     )

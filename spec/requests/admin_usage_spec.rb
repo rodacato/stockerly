@@ -32,7 +32,7 @@ RSpec.describe "Admin · Uso", type: :request do
       get admin_usage_path
 
       expect(response.body).to include(I18n.t("admin.usage.show.encendido", fecha: "22 oct"))
-      expect(response.body.scan(I18n.t("admin.usage.show.sin_datos")).size).to eq(3)
+      expect(response.body.scan(I18n.t("admin.usage.show.sin_datos")).size).to eq(2)
       expect(response.body).to match(%r{tabular-nums[^"]*">0</td>})
     end
   end
@@ -47,8 +47,8 @@ RSpec.describe "Admin · Uso", type: :request do
 
   it "leads a funnel with this week's counts, and keeps a percentage for when there are enough" do
     SiteConfig.set(Usage::SWITCH, true)
-    2.times { Usage.record("rule_suggestion.shown", condition: "day_change_percent") }
-    Usage.record("rule.created", via: "rule_suggestion")
+    2.times { Usage.record("assistant.suggestion_shown") }
+    Usage.record("question.sent", via: "suggestion")
 
     get admin_usage_path
 
@@ -58,8 +58,8 @@ RSpec.describe "Admin · Uso", type: :request do
 
   it "says an action came from an earlier week's offer rather than hiding it" do
     SiteConfig.set(Usage::SWITCH, true)
-    UsageEvent.create!(name: "rule_suggestion.shown", occurred_at: 1.week.ago, properties: {})
-    Usage.record("rule.created", via: "rule_suggestion")
+    UsageEvent.create!(name: "assistant.suggestion_shown", occurred_at: 1.week.ago, properties: {})
+    Usage.record("question.sent", via: "suggestion")
 
     get admin_usage_path
 

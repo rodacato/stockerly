@@ -1,4 +1,4 @@
-module Alerts
+module Notifications
   module UseCases
     # ADR-006: single mutation. Lets ActiveRecord::RecordInvalid propagate
     # so the controller can map it to 422 — no need to wrap a single

@@ -253,166 +253,20 @@ es-MX:
         eventos: Eventos por semana
         funnel:
           assistant_suggestion: Sugerencias de Velita → pregunta
-          rule_suggestion: Sugerencia de regla → regla creada
         hoy_por_dia: Hoy, por día
         pantallas:
           admin_usage: Uso
-          alerts: Reglas
           dashboard: Hoy
         preguntas:
           asset_opened: "¿Desde dónde llegas a un activo?"
           assistant_suggestion_shown: "¿Abres a Velita con sugerencias a la vista?"
           news_opened: "¿Abres las noticias?"
           question_sent: "¿Le preguntas a Velita, y desde dónde?"
-          rule_created: "¿Creas reglas, y cuántas vienen de una sugerencia?"
-          rule_suggestion_shown: "¿Cuántas veces se sugiere una regla?"
           trade_created: "¿Cuánto tardas en registrar un movimiento?"
           velita_colour_changed: "¿Cambias el color de Velita?"
         sin_datos: Todavía no hay datos.
         titulo: Uso
         total: Total
-  alerts:
-    condiciones:
-      bmv_holiday:
-        etiqueta: BMV festivo
-        resumen:
-          one: 1 día antes de un festivo BMV
-          other: "%{count} días antes de un festivo BMV"
-      cete_auction:
-        etiqueta: Subasta CETES
-        resumen:
-          one: 1 día antes de una subasta Banxico
-          other: "%{count} días antes de una subasta Banxico"
-      day_change_percent:
-        etiqueta: "% cambio en el día"
-        resumen: se mueve %{threshold}% o más en el día
-      dividend_ex_date:
-        etiqueta: Dividendo próximo
-        resumen:
-          one: 1 día antes del ex-date
-          other: "%{count} días antes del ex-date"
-      price_crosses_above:
-        etiqueta: Precio cruza umbral
-        resumen: cruza %{currency} %{threshold} al alza
-      price_crosses_below:
-        etiqueta: Precio cruza umbral
-        resumen: cruza %{currency} %{threshold} a la baja
-      rsi_overbought:
-        etiqueta: RSI sobrecomprado
-        resumen: RSI(14) en %{threshold} o más
-      rsi_oversold:
-        etiqueta: RSI sobrevendido
-        resumen: RSI(14) en %{threshold} o menos
-      volume_spike:
-        etiqueta: Volumen anómalo
-        resumen: volumen %{threshold}× o más sobre su promedio de %{days} días
-    flash:
-      activada: Regla activada.
-      actualizada: Regla actualizada.
-      creada: Regla creada.
-      eliminada: Regla eliminada.
-      no_encontrada: Regla no encontrada.
-      pausada: Regla pausada.
-    index:
-      activa: activa
-      activar: Activar regla
-      avisos_enlace: Ajustes
-      avisos_nota: 'Cómo te avisamos —campana, correo— se configura una vez en:'
-      confirmar_borrado: "¿Eliminar esta regla?"
-      de_reglas: de %{count} reglas
-      descripcion: Tus reglas te avisan cuando algo pasa. Describen el disparo — nunca
-        te dicen qué hacer con él.
-      disparadas_hoy: Disparadas hoy
-      disparo_hace: Se disparó hace %{when}
-      editar: Editar regla
-      eliminar: Eliminar regla
-      en_pausa: "%{count} en pausa"
-      espera: espera %{minutes} min entre avisos
-      explicacion_cerrar: Cerrar
-      explicacion_detalle: Significado de %{condition}
-      huerfana:
-        ausente: "%{symbol} ya no está en el catálogo; esta regla no puede dispararse."
-        renombrada: "%{old} ahora es %{symbol}; esta regla sigue buscando %{old} y
-          no puede dispararse."
-      nueva: Nueva
-      nunca_disparo: Nunca se ha disparado
-      pausada: pausada
-      pausar: Pausar regla
-      reglas_activas: Reglas activas
-      revision_diaria: Se revisa una vez al día, a las %{time} h
-      revision_precio: Se revisa con cada precio nuevo, hasta cada %{minutes} min
-      sin_disparos: Todavía no se ha disparado ninguna regla.
-      sugerencias:
-        cete_auction:
-          porque: Banxico subasta CETES cada semana; el aviso llega %{days} días antes,
-            para que decidas si reinviertes.
-          titulo: Tus %{symbol} están por vencer
-        contexto:
-          one: Tienes %{amount} título
-          other: Tienes %{amount} títulos
-        crear: Crear
-        day_change_percent:
-          porque: Avisa cuando el precio sube o baja %{percent}% o más en una sola
-            jornada.
-          titulo: "%{symbol} se mueve %{percent}% en un día"
-        desde_cero: Crear una desde cero
-        rsi_overbought:
-          porque: El RSI mide si un activo subió mucho muy rápido; en %{threshold}
-            o más suele llamarse sobrecompra.
-          titulo: "%{symbol} entra en sobrecompra"
-        titulo: A partir de lo que ya tienes
-      titulo: Reglas
-      tus_reglas: Tus reglas
-      ultimos_disparos: Últimos disparos
-      umbral_baja: necesita bajar %{percent}
-      umbral_sube: necesita subir %{percent}
-      vacio_cuerpo: 'Una regla vigila algo que tú definiste y te avisa cuando pasa.
-        No decide por ti, no compra, no vende: sólo te ahorra estar mirando la pantalla.'
-      vacio_titulo: Todavía no tienes reglas
-      ver_bandeja: Ver bandeja
-    new:
-      a_la_baja: A la baja
-      activo: Activo
-      activo_placeholder: NVDA, WALMEX.MX, BTC…
-      al_alza: Al alza
-      condicion: Condición
-      espera: Espera entre avisos · min
-      etiqueta:
-        porcentaje: Cambio en el día · %
-        precio: Umbral de precio
-        rsi: Nivel RSI
-        volumen: Múltiplo del promedio
-      familia:
-        calendario: De calendario
-        precio: De precio
-        senal: De señal
-      preview_default: Te avisamos cuando se cumpla la condición.
-      preview_label: Así se va a leer
-      preview_nota: Te avisa cuando pase. No te dice qué hacer con ello.
-      previews:
-        activo: ACTIVO
-        bmv_holiday: Te avisaremos %{window} día(s) antes de cada festivo de la BMV.
-        cete_auction: Te avisaremos %{window} día(s) antes de la próxima subasta de
-          CETES.
-        day_change_percent: Te avisaremos cuando %{ticker} se mueva %{threshold}%
-          o más en el día.
-        default: Te avisaremos cuando se cumpla la condición en %{ticker}.
-        dividend_ex_date: Te avisaremos %{window} día(s) antes del próximo ex-date
-          de dividendo de %{ticker}.
-        price_crosses_above: Te avisaremos cuando %{ticker} cruce ese precio al alza.
-        price_crosses_below: Te avisaremos cuando %{ticker} cruce ese precio a la
-          baja.
-        rsi_overbought: Te avisaremos cuando el RSI(14) de %{ticker} esté en %{threshold}
-          o más.
-        rsi_oversold: Te avisaremos cuando el RSI(14) de %{ticker} esté en %{threshold}
-          o menos.
-        volume_spike: Te avisaremos cuando %{ticker} registre volumen de %{threshold}×
-          o más sobre su promedio.
-      submit: Crear regla
-      submit_editar: Guardar cambios
-      titulo: Nueva regla
-      titulo_editar: Editar regla
-      ventana: Días antes
   assets:
     tracked:
       agregado: "%{symbol} se agregó a Tracked."
@@ -572,10 +426,10 @@ es-MX:
         cuerpo: Lo que valen hoy todas tus posiciones, en la moneda que elegiste y
           al tipo de cambio del día. Es antes de impuestos.
         titulo: Patrimonio
-      target:
-        cuerpo: Qué tan lejos está el precio del número que pusiste en una regla de
-          alerta. Es tu umbral, no una señal del mercado.
-        titulo: Tu objetivo
+      salida:
+        cuerpo: El precio al que dijiste que saldrías de algo que tienes, si baja
+          o si sube. Lo escribes tú; no es una señal del mercado.
+        titulo: Precio de salida
       volatilidad:
         cuerpo: El VIX es la estimación del propio mercado de cuánto se moverá el
           S&P 500 en los próximos 30 días. Menos de 15 se lee como calma; de 15 a
@@ -930,7 +784,6 @@ es-MX:
       sin_abiertas: No tienes ninguna. Se escriben desde cada acción, en Hoy.
       titulo: Mis decisiones
       ver_avisos: Ver mis avisos
-      ver_reglas: Mis otras reglas
       ya_la_compre: Ya la compré
       ya_revisada: Ya la revisaste. Verla otra vez
     show:
@@ -1109,8 +962,6 @@ es-MX:
     duenio_html: Si esta instancia es tuya, %{enlace} para entrar.
     titulo: En mantenimiento
   market:
-    actions:
-      crear_regla: Crear regla
     categorias:
       crypto_market: Mercado cripto
       dividends: Dividendos
@@ -1724,21 +1575,15 @@ es-MX:
     metricas_referencial: Información referencial. El desempeño pasado no garantiza
       resultados futuros.
     mine:
-      activa: activa
       costo: Tu costo · %{value}
-      en_pausa: en pausa
       peso: Pesa %{percent}% de tu patrimonio
       posicion: Tu posición · %{value}
-      regla: Regla · %{summary}
       resultados: Resultados · %{date}
       resultados_dias:
         one: mañana
         other: en %{count} días
         zero: hoy
       titulo: LO TUYO
-      umbral: Tu umbral · %{value}
-      umbral_baja: necesita bajar %{percent}
-      umbral_sube: necesita subir %{percent}
     news:
       atribucion: Titulares de sus fuentes, sin editar.
       filtro_html: Filtradas a %{symbol} · últimos %{days} días
@@ -2063,13 +1908,6 @@ es-MX:
       avisos_enviados:
         one: 1 aviso enviado
         other: "%{count} avisos enviados"
-    reglas:
-      bmv_cerrado:
-        one: 'BMV cerrado en 1 día: %{name}.'
-        other: 'BMV cerrado en %{count} días: %{name}.'
-      subasta_cetes:
-        one: Próxima subasta Banxico de CETES en 1 día.
-        other: Próxima subasta Banxico de CETES en %{count} días.
     reportes:
       cuando: Reporte %{cuando}
       en_watchlist: en tu watchlist
@@ -2133,8 +1971,8 @@ es-MX:
       borrar_leidas: Borrar las leídas
       cetes: CETES
       confirmar_borrado: "¿Borrar los avisos que ya leíste?"
-      descripcion: 'Todo lo que la app decidió contarte: reglas disparadas, reportes
-        que se acercan, CETES por vencer y avisos del sistema.'
+      descripcion: 'Todo lo que la app decidió contarte: precios de salida que llegaron,
+        reportes que se acercan, CETES por vencer y avisos del sistema.'
       marcar_leida: Marcar como leída
       marcar_todas: Marcar leídas
       reportes: Reportes
@@ -2643,8 +2481,7 @@ es-MX:
       nombre_correo: Nombre y correo
       push: Avisos en el teléfono
       push_bloqueado: Bloqueaste los avisos para este sitio. Se cambia desde el navegador.
-      push_desc: Cuando una llega a tu precio de salida o se cumple una regla, aunque
-        tengas la app cerrada.
+      push_desc: Cuando una llega a tu precio de salida, aunque tengas la app cerrada.
       push_instala: En iPhone hay que agregar Stockerly a la pantalla de inicio antes
         de activarlos.
       push_no_disponible: Este navegador no admite avisos push.
@@ -2666,8 +2503,7 @@ es-MX:
       trabajos: Tareas automáticas
       trabajos_desc: Qué corre solo y qué falló; pausar o volver a correr
       urgente: Avisos urgentes por correo
-      urgente_desc: Un correo aparte cuando una llega a tu precio de salida o se cumple
-        una regla.
+      urgente_desc: Un correo aparte cuando una llega a tu precio de salida.
       uso: Uso
       uso_apagado: Apagado
       uso_desc: Qué se usa, qué sugerencias se toman y cuánto tarda registrar
@@ -2702,8 +2538,9 @@ es-MX:
       guia_movimiento_cuerpo: Carga una compra o venta para empezar a calcular tu
         rendimiento.
       guia_movimiento_titulo: Registra tu primer movimiento
-      guia_regla_cuerpo: Recibe avisos cuando un precio o métrica cruce un umbral.
-      guia_regla_titulo: Configura una regla
+      guia_salida_cuerpo: Escribe a qué precio saldrías de lo que tienes y te aviso
+        cuando llegue.
+      guia_salida_titulo: Pon un precio de salida
       guia_watchlist_cuerpo: Sigue los activos que te interesan sin tenerlos en cartera.
       guia_watchlist_titulo: Crea una watchlist
   support:

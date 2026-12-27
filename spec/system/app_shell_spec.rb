@@ -42,10 +42,4 @@ RSpec.describe "App shell", type: :system do
     # Stream that replaces the badge carries it too.
     expect(page.first("a[href='#{notifications_path}']").text(:all)).to include("2 avisos sin leer")
   end
-
-  it "falls back to the section name when a screen sets no title" do
-    visit alerts_path
-
-    expect(page).to have_css("header h1", text: "Reglas")
-  end
 end

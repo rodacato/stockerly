@@ -2,7 +2,7 @@ module NavigationHelper
   MAIN_NAV = [
     { key: "panorama", icon: "device_thermostat", path: :dashboard_path, controllers: %w[today] },
     { key: "activos",  icon: "bar_chart",     path: :holdings_path,  controllers: %w[holdings savings savings_statements scheduled_purchases trades trade_imports watchlist_items market asset_decisions] },
-    { key: "reglas",   icon: "bookmark",      path: :decisions_path, controllers: %w[decisions purchases alerts notifications] },
+    { key: "reglas",   icon: "bookmark",      path: :decisions_path, controllers: %w[decisions purchases notifications] },
     { key: "platicalo", icon: "chat",         path: :assistant_path, controllers: %w[assistant/questions assistant/conversations] }
   ].freeze
 

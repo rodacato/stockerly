@@ -80,7 +80,7 @@ ones may merge into a neighbor.
 > code on nothing here now. **Lowercase `cartera` in prose is not the tier**; it means the portfolio
 > and stays.
 
-> **Gone from the app since 2026-12-27** (ADR-033): Panorama, Consolidado, Señales, Descubrir, Tu plan,
+> **Gone from the app since 2026-12-27** (ADR-033): Panorama, Consolidado, Señales, Descubrir, Tu plan, Reglas,
 > Activos and Historial. Their artboards stay as history; do not build from them.
 
 | File | Domain | Screens (from code) |

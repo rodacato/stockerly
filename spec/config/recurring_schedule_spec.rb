@@ -11,7 +11,7 @@ RSpec.describe "config/recurring.yml" do
   end
 
   # `at 7am` on a UTC server is 01:00 in Mexico City, which is when these went out.
-  %w[notify_earnings notify_maturities evaluate_date_based_alerts].each do |key|
+  %w[notify_earnings notify_maturities].each do |key|
     it "sends #{key} in the Mexico City morning" do
       run = next_run_in_mexico_city(key, after: Time.utc(2026, 9, 17, 0, 0))
 

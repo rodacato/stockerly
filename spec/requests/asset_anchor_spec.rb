@@ -1,8 +1,7 @@
 require "rails_helper"
 
 # The Análisis anchor and the 52-week range: what the current price is read
-# against. CKP-8 / CKP-9, decided as D67. The artboard puts both on Análisis;
-# the rules card used to live on Mi posición and its specs moved here with it.
+# against. CKP-8 / CKP-9, decided as D67. The artboard puts both on Análisis.
 RSpec.describe "The asset detail's price anchor", type: :request do
   let(:user) { create(:user, preferred_currency: "MXN", onboarded_at: Time.current) }
   let(:portfolio) { user.portfolio || create(:portfolio, user: user) }
@@ -22,7 +21,7 @@ RSpec.describe "The asset detail's price anchor", type: :request do
                                metrics: { "fifty_two_week_low" => low.to_s, "fifty_two_week_high" => high.to_s })
   end
 
-  describe "vs. tu plan" do
+  describe "lo tuyo" do
     it "reads the price against your average cost when you hold it" do
       hold(avg_cost: 100)
 
@@ -32,38 +31,7 @@ RSpec.describe "The asset detail's price anchor", type: :request do
       expect(response.body).to include("+20.0%")
     end
 
-    it "reads the price against your alert threshold when you only watch it" do
-      create(:alert_rule, user: user, asset_symbol: "NVDA", condition: "price_crosses_below",
-                          threshold_value: 100, status: :active)
-
-      get market_asset_numbers_path(asset.symbol)
-
-      expect(response.body).to include(I18n.t("market.mine.titulo"))
-      expect(response.body).to include(I18n.t("market.mine.umbral_baja", percent: "16.7%"))
-    end
-
-    it "lists a rule that carries no price beside the anchor" do
-      hold
-      create(:alert_rule, user: user, asset_symbol: "NVDA", condition: "rsi_overbought",
-                          threshold_value: 70, status: :active)
-
-      get market_asset_numbers_path(asset.symbol)
-
-      expect(response.body).to include("RSI(14) en 70 o más")
-    end
-
-    it "does not show another asset's rules" do
-      hold
-      create(:alert_rule, user: user, asset_symbol: "AAPL", condition: "rsi_oversold", threshold_value: 30)
-
-      get market_asset_numbers_path(asset.symbol)
-
-      expect(response.body).not_to include("RSI(14) en 30 o menos")
-    end
-
-    # The block is absent rather than empty: with nothing to anchor against,
-    # a card reading "no tienes reglas" is a prompt, not a reading.
-    it "renders nothing at all when there is neither a position nor a rule" do
+    it "renders nothing at all when there is no position" do
       get market_asset_numbers_path(asset.symbol)
 
       expect(response).to have_http_status(:ok)

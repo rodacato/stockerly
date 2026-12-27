@@ -18,13 +18,12 @@
 
 ## Bounded Contexts
 
-Stockerly has **8 bounded contexts** under `app/contexts/`. Each owns its contracts, domain logic, events, handlers, and use cases.
+Stockerly has **7 bounded contexts** under `app/contexts/`. Each owns its contracts, domain logic, events, handlers, and use cases.
 
 | Context | Path | Responsibility |
 |---|---|---|
 | **Identity** | `app/contexts/identity/` | Single-user lifecycle: first-admin setup, login, TOTP second factor and recovery codes (ADR-018), profile, password change and reset, onboarding, audit logging |
 | **Trading** | `app/contexts/trading/` | Trades, positions, portfolios, watchlists, splits, snapshots, purchase decisions and exits, the Hoy and Compras screens |
-| **Alerts** | `app/contexts/alerts/` | Alert rules, evaluation, triggering (price, indicator and calendar conditions; see the `AlertRule` conditions) |
 | **MarketData** | `app/contexts/market_data/` | External gateways, sync of prices/fundamentals/news/earnings, indices, F&G, the `Queries::*` read API |
 | **Administration** | `app/contexts/administration/` | Asset CRUD, provider-symbol mapping, integration management, system logs, health, the internal error tracker (ADR-020) |
 | **Notifications** | `app/contexts/notifications/` | Notification creation, in-app delivery, the daily and weekly summary |
@@ -90,7 +89,7 @@ follow the customer/supplier pattern of [ADR-002](./adr/0002-trading-marketdata-
 customer calls the supplier's published read API — `Queries::*`, use cases, and domain services
 explicitly marked as read API — and never touches the supplier's ActiveRecord models or gateways.
 
-Three one-directional pairs are declared: **Trading → MarketData** ([ADR-002](./adr/0002-trading-marketdata-boundary.md)), **Alerts → MarketData** (ADR-002's 2026-09-04 amendment) and **Alerts → Trading** ([ADR-025](./adr/0025-alerts-reads-trading.md)). Another pair adopts the pattern by writing its own ADR, not by precedent.
+Two one-directional pairs are declared: **Trading → MarketData** ([ADR-002](./adr/0002-trading-marketdata-boundary.md)) and **Assistant → Trading** ([ADR-031](./adr/0031-the-assistant-is-an-invoked-surface.md)'s 2026-10-22 amendment). Another pair adopts the pattern by writing its own ADR, not by precedent.
 
 **Where two contexts write the same table**, [ADR-024](./adr/0024-asset-ownership-by-column.md)
 settles it by column rather than by table: Administration owns `Asset`'s identity and lifecycle,
@@ -102,17 +101,17 @@ them — not shared kernel.
 # Writes: events
 EventBus.subscribe(
   MarketData::Events::AssetPriceUpdated,
-  Alerts::Handlers::EvaluateAlertsOnPriceUpdate
+  Trading::Handlers::WatchExitPricesOnPriceUpdate
 )
 
 # Reads: the supplier's published API
-MarketData::Queries::CurrentFearGreed.call
+MarketData::Queries::MarketFall.call
 MarketData::Queries::NotableObservations.call(asset_ids: ids)
 ```
 
 Subscriptions are wired in `config/initializers/event_subscriptions.rb`.
 
-**Alerts → Notifications** is a direct write to a sole-writer use case, declared correct by
+**Trading → Notifications** is a direct write to a sole-writer use case, declared correct by
 [ADR-024](./adr/0024-asset-ownership-by-column.md) and ADR-002's 2026-09-04 amendment.
 
 ---
@@ -149,7 +148,7 @@ PR that carries it.
 | [022](./adr/0022-github-as-the-system-of-record.md) | GitHub is the system of record for outstanding work | Accepted 2026-08-29 · retires the sprint protocol · amended 2026-09-16: retires the two migration records · amended 2026-12-19: the board moves from GitHub to unpivotal |
 | [023](./adr/0023-a-missing-rate-absents-the-figure.md) | A missing exchange rate absents the figure, never fabricates one | Accepted 2026-08-30 · amended 2026-09-04 |
 | [024](./adr/0024-asset-ownership-by-column.md) | `Asset` is owned by column: Administration lists it, MarketData measures it | Accepted 2026-09-04 · writes the shared-kernel decision 002 deferred |
-| [025](./adr/0025-alerts-reads-trading.md) | Alerts may read Trading's public API, and holdings cross as plain data | Accepted 2026-09-12 · amends 002's 2026-09-04 amendment |
+| [025](./adr/0025-alerts-reads-trading.md) | Alerts may read Trading's public API, and holdings cross as plain data | Accepted 2026-09-12 · amends 002's 2026-09-04 amendment · nothing left to apply it to since 2026-12-27 (033) |
 | [026](./adr/0026-no-legal-pages-on-a-self-hosted-instance.md) | A self-hosted instance serves no legal pages; the license carries what applies | Accepted 2026-09-13 · supersedes 008 |
 | [027](./adr/0027-production-is-the-only-instance-that-spends-quota.md) | Production is the only instance that spends quota | Accepted 2026-09-04 · numbered 024 by mistake until 2026-09-16 |
 | [028](./adr/0028-icons-ship-with-the-html.md) | Icons ship with the HTML | Accepted 2026-09-19 · amended 2026-09-22, 12-26 |

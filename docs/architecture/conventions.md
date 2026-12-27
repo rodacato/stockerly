@@ -23,12 +23,12 @@ When creating a new use case, choose its base class by what the use case actuall
 Example:
 
 ```ruby
-class CreateRule < ApplicationUseCase
+class CreateThing < ApplicationUseCase
   def call(user:, params:)
     attrs = yield validate(CreateContract, params)
-    rule  = yield persist(user, attrs)
-    _     = yield publish(Alerts::Events::AlertRuleCreated.new(...))
-    Success(rule)
+    thing = yield persist(user, attrs)
+    _     = yield publish(Events::ThingCreated.new(...))
+    Success(thing)
   end
 end
 ```
@@ -51,17 +51,17 @@ class ListRecent < SimpleUseCase
   end
 end
 
-# Single mutation with 404 — Alerts::UseCases::ToggleRule
-class ToggleRule < SimpleUseCase
-  def call(user:, rule_id:)
-    rule = user.alert_rules.find(rule_id)  # raises RecordNotFound
-    rule.update!(status: rule.active? ? :paused : :active)
-    rule
+# Single mutation with 404 — Administration::UseCases::Assets::ToggleStatus
+class ToggleStatus < SimpleUseCase
+  def call(asset_id:)
+    asset = Asset.find(asset_id)  # raises RecordNotFound
+    ...
+    asset
   end
 end
 ```
 
-The caller rescues `ActiveRecord::RecordNotFound` for the 404 path; see `AlertsController#toggle`.
+The caller rescues `ActiveRecord::RecordNotFound` for the 404 path; see `AssetsController#toggle_sync`.
 
 ### Decision rule
 
@@ -76,7 +76,7 @@ return a `Result` at all. See [ADR-006](adr/0006-simple-use-case-criterion.md#th
 
 ## Cross-context communication (ADR-002)
 
-Writes that cross contexts flow exclusively through domain events. Reads follow the customer/supplier pattern — the downstream context (Trading and Alerts today) calls the supplier's (MarketData's) public read API (`Queries::*`, marked `Domain::*` services, or use cases), never the supplier's ActiveRecord models or gateways. See [ADR-002](adr/0002-trading-marketdata-boundary.md) for details, and [ADR-024](adr/0024-asset-ownership-by-column.md) for the one table two contexts write: `Asset` is owned by column, and a write on the other side of that seam calls the owner's use case.
+Writes that cross contexts flow exclusively through domain events. Reads follow the customer/supplier pattern — the downstream context (Trading today) calls the supplier's (MarketData's) public read API (`Queries::*`, marked `Domain::*` services, or use cases), never the supplier's ActiveRecord models or gateways. See [ADR-002](adr/0002-trading-marketdata-boundary.md) for details, and [ADR-024](adr/0024-asset-ownership-by-column.md) for the one table two contexts write: `Asset` is owned by column, and a write on the other side of that seam calls the owner's use case.
 
 ---
 
@@ -117,7 +117,7 @@ goal; the layer is about where strings live, not about translating the product. 
 managed with `i18n-tasks` (`health` in CI, `normalize` to keep it sorted, `unused` / `missing` to
 keep it honest).
 
-Code stays English, **routes included** — `/dashboard`, `/holdings`, `/alerts`, `/settings`.
+Code stays English, **routes included** — `/dashboard`, `/holdings`, `/decisions`, `/settings`.
 
 Adopted **surface by surface as the 2.0 redesign lands**. Hardcoded es-MX in a screen nobody has
 redesigned yet is expected, not a defect — do not open cleanup PRs for it. See

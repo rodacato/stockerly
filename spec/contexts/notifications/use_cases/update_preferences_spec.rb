@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe Alerts::UseCases::UpdatePreferences do
+RSpec.describe Notifications::UseCases::UpdatePreferences do
   let(:user) { create(:user) }
 
   describe ".call" do

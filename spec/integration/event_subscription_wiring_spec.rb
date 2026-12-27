@@ -86,10 +86,10 @@ RSpec.describe "Event Subscription Wiring" do
   # ---------------------------------------------------------------------------
   describe "Market Data subscriptions" do
     describe "MarketData::Events::AssetPriceUpdated" do
-      it "has alert evaluation, broadcast and price history handlers" do
+      it "has exit price, broadcast and price history handlers" do
         handlers = EventBus.handlers_for(MarketData::Events::AssetPriceUpdated)
 
-        expect(handlers).to include(Alerts::Handlers::EvaluateAlertsOnPriceUpdate)
+        expect(handlers).to include(Trading::Handlers::WatchExitPricesOnPriceUpdate)
         expect(handlers).to include(MarketData::Handlers::BroadcastPriceUpdate)
         expect(handlers).to include(MarketData::Handlers::RecordPriceHistory)
       end
@@ -165,20 +165,6 @@ RSpec.describe "Event Subscription Wiring" do
         handlers = EventBus.handlers_for(MarketData::Events::FinancialStatementsSynced)
 
         expect(handlers).to include(MarketData::Handlers::RecalculateFundamentalsOnStatementsSynced)
-      end
-    end
-  end
-
-  # ---------------------------------------------------------------------------
-  # Alerts
-  # ---------------------------------------------------------------------------
-  describe "Alerts subscriptions" do
-    describe "Alerts::Events::AlertRuleTriggered" do
-      it "has alert event creation and notification handlers" do
-        handlers = EventBus.handlers_for(Alerts::Events::AlertRuleTriggered)
-
-        expect(handlers).to include(Alerts::Handlers::CreateAlertEventOnTrigger)
-        expect(handlers).to include(Alerts::Handlers::CreateNotificationOnAlert)
       end
     end
   end

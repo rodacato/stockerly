@@ -19,28 +19,6 @@ RSpec.describe "Usage instrumentation", type: :request do
                         settings: { "base_url" => "https://api.anthropic.com", "model" => "claude-haiku-5-5", "show_velita" => true })
   end
 
-  describe "rule suggestions" do
-    before { create(:position, portfolio: portfolio, asset: asset, shares: 10, status: :open) }
-
-    it "records each suggestion the empty state shows, and carries via to the form" do
-      get alerts_path
-
-      expect(recorded("rule_suggestion.shown")).to include([ "reglas", { "condition" => "day_change_percent" } ])
-      expect(response.body).to include("via=rule_suggestion")
-      expect(AppOpen.where(path: "/alerts").sum(:count)).to eq(1)
-    end
-
-    it "says a rule came from a suggestion only when it did" do
-      get new_alert_path(asset_symbol: "AAPL", condition: "price_crosses_above", via: "rule_suggestion")
-      expect(response.body).to match(/name="via"[^>]*value="rule_suggestion"/)
-
-      post alerts_path, params: { via: "rule_suggestion", alert: { asset_symbol: "AAPL", condition: "price_crosses_above", threshold_value: 200.0 } }
-      post alerts_path, params: { alert: { asset_symbol: "AAPL", condition: "price_crosses_below", threshold_value: 100.0 } }
-
-      expect(recorded("rule.created").map(&:last)).to eq([ { "via" => "rule_suggestion" }, { "via" => "direct" } ])
-    end
-  end
-
   describe "the assistant" do
     before { connect_velita }
 
