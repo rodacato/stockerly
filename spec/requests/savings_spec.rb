@@ -202,6 +202,12 @@ RSpec.describe "Ahorro en pesos", type: :request do
       post scheduled_purchases_path, params: { issuer: "UDIBONO", amount: "$ 1,900", cuando: "m10" }
       expect(portfolio.scheduled_purchases.sole.amount).to eq(1900)
     end
+
+    it "reads the cents however he writes them" do
+      [ "500,50", "$500.50", "1,250" ].each { |amount| post scheduled_purchases_path, params: { issuer: "CETES", amount: amount, cuando: "m10" } }
+
+      expect(portfolio.scheduled_purchases.order(:id).pluck(:amount)).to eq([ 500.5, 500.5, 1250 ])
+    end
   end
 
   it "compares only the instruments whose rate it understands, and shows the cash" do

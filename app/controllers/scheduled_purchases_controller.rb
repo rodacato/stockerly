@@ -1,6 +1,6 @@
 class ScheduledPurchasesController < AuthenticatedController
   def create
-    purchase = portfolio.scheduled_purchases.new(issuer: params[:issuer], amount: params[:amount].to_s.delete("$, "), **rhythm)
+    purchase = portfolio.scheduled_purchases.new(issuer: params[:issuer], amount: Trading::Domain::TypedPrice.parse(params[:amount], scale: 2), **rhythm)
     return redirect_to savings_path(ver: "cargos"), notice: t(".guardado") if purchase.save
 
     @draft = purchase
