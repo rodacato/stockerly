@@ -49,6 +49,27 @@ RSpec.describe SyncBulkCryptoJob, type: :job do
       end
     end
 
+    context "with a coin added from the search" do
+      it "prices it by its ticker, without the currency of the pair" do
+        stub_coingecko_prices
+        pair = create(:asset, :crypto, symbol: "BTC-USD", current_price: nil, last_sync_error: "All gateways failed")
+
+        described_class.perform_now([ pair.id ])
+
+        expect(pair.reload).to have_attributes(current_price: 64_231, last_sync_error: nil)
+        expect(SystemLog.last.severity).to eq("success")
+      end
+
+      it "names the one it does not know instead of logging a success" do
+        stub_coingecko_prices
+        unknown = create(:asset, :crypto, symbol: "NOSUCHCOIN", current_price: nil)
+
+        described_class.perform_now([ btc.id, unknown.id ])
+
+        expect(SystemLog.last).to have_attributes(severity: "warning", error_message: a_string_including("1/2 unreachable: NOSUCHCOIN"))
+      end
+    end
+
     context "when CoinGecko is rate limited" do
       before { stub_coingecko_rate_limited }
 

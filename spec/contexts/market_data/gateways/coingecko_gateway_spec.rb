@@ -136,6 +136,16 @@ RSpec.describe MarketData::Gateways::CoingeckoGateway do
     end
   end
 
+  it "knows the large coins by their ticker and by the pair the search gives them" do
+    ids = %w[XRP xrp-usd LTC-USD UNI UNI7083-USD ARB11841-USD].index_with { |symbol| described_class.coin_id(symbol) }
+
+    expect(ids).to eq("XRP" => "ripple", "xrp-usd" => "ripple", "LTC-USD" => "litecoin", "UNI" => "uniswap", "UNI7083-USD" => "uniswap", "ARB11841-USD" => "arbitrum")
+  end
+
+  it "does not price another coin that shares the ticker" do
+    expect(%w[ARB-USD UNI-USD PEPE-USD NOSUCH-USD].map { |symbol| described_class.coin_id(symbol) }).to all(be_nil)
+  end
+
   describe "#fetch_market_data" do
     context "when CoinGecko returns valid market data" do
       before { stub_coingecko_markets }
