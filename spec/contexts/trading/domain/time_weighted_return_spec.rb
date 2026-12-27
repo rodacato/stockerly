@@ -47,6 +47,14 @@ RSpec.describe Trading::Domain::TimeWeightedReturn do
     expect(twr(from: 30.days.ago.to_date)).to be_within(0.01).of(1_000 / 9_550.0 * 100)
   end
 
+  it "keeps what a sale earned when the days in between have no valuation" do
+    snapshot(21, 1_000)
+    sell(1_100, days_ago: 20)
+    snapshot(1, 0)
+
+    expect(twr(from: 30.days.ago.to_date)).to be_within(0.01).of(10.0)
+  end
+
   it "is not depressed by a withdrawal" do
     snapshot(2, 1_000)
     sell(500, days_ago: 1)

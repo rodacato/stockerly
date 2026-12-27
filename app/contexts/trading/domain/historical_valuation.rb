@@ -4,9 +4,10 @@ module Trading
     # rather than read from a snapshot. Loads each collection once and answers
     # per-date from memory, because a rebuild asks about hundreds of days.
     class HistoricalValuation
-      def initialize(portfolio, currency:)
+      def initialize(portfolio, currency:, approximate: false)
         @portfolio = portfolio
         @currency  = currency
+        @approximate = approximate
         @trades    = portfolio.trades.kept.includes(asset: :stock_splits).order(:executed_at).to_a
         @closes    = {}
         @splits    = {}
@@ -60,8 +61,9 @@ module Trading
         @portfolio.convert(shares * close, from: asset.currency, to: @currency, at_date: date)
       end
 
-      # CETES have no daily series; their price barely moves, and without it no day of the portfolio could be valued.
-      def undated_price(asset) = (asset.current_price if asset.asset_type_fixed_income?)
+      # CETES have no daily series. Today's price is close enough to value a day of
+      # the whole portfolio, and wrong for comparing what they earned between two.
+      def undated_price(asset) = (asset.current_price if @approximate && asset.asset_type_fixed_income?)
 
       # The stored close is in the terms of its own day, while the shares above
       # are post-split. A 1:2 split doubles shares and halves price, so valuing

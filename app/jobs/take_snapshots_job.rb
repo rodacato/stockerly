@@ -5,17 +5,17 @@ class TakeSnapshotsJob < ApplicationJob
 
   def perform
     Portfolio.includes(:user, :positions, positions: :asset).find_each do |portfolio|
+      value_pending_days(portfolio)
       take_snapshot(portfolio)
-      value_outdated_days(portfolio)
     end
   end
 
   private
 
   # A price can arrive after the trade that needed it.
-  def value_outdated_days(portfolio)
-    first = portfolio.snapshots.where(outdated: true).minimum(:date)
-    Trading::UseCases::RebuildSnapshots.call(portfolio: portfolio, from: first, to: Date.yesterday) if first
+  def value_pending_days(portfolio)
+    first = [ portfolio.trades.kept.minimum(:executed_at)&.to_date, portfolio.snapshots.where(outdated: true).minimum(:date) ].compact.min
+    Trading::UseCases::RebuildSnapshots.call(portfolio: portfolio, from: first, to: Date.yesterday, pending_only: true) if first
   end
 
   # Snapshots are persisted in the user's preferred_currency so that the

@@ -47,12 +47,13 @@ module Trading
       # return to speak of: the first deposit is not a gain.
       #
       # Where days in between have no valuation, the money that came in is at risk
-      # only for the days it was there. Over a single day that is nothing.
+      # only for the days it was there. Over a single day that is nothing. What went
+      # out was at risk before it left, so it never shrinks the base.
       def sub_period_return(previous, current, flows)
         inside = (previous.date.tomorrow..current.date).index_with { |date| flows[date] }
         length = (current.date - previous.date).to_i
-        at_risk = previous.value + inside.sum { |date, flow| flow * (current.date - date).to_i / length }
-        return 0.0 unless previous.value.positive? && at_risk.positive?
+        at_risk = previous.value + inside.sum { |date, flow| [ flow, 0 ].max * (current.date - date).to_i / length }
+        return 0.0 unless previous.value.positive?
 
         (current.value - inside.values.sum - previous.value) / at_risk
       end
