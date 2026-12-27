@@ -188,6 +188,81 @@ RSpec.describe Trading::UseCases::ExecuteTrade do
     end
   end
 
+  describe "a sale dated in the past" do
+    def record(side, shares, date)
+      described_class.call(user: user, params: { asset_symbol: "AAPL", side: side, shares: shares, price_per_share: 10.0, executed_at: date })
+    end
+
+    it "is refused when the shares were bought later" do
+      record("buy", 10.0, "2026-05-20")
+
+      expect(record("sell", 5.0, "2026-05-01").failure.first).to eq(:insufficient_shares)
+      expect(Trade.sells).to be_empty
+    end
+
+    it "is refused even one day before" do
+      record("buy", 10.0, "2026-05-02")
+
+      expect(record("sell", 10.0, "2026-05-01")).to be_failure
+    end
+
+    it "counts in the average cost when the purchase of that day has an hour" do
+      described_class.call(user: user, params: { asset_symbol: "AAPL", side: "buy", shares: 10.0, price_per_share: 100.0, executed_at: "2026-05-20T15:00" })
+      position = record("sell", 4.0, "2026-05-20").value!.position
+      described_class.call(user: user, params: { asset_symbol: "AAPL", side: "buy", shares: 6.0, price_per_share: 200.0, executed_at: "2026-05-21" })
+
+      position.reload.recalculate_avg_cost!
+      expect(position.avg_cost).to eq(150)
+    end
+
+    it "leaves the order of other days as it was" do
+      at = ->(side, shares, price, date) { described_class.call(user: user, params: { asset_symbol: "AAPL", side: side, shares: shares, price_per_share: price, executed_at: date }).value!.position }
+      at.call("buy", 10.0, 100.0, "2026-05-01")
+      at.call("sell", 5.0, 100.0, "2026-05-10")
+      at.call("buy", 5.0, 200.0, "2026-05-10")
+      at.call("buy", 5.0, 150.0, "2026-05-20T15:00")
+      position = at.call("sell", 12.0, 150.0, "2026-05-20").reload
+
+      position.recalculate_avg_cost!
+      expect(position.avg_cost).to eq(150)
+    end
+
+    it "takes shares held without a recorded purchase" do
+      create(:position, portfolio: portfolio, asset: asset, shares: 100, avg_cost: 10)
+      record("buy", 10.0, "2026-05-20")
+
+      expect(record("sell", 50.0, "2026-05-21")).to be_success
+    end
+
+    it "is accepted on the day of the purchase, whatever hour that has" do
+      record("buy", 10.0, "2026-05-20T15:00")
+
+      expect(record("sell", 4.0, "2026-05-20")).to be_success
+      expect(record("sell", 6.0, "2026-05-21")).to be_success
+    end
+
+    it "leaves the purchase of that day free to be corrected" do
+      record("buy", 10.0, "2026-05-20T15:00")
+
+      expect(record("sell", 4.0, "2026-05-20").value!.position.reload.refusal).to be_nil
+    end
+
+    it "is accepted when the purchase was that evening in Mexico" do
+      record("buy", 10.0, "2026-05-20T20:00-06:00")
+
+      expect(record("sell", 10.0, "2026-05-20")).to be_success
+    end
+
+    it "takes the lot of fixed income that was held by then" do
+      create(:asset, :fixed_income, symbol: "CETES_28D")
+      cetes = ->(side, date) { described_class.call(user: user, params: { asset_symbol: "CETES_28D", side: side, shares: 10.0, price_per_share: 9.9, executed_at: date, maturity_date: 1.year.from_now.to_date.to_s }) }
+      cetes.call("buy", "2026-06-01")
+      older = cetes.call("buy", "2026-05-01").value!.position
+
+      expect(cetes.call("sell", "2026-05-15").value!.position).to eq(older)
+    end
+  end
+
   describe "event publishing" do
     it "publishes TradeExecuted event" do
       handler = class_double(Trading::Handlers::RecalculateAvgCostOnTrade, call: nil).as_stubbed_const

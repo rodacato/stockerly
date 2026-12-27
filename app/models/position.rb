@@ -71,11 +71,35 @@ class Position < ApplicationRecord
 
   def self.oversold?(legs, opening: 0.to_d)
     held = opening
-    legs.each_with_index.sort_by { |(at, seq), index| [ at, seq, index ] }.any? do |(_, _, side, shares), _|
-      held += side.to_s == "buy" ? shares.to_d : -shares.to_d
-      held < -SHARE_RESIDUE
-    end
+    in_order(legs, opening: opening).any? { |leg| (held += change(leg)) < -SHARE_RESIDUE }
   end
+
+  # As recorded, except that a sale with no hour is some time of that day in Mexico: when nothing
+  # before covers it, what was bought that same day comes first.
+  def self.in_order(legs, opening: 0.to_d)
+    waiting = legs.each_with_index.sort_by { |(at, seq), index| [ at, seq, index ] }.map(&:first)
+    held = opening
+    ordered = []
+    while (leg = waiting.shift)
+      bought = []
+      if dateless?(leg) && held + change(leg) < -SHARE_RESIDUE
+        bought, waiting = waiting.partition { |other| change(other).positive? && day_of(other) <= day_of(leg) }
+      end
+      ordered.push(*bought, leg)
+      held += [ *bought, leg ].sum { |one| change(one) }
+    end
+    ordered
+  end
+
+  def self.change((_, _, side, shares)) = side.to_s == "buy" ? shares.to_d : -shares.to_d
+
+  def self.dateless?((at, *)) = at == at.beginning_of_day
+
+  def self.day_of(leg) = dateless?(leg) ? leg.first.to_date : LocalDay.of(leg.first)
+  private_class_method :change, :dateless?, :day_of
+
+  # Whether its trades account for every share it holds.
+  def fully_recorded? = (shares - shares_from_trades).abs < SHARE_RESIDUE
 
   # Undoing the sale that closed it would leave two holdings of what was bought again since.
   def reopens_beside_another?
@@ -111,7 +135,7 @@ class Position < ApplicationRecord
   def running_avg_cost(kept_trades, target_currency)
     held = 0.to_d
     cost = 0.to_d
-    kept_trades.sort_by { |t| [ t.executed_at, t.id.to_i ] }.each do |trade|
+    self.class.in_order(kept_trades.map { |t| [ t.executed_at, t.id.to_i, t.side, t.shares, t ] }).each do |*, trade|
       shares = trade.shares.to_d
       if trade.side.to_s == "buy"
         price = trade.price_per_share.to_d * Trading::Domain::ExecutionRate.multiplier(trade: trade, target: target_currency)

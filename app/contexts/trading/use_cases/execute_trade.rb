@@ -64,8 +64,8 @@ module Trading
       def find_or_create_position(portfolio, asset, attrs)
         return create_new_position(portfolio, asset, attrs) if always_new_lot?(asset, attrs)
 
-        existing = portfolio.positions.find_by(asset: asset, status: :open)
-        return existing if existing
+        open = portfolio.positions.open.where(asset: asset).order(:id).to_a
+        return open.find { |lot| !sell_exceeds_position?(attrs, lot) } || open.first if open.any?
         return nil if attrs[:side] == "sell"
 
         create_new_position(portfolio, asset, attrs)
@@ -107,10 +107,11 @@ module Trading
       end
 
       def sell_exceeds_position?(attrs, position)
-        return true if attrs[:side] == "sell" && position.nil?
-        return true if attrs[:side] == "sell" && attrs[:shares] > position.shares
+        return false unless attrs[:side] == "sell"
+        return true if position.nil? || attrs[:shares] > position.shares
 
-        false
+        # A history that was incomplete or already short is not this sale's doing.
+        position.fully_recorded? && !position.oversold? && position.oversold?([ [ parse_executed_at(attrs[:executed_at]), "sell", attrs[:shares] ] ])
       end
 
       def persist_trade(portfolio, asset, position, attrs, currency, fx_rate)
