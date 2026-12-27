@@ -1,7 +1,6 @@
 module MarketData
   module Queries
-    # A year of daily closes, oldest first, in today's shares. Providers serve them
-    # already adjusted, so only what was stored before a split needs its ratio.
+    # A year of daily closes, oldest first, in today's shares.
     class YearCloses
       WINDOW = 1.year
 
@@ -12,7 +11,7 @@ module MarketData
         splits = asset.stock_splits.where(ex_date: window).to_a
 
         PriceSeries.for(asset).between(window.begin, window.end).pluck(:close, Arel.sql("COALESCE(fetched_at, created_at)")).map do |close, stored_at|
-          splits.select { |split| stored_at.to_date < split.ex_date }.reduce(close) { |price, split| price * split.ratio_from / split.ratio_to }
+          PriceSeries.in_todays_shares(splits, close, stored_at)
         end
       end
     end

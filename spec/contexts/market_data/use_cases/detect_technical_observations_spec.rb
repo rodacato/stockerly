@@ -209,4 +209,15 @@ RSpec.describe MarketData::UseCases::DetectTechnicalObservations do
       expect { use_case.call(calendar: :equities) }.to change(TechnicalObservation, :count).by(1)
     end
   end
+
+  it "does not take a split for a fall" do
+    asset = create(:asset, symbol: "NVDA", current_price: 106)
+    60.times { |i| create(:asset_price_history, asset: asset, date: (60 - i).days.ago.to_date, close: 1_000 + i, fetched_at: (60 - i).days.ago) }
+    create(:asset_price_history, asset: asset, date: Date.current, close: 106)
+    create(:stock_split, asset: asset, ex_date: Date.current, ratio_from: 1, ratio_to: 10)
+
+    use_case.call(calendar: :equities)
+
+    expect(asset.technical_observations.pluck(:observation_type)).not_to include("ma50_crossed_below", "rsi_oversold_entered", "bb_lower_breached")
+  end
 end

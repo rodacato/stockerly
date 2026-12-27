@@ -75,4 +75,13 @@ RSpec.describe "config/recurring.yml" do
     expect(etf_low&.fetch("schedule")).to eq("every 30 minutes")
     expect(tasks.values).not_to include(hash_including("args" => %w[etf all]))
   end
+
+  it "asks for splits on every market day before any market opens, and for dividends after them" do
+    minutes = ->(name) { tasks.dig(name, "schedule").split.first(2).map(&:to_i).then { |minute, hour| (hour * 60) + minute } }
+
+    expect(tasks.dig("sync_splits", "schedule")).to end_with("* * 1-5 America/Mexico_City")
+    expect(minutes.call("sync_splits")).to be < (7 * 60) + 30
+    expect(tasks.dig("sync_dividends", "schedule")).to end_with("* * 1 America/Mexico_City")
+    expect(minutes.call("sync_dividends")).to be > minutes.call("sync_splits")
+  end
 end

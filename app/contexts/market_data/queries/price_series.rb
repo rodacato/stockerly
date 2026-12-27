@@ -51,6 +51,11 @@ module MarketData
             .map { |row| { high: row.high.to_f, low: row.low.to_f, close: row.close.to_f } }
       end
 
+      # Providers serve past prices already in today's shares, so only what was stored before a split needs its ratio.
+      def self.in_todays_shares(splits, price, stored_at)
+        price && splits.select { |split| stored_at.to_date < split.ex_date }.reduce(price) { |amount, split| amount * split.ratio_from / split.ratio_to }
+      end
+
       def initialize(asset, interval: DAILY)
         @asset = asset
         @interval = interval
@@ -75,16 +80,18 @@ module MarketData
 
       # The last `count` rows in chronological order. Uses the association when
       # it is already loaded, so an eager-loaded detail page does not re-query.
+      # In today's shares, like closes_by_date and bars; the other reads give what is stored.
       def latest(count)
-        return loaded_rows.last(count) if loaded?
-
-        scope.order(date: :desc).limit(count).to_a.reverse
+        rows = loaded? ? loaded_rows.last(count) : scope.order(date: :desc).limit(count).to_a.reverse
+        restated(rows)
       end
 
-      def closes_by_date
-        return loaded_rows.to_h { |row| [ row.date, row.close ] } if loaded?
+      # The rows a chart draws, in the same shares as the indicators over them.
+      def bars(from: nil) = restated((from ? since(from) : all).to_a)
 
-        scope.order(:date).pluck(:date, :close).to_h
+      def closes_by_date
+        rows = loaded? ? loaded_rows.map { |row| [ row.date, row.close, stored_at(row) ] } : scope.order(:date).pluck(:date, :close, Arel.sql("COALESCE(fetched_at, created_at)"))
+        rows.to_h { |date, close, stored_at| [ date, self.class.in_todays_shares(splits, close, stored_at) ] }
       end
 
       # Bars whose day is over. Today's row is still accumulating — high, low
@@ -100,6 +107,24 @@ module MarketData
       private
 
       attr_reader :asset, :interval
+
+      def splits = asset.stock_splits.to_a
+
+      def restated(rows) = splits.empty? ? rows : rows.map { |row| adjusted(row) }
+
+      def stored_at(row) = row.fetched_at || row.created_at
+
+      # A copy, so what is stored is never written back nor adjusted twice.
+      def adjusted(row)
+        ratio = self.class.in_todays_shares(splits, 1.to_d, stored_at(row))
+        return row if ratio == 1
+
+        row.dup.tap do |copy|
+          copy.assign_attributes(%i[open high low close].index_with { |field| row[field]&.*(ratio) })
+          copy.volume = row.volume / ratio if row.volume
+          copy.readonly!
+        end
+      end
 
       def scope
         asset.asset_price_histories.where(interval: interval)

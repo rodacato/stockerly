@@ -40,7 +40,7 @@ RSpec.describe MarketData::Queries::PriceSeries do
     it "uses the association when it is already loaded" do
       bar(1, close: 103)
       bar(2, close: 102)
-      loaded = Asset.includes(:asset_price_histories).find(asset.id)
+      loaded = Asset.includes(:asset_price_histories, :stock_splits).find(asset.id)
 
       queries = 0
       subscriber = ActiveSupport::Notifications.subscribe("sql.active_record") do |_, _, _, _, payload|
@@ -145,6 +145,32 @@ RSpec.describe MarketData::Queries::PriceSeries do
       bar(1, close: 103)
 
       expect(described_class.for(asset).closes_by_date).to eq({ 1.day.ago.to_date => 103.to_d })
+    end
+  end
+
+  describe "around a split" do
+    before do
+      create(:stock_split, asset: asset, ex_date: 2.days.ago.to_date, ratio_from: 1, ratio_to: 10)
+      [ [ 4, 1_000, 4 ], [ 3, 101, 1 ], [ 1, 102, 1 ] ].each do |date, close, stored|
+        create(:asset_price_history, asset: asset, date: date.days.ago.to_date, close: close, high: close, volume: 5, fetched_at: stored.days.ago)
+      end
+    end
+
+    it "gives today's shares, touching only what was stored before it" do
+      expect(described_class.for(asset).closes_by_date.values).to eq([ 100, 101, 102 ])
+      expect(described_class.for(asset).latest(3)).to match([ have_attributes(close: 100, high: 100, volume: 50), have_attributes(close: 101, volume: 5), have_attributes(close: 102) ])
+    end
+
+    it "gives the bars of the chart in the same shares as its indicators" do
+      expect(described_class.for(asset).bars.map(&:close)).to eq([ 100, 101, 102 ])
+      expect(described_class.for(asset).bars(from: 3.days.ago.to_date).map(&:close)).to eq([ 101, 102 ])
+    end
+
+    it "says the same with the rows already loaded, however many times it is read" do
+      loaded = Asset.includes(:asset_price_histories).find(asset.id)
+
+      2.times { expect(described_class.for(loaded).latest(3).map(&:close)).to eq([ 100, 101, 102 ]) }
+      expect(described_class.for(loaded).closes_by_date.values).to eq([ 100, 101, 102 ])
     end
   end
 end

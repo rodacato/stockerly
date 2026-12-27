@@ -126,11 +126,13 @@ production:
 
   sync_dividends:
     class: SyncDividendsJob
-    schedule: "0 8 * * 1"
+    schedule: "15 7 * * 1 America/Mexico_City"
 
+  # Before any market opens, so no exit nor signal compares the new price with the
+  # old shares, and before the dividends, whose amounts may come restated.
   sync_splits:
     class: SyncSplitsJob
-    schedule: "0 9 * * 1"
+    schedule: "0 7 * * 1-5 America/Mexico_City"
 
   sync_cetes:
     class: SyncCetesJob

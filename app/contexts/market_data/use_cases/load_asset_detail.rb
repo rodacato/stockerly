@@ -55,11 +55,11 @@ module MarketData
         chart_range = RANGES.key?(range) ? range : DEFAULT_RANGE
         from = RANGES.fetch(chart_range).call
         series = MarketData::Queries::PriceSeries.for(asset)
-        price_histories = from ? series.since(from) : series.all
+        price_histories = series.bars(from: from)
 
         pe_history = if asset.asset_type_stock?
                        eps = presenter.metric("eps")&.to_d
-                       pe_histories = MarketData::Queries::PriceSeries.for(asset).since(PE_CHART_DAYS.days.ago.to_date)
+                       pe_histories = series.bars(from: PE_CHART_DAYS.days.ago.to_date)
                        Domain::PeHistoryCalculator.calculate(price_histories: pe_histories, eps: eps)
         end
 

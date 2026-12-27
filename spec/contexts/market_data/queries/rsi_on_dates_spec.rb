@@ -40,10 +40,10 @@ RSpec.describe MarketData::Queries::RsiOnDates do
     expect(described_class.call(asset: asset, dates: nil)).to eq({})
   end
 
-  it "reads the same closes once for many dates" do
+  it "reads the same closes, and the splits, once for many dates" do
     seed(60)
     dates = (1..10).map { |i| (i * 3).days.ago.to_date }
 
-    expect { described_class.call(asset: asset, dates: dates) }.to make_queries(at_most: 1)
+    expect { described_class.call(asset: asset, dates: dates) }.to make_queries(at_most: 2)
   end
 end

@@ -77,4 +77,39 @@ RSpec.describe SyncSplitsJob, type: :job do
 
     expect { described_class.perform_now }.to change(StockSplit, :count).by(1)
   end
+
+  it "restates the last price when it is from before the split, and only then" do
+    allow(gateway).to receive(:fetch_splits).and_return(Dry::Monads::Success([ { date: Date.current, numerator: 10, denominator: 1 } ]))
+    asset.update!(current_price: 1_000, price_updated_at: 1.day.ago)
+    fresh = create(:position, portfolio: portfolio, asset: create(:asset, :stock, current_price: 100, price_updated_at: Time.current)).asset
+
+    described_class.perform_now
+
+    expect(asset.reload.current_price).to eq(100)
+    expect(fresh.reload.current_price).to eq(100)
+  end
+
+  it "leaves alone a price that arrived while it was asking" do
+    asset.update!(current_price: 1_000, price_updated_at: 1.day.ago)
+    allow(gateway).to receive(:fetch_splits) do
+      Asset.where(id: asset.id).update_all(current_price: 95, price_updated_at: Time.current)
+      Dry::Monads::Success([ { date: Date.current, numerator: 10, denominator: 1 } ])
+    end
+
+    described_class.perform_now
+
+    expect(asset.reload.current_price).to eq(95)
+  end
+
+  it "announces the split even when the asset itself is no longer valid" do
+    asset.update_columns(current_price: 1_000, price_updated_at: 1.day.ago, name: "")
+    allow(gateway).to receive(:fetch_splits).and_return(Dry::Monads::Success([ { date: Date.current, numerator: 10, denominator: 1 } ]))
+    handler = class_double(Trading::Handlers::AdjustPositionsOnSplit, call: nil)
+    EventBus.subscribe(Trading::Events::SplitDetected, handler)
+
+    described_class.perform_now
+
+    expect(handler).to have_received(:call)
+    expect(asset.reload.current_price).to eq(100)
+  end
 end
