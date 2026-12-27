@@ -16,6 +16,7 @@ class TradesController < AuthenticatedController
     @shares = params[:shares].presence
     @currency = current_user.preferred_currency
     @held = held_position
+    @last_split_on = SplitAdjustment.joins(:asset).where(assets: { symbol: @symbol.upcase }).maximum(:ex_date) if @symbol.present?
     @fixed_income_symbols = fixed_income_symbols
   end
 
@@ -158,9 +159,15 @@ class TradesController < AuthenticatedController
   end
 
   def trade_notice(trade)
-    t("trades.flash.registrado",
-      side: t("trades.flash.side_#{trade.buy? ? "compra" : "venta"}"),
-      shares: trade.shares, symbol: trade.asset.symbol)
+    saved = t("trades.flash.registrado",
+              side: t("trades.flash.side_#{trade.buy? ? "compra" : "venta"}"),
+              shares: trade.shares, symbol: trade.asset.symbol)
+    [ saved, split_notice(trade) ].compact.join(". ")
+  end
+
+  def split_notice(trade)
+    since = Trading::Domain::SplitsSince.new(trade.asset, trade.executed_at.to_date)
+    t("trades.flash.tras_split", splits: since.splits.map { |split| "#{split.ratio_from}:#{split.ratio_to}" }.to_sentence) if since.any?
   end
 
   # A fresh sheet inside the frame, keeping the side the user was working in —
@@ -171,6 +178,7 @@ class TradesController < AuthenticatedController
     @currency = current_user.preferred_currency
     @fixed_income_symbols = fixed_income_symbols
     @saved_notice = trade_notice(trade)
+    @split_notice = split_notice(trade)
 
     respond_to do |format|
       format.turbo_stream { render turbo_stream: turbo_stream.replace("trade_sheet", template: "trades/new") }

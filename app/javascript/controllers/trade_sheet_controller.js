@@ -7,7 +7,7 @@ export default class TradeSheetController extends Controller {
   static targets = ["date", "currency", "shares", "price", "fee", "fxRate", "fxCard", "fxLabel", "fxNote", "total", "projection", "symbol", "side", "maturityField", "maturity"]
   static values = {
     fxUrl: String, preferredCurrency: String, referenceCurrency: String,
-    heldShares: Number, heldAvgCost: Number, heldSymbol: String, heldCurrency: String,
+    heldShares: Number, heldAvgCost: Number, heldSymbol: String, heldCurrency: String, lastSplitOn: String,
     fixedIncomeSymbols: Array
   }
 
@@ -21,6 +21,20 @@ export default class TradeSheetController extends Controller {
   symbolChanged() {
     this.toggleMaturity()
     this.recalculate()
+  }
+
+  // The figures typed for such a day are in other shares than the ones held.
+  // A year still being typed reads as 0002 or 0202.
+  get beforeSplit() {
+    return this.dateTarget.value > "1000" && this.dateTarget.value < this.lastSplitOnValue
+  }
+
+  dateChanged() {
+    // The shares the sheet came filled with are today's.
+    const { value, defaultValue } = this.sharesTarget
+    if (this.beforeSplit && value === defaultValue) this.sharesTarget.value = ""
+    if (!this.beforeSplit && value === "") this.sharesTarget.value = defaultValue
+    this.refreshRate()
   }
 
   sideChanged() {
@@ -116,6 +130,7 @@ export default class TradeSheetController extends Controller {
     const usable = this.side === "buy" && held > 0 && avg > 0 &&
       symbol === this.heldSymbolValue &&
       this.currencyTarget.value === this.heldCurrencyValue &&
+      !this.beforeSplit &&
       shares > 0 && price > 0
 
     if (!usable) {

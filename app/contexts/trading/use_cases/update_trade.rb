@@ -10,6 +10,7 @@ module Trading
         attrs = blanks_as_unchanged(attrs)
 
         trade = Trade.find(attrs[:trade_id])
+        attrs = across_splits(trade, attrs)
         portfolio = user.portfolio
         return Failure([ :not_found, "Portfolio not found" ]) unless portfolio
         return Failure([ :unauthorized, "Not authorized to edit this trade" ]) unless trade.portfolio_id == portfolio.id
@@ -57,6 +58,20 @@ module Trading
         attrs
       end
 
+      # Its figures were converted for the old day; moved past a split and otherwise left alone, they are converted for the new one.
+      def across_splits(trade, attrs)
+        return attrs unless attrs.key?(:executed_at) && %i[shares price_per_share].all? { |field| unchanged?(trade, attrs, field) }
+
+        was, now = [ trade.executed_at, parse_executed_at(attrs[:executed_at]) ].map { |at| Trading::Domain::SplitsSince.new(trade.asset, at.to_date) }
+        return attrs if was.ratio == now.ratio
+
+        attrs.merge(shares: now.shares(trade.shares / was.ratio), price_per_share: now.price(trade.price_per_share * was.ratio))
+      end
+
+      def unchanged?(trade, attrs, field)
+        stored = trade.public_send(field)
+        !attrs.key?(field) || (attrs[field].to_d - stored).abs < Position::SHARE_RESIDUE
+      end
 
       def extract_previous(trade, attrs)
         changes = {}

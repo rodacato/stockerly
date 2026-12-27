@@ -49,6 +49,17 @@ RSpec.describe "Registrar movimiento — proyección del costo promedio", type: 
       expect(projection).to have_text("USD 250.00")
     end
 
+    it "keeps quiet for a day before a split, whose figures are in other shares" do
+      SplitAdjustment.create!(asset: asset, ex_date: Date.new(2026, 5, 10), ratio_from: 1, ratio_to: 10)
+      open_sheet_for("AAPL")
+      fill_in "trade[shares]", with: "10"
+      fill_in "trade[price_per_share]", with: "100"
+      expect(projection).to have_text("USD 150.00")
+
+      fill_in "trade[executed_at]", with: "2026-05-09"
+      expect(page).to have_no_css("[data-trade-sheet-target='projection']", visible: :visible)
+    end
+
     it "handles a fractional position" do
       Position.last.update!(shares: 2.5, avg_cost: 100.0)
       open_sheet_for("AAPL")

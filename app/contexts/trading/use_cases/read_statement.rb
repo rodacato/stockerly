@@ -38,17 +38,14 @@ module Trading
       def csv(trades, assets, ids)
         CSV.generate do |file|
           file << COLUMNS
-          trades.each { |trade| file << row(trade, ids.of(trade), splits_since(assets[trade.symbol], trade.on)) }
+          trades.each { |trade| file << row(trade, ids.of(trade), Domain::SplitsSince.new(assets[trade.symbol], trade.on)) }
         end
       end
 
       # A statement is printed in the shares of its day; what is saved here is in today's.
-      def row(trade, id, splits)
-        ratio = splits.reduce(1.to_d) { |product, split| product * split.ratio_to / split.ratio_from }
-        [ trade.symbol, trade.side, plain(trade.shares * ratio), plain(trade.price / ratio), plain(trade.fee), "USD", trade.on.iso8601, id, Domain::AppliedSplits.dump(splits) ]
+      def row(trade, id, since)
+        [ trade.symbol, trade.side, plain(since.shares(trade.shares)), plain(since.price(trade.price)), plain(trade.fee), "USD", trade.on.iso8601, id, Domain::AppliedSplits.dump(since.splits) ]
       end
-
-      def splits_since(asset, on) = asset ? SplitAdjustment.where(asset: asset, ex_date: on.next_day..).order(:ex_date).to_a : []
 
       def plain(number) = number.to_s("F")
     end

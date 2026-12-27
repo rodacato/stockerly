@@ -69,6 +69,14 @@ RSpec.describe "Trades", type: :request do
       expect(flash[:alert]).to eq(I18n.t("trades.errores.titulos_insuficientes"))
     end
 
+    it "says that a trade from before a split was converted" do
+      Trading::Domain::SplitAdjuster.new(asset_id: Asset.find_by(symbol: "AAPL").id, ex_date: Date.new(2026, 5, 10), ratio_from: 1, ratio_to: 10).adjust!
+
+      post trades_path, params: { trade: { asset_symbol: "AAPL", side: "buy", shares: "2", price_per_share: "1000", executed_at: "2026-05-09" } }
+
+      expect(flash[:notice]).to include("20.0 títulos de AAPL", "split 1:10")
+    end
+
     # ADR-011: the use case names the refusal, the controller says it in es-MX.
     # Both halves used to reach the reader in English — `Not enough shares to
     # sell`, and `must be greater than 0` from the contract underneath.
