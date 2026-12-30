@@ -34,7 +34,7 @@ module Trading
         splits = yield splits_to_record(portfolio, parsed, assets)
         fresh, skipped = partition_already_imported(portfolio, parsed)
         lines = Trading::Domain::ImportLines.call(portfolio: portfolio, rows: fresh, assets: assets, file_ids: parsed.pluck(:external_id).to_set)
-        promises = Trading::Domain::KeptPromises.new(portfolio, settled(lines)).all
+        promises = Trading::Domain::KeptPromises.new(portfolio, lines).all
         report = { dropped: dropped || {}, lines: lines, kept_promises: promises }
         if dry_run
           yield refuse_oversold(Trading::Domain::HoldingAfterImport.all(portfolio: portfolio, assets: assets, rows: fresh.zip(lines).select { |_, line| settled(lines).include?(line) }.map(&:first)))
@@ -159,7 +159,7 @@ module Trading
       end
 
       # While a trade of an asset is in doubt, what it leaves held is too: nothing of it is refused
-      # before he answers, and what he said he would buy or sell of it stays open for him to close.
+      # before he answers.
       def settled(lines)
         doubted = lines.select(&:doubtful?).map(&:asset)
         lines.reject { |line| doubted.include?(line.asset) }
