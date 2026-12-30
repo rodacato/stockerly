@@ -1,30 +1,93 @@
 module Trading
   module Domain
-    # The rows of a file as the owner reads them before saving. One that looks like a trade
-    # he has, or that he deleted before, says so: only he knows if it goes in.
+    # The rows of a file as the owner reads them before saving. One that looks like a trade he has,
+    # or that he deleted before, names that trade and what he can answer: only he knows if it goes in.
     class ImportLines
-      Line = Data.define(:asset, :side, :shares, :price, :currency, :on, :note) do
-        def repeated? = note == :repeated
+      ANSWERS = { repeated: %w[mine both], part: %w[mine both], deleted: %w[mine both], other_price: %w[file mine both], other_shares: %w[file mine both] }.freeze
+
+      MOST_PARTS = 8
+
+      Line = Data.define(:asset, :side, :shares, :price, :currency, :on, :note, :match, :number) do
+        def initialize(match: nil, number: nil, **rest) = super
+
+        def doubtful? = note.present?
+        # Names both sides, so an answer given over one trade never lands on another.
+        def key = "#{number}-#{match.id}"
+        def answers = ANSWERS.fetch(note)
+        # The trade of his that this one may be, still counted in what he has.
+        def standing_match = (match unless note == :deleted)
       end
 
-      def self.call(portfolio:, rows:, assets:, file_ids:)
+      def self.call(...) = new(...).lines
+
+      def initialize(portfolio:, rows:, assets:, file_ids:)
+        @rows = rows
+        @assets = assets
         trades = portfolio.trades.where(asset: assets.values).order(:executed_at, :id).to_a
         deleted, saved = trades.partition(&:discarded?)
-        saved = saved.reject { |trade| file_ids.include?(TradeIdentity.of(trade)) }
-        named, deleted = deleted.partition { |trade| file_ids.include?(TradeIdentity.of(trade)) }
-        named_ids = named.to_set { |trade| TradeIdentity.of(trade) }
+        @saved = saved.reject { |trade| file_ids.include?(TradeIdentity.of(trade)) }
+        named, @deleted = deleted.partition { |trade| file_ids.include?(TradeIdentity.of(trade)) }
+        @named = named.index_by { |trade| TradeIdentity.of(trade) }
+      end
 
-        rows.map do |row|
-          asset = assets.fetch(row[:asset_symbol].upcase)
-          at = Time.zone.parse(row[:executed_at])
-          trade = { side: row[:side], shares: row[:shares], price: row[:price_per_share] }
-          look = { asset_id: asset.id, at: at, **trade }
-          note = if TradeLikeness.take(saved, **look) then :repeated
-          elsif named_ids.include?(row[:external_id]) || TradeLikeness.take(deleted, **look) then :deleted
+      # The likest pair up first, each kind over all the rows, so none takes the trade of a closer one.
+      def lines
+        @found = {}.compare_by_identity
+        pair_up { |row| equal_to(row) }
+        pair_parts
+        pair_up { |row| other_price_of(row) }
+        pair_up { |row| other_shares_of(row) }
+        @rows.map { |row| line(row, *@found[row]) }
+      end
+
+      private
+
+      def pair_up = @rows.each { |row| @found[row] ||= yield(row) }
+
+      # An order the broker filled in several parts, which he typed as one.
+      def pair_parts
+        @rows.reject { |row| @found[row] }.group_by { |row| look_of(row).slice(:asset_id, :side).merge(on: Time.zone.parse(row[:executed_at]).to_date, currency: row[:currency]) }.each_value do |day|
+          while (parts, whole = whole_of(day))
+            parts.each { |row| @found[row] = [ :part, whole ] }
+            day = day.reject { |row| @found[row] }
           end
-          Line.new(asset: asset, on: at.to_date, currency: row[:currency], note: note, **trade)
         end
       end
+
+      # All the rows of a day, or the most of them, that add up to one of his. Past the limit only
+      # the whole day is tried, because every combination takes too long.
+      def whole_of(day)
+        some = day.first(MOST_PARTS)
+        groups = some.size.downto(2).flat_map { |count| some.combination(count).to_a }
+        [ (day if day.many?), *groups ].compact.each do |parts|
+          shares = parts.sum { |row| row[:shares] }
+          whole = TradeLikeness.take(@saved, **look_of(parts.first), shares: shares, price: parts.sum { |row| row[:shares] * row[:price_per_share] } / shares)
+          return [ parts, whole ] if whole
+        end
+        nil
+      end
+
+      def equal_to(row)
+        look = look_of(row)
+        if (trade = TradeLikeness.take(@saved, **look)) then [ :repeated, trade ]
+        elsif (trade = @named[row[:external_id]] || TradeLikeness.take(@deleted, **look)) then [ :deleted, trade ]
+        end
+      end
+
+      def other_price_of(row) = TradeLikeness.take_other_price(@saved, **look_of(row))&.then { |trade| [ :other_price, trade ] }
+
+      def other_shares_of(row) = TradeLikeness.take_other_shares(@saved, currency: row[:currency], **look_of(row))&.then { |trade| [ :other_shares, trade ] }
+
+      def look_of(row)
+        { asset_id: asset_of(row).id, at: Time.zone.parse(row[:executed_at]), side: row[:side], shares: row[:shares], price: row[:price_per_share] }
+      end
+
+      def line(row, note = nil, match = nil)
+        Line.new(asset: asset_of(row), side: row[:side], shares: row[:shares], price: row[:price_per_share], currency: row[:currency],
+                 on: Time.zone.parse(row[:executed_at]).to_date, note: note, match: match, number: row[:line])
+      end
+
+      def asset_of(row) = @assets.fetch(row[:asset_symbol].upcase)
     end
   end
 end

@@ -43,7 +43,7 @@ RSpec.describe "Exit prices outlive the trades around them" do
 
   def upload(side, shares, at)
     FxRateHistory.find_or_create_by!(base_currency: "USD", quote_currency: "MXN", rate_date: at.to_date) { |rate| rate.rate = 18 }
-    row = { asset_symbol: "NVDA", side: side, shares: shares.to_s, price_per_share: "150", currency: "USD", executed_at: at.iso8601 }
+    row = { asset_symbol: "NVDA", side: side, shares: shares.to_s, price_per_share: "150", currency: "USD", executed_at: at.iso8601, external_id: SecureRandom.uuid }
     expect(Trading::UseCases::ImportTrades.call(user: user.reload, rows: [ row ], dry_run: false)).to be_success
   end
 

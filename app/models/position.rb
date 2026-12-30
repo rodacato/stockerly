@@ -68,8 +68,9 @@ class Position < ApplicationRecord
 
   # Walked in trade order: a positive net total can still hide a sale nothing
   # covered. Pending [executed_at, side, shares] legs go after saved ones.
-  def oversold?(pending = [])
-    saved = trades.kept.map { |t| [ t.executed_at, t.id.to_i, t.side.to_s, t.shares.to_d ] }
+  # `corrected` are the shares a saved trade is about to have, by its id.
+  def oversold?(pending = [], corrected: {})
+    saved = trades.kept.map { |t| [ t.executed_at, t.id.to_i, t.side.to_s, corrected.fetch(t.id, t.shares).to_d ] }
     self.class.oversold?(saved + pending.map { |at, side, shares| [ at, Float::INFINITY, side, shares ] },
                          opening: saved.empty? ? shares.to_d : 0.to_d)
   end

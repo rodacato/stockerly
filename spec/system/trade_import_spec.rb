@@ -55,6 +55,21 @@ RSpec.describe "Importar movimientos", type: :system, js: true do
     expect(Trade.count).to eq(1)
   end
 
+  it "asks what to do with a purchase typed at another price, on a narrow phone" do
+    Trading::UseCases::ExecuteTrade.call(user: user.reload, params: { asset_symbol: "VT", side: "buy", shares: 2, price_per_share: 105, executed_at: "2025-12-08" })
+    page.current_window.resize_to(320, 800)
+    paste("#{header}\nVT,buy,2.0,100.0,2025-12-08,order-1,USD")
+
+    click_button "Guardar"
+    expect(page).to have_content("Mismo día y cantidad, otro precio")
+    expect(page.evaluate_script("document.documentElement.scrollWidth")).to eq(320)
+
+    choose "Corrige la mía con la del archivo."
+    click_button "Guardar"
+    expect(page).to have_content("Corregí 1 movimiento.")
+    expect(Trade.sole.price_per_share).to eq(100)
+  end
+
   # A slow import used to look like a button that did nothing: the upload form
   # opts out of Turbo, so nothing disabled it or changed its label.
   it "tells the user the file is being read while it submits" do

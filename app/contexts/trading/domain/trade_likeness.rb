@@ -5,6 +5,7 @@ module Trading
     class TradeLikeness
       CENT = BigDecimal("0.01")
       SAVED_PRICE_STEP = BigDecimal("0.0001")
+      PRINTED_SHARES = BigDecimal("0.000001")
 
       # Takes the match out of the list, so two equal purchases in a day stay two.
       def self.take(saved, asset_id:, side:, at:, shares:, price:, amount: nil)
@@ -12,6 +13,26 @@ module Trading
         found = alike.find { |trade| trade.executed_at.to_date == at.to_date } || alike.find { |trade| same_day?(trade.executed_at, at) }
         found && saved.delete(found)
       end
+
+      # One typed by hand that day which agrees with the file in the shares, or in the price, but not
+      # in both. Of several, the one that differs least.
+      def self.take_other_price(saved, shares:, price:, **look)
+        take_nearest(saved, ->(trade) { (trade.price_per_share - price).abs }, **look) { |trade| same_shares?(trade.shares, shares) }
+      end
+
+      def self.take_other_shares(saved, shares:, price:, currency:, **look)
+        take_nearest(saved, ->(trade) { (trade.shares - shares).abs }, **look) do |trade|
+          trade.currency == currency && (trade.price_per_share - price).abs <= [ CENT, price * CENT ].min
+        end
+      end
+
+      def self.take_nearest(saved, distance, asset_id:, side:, at:)
+        typed = saved.select { |trade| trade.external_id.blank? && trade.asset_id == asset_id && trade.side == side && (trade.executed_at.to_date == at.to_date || same_day?(trade.executed_at, at)) && yield(trade) }
+        found = typed.min_by { |trade| [ trade.executed_at.to_date == at.to_date ? 0 : 1, distance.call(trade) ] }
+        found && saved.delete(found)
+      end
+
+      def self.same_shares?(one, other) = (one - other).abs <= [ Position::SHARE_RESIDUE, other * PRINTED_SHARES ].max
 
       # An amount the file prints is exact; one worked out from a rounded price is not.
       def self.amount_fits?(trade, shares, price, printed)
@@ -41,7 +62,7 @@ module Trading
 
         timed.any? && [ timed.first.to_date, LocalDay.of(timed.first) ].include?(dated.first.to_date)
       end
-      private_class_method :amount_fits?, :rounding, :hideable, :same_day?
+      private_class_method :take_nearest, :amount_fits?, :rounding, :hideable, :same_day?
     end
   end
 end

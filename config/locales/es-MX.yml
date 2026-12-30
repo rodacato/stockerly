@@ -2717,11 +2717,17 @@ es-MX:
         one: Hay 1 que no cuadra
         other: Hay %{count} que no cuadran
     create:
+      corregi:
+        one: Corregí 1 movimiento.
+        other: Corregí %{count} movimientos.
       listo:
         one: Guardé 1 movimiento. Si tienes otro archivo, súbelo también.
         other: Guardé %{count} movimientos. Si tienes otro archivo, súbelo también.
+      nada: Tus movimientos se quedaron como estaban.
       rechazado: No pude importar el archivo. Revísalo y vuelve a intentar.
       vacio: No recibí ningún movimiento.
+      vendes_de_mas: 'Con esas respuestas tus ventas no cuadran con tus compras, y
+        no guardé nada: %{que}.'
     new:
       arrastra: El estado de cuenta mensual de Bitso o de cetesdirecto, en PDF
       columnas: 'Un CSV con estas columnas sirve para cualquier broker:'
@@ -2773,19 +2779,30 @@ es-MX:
       confirmar:
         one: Guardar 1 movimiento
         other: Guardar %{count} movimientos
+      dudas:
+        one: 1 se parece a una que ya tienes o que borraste. Dime qué hago con ella.
+        other: "%{count} se parecen a otras que ya tienes o que borraste. Dime qué
+          hago con cada una."
       duplicados:
         one: 1 ya la tenías guardada. No la repito.
         other: "%{count} ya las tenías guardadas. No las repito."
+      en_el_archivo: 'En el archivo:'
       encontre: Encontré %{que}
+      falta_decidir: Te falta decidir qué hago con alguna.
       fuera: 'Quedaron fuera, porque no las conozco: %{que}.'
+      guardar: Guardar
       ir_a_compras: Ver mis compras
+      la_tuya: 'La que tienes:'
       linea:
         buy: 'Compra del %{fecha}: %{shares} a %{price} %{currency}'
         sell: 'Venta del %{fecha}: %{shares} a %{price} %{currency}'
       nada_guardado: Todavía no guardo nada. Revisa que esté bien.
       nota:
-        deleted: Ya la habías borrado. Si la guardas, vuelve.
-        repeated: Se parece a una que ya tienes
+        deleted: Ya la habías borrado.
+        other_price: Mismo día y cantidad, otro precio.
+        other_shares: Mismo día y precio, otra cantidad.
+        part: Con las otras de ese día suma la que tienes.
+        repeated: Mismo día y mismo monto.
       rango: Del %{desde} al %{hasta}.
       rechazo:
         alternar: Todos / ninguno
@@ -2847,12 +2864,26 @@ es-MX:
             trae:'
           other: 'La renta fija necesita su fecha de vencimiento, y el archivo no
             la trae:'
-      repetidos:
-        one: '1 se parece a una que ya tienes: misma acción, mismo día y mismo monto.
-          Si es la misma, no la guardes: contaría doble.'
-        other: "%{count} se parecen a otras que ya tienes: misma acción, mismo día
-          y mismo monto. Si son las mismas, no las guardes: contarían doble."
+      respuesta:
+        deleted:
+          both: Guárdala otra vez.
+          mine: Déjala borrada.
+        other_price:
+          both: Son dos distintas. Guarda las dos.
+          file: Corrige la mía con la del archivo.
+          mine: Deja la mía como está.
+        other_shares:
+          both: Son dos distintas. Guarda las dos.
+          file: Corrige la mía con la del archivo.
+          mine: Deja la mía como está.
+        part:
+          both: Es otra. Guarda también esta.
+          mine: Es parte de la misma. No la guardes otra vez.
+        repeated:
+          both: Son dos distintas. Guarda también esta.
+          mine: Es la misma. No la guardes otra vez.
       seguir: Seguir
+      si_corriges: 'Si corriges con el archivo lo que te pregunto arriba:'
       sin_comparar: Por eso tampoco comparé lo que tienes con tu reporte.
       sin_tipo_de_cambio:
         one: A 1 movimiento le falta el tipo de cambio de su día. Lo lleno solo cuando

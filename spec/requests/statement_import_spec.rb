@@ -19,7 +19,13 @@ RSpec.describe "Uploading a Bitso statement", type: :request do
   def reads(lines) = allow(PythonRunner).to receive(:call).with("pdf_text.py", input: a_string_starting_with("%PDF-")).and_return(Dry::Monads::Success("pages" => [ [ header, *lines ].join("\n") ]))
   def preview = post(preview_trade_import_path, params: { archivo: fixture_file_upload("bitso_statement.pdf", "application/pdf") })
   def carried = response.parsed_body.at_css("[name=contenido]")&.then { |field| field["value"] || field.text }.to_s
-  def upload = preview.then { post trade_imports_path, params: { contenido: carried } }
+  def upload = preview.then { confirm }
+
+  # What the browser would send: what comes marked, or the same answer for every doubt.
+  def confirm(answer = nil)
+    marked = response.parsed_body.css("input[type=radio]").select { |radio| answer ? radio["value"] == answer : radio["checked"] }
+    post trade_imports_path, params: { contenido: carried }.merge(marked.to_h { |radio| [ radio["name"], radio["value"] ] })
+  end
 
   it "previews its trades, imports them on confirm and keeps nothing personal" do
     reads(entries)
@@ -93,7 +99,8 @@ RSpec.describe "Uploading a Bitso statement", type: :request do
 
     create(:trade, portfolio: portfolio, asset: vt, side: :buy, shares: 1_000_000, price_per_share: 0.001, currency: "USD", executed_at: Time.utc(2026, 10, 5))
     post preview_trade_import_path, params: { contenido: "#{header}\nVT,buy,2000000,0.001,USD,2026-10-05,order-10" }
-    expect(response.body).not_to include("se parece a una que ya tienes")
+    expect(response.body).to include("Mismo día y precio, otra cantidad")
+    expect(response.body).not_to include("Mismo día y mismo monto")
   end
 
   it "says a trade typed by hand was deleted when its own export brings it back" do
@@ -102,6 +109,271 @@ RSpec.describe "Uploading a Bitso statement", type: :request do
     post preview_trade_import_path, params: { contenido: "asset_symbol,side,shares,price_per_share,currency,executed_at,external_id\nVT,buy,1,150,USD,2026-10-05,#{id}\nVT,buy,1,150,USD,2026-10-05,other" }
 
     expect(response.body.scan("Ya la habías borrado").size).to eq(1)
+  end
+
+  describe "a purchase typed by hand with another price" do
+    let(:holds) { [ "Holdings", "VT   Some Company Inc   0.500000000   $150.00   $75.00   $145.00   -$2.50   $72.50", "Income" ] }
+    let(:typed) { portfolio.trades.kept.find_by(price_per_share: 155) }
+
+    def type(**attributes) = Trading::UseCases::ExecuteTrade.call(user: user.reload, params: { asset_symbol: "VT", side: "buy", shares: 0.5, price_per_share: 155, executed_at: "2026-10-05", **attributes })
+
+    before do
+      type
+      reads(holds + entries.first(1))
+      preview
+    end
+
+    it "shows both and saves nothing until he answers" do
+      expect(response.parsed_body.at_css("section[aria-labelledby=dudas]").text.squish).to include("otro precio", "En el archivo: Compra del 5 oct 2026: 0.5 a 150 USD", "La que tienes: Compra del 5 oct 2026: 0.5 a 155 USD")
+      expect(response.body).to include("Si corriges con el archivo lo que te pregunto arriba:", "tus acciones cuadran")
+
+      expect { confirm }.not_to(change { portfolio.trades.pluck(:price_per_share) })
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Te falta decidir")
+    end
+
+    it "corrects his, and does not ask again" do
+      confirm("file")
+      expect(flash[:notice]).to eq("Corregí 1 movimiento.")
+      expect(portfolio.trades.sole).to have_attributes(price_per_share: 150, total_amount: 75)
+      expect(portfolio.positions.sole).to have_attributes(shares: 0.5, avg_cost: 150)
+
+      preview
+      expect(response.body).to include("Ya tenías todo")
+    end
+
+    it "leaves his as it is" do
+      confirm("mine")
+      expect(flash[:notice]).to eq("Tus movimientos se quedaron como estaban.")
+      expect(portfolio.trades.sole).to have_attributes(price_per_share: 155, external_id: nil)
+    end
+
+    it "keeps the rate he typed, and knows the trade in a backup from before" do
+      typed.update!(fx_rate_at_execution: 18.9)
+      backup = "asset_symbol,side,shares,price_per_share,currency,executed_at,external_id\nVT,buy,0.5,155,USD,2026-10-05,#{Trading::Domain::TradeIdentity.of(typed)}"
+      confirm("file")
+      expect(portfolio.trades.sole.fx_rate_at_execution).to eq(18.9)
+
+      post preview_trade_import_path, params: { contenido: backup }
+      expect(response.body).to include("Ya tenías todo")
+    end
+
+    it "keeps both when they are two" do
+      confirm("both")
+      expect(portfolio.trades.pluck(:price_per_share)).to contain_exactly(150, 155)
+      expect(portfolio.positions.sole.shares).to eq(1)
+    end
+
+    it "asks again when his trade is another one by the time he answers" do
+      typed.discard!
+      type(price_per_share: 157)
+
+      expect { confirm("file") }.not_to change(Trade, :count)
+      expect(response).to have_http_status(:unprocessable_content)
+    end
+  end
+
+  it "corrects a quantity before the sale that needs it, and refuses one that leaves a sale short" do
+    type = ->(side, shares, day) { Trading::UseCases::ExecuteTrade.call(user: user.reload, params: { asset_symbol: "VT", side: side, shares: shares, price_per_share: 150, executed_at: day }) }
+    type.("buy", 0.2, "2026-10-05")
+    reads([ entries.first, "10/19/2026   Trade Entry   sell   VT      0.400000000   $160.00   $64.00     $ --" ])
+    preview
+    confirm("file")
+    expect(portfolio.positions.sole.shares).to eq(0.1)
+
+    FxRateHistory.record(base: "USD", quote: "MXN", date: Date.new(2026, 11, 2), rate: 18)
+    type.("buy", 3, "2026-11-02")
+    type.("sell", 3, "2026-11-03")
+    post preview_trade_import_path, params: { contenido: "asset_symbol,side,shares,price_per_share,currency,executed_at\nVT,buy,1,150,USD,2026-11-02" }
+    expect { confirm("file") }.not_to(change { portfolio.trades.kept.sum(:shares) })
+    expect(flash[:alert]).to include("no cuadran", "VT")
+  end
+
+  describe "with everything he answers taken together" do
+    let(:csv) { "asset_symbol,side,shares,price_per_share,currency,executed_at" }
+
+    def type(side, shares, day, price: 150) = Trading::UseCases::ExecuteTrade.call(user: user.reload, params: { asset_symbol: "VT", side: side, shares: shares, price_per_share: price, executed_at: day })
+
+    def paste(*rows, answer: "file")
+      post preview_trade_import_path, params: { contenido: [ csv, *rows ].join("\n") }
+      confirm(answer)
+    end
+
+    it "corrects a purchase and its sale, which alone would leave the sale short" do
+      type("buy", 0.5, "2026-10-05")
+      type("sell", 0.5, "2026-10-19")
+      paste("VT,buy,0.4,150,USD,2026-10-05", "VT,sell,0.4,150,USD,2026-10-19")
+
+      expect(flash[:notice]).to eq("Corregí 2 movimientos.")
+      expect(portfolio.positions.sole).to have_attributes(status: "closed", shares: 0)
+    end
+
+    it "corrects a sale that needs a purchase the file brings" do
+      type("buy", 0.5, "2026-10-05")
+      type("sell", 0.5, "2026-10-19")
+      post preview_trade_import_path, params: { contenido: [ csv, "VT,buy,0.3,140,USD,2026-10-05", "VT,sell,0.8,150,USD,2026-10-19" ].join("\n") }
+      confirm("file")
+
+      expect(portfolio.trades.count).to eq(3)
+      expect(portfolio.positions.sole).to have_attributes(status: "closed", shares: 0)
+    end
+
+    it "opens again what a smaller sale leaves" do
+      type("buy", 0.5, "2026-10-05")
+      type("sell", 0.5, "2026-10-19")
+      paste("VT,sell,0.4,150,USD,2026-10-19")
+
+      expect(portfolio.positions.sole).to have_attributes(status: "open", shares: 0.1, closed_at: nil)
+    end
+
+    it "refuses what a holding without all its trades cannot give" do
+      position = create(:position, portfolio: portfolio, asset: vt, shares: 5, avg_cost: 100)
+      create(:trade, portfolio: portfolio, asset: vt, position: position, side: :sell, shares: 2, price_per_share: 150, currency: "USD", executed_at: Time.utc(2026, 10, 19))
+      paste("VT,sell,8,150,USD,2026-10-19")
+
+      expect(flash[:alert]).to include("no cuadran")
+      expect(position.reload.shares).to eq(5)
+    end
+
+    it "asks before refusing a sale that his own mistyped one leaves without shares" do
+      type("buy", 1, "2026-10-05")
+      type("sell", 1, "2026-10-19")
+      FxRateHistory.record(base: "USD", quote: "MXN", date: Date.new(2026, 10, 20), rate: 18)
+      paste("VT,sell,0.6,150,USD,2026-10-19", "VT,sell,0.4,160,USD,2026-10-20")
+
+      expect(portfolio.trades.sells.pluck(:shares)).to contain_exactly(0.6, 0.4)
+      expect(portfolio.positions.sole).to have_attributes(status: "closed", shares: 0)
+    end
+
+    it "closes no promise about an asset in doubt" do
+      type("buy", 10, "2026-10-05")
+      portfolio.exit_prices.create!(asset: vt, side: "below", price: 80)
+      sale = create(:decision, portfolio: portfolio, asset: vt, kind: :sell, part: "all", created_at: Time.utc(2026, 10, 18, 18))
+      paste("VT,buy,12,150,USD,2026-10-05", "VT,sell,10,160,USD,2026-10-19")
+
+      expect(sale.reload.settled_at).to be_nil
+      expect(portfolio.positions.sole.shares).to eq(2)
+      expect(portfolio.exit_prices.count).to eq(1)
+    end
+
+    it "does not read a fee in pesos as one in dollars" do
+      type("buy", 0.5, "2026-10-05").value!.update!(currency: "MXN", price_per_share: 2_700, fee: 50)
+      paste("VT,buy,0.5,150,USD,2026-10-05")
+
+      expect(portfolio.trades.sole).to have_attributes(currency: "USD", price_per_share: 150, fee: 0)
+    end
+
+    it "knows an order filled in parts that he typed as one" do
+      type("buy", 3, "2026-10-05")
+      paste(*[ "VT,buy,1,150,USD,2026-10-05" ] * 3, answer: nil)
+
+      expect(portfolio.positions.sole.shares).to eq(3)
+      expect(portfolio.trades.count).to eq(1)
+    end
+
+    it "knows an order filled in more parts than it tries to combine" do
+      type("buy", 12, "2026-10-05")
+      paste(*[ "VT,buy,1,150,USD,2026-10-05" ] * 12, answer: nil)
+
+      expect(portfolio.trades.sole.shares).to eq(12)
+    end
+
+    it "corrects the price of what he sold out while the file buys it again" do
+      type("buy", 5, "2026-10-05")
+      type("sell", 5, "2026-10-19")
+      post preview_trade_import_path, params: { contenido: [ csv, "VT,buy,5,140,USD,2026-10-05", "VT,buy,2,170,USD,2026-10-19" ].join("\n") }
+      confirm("file")
+
+      expect(portfolio.positions.closed.sole.trades.buys.sole.price_per_share).to eq(140)
+      expect(portfolio.positions.open.sole.shares).to eq(2)
+    end
+
+    it "knows those parts beside another purchase of that day" do
+      type("buy", 3, "2026-10-05")
+      paste(*[ "VT,buy,1,150,USD,2026-10-05" ] * 3, "VT,buy,2.5,140,USD,2026-10-05", answer: nil)
+
+      expect(portfolio.trades.pluck(:shares)).to contain_exactly(3, 2.5)
+    end
+
+    it "corrects the nearest of two he typed that day, and keeps what it said" do
+      type("buy", 1, "2026-10-05", price: 100)
+      type("buy", 1, "2026-10-05", price: 150)
+      paste("VT,buy,1,145,USD,2026-10-05")
+
+      expect(portfolio.trades.pluck(:price_per_share)).to contain_exactly(100, 145)
+      expect(JSON.parse(AuditLog.where(action: "trade_updated").sole.changes_data)).to include("price_per_share" => "150.0")
+    end
+
+    it "never leaves two holdings of one asset open" do
+      %w[2026-10-05 2026-10-19].each do |day|
+        type("buy", 5, day)
+        type("sell", 5, day, price: 160)
+      end
+      paste("VT,sell,4,160,USD,2026-10-05", "VT,sell,4,160,USD,2026-10-19")
+
+      expect(flash[:alert]).to include("no cuadran")
+      expect(portfolio.positions.open).to be_empty
+    end
+
+    it "corrects nothing across a split it has not applied" do
+      type("buy", 10, "2026-10-05", price: 11)
+      type("sell", 10, "2026-10-05", price: 12)
+      split = "asset_symbol,side,shares,price_per_share,currency,executed_at,splits_applied\nVT,buy,10,10,USD,2026-10-05,2026-11-02 1:10"
+      post preview_trade_import_path, params: { contenido: split }
+
+      expect { confirm("file") }.not_to(change { portfolio.trades.pluck(:shares, :price_per_share) })
+      expect(SplitAdjustment.count).to eq(0)
+    end
+
+    it "tells apart the prices of something cheap" do
+      type("buy", 100_000, "2026-10-05", price: 0.0012)
+      post preview_trade_import_path, params: { contenido: [ csv, "VT,buy,100000,0.0014,USD,2026-10-05" ].join("\n") }
+
+      expect(response.body).to include("a 0.0014 USD", "a 0.0012 USD")
+    end
+
+    it "pairs each row with the likest of his" do
+      type("buy", 2, "2026-10-05", price: 100)
+      post preview_trade_import_path, params: { contenido: [ csv, "VT,buy,1,100,USD,2026-10-05", "VT,buy,2,105,USD,2026-10-05" ].join("\n") }
+
+      expect(response.body).to include("Mismo día y cantidad, otro precio", "a 105 USD")
+      expect(response.body).not_to include("otra cantidad")
+    end
+  end
+
+  it "does not refuse a file for a sale he deleted, nor say it matches what stays deleted" do
+    reads([ "Holdings", "VT   Some Company Inc   0.500000000   $150.00   $75.00   $145.00   -$2.50   $72.50", "Income" ] + entries.first(1))
+    upload
+    Trading::UseCases::DeleteTrade.call(user: user, trade_id: portfolio.trades.sole.id)
+    preview
+    expect(response.body).to include("Tu reporte dice 0.5 y aquí tendrías 0")
+
+    create(:trade, portfolio: portfolio, asset: vt, side: :sell, shares: 0.25, price_per_share: 160, currency: "USD", executed_at: Time.utc(2026, 10, 19), discarded_at: 1.hour.ago)
+    reads([ entries.last ])
+    preview
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Ya la habías borrado")
+  end
+
+  it "does not count twice a pasted row that equals a saved trade, unless he says they are two" do
+    csv = "asset_symbol,side,shares,price_per_share,currency,executed_at\nVT,buy,0.5,150,USD,2026-10-05"
+    post trade_imports_path, params: { contenido: csv }
+    ask = -> { post preview_trade_import_path, params: { contenido: csv } }
+
+    ask.call
+    expect { confirm }.not_to change(Trade, :count)
+    ask.call
+    expect { confirm("both") }.to change(Trade, :count).by(1)
+  end
+
+  it "previews a sale he already typed at another price without calling it oversold" do
+    [ [ "buy", 150, "2026-10-05" ], [ "sell", 158, "2026-10-19" ] ].each { |side, price, day| Trading::UseCases::ExecuteTrade.call(user: user.reload, params: { asset_symbol: "VT", side: side, shares: 0.25, price_per_share: price, executed_at: day }) }
+    reads([ entries.last ])
+    preview
+    expect(response.body).to include("Mismo día y cantidad, otro precio")
+
+    confirm("file")
+    expect(portfolio.trades.sells.sole).to have_attributes(price_per_share: 160, fee: 0.1)
   end
 
   it "reads a retired ticker as the asset it became, splits included" do
@@ -119,7 +391,11 @@ RSpec.describe "Uploading a Bitso statement", type: :request do
 
     preview
     expect(response.body).to include("Ya la habías borrado")
-    post trade_imports_path, params: { contenido: carried }
+    confirm
+    expect(portfolio.trades.kept).to be_empty
+
+    preview
+    confirm("both")
     expect(portfolio.trades.kept.count).to eq(1)
     expect(portfolio.positions.open.sole.shares).to eq(0.5)
   end
