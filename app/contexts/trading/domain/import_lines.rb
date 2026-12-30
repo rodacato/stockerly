@@ -65,15 +65,25 @@ module Trading
         some = day.first(MOST_PARTS)
         groups = some.size.downto(2).flat_map { |count| some.combination(count).to_a }
         [ (day if day.many?), *groups ].compact.each do |parts|
-          shares = parts.sum { |row| row[:shares] }
-          whole = TradeLikeness.take(@saved, **look_of(parts.first), shares: shares, price: parts.sum { |row| row[:shares] * row[:price_per_share] } / shares)
+          shares, price = added_up(parts.map { |row| row.values_at(:shares, :price_per_share) })
+          whole = TradeLikeness.take(@saved, **look_of(parts.first), shares: shares, price: price, printed: added_up(parts.map { |row| printed(row) }))
           return [ parts, whole ] if whole
         end
         nil
       end
 
+      def added_up(pairs)
+        shares = pairs.sum(&:first)
+        [ shares, pairs.sum { |count, price| count * price } / shares ]
+      end
+
+      def printed(row) = row[:printed] || row.values_at(:shares, :price_per_share)
+
+      # What a cent of the price in the file became in today's shares.
+      def cent_of(row) = TradeLikeness::CENT * row[:price_per_share] / printed(row).last
+
       def equal_to(row)
-        look = look_of(row).merge(printed: row[:printed])
+        look = look_of(row).merge(printed: printed(row))
         if (trade = TradeLikeness.take(@saved, **look)) then [ :repeated, trade ]
         elsif (trade = @named[row[:external_id]] || TradeLikeness.take(@deleted, **look)) then [ :deleted, trade ]
         end
@@ -81,9 +91,9 @@ module Trading
 
       def other_price_of(row) = TradeLikeness.take_other_price(@saved, **look_of(row))&.then { |trade| [ :other_price, trade ] }
 
-      def other_shares_of(row) = TradeLikeness.take_other_shares(@saved, currency: row[:currency], **look_of(row))&.then { |trade| [ :other_shares, trade ] }
+      def other_shares_of(row) = TradeLikeness.take_other_shares(@saved, currency: row[:currency], cent: cent_of(row), **look_of(row))&.then { |trade| [ :other_shares, trade ] }
 
-      def other_day_of(row, days) = TradeLikeness.take_other_day(@saved, days: days, currency: row[:currency], **look_of(row))&.then { |trade| [ :other_day, trade ] }
+      def other_day_of(row, days) = TradeLikeness.take_other_day(@saved, days: days, currency: row[:currency], cent: cent_of(row), **look_of(row))&.then { |trade| [ :other_day, trade ] }
 
       def look_of(row)
         { asset_id: asset_of(row).id, at: Time.zone.parse(row[:executed_at]), side: row[:side], shares: row[:shares], price: row[:price_per_share] }

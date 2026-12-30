@@ -20,16 +20,16 @@ module Trading
         take_nearest(saved, ->(trade) { (trade.price_per_share - price).abs }, **look) { |trade| that_day?(trade, look[:at]) && same_shares?(trade.shares, shares) }
       end
 
-      def self.take_other_shares(saved, shares:, price:, currency:, **look)
+      def self.take_other_shares(saved, shares:, price:, currency:, cent:, **look)
         take_nearest(saved, ->(trade) { (trade.shares - shares).abs }, **look) do |trade|
-          that_day?(trade, look[:at]) && trade.currency == currency && same_price?(trade.price_per_share, price)
+          that_day?(trade, look[:at]) && trade.currency == currency && same_price?(trade.price_per_share, price, cent)
         end
       end
 
       # The same shares at the same price, typed that many days before or after.
-      def self.take_other_day(saved, days:, shares:, price:, currency:, **look)
+      def self.take_other_day(saved, days:, shares:, price:, currency:, cent:, **look)
         take_nearest(saved, ->(trade) { (trade.price_per_share - price).abs }, **look) do |trade|
-          days_apart(trade.executed_at, look[:at]) == days && trade.currency == currency && same_shares?(trade.shares, shares) && same_price?(trade.price_per_share, price)
+          days_apart(trade.executed_at, look[:at]) == days && trade.currency == currency && same_shares?(trade.shares, shares) && same_price?(trade.price_per_share, price, cent)
         end
       end
 
@@ -41,7 +41,7 @@ module Trading
 
       def self.that_day?(trade, at) = trade.executed_at.to_date == at.to_date || days_apart(trade.executed_at, at).zero?
 
-      def self.same_price?(one, other) = (one - other).abs <= [ CENT, other * CENT ].min
+      def self.same_price?(one, other, cent) = (one - other).abs <= [ cent, other * CENT ].min
 
       def self.same_shares?(one, other) = (one - other).abs <= [ Position::SHARE_RESIDUE, other * PRINTED_SHARES ].max
 
