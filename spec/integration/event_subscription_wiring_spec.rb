@@ -192,7 +192,6 @@ RSpec.describe "Event Subscription Wiring" do
 
         expect(handlers).to include(Trading::Handlers::RecalculateAvgCostOnTrade)
         expect(handlers).to include(Trading::Handlers::LogTradeActivity)
-        expect(handlers).to include(Trading::Handlers::ApplyKnownSplits)
       end
     end
 

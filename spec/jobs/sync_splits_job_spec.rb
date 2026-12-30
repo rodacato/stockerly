@@ -130,7 +130,6 @@ RSpec.describe SyncSplitsJob, type: :job do
 
       expect(MarketData::Queries::PriceSeries.recent_closes([ followed ])[followed.id]).to eq([ 100 ])
       expect(followed.reload.current_price).to eq(100)
-      expect(handler).not_to have_received(:call)
     end
 
     it "restates once the price he began to follow it at, unless he began after the split" do
@@ -149,22 +148,13 @@ RSpec.describe SyncSplitsJob, type: :job do
       expect(WatchlistItem.sole.entry_price).to eq(100)
     end
 
-    it "announces it once he holds the asset, until it is applied" do
-      described_class.perform_now
-      create(:position, portfolio: portfolio, asset: followed, status: :open)
-      described_class.perform_now
-      expect(handler).to have_received(:call).with(have_attributes(asset_id: followed.id, ratio_to: 10)).once
+    it "announces it until it is applied" do
+      2.times { described_class.perform_now }
+      expect(handler).to have_received(:call).with(have_attributes(asset_id: followed.id, ratio_to: 10)).twice
 
       SplitAdjustment.create!(asset: followed, ex_date: Date.current, ratio_from: 1, ratio_to: 10)
       described_class.perform_now
-      expect(handler).to have_received(:call).once
-    end
-
-    it "announces it for what he sold long ago, whose old closes it restates" do
-      create(:position, portfolio: portfolio, asset: followed, status: :closed, shares: 0, closed_at: 1.year.ago)
-      described_class.perform_now
-
-      expect(handler).to have_received(:call).with(have_attributes(asset_id: followed.id))
+      expect(handler).to have_received(:call).twice
     end
 
     it "asks for none of a paused asset, nor of crypto" do

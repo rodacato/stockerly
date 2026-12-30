@@ -297,10 +297,9 @@ misreading the payload, and `SyncSplitsJob` will not re-detect that split — it
 row it just created. The exposure is a job queued in the seconds around a deploy of a sync that runs
 daily on one instance; the alternative is keeping the id the amendment exists to remove.
 
-**Updated 2026-12-29.** `SyncSplitsJob` also asks for the assets he only follows, whose split is
-stored without an event. It publishes a split of a holding until `split_adjustments` has it, so one
-found before the purchase, or whose event was lost, is still applied. A trade or an import applies the
-known ones at once: `Trading::Handlers::ApplyKnownSplits` reads them through `MarketData::Queries::KnownSplits`.
+**Updated 2026-12-29.** `SyncSplitsJob` publishes a split until `split_adjustments` has it, so a lost
+event is retried. It also asks for the assets he only follows: their split is applied with nothing to
+rewrite, and a trade noted later from before it is converted when it is saved.
 
 ---
 
