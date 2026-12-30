@@ -75,4 +75,13 @@ RSpec.describe Trading::UseCases::SearchCatalogue do
 
     expect(search("cetes").map { _1[:asset].symbol }).to eq(%w[CETES_28D CETES_91D CETES_182D CETES_364D])
   end
+
+  it "does not read a split as a fall" do
+    nvda = create(:asset, :stock, symbol: "NVDA", name: "NVIDIA")
+    create(:asset_price_history, asset: nvda, date: 1.day.ago, close: 1_000, fetched_at: 1.day.ago)
+    create(:asset_price_history, asset: nvda, date: Date.current, close: 101)
+    nvda.stock_splits.create!(ex_date: Date.current, ratio_from: 1, ratio_to: 10)
+
+    expect(search("NVDA").sole[:change]).to eq(1)
+  end
 end
