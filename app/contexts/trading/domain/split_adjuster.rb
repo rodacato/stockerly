@@ -20,6 +20,7 @@ module Trading
           adjust_positions!
           adjust_exit_prices!
           adjust_decisions!
+          outdate_snapshots!
         end
       rescue ActiveRecord::RecordNotUnique
         nil
@@ -59,6 +60,12 @@ module Trading
 
       def adjust_exit_prices!
         ExitPrice.where(asset_id: @asset_id, set_at: ...@ex_date).find_each { |exit_price| exit_price.rescale(@ratio, @ex_date).save! }
+      end
+
+      # A trade noted since the split was valued in the old shares at closes already in the new ones.
+      def outdate_snapshots!
+        Trade.kept.where(asset_id: @asset_id, executed_at: ...@ex_date, created_at: @ex_date.beginning_of_day..)
+             .group(:portfolio_id).minimum(:executed_at).each { |id, first| Portfolio.find(id).outdate_snapshots(from: first.to_date) }
       end
 
       # Exits that are not live yet, or could be given back: those of a purchase and of a sale made.

@@ -15,6 +15,7 @@ class SyncSplitsJob < ApplicationJob
     assets = held + followed
 
     assets.each do |asset|
+      traded = asset.positions.exists?
       result = chain_for(asset).fetch_splits(asset.gateway_symbols)
       if result.failure?
         unreachable << asset.symbol
@@ -26,7 +27,7 @@ class SyncSplitsJob < ApplicationJob
         found = split.new_record?
         next if found && !split.update(ratio_from: data[:denominator], ratio_to: data[:numerator])
 
-        announce(split) if held.include?(asset)
+        announce(split) if traded
         next unless found
 
         restate_price(asset, split)
@@ -41,11 +42,11 @@ class SyncSplitsJob < ApplicationJob
 
   def assets_to_check
     held = Position.held_lately.select(:asset_id)
-    traded = Asset.where(asset_type: %i[stock etf])
-    [ traded.where(id: held).to_a, traded.syncing.where(id: WatchlistItem.select(:asset_id)).where.not(id: held).to_a ]
+    listed = Asset.where(asset_type: %i[stock etf])
+    [ listed.where(id: held).to_a, listed.syncing.where(id: WatchlistItem.select(:asset_id)).where.not(id: held).to_a ]
   end
 
-  # One found while he only followed the asset is announced once he holds it.
+  # One found while he only followed the asset is announced once he has traded it.
   def announce(split)
     return if SplitAdjustment.exists?(asset_id: split.asset_id, ex_date: split.ex_date)
 
