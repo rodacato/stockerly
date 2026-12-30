@@ -135,4 +135,24 @@ RSpec.describe "Velita's drawer", type: :system, js: true do
     expect(page).to have_no_css("dialog.assistant-sheet[open]")
     expect(page).to have_current_path(dashboard_path)
   end
+
+  it "keeps the finished answer when the cards sent before it arrive after it" do
+    conversation = AssistantConversation.create!(token: "t1")
+    message = conversation.messages.create!(question: "¿Y el RSI?", status: :pending)
+    draw = ->(partial) { ApplicationController.render(partial: "assistant/questions/#{partial}", locals: { message: message }) }
+    message.update!(status: :streaming, cards: [])
+    cards = draw.("message")
+    message.update!(status: :answered, answer: "Va en 72.4.")
+    answer = draw.("answer")
+
+    visit assistant_path(c: conversation.token)
+    expect(page).to have_css("turbo-cable-stream-source[connected]", visible: :all)
+    page.execute_script("document.getElementById('assistant_answer_#{message.id}').dataset.renderedAt = 0")
+    { "answer" => answer, "message" => cards }.each do |part, html|
+      page.execute_script("Turbo.renderStreamMessage(arguments[0])", %(<turbo-stream action="replace" target="assistant_#{part}_#{message.id}"><template>#{html}</template></turbo-stream>))
+    end
+
+    expect(page).to have_css("#assistant_message_#{message.id}", text: "Va en 72.4.")
+    expect(page).to have_no_text(I18n.t("assistant.questions.answer.escribiendo"))
+  end
 end
