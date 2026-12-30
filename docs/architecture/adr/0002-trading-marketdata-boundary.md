@@ -299,7 +299,8 @@ daily on one instance; the alternative is keeping the id the amendment exists to
 
 **Updated 2026-12-29.** `SyncSplitsJob` also asks for the assets he only follows, whose split is
 stored without an event. It publishes a split of a holding until `split_adjustments` has it, so one
-found before the purchase, or whose event was lost, is still applied.
+found before the purchase, or whose event was lost, is still applied. A trade or an import applies the
+known ones at once: `Trading::Handlers::ApplyKnownSplits` reads them through `MarketData::Queries::KnownSplits`.
 
 ---
 

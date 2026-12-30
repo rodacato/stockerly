@@ -31,6 +31,7 @@ class SyncSplitsJob < ApplicationJob
         next unless found
 
         restate_price(asset, split)
+        restate_followed_price(split)
         detected += 1
       end
     end
@@ -59,6 +60,12 @@ class SyncSplitsJob < ApplicationJob
   def restate_price(asset, split)
     before = Asset.where(id: asset.id, price_updated_at: ...split.ex_date.beginning_of_day)
     before.update_all([ "current_price = current_price * ? / ?", split.ratio_from, split.ratio_to ]) # rubocop:disable Rails/SkipsModelValidations -- in one statement, so a price that just arrived is never overwritten
+  end
+
+  # "Desde que la sigues" compares it with today's price.
+  def restate_followed_price(split)
+    WatchlistItem.where(asset_id: split.asset_id, created_at: ...split.ex_date.beginning_of_day)
+                 .update_all([ "entry_price = entry_price * ? / ?", split.ratio_from, split.ratio_to ]) # rubocop:disable Rails/SkipsModelValidations -- one figure, no rule to check
   end
 
   def chain_for(asset)

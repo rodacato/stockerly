@@ -58,6 +58,8 @@ Rails.application.config.after_initialize do
   EventBus.subscribe(MarketData::Events::DividendsSynced, MarketData::Handlers::LogDividendsSync)
 
   # Stock Splits
+  EventBus.subscribe(Trading::Events::TradeExecuted, Trading::Handlers::ApplyKnownSplits)
+  EventBus.subscribe(Trading::Events::TradesImported, Trading::Handlers::ApplyKnownSplits)
   EventBus.subscribe(Trading::Events::SplitDetected, Trading::Handlers::AdjustPositionsOnSplit)
 
   # CETES
