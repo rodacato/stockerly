@@ -37,6 +37,23 @@ RSpec.describe Trading::UseCases::ImportTrades, "with trades from before a split
     expect(described_class.call(user: user, rows: [ row ]).value![:lines].sole.note).to eq(:repeated)
   end
 
+  it "knows an order he typed as one though the file rounds the price of each part" do
+    position = create(:position, portfolio: portfolio, asset: asset, shares: 10_000, avg_cost: 123.4568)
+    create(:trade, portfolio: portfolio, asset: asset, position: position, side: :buy, shares: 10_000, price_per_share: 123.4568, currency: "USD", executed_at: 30.days.ago.to_date)
+    rows = %w[400 300 300].map { |shares| { asset_symbol: "NVDA", side: "buy", shares: shares, price_per_share: "1234.57", currency: "USD", executed_at: 30.days.ago.to_date.iso8601 } }
+
+    expect(described_class.call(user: user, rows: rows).value![:lines].map(&:note)).to all(eq(:part))
+  end
+
+  it "knows one typed with another day though a reverse split made its cents larger" do
+    Trading::Handlers::AdjustPositionsOnSplit.call(asset_id: asset.id, ex_date: split_on + 1, ratio_from: 100, ratio_to: 1)
+    position = create(:position, portfolio: portfolio, asset: asset, shares: 10, avg_cost: 123.44)
+    create(:trade, portfolio: portfolio, asset: asset, position: position, side: :buy, shares: 10, price_per_share: 123.44, currency: "USD", executed_at: 21.days.ago.to_date)
+    row = { asset_symbol: "NVDA", side: "buy", shares: "100", price_per_share: "12.34", currency: "USD", executed_at: 20.days.ago.to_date.iso8601 }
+
+    expect(described_class.call(user: user, rows: [ row ]).value![:lines].sole.note).to eq(:other_day)
+  end
+
   it "leaves alone a row that already carries the split" do
     import([ "buy", "100", "100", 30, "#{split_on.iso8601} 1:10" ])
 
