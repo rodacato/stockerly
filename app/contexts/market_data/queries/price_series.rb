@@ -20,21 +20,22 @@ module MarketData
       # measured and reverted (X15): it loads the whole series to draw seven
       # points, and that cost grows with the table while a per-row query's does
       # not. Rails cannot limit a preloaded has_many, so the window function is
-      # the only shape that beats both.
+      # the only shape that beats both. In today's shares, like latest.
       def self.recent_closes(assets, points: 7, interval: DAILY)
         ids = Array(assets).map { |asset| asset.try(:id) || asset }.uniq
         return {} if ids.empty?
 
         ranked = AssetPriceHistory
-                   .select("asset_id, close, date, ROW_NUMBER() OVER (PARTITION BY asset_id ORDER BY date DESC) AS rn")
+                   .select("asset_id, close, date, COALESCE(fetched_at, created_at) AS stored_at, ROW_NUMBER() OVER (PARTITION BY asset_id ORDER BY date DESC) AS rn")
                    .where(asset_id: ids, interval: interval)
 
+        splits = StockSplit.where(asset_id: ids).group_by(&:asset_id)
         AssetPriceHistory.from(ranked, :asset_price_histories)
                          .where(rn: ..points)
                          .order(:asset_id, :date)
-                         .pluck(:asset_id, :close)
+                         .pluck(:asset_id, :close, Arel.sql("stored_at"))
                          .group_by(&:first)
-                         .transform_values { |rows| rows.map(&:last) }
+                         .to_h { |id, rows| [ id, rows.map { |_, close, stored_at| in_todays_shares(splits.fetch(id, []), close, stored_at) } ] }
       end
 
       # The fields ATR reads, minus today's: its high and low widen with
