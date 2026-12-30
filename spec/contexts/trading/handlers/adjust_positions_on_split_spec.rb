@@ -37,4 +37,20 @@ RSpec.describe Trading::Handlers::AdjustPositionsOnSplit do
       expect(Trading::Domain::SplitAdjuster).not_to have_received(:new)
     end
   end
+
+  it "values again at once the days of a purchase noted after the split" do
+    split_on = Date.current - 7
+    day = split_on - 7
+    asset = create(:asset, :stock, currency: "USD")
+    portfolio = create(:portfolio, user: create(:user, preferred_currency: "USD"), inception_date: day - 7)
+    position = create(:position, portfolio: portfolio, asset: asset, shares: 10, avg_cost: 1_000, opened_at: day)
+    create(:trade, portfolio: portfolio, asset: asset, position: position, side: :buy, shares: 10, price_per_share: 1_000, currency: "USD", executed_at: day)
+    create(:stock_split, asset: asset, ex_date: split_on, ratio_from: 1, ratio_to: 10)
+    create(:asset_price_history, asset: asset, date: day, close: 1_000, fetched_at: day)
+    snapshot = create(:portfolio_snapshot, portfolio: portfolio, date: day, currency: "USD", total_value: 1_000)
+
+    described_class.call(asset_id: asset.id, ex_date: split_on, ratio_from: 1, ratio_to: 10)
+
+    expect(snapshot.reload).to have_attributes(total_value: 10_000, outdated: false)
+  end
 end
