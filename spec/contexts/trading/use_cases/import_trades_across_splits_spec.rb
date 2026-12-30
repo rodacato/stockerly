@@ -54,6 +54,28 @@ RSpec.describe Trading::UseCases::ImportTrades, "with trades from before a split
     expect(described_class.call(user: user, rows: [ row ]).value![:lines].sole.note).to eq(:other_day)
   end
 
+  it "knows it too in a row that already carries that split" do
+    Trading::Handlers::AdjustPositionsOnSplit.call(asset_id: asset.id, ex_date: split_on + 1, ratio_from: 1_000, ratio_to: 1)
+    position = create(:position, portfolio: portfolio, asset: asset, shares: 10, avg_cost: 1_234.49)
+    create(:trade, portfolio: portfolio, asset: asset, position: position, side: :buy, shares: 10, price_per_share: 1_234.49, currency: "USD", executed_at: 21.days.ago.to_date)
+    row = { asset_symbol: "NVDA", side: "buy", shares: "10", price_per_share: "1234", currency: "USD", executed_at: 20.days.ago.to_date.iso8601,
+            splits_applied: "#{split_on.iso8601} 1:10; #{(split_on + 1).iso8601} 1000:1" }
+
+    expect(described_class.call(user: user, rows: [ row ]).value![:lines].sole.note).to eq(:other_day)
+  end
+
+  it "values the past again from the oldest trade that a split named in the file restated" do
+    named = 3.days.ago.to_date
+    closed = create(:position, portfolio: portfolio, asset: asset, shares: 0, avg_cost: 100, status: :closed, opened_at: 30.days.ago, closed_at: 25.days.ago)
+    [ [ :buy, 30 ], [ :sell, 25 ] ].each { |side, days| create(:trade, portfolio: portfolio, asset: asset, position: closed, side: side, shares: 10, price_per_share: 100, currency: "USD", executed_at: days.days.ago.to_date) }
+    portfolio.update!(inception_date: 30.days.ago.to_date)
+    create(:asset_price_history, asset: asset, date: 30.days.ago.to_date, close: 50, fetched_at: Time.current)
+    snapshot = create(:portfolio_snapshot, portfolio: portfolio, date: 28.days.ago.to_date, currency: "USD", total_value: 1)
+    import([ "buy", "20", "50", 20, "#{split_on.iso8601} 1:10; #{named.iso8601} 1:2" ])
+
+    expect(snapshot.reload).to have_attributes(outdated: false, total_value: 1_000)
+  end
+
   it "leaves alone a row that already carries the split" do
     import([ "buy", "100", "100", 30, "#{split_on.iso8601} 1:10" ])
 

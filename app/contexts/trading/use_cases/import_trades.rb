@@ -262,6 +262,8 @@ module Trading
 
         earliest = [ earliest_date(batch.changed), *batch.choices.corrected.map { |_, line| line.match.executed_at.to_date } ].min
         batch.portfolio.outdate_snapshots(from: earliest)
+        # A split the file names may have restated trades from before it.
+        earliest = [ earliest, (batch.portfolio.snapshots.where(outdated: true).minimum(:date) if batch.splits.any?) ].compact.min
         Trading::UseCases::RebuildSnapshots.call(portfolio: batch.portfolio, from: earliest)
 
         publish(Events::TradesImported.new(
