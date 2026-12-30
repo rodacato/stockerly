@@ -136,9 +136,17 @@ RSpec.describe SyncSplitsJob, type: :job do
     it "restates once the price he began to follow it at, unless he began after the split" do
       before = WatchlistItem.sole.tap { |item| item.update!(entry_price: 1_000, created_at: 1.month.ago) }
       after = create(:watchlist_item, asset: followed, entry_price: 100)
+      followed.update!(current_price: 100, price_updated_at: Time.current)
       2.times { described_class.perform_now }
 
       expect([ before, after ].map { |item| item.reload.entry_price }).to eq([ 100, 100 ])
+    end
+
+    it "restates it too when he began that night, with the price still in the old shares" do
+      WatchlistItem.sole.update!(entry_price: 1_000, created_at: Date.current.beginning_of_day + 1.minute)
+      described_class.perform_now
+
+      expect(WatchlistItem.sole.entry_price).to eq(100)
     end
 
     it "announces it once he holds the asset, until it is applied" do

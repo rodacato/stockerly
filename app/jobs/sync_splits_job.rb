@@ -30,8 +30,7 @@ class SyncSplitsJob < ApplicationJob
         announce(split) if traded
         next unless found
 
-        restate_price(asset, split)
-        restate_followed_price(split)
+        restate_followed_price(split, old_price: restate_price(asset, split))
         detected += 1
       end
     end
@@ -59,13 +58,14 @@ class SyncSplitsJob < ApplicationJob
   # Until the market opens the last price is in the old shares, and the holding is about to be in the new ones.
   def restate_price(asset, split)
     before = Asset.where(id: asset.id, price_updated_at: ...split.ex_date.beginning_of_day)
-    before.update_all([ "current_price = current_price * ? / ?", split.ratio_from, split.ratio_to ]) # rubocop:disable Rails/SkipsModelValidations -- in one statement, so a price that just arrived is never overwritten
+    before.update_all([ "current_price = current_price * ? / ?", split.ratio_from, split.ratio_to ]).positive? # rubocop:disable Rails/SkipsModelValidations -- in one statement, so a price that just arrived is never overwritten
   end
 
-  # "Desde que la sigues" compares it with today's price.
-  def restate_followed_price(split)
-    WatchlistItem.where(asset_id: split.asset_id, created_at: ...split.ex_date.beginning_of_day)
-                 .update_all([ "entry_price = entry_price * ? / ?", split.ratio_from, split.ratio_to ]) # rubocop:disable Rails/SkipsModelValidations -- one figure, no rule to check
+  # "Desde que la sigues" compares it with today's price. While the asset still had its old price, so did whoever began to follow it.
+  def restate_followed_price(split, old_price:)
+    items = WatchlistItem.where(asset_id: split.asset_id)
+    items = items.where(created_at: ...split.ex_date.beginning_of_day) unless old_price
+    items.update_all([ "entry_price = entry_price * ? / ?", split.ratio_from, split.ratio_to ]) # rubocop:disable Rails/SkipsModelValidations -- one figure, no rule to check
   end
 
   def chain_for(asset)
