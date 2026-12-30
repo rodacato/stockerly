@@ -461,4 +461,13 @@ RSpec.describe Trading::UseCases::ExecuteTrade do
       expect(result.value!.currency).to eq("USD")
     end
   end
+
+  it "asks at once about an exit the price had passed when the purchase is recorded" do
+    asset = create(:asset, :stock, symbol: "GOOG", currency: "USD", current_price: 94, price_updated_at: Time.current)
+    user.portfolio.exit_prices.create!(asset: asset, side: "below", price: 95)
+    described_class.call(user: user, params: { asset_symbol: "GOOG", side: "buy", shares: 1.0, price_per_share: 94.0 })
+
+    expect(ExitPrice.sole.crossed_price).to eq(94)
+    expect(Notification.where(notifiable: ExitPrice.sole).count).to eq(1)
+  end
 end
