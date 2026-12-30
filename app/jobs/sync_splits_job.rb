@@ -15,7 +15,6 @@ class SyncSplitsJob < ApplicationJob
     assets = held + followed
 
     assets.each do |asset|
-      traded = asset.positions.exists?
       result = chain_for(asset).fetch_splits(asset.gateway_symbols)
       if result.failure?
         unreachable << asset.symbol
@@ -24,14 +23,12 @@ class SyncSplitsJob < ApplicationJob
 
       result.value!.each do |data|
         split = asset.stock_splits.find_or_initialize_by(ex_date: data[:date])
-        found = split.new_record?
-        next if found && !split.update(ratio_from: data[:denominator], ratio_to: data[:numerator])
+        if split.new_record?
+          next unless store(split, ratio_from: data[:denominator], ratio_to: data[:numerator])
 
-        announce(split) if traded
-        next unless found
-
-        restate_followed_price(split, old_price: restate_price(asset, split))
-        detected += 1
+          detected += 1
+        end
+        announce(split)
       end
     end
 
@@ -46,7 +43,14 @@ class SyncSplitsJob < ApplicationJob
     [ listed.where(id: held).to_a, listed.syncing.where(id: WatchlistItem.select(:asset_id)).where.not(id: held).to_a ]
   end
 
-  # One found while he only followed the asset is announced once he has traded it.
+  # Together, or a run cut short would leave a price in the old shares for good.
+  def store(split, ratios)
+    StockSplit.transaction do
+      split.update(ratios) && restate_followed_price(split, old_price: restate_price(split.asset, split))
+    end
+  end
+
+  # Until it is applied, in case the event was lost.
   def announce(split)
     return if SplitAdjustment.exists?(asset_id: split.asset_id, ex_date: split.ex_date)
 
@@ -66,6 +70,7 @@ class SyncSplitsJob < ApplicationJob
     items = WatchlistItem.where(asset_id: split.asset_id)
     items = items.where(created_at: ...split.ex_date.beginning_of_day) unless old_price
     items.update_all([ "entry_price = entry_price * ? / ?", split.ratio_from, split.ratio_to ]) # rubocop:disable Rails/SkipsModelValidations -- one figure, no rule to check
+    true
   end
 
   def chain_for(asset)

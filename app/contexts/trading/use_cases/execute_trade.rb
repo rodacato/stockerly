@@ -30,8 +30,7 @@ module Trading
         # The price may have passed the exit between planning the purchase and recording it.
         WatchExitPrices.call(asset_id: asset.id) if trade.buy?
 
-        # A split that waited for it may have restated it.
-        Success(trade.reload)
+        Success(trade)
       end
 
       private
