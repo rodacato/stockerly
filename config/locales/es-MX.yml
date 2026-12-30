@@ -2717,6 +2717,7 @@ es-MX:
         one: Hay 1 que no cuadra
         other: Hay %{count} que no cuadran
     create:
+      cerre: 'También cerré lo que tenías pendiente: %{que}.'
       corregi:
         one: Corregí 1 movimiento.
         other: Corregí %{count} movimientos.

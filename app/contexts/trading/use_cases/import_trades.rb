@@ -34,19 +34,19 @@ module Trading
         splits = yield splits_to_record(portfolio, parsed, assets)
         fresh, skipped = partition_already_imported(portfolio, parsed)
         lines = Trading::Domain::ImportLines.call(portfolio: portfolio, rows: fresh, assets: assets, file_ids: parsed.pluck(:external_id).to_set)
-        promises = Trading::Domain::KeptPromises.new(portfolio, lines).all
-        report = { dropped: dropped || {}, lines: lines, kept_promises: promises }
+        report = { dropped: dropped || {}, lines: lines }
         if dry_run
           yield refuse_oversold(Trading::Domain::HoldingAfterImport.all(portfolio: portfolio, assets: assets, rows: fresh.zip(lines).select { |_, line| settled(lines).include?(line) }.map(&:first)))
-          return Success(build_report(fresh, skipped, dry_run, rates, user.preferred_currency).merge(report))
+          return Success(build_report(fresh, skipped, dry_run, rates, user.preferred_currency).merge(report, kept_promises: kept_promises(portfolio, lines, lines.reject(&:doubtful?))))
         end
 
         batch = Batch.new(portfolio: portfolio, choices: Trading::Domain::ImportChoices.new(fresh, lines, choices), assets: assets, rates: rates, splits: splits)
         yield refuse_undecided(batch.choices)
+        promises = kept_promises(portfolio, lines, batch.choices.added.map(&:last))
         yield commit(batch, promises)
         after_commit(batch, user)
 
-        Success(build_report(batch.rows, skipped, dry_run, rates, user.preferred_currency).merge(report, corrected: batch.choices.corrected.size))
+        Success(build_report(batch.rows, skipped, dry_run, rates, user.preferred_currency).merge(report, kept_promises: promises, corrected: batch.choices.corrected.size))
       end
 
       private
@@ -153,6 +153,8 @@ module Trading
 
         parsed.partition { |row| row[:external_id].blank? || taken.exclude?(row[:external_id]) }
       end
+
+      def kept_promises(portfolio, lines, saved) = Trading::Domain::KeptPromises.new(portfolio, lines, saved: saved).all
 
       def refuse_undecided(choices)
         choices.undecided.any? ? Failure([ :undecided, choices.undecided.map(&:key) ]) : Success()

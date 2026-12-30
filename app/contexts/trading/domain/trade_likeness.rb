@@ -6,13 +6,11 @@ module Trading
       CENT = BigDecimal("0.01")
       SAVED_PRICE_STEP = BigDecimal("0.0001")
       PRINTED_SHARES = BigDecimal("0.000001")
-      # A broker may date a trade when it settles, and a weekend can fall in between.
-      DAYS_APART = 3
 
       # Takes the match out of the list, so two equal purchases in a day stay two.
       def self.take(saved, asset_id:, side:, at:, shares:, price:, amount: nil)
         alike = saved.select { |trade| trade.asset_id == asset_id && trade.side == side && amount_fits?(trade, shares, price, amount) }
-        found = alike.find { |trade| trade.executed_at.to_date == at.to_date } || alike.find { |trade| same_day?(trade.executed_at, at) }
+        found = alike.find { |trade| trade.executed_at.to_date == at.to_date } || alike.find { |trade| days_apart(trade.executed_at, at).zero? }
         found && saved.delete(found)
       end
 
@@ -28,11 +26,10 @@ module Trading
         end
       end
 
-      # The same shares at the same price, typed with a day close to the one of the file.
-      def self.take_other_day(saved, shares:, price:, currency:, **look)
-        apart = ->(trade) { (trade.executed_at.to_date - look[:at].to_date).abs }
-        take_nearest(saved, apart, **look) do |trade|
-          apart.call(trade) <= DAYS_APART && trade.currency == currency && same_shares?(trade.shares, shares) && same_price?(trade.price_per_share, price)
+      # The same shares at the same price, typed that many days before or after.
+      def self.take_other_day(saved, days:, shares:, price:, currency:, **look)
+        take_nearest(saved, ->(trade) { (trade.price_per_share - price).abs }, **look) do |trade|
+          days_apart(trade.executed_at, look[:at]) == days && trade.currency == currency && same_shares?(trade.shares, shares) && same_price?(trade.price_per_share, price)
         end
       end
 
@@ -42,7 +39,7 @@ module Trading
         found && saved.delete(found)
       end
 
-      def self.that_day?(trade, at) = trade.executed_at.to_date == at.to_date || same_day?(trade.executed_at, at)
+      def self.that_day?(trade, at) = trade.executed_at.to_date == at.to_date || days_apart(trade.executed_at, at).zero?
 
       def self.same_price?(one, other) = (one - other).abs <= [ CENT, other * CENT ].min
 
@@ -70,13 +67,14 @@ module Trading
 
       # One saved with only its date sits at midnight UTC, which is the day before in Mexico,
       # so its date may be either day of the other. Two with an hour are compared in Mexico.
-      def self.same_day?(one, other)
+      def self.days_apart(one, other)
         dated, timed = [ one, other ].partition { |at| at == at.beginning_of_day }
-        return LocalDay.of(one) == LocalDay.of(other) if dated.empty?
+        return (LocalDay.of(one) - LocalDay.of(other)).abs if dated.empty?
+        return (one.to_date - other.to_date).abs if timed.empty?
 
-        timed.any? && [ timed.first.to_date, LocalDay.of(timed.first) ].include?(dated.first.to_date)
+        [ timed.first.to_date, LocalDay.of(timed.first) ].map { |day| (day - dated.first.to_date).abs }.min
       end
-      private_class_method :take_nearest, :that_day?, :same_price?, :amount_fits?, :rounding, :hideable, :same_day?
+      private_class_method :take_nearest, :that_day?, :same_price?, :amount_fits?, :rounding, :hideable, :days_apart
     end
   end
 end

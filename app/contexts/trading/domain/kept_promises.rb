@@ -3,8 +3,8 @@ module Trading
     # The purchases and sales he said he would make that the trades of a file show done. Closing a
     # sale stops watching its exits, so it is closed only when nothing is in doubt: he sold what he
     # said, and bought none of it since. Otherwise it stays open for him to close, and so does a
-    # purchase of the same asset, whose exit could not start beside the old ones. A trade that may be
-    # one he has keeps no promise.
+    # purchase of the same asset, whose exit could not start beside the old ones.
+    # `saved` are the lines sure to go in: one that may be a trade he has counts once he says it is not.
     class KeptPromises
       WITHIN = 10
       ENOUGH_BOUGHT = BigDecimal("0.5")
@@ -12,9 +12,10 @@ module Trading
 
       attr_reader :all
 
-      def initialize(portfolio, lines)
+      def initialize(portfolio, lines, saved: lines)
         @portfolio = portfolio
         @lines = lines
+        @saved = saved
         @agreed_sales = portfolio.decisions.answers.latest_per_asset.includes(:asset).select(&:agreed_sale?)
         @all = bought + @agreed_sales.select { |decision| sold?(decision) }
       end
@@ -22,7 +23,7 @@ module Trading
       private
 
       def bought
-        left = @lines.select { |line| line.side == "buy" && !line.doubtful? }
+        left = @saved.select { |line| line.side == "buy" }
         @portfolio.decisions.open_purchases.includes(:asset).order(:id).where.not(asset: @agreed_sales.map(&:asset)).select do |decision|
           enough_for(decision, left)&.each { |line| left.delete_at(left.index(line)) }
         end

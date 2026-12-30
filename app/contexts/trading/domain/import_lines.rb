@@ -7,6 +7,8 @@ module Trading
       SURELY_THE_SAME = %i[repeated part deleted].freeze
 
       MOST_PARTS = 8
+      # A broker may date a trade when it settles, and a weekend can fall in between.
+      MOST_DAYS_APART = 3
 
       Line = Data.define(:asset, :side, :shares, :price, :currency, :on, :note, :match, :number) do
         def initialize(match: nil, number: nil, **rest) = super
@@ -39,7 +41,7 @@ module Trading
         pair_parts
         pair_up { |row| other_price_of(row) }
         pair_up { |row| other_shares_of(row) }
-        pair_up { |row| other_day_of(row) }
+        (1..MOST_DAYS_APART).each { |days| pair_up { |row| other_day_of(row, days) } }
         @rows.map { |row| line(row, *@found[row]) }
       end
 
@@ -81,7 +83,7 @@ module Trading
 
       def other_shares_of(row) = TradeLikeness.take_other_shares(@saved, currency: row[:currency], **look_of(row))&.then { |trade| [ :other_shares, trade ] }
 
-      def other_day_of(row) = TradeLikeness.take_other_day(@saved, currency: row[:currency], **look_of(row))&.then { |trade| [ :other_day, trade ] }
+      def other_day_of(row, days) = TradeLikeness.take_other_day(@saved, days: days, currency: row[:currency], **look_of(row))&.then { |trade| [ :other_day, trade ] }
 
       def look_of(row)
         { asset_id: asset_of(row).id, at: Time.zone.parse(row[:executed_at]), side: row[:side], shares: row[:shares], price: row[:price_per_share] }
