@@ -28,6 +28,7 @@ module Trading
         yield reject_repeated_ids(parsed)
         parsed, dropped = drop_unknown(parsed) if skip_unknown
         assets = yield resolve_assets(parsed)
+        parsed = Trading::Domain::RowsInTodaysShares.call(parsed, assets)
         rates  = rates_for(parsed)
         yield refuse_unstated_cost(parsed, assets, rates)
 
