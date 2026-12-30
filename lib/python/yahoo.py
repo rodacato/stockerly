@@ -64,6 +64,17 @@ def actions(series, value_key):
     ]
 
 
+# From the whole history, because ticker.splits is as empty for a stock that never
+# split as for one Yahoo did not answer about.
+def splits(ticker):
+    frame = ticker.history(period="max", auto_adjust=False)
+    if frame.empty:
+        return None
+
+    series = frame["Stock Splits"]
+    return actions(series[series != 0], "ratio")
+
+
 def earnings(ticker):
     frame = ticker.get_earnings_dates(limit=24)
     if frame is None or frame.empty:
@@ -205,7 +216,7 @@ def main():
         elif command == "dividends":
             payload = actions(ticker.dividends, "amount")
         elif command == "splits":
-            payload = actions(ticker.splits, "ratio")
+            payload = splits(ticker)
         elif command == "earnings":
             payload = earnings(ticker)
         elif command == "overview":
@@ -215,7 +226,8 @@ def main():
         else:
             fail(f"unknown command: {command}", "invalid_request")
 
-        if payload is None or (isinstance(payload, list) and not payload):
+        never_split = command == "splits" and payload == []
+        if payload is None or (isinstance(payload, list) and not payload and not never_split):
             fail(f"no data for {argument}", "not_found")
 
         if command in STATEMENT_FRAMES and not (

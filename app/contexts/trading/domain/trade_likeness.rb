@@ -8,8 +8,8 @@ module Trading
       PRINTED_SHARES = BigDecimal("0.000001")
 
       # Takes the match out of the list, so two equal purchases in a day stay two.
-      def self.take(saved, asset_id:, side:, at:, shares:, price:, amount: nil)
-        alike = saved.select { |trade| trade.asset_id == asset_id && trade.side == side && amount_fits?(trade, shares, price, amount) }
+      def self.take(saved, asset_id:, side:, at:, shares:, price:, amount: nil, printed: nil)
+        alike = saved.select { |trade| trade.asset_id == asset_id && trade.side == side && amount_fits?(trade, shares, price, amount, printed) }
         found = alike.find { |trade| trade.executed_at.to_date == at.to_date } || alike.find { |trade| days_apart(trade.executed_at, at).zero? }
         found && saved.delete(found)
       end
@@ -46,17 +46,17 @@ module Trading
       def self.same_shares?(one, other) = (one - other).abs <= [ Position::SHARE_RESIDUE, other * PRINTED_SHARES ].max
 
       # An amount the file prints is exact; one worked out from a rounded price is not.
-      def self.amount_fits?(trade, shares, price, printed)
+      def self.amount_fits?(trade, shares, price, amount, printed)
         saved = trade.shares * trade.price_per_share
         worked_out = shares * price
         exact = (CENT * 2) + hideable(trade.shares * SAVED_PRICE_STEP / 2, trade, shares, worked_out)
-        return [ printed, worked_out ].any? { |amount| (saved - amount).abs <= exact } if printed
+        return [ amount, worked_out ].any? { |stated| (saved - stated).abs <= exact } if amount
 
-        (saved - worked_out).abs <= exact + rounding(trade, shares, price)
+        (saved - worked_out).abs <= exact + rounding(trade, shares, price, printed || [ shares, price ])
       end
 
-      def self.rounding(trade, shares, price)
-        hidden = [ [ shares, price ], [ trade.shares, trade.price_per_share ] ].map { |count, each| each == each.round(2) ? count * CENT / 2 : 0 }.max
+      def self.rounding(trade, shares, price, printed)
+        hidden = [ printed, [ trade.shares, trade.price_per_share ] ].map { |count, each| each == each.round(2) ? count * CENT / 2 : 0 }.max
         hideable(hidden, trade, shares, shares * price)
       end
 

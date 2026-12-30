@@ -73,7 +73,7 @@ module Trading
       end
 
       def equal_to(row)
-        look = look_of(row)
+        look = look_of(row).merge(printed: row[:printed])
         if (trade = TradeLikeness.take(@saved, **look)) then [ :repeated, trade ]
         elsif (trade = @named[row[:external_id]] || TradeLikeness.take(@deleted, **look)) then [ :deleted, trade ]
         end

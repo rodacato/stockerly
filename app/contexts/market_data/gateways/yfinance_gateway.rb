@@ -105,11 +105,7 @@ module MarketData
       # reciprocal, so a 1-for-100 is not swallowed by the tolerance.
       # Returns Success([{ date:, numerator:, denominator: }, ...])
       def fetch_splits(symbol)
-        splits = run("splits", symbol)
-        # What never split has no data, which is an answer.
-        return Success([]) if splits.failure? && splits.failure.first == :not_found
-
-        splits.fmap do |entries|
+        run("splits", symbol).fmap do |entries|
           entries.filter_map do |entry|
             ratio = entry["ratio"].to_d
             next if ratio.zero?
