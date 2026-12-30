@@ -27,6 +27,8 @@ module Trading
           side: attrs[:side],
           shares: trade.shares.to_s
         ))
+        # The price may have passed the exit between planning the purchase and recording it.
+        WatchExitPrices.call(asset_id: asset.id) if trade.buy?
 
         Success(trade)
       end
