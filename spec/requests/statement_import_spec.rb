@@ -277,6 +277,38 @@ RSpec.describe "Uploading a Bitso statement", type: :request do
       expect(plan.reload.settled_at).to be_nil
     end
 
+    describe "a purchase he typed with another day" do
+      before do
+        type("buy", 0.3, "2026-10-12", price: 140)
+        FxRateHistory.record(base: "USD", quote: "MXN", date: Date.new(2026, 10, 13), rate: 18)
+      end
+
+      it "asks, and saves nothing until he answers" do
+        paste("VT,buy,0.3,140,USD,2026-10-13", answer: nil)
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include("Misma cantidad y precio, otro día", "Compra del 13 oct 2026", "Compra del 12 oct 2026")
+
+        confirm("mine")
+        expect(portfolio.trades.sole.executed_at.to_date).to eq(Date.new(2026, 10, 12))
+      end
+
+      it "keeps both when they are two" do
+        paste("VT,buy,0.3,140,USD,2026-10-13", answer: "both")
+        expect(portfolio.positions.sole.shares).to eq(0.6)
+      end
+
+      it "takes it once, for the row of its own day" do
+        paste("VT,buy,0.3,140,USD,2026-10-12", "VT,buy,0.3,140,USD,2026-10-13", answer: nil)
+        expect(portfolio.trades.pluck(:executed_at).map(&:to_date)).to contain_exactly(Date.new(2026, 10, 12), Date.new(2026, 10, 13))
+      end
+
+      it "does not ask about one further away, or at another price" do
+        FxRateHistory.record(base: "USD", quote: "MXN", date: Date.new(2026, 10, 16), rate: 18)
+        paste("VT,buy,0.3,140,USD,2026-10-16", "VT,buy,0.3,141,USD,2026-10-13", answer: nil)
+        expect(portfolio.trades.count).to eq(3)
+      end
+    end
+
     it "does not read a fee in pesos as one in dollars" do
       type("buy", 0.5, "2026-10-05").value!.update!(currency: "MXN", price_per_share: 2_700, fee: 50)
       paste("VT,buy,0.5,150,USD,2026-10-05")
