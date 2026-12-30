@@ -9,7 +9,10 @@ module TradeImportsHelper
     added, corrected = report.values_at(:imported, :corrected)
     return t("trade_imports.create.nada") if added.zero? && corrected.zero?
 
-    [ (t("trade_imports.create.corregi", count: corrected) if corrected.positive?), (t("trade_imports.create.listo", count: added) if added.positive?) ].compact.join(" ")
+    closed = report[:kept_promises].map { |decision| agreed_sentence(decision).downcase_first }
+    [ (t("trade_imports.create.corregi", count: corrected) if corrected.positive?),
+      (t("trade_imports.create.cerre", que: closed.to_sentence) if closed.any?),
+      (t("trade_imports.create.listo", count: added) if added.positive?) ].compact.join(" ")
   end
 
   # What is surely the same comes answered; another price, quantity or day is his to say.

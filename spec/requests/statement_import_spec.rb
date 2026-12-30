@@ -297,6 +297,27 @@ RSpec.describe "Uploading a Bitso statement", type: :request do
         expect(portfolio.positions.sole.shares).to eq(0.6)
       end
 
+      it "closes the purchase he planned with it once he says they are two" do
+        plan = create(:decision, portfolio: portfolio, asset: vt, kind: :buy, amount: 42, exit_side: "below", exit_price: 120, created_at: Time.utc(2026, 10, 12, 18))
+        paste("VT,buy,0.3,140,USD,2026-10-13", answer: "both")
+
+        expect(plan.reload.settled_at).to be_present
+        expect(portfolio.exit_prices.sole.price).to eq(120)
+        expect(flash[:notice]).to include("También cerré lo que tenías pendiente")
+      end
+
+      it "pairs it with the row of the closest day" do
+        FxRateHistory.record(base: "USD", quote: "MXN", date: Date.new(2026, 10, 10), rate: 18)
+        paste("VT,buy,0.3,140,USD,2026-10-10", "VT,buy,0.3,140,USD,2026-10-13", answer: "mine")
+
+        expect(portfolio.trades.pluck(:executed_at).map(&:to_date)).to contain_exactly(Date.new(2026, 10, 10), Date.new(2026, 10, 12))
+      end
+
+      it "counts the days of an evening trade in Mexico" do
+        post preview_trade_import_path, params: { contenido: [ csv, "VT,buy,0.3,140,USD,2026-10-16T01:30:00Z" ].join("\n") }
+        expect(response.body).to include("Misma cantidad y precio, otro día")
+      end
+
       it "takes it once, for the row of its own day" do
         paste("VT,buy,0.3,140,USD,2026-10-12", "VT,buy,0.3,140,USD,2026-10-13", answer: nil)
         expect(portfolio.trades.pluck(:executed_at).map(&:to_date)).to contain_exactly(Date.new(2026, 10, 12), Date.new(2026, 10, 13))
