@@ -7,7 +7,7 @@
     </fieldset>
   <% end %>
 
-  <fieldset class="flex flex-col gap-2">
+  <fieldset class="flex min-w-0 flex-col gap-2">
     <legend class="pb-2 text-xl font-bold"><%= t("purchases.new.otra") %></legend>
     <% Asset.where(symbol: @symbols - listed.map(&:symbol)).order(:symbol).each do |asset| %><%= render "purchases/option", asset: asset, checked: true %><% end %>
     <% Array(@found).each do |asset| %><%= render "purchases/option", asset: asset, checked: @symbols.include?(asset.symbol) %><% end %>
