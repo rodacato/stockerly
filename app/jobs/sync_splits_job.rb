@@ -1,4 +1,4 @@
-# Syncs splits for the assets held lately, from whichever source serves the
+# Syncs splits for the assets held lately or followed, from whichever source serves the
 # asset's market: Alpaca for US, the yfinance bridge for the BMV (#312).
 # Publishes Trading::Events::SplitDetected so positions are adjusted.
 class SyncSplitsJob < ApplicationJob
@@ -10,7 +10,9 @@ class SyncSplitsJob < ApplicationJob
   def perform
     detected = 0
     unreachable = []
-    assets = Asset.where(id: Position.held_lately.select(:asset_id)).to_a
+    held, followed = assets_to_check
+    # Held first: a source that runs out of calls leaves the others for the next day.
+    assets = held + followed
 
     assets.each do |asset|
       result = chain_for(asset).fetch_splits(asset.gateway_symbols)
@@ -21,21 +23,12 @@ class SyncSplitsJob < ApplicationJob
 
       result.value!.each do |data|
         split = asset.stock_splits.find_or_initialize_by(ex_date: data[:date])
-        next unless split.new_record?
+        found = split.new_record?
+        next if found && !split.update(ratio_from: data[:denominator], ratio_to: data[:numerator])
 
-        split.assign_attributes(
-          ratio_from: data[:denominator],
-          ratio_to: data[:numerator]
-        )
+        announce(split) if held.include?(asset)
+        next unless found
 
-        next unless split.save
-
-        EventBus.publish(Trading::Events::SplitDetected.new(
-          asset_id: asset.id,
-          ex_date: split.ex_date,
-          ratio_from: split.ratio_from,
-          ratio_to: split.ratio_to
-        ))
         restate_price(asset, split)
         detected += 1
       end
@@ -45,6 +38,21 @@ class SyncSplitsJob < ApplicationJob
   end
 
   private
+
+  def assets_to_check
+    held = Position.held_lately.select(:asset_id)
+    traded = Asset.where(asset_type: %i[stock etf])
+    [ traded.where(id: held).to_a, traded.syncing.where(id: WatchlistItem.select(:asset_id)).where.not(id: held).to_a ]
+  end
+
+  # One found while he only followed the asset is announced once he holds it.
+  def announce(split)
+    return if SplitAdjustment.exists?(asset_id: split.asset_id, ex_date: split.ex_date)
+
+    EventBus.publish(Trading::Events::SplitDetected.new(
+      asset_id: split.asset_id, ex_date: split.ex_date, ratio_from: split.ratio_from, ratio_to: split.ratio_to
+    ))
+  end
 
   # Until the market opens the last price is in the old shares, and the holding is about to be in the new ones.
   def restate_price(asset, split)

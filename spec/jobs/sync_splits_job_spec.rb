@@ -112,4 +112,44 @@ RSpec.describe SyncSplitsJob, type: :job do
     expect(handler).to have_received(:call)
     expect(asset.reload.current_price).to eq(100)
   end
+
+  describe "for an asset he follows without holding it" do
+    let!(:followed) { create(:asset, :stock, current_price: 1_000, price_updated_at: 1.day.ago) }
+    let(:handler) { class_double(Trading::Handlers::AdjustPositionsOnSplit, call: nil) }
+
+    before do
+      position.destroy!
+      create(:watchlist_item, user: portfolio.user, asset: followed)
+      allow(gateway).to receive(:fetch_splits).and_return(Dry::Monads::Success([ { date: Date.current, numerator: 10, denominator: 1 } ]))
+      EventBus.subscribe(Trading::Events::SplitDetected, handler)
+    end
+
+    it "reads its closes in today's shares, so the split is no fall" do
+      create(:asset_price_history, asset: followed, date: Date.yesterday, close: 1_000, fetched_at: 1.day.ago)
+      described_class.perform_now
+
+      expect(MarketData::Queries::PriceSeries.recent_closes([ followed ])[followed.id]).to eq([ 100 ])
+      expect(followed.reload.current_price).to eq(100)
+      expect(handler).not_to have_received(:call)
+    end
+
+    it "announces it once he holds the asset, until it is applied" do
+      described_class.perform_now
+      create(:position, portfolio: portfolio, asset: followed, status: :open)
+      described_class.perform_now
+      expect(handler).to have_received(:call).with(have_attributes(asset_id: followed.id, ratio_to: 10)).once
+
+      SplitAdjustment.create!(asset: followed, ex_date: Date.current, ratio_from: 1, ratio_to: 10)
+      described_class.perform_now
+      expect(handler).to have_received(:call).once
+    end
+
+    it "asks for none of a paused asset, nor of crypto" do
+      followed.disabled!
+      create(:watchlist_item, user: portfolio.user, asset: create(:asset, :crypto))
+      described_class.perform_now
+
+      expect(gateway).not_to have_received(:fetch_splits)
+    end
+  end
 end
