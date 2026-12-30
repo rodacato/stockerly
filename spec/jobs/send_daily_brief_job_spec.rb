@@ -205,7 +205,7 @@ RSpec.describe SendDailyBriefJob, type: :job do
     travel_to(Time.zone.local(2026, 11, 8, 14))
     described_class.perform_now
 
-    expect(Notifications::Domain::WebPushDelivery).to have_received(:call).with(hash_including(title: "Tu semana", path: "/holdings", body: include("no tiene", "por qué")))
+    expect(Notifications::Domain::WebPushDelivery).to have_received(:call).with(hash_including(title: "Tu semana", path: "/holdings", body: include("Tu única inversión no tiene", "por qué")))
   end
 
   it "says nothing to someone with nothing tracked yet" do

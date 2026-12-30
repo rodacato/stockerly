@@ -2601,6 +2601,7 @@ es-MX:
         one: Una de tus %{total} inversiones no tiene escrito por qué la tienes.
         other: "%{count} de tus %{total} inversiones no tienen escrito por qué las
           tienes."
+      sin_porque_la_unica: Tu única inversión no tiene escrito por qué la tienes.
       titulo: Tu semana
     show:
       ahorro:
