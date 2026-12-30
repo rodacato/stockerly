@@ -14,9 +14,13 @@ module Trading
       # The four values every step below needs. They were threaded as four
       # parameters through five methods; naming the tuple is what that was
       # asking for.
-      Batch = Data.define(:portfolio, :rows, :assets, :rates, :splits)
+      Batch = Data.define(:portfolio, :choices, :assets, :rates, :splits) do
+        def rows = choices.added.map(&:first)
+        def changed = rows + choices.corrected.map(&:first)
+      end
 
-      def call(user:, rows:, dry_run: true, skip_unknown: false)
+      # `choices` is what he answered about each doubtful line, by its key.
+      def call(user:, rows:, dry_run: true, skip_unknown: false, choices: {})
         portfolio = user.portfolio
         return Failure([ :not_found, "Portfolio not found" ]) unless portfolio
 
@@ -29,17 +33,20 @@ module Trading
 
         splits = yield splits_to_record(portfolio, parsed, assets)
         fresh, skipped = partition_already_imported(portfolio, parsed)
-        yield refuse_oversold(portfolio, fresh, assets)
-        report = build_report(fresh, skipped, dry_run, rates, user.preferred_currency)
-                 .merge(dropped: dropped || {}, lines: Trading::Domain::ImportLines.call(portfolio: portfolio, rows: fresh, assets: assets, file_ids: parsed.pluck(:external_id).to_set))
-        report[:kept_promises] = Trading::Domain::KeptPromises.new(portfolio, report[:lines])
-        return Success(report) if dry_run
+        lines = Trading::Domain::ImportLines.call(portfolio: portfolio, rows: fresh, assets: assets, file_ids: parsed.pluck(:external_id).to_set)
+        promises = Trading::Domain::KeptPromises.new(portfolio, settled(lines)).all
+        report = { dropped: dropped || {}, lines: lines, kept_promises: promises }
+        if dry_run
+          yield refuse_oversold(Trading::Domain::HoldingAfterImport.all(portfolio: portfolio, assets: assets, rows: fresh.zip(lines).select { |_, line| settled(lines).include?(line) }.map(&:first)))
+          return Success(build_report(fresh, skipped, dry_run, rates, user.preferred_currency).merge(report))
+        end
 
-        batch = Batch.new(portfolio: portfolio, rows: fresh, assets: assets, rates: rates, splits: splits)
-        commit(batch, report[:kept_promises])
+        batch = Batch.new(portfolio: portfolio, choices: Trading::Domain::ImportChoices.new(fresh, lines, choices), assets: assets, rates: rates, splits: splits)
+        yield refuse_undecided(batch.choices)
+        yield commit(batch, promises)
         after_commit(batch, user)
 
-        Success(report)
+        Success(build_report(batch.rows, skipped, dry_run, rates, user.preferred_currency).merge(report, corrected: batch.choices.corrected.size))
       end
 
       private
@@ -65,7 +72,7 @@ module Trading
 
         return Failure([ :invalid_rows, invalid.map { |number, result| { row: number, errors: result.errors.to_h } } ]) if invalid.any?
 
-        Success(results.map { |_, result| result.to_h }.sort_by { |row| row[:executed_at] })
+        Success(results.map { |number, result| result.to_h.merge(line: number) }.sort_by { |row| row[:executed_at] })
       end
 
       # Two rows claiming the same external_id are the same trade told twice, and
@@ -147,60 +154,83 @@ module Trading
         parsed.partition { |row| row[:external_id].blank? || taken.exclude?(row[:external_id]) }
       end
 
-      # The preview promises what the confirm will do, so a sale that nothing
-      # held or bought before it covers is refused here, not at commit.
-      def refuse_oversold(portfolio, rows, assets)
-        oversold = rows.group_by { |row| row[:asset_symbol].upcase }.filter_map do |symbol, asset_rows|
-          position = portfolio.positions.find_by(asset: assets.fetch(symbol), status: :open)
-          legs = asset_rows.map { |row| [ Time.zone.parse(row[:executed_at]), row[:side], row[:shares] ] }
-          symbol if position ? position.oversold?(legs) : Position.oversold?(legs.map { |at, *rest| [ at, 0, *rest ] })
-        end
-        oversold.any? ? Failure([ :oversold, oversold.sort ]) : Success()
+      def refuse_undecided(choices)
+        choices.undecided.any? ? Failure([ :undecided, choices.undecided.map(&:key) ]) : Success()
       end
 
-      # A batch whose every row was already imported is the normal outcome of
-      # confirming twice, not an error — there is simply nothing to open a
-      # transaction for.
-      def commit(batch, kept_promises)
-        return if batch.rows.empty?
+      # While a trade of an asset is in doubt, what it leaves held is too: nothing of it is refused
+      # before he answers, and what he said he would buy or sell of it stays open for him to close.
+      def settled(lines)
+        doubted = lines.select(&:doubtful?).map(&:asset)
+        lines.reject { |line| doubted.include?(line.asset) }
+      end
 
+      # The preview promises what the confirm will do, so a sale that nothing
+      # held or bought before it covers is refused here, not at commit.
+      def refuse_oversold(holdings)
+        by_asset = holdings.group_by(&:asset)
+        # Two holdings of one asset cannot both stay open.
+        refused = by_asset.select { |_, all| all.any?(&:impossible?) || (all.many? && all.reject(&:even?).many?) }
+        refused.any? ? Failure([ :oversold, refused.keys.map(&:symbol).sort ]) : Success()
+      end
+
+      # A batch whose every row was already imported, or left as it was, has nothing to write.
+      def commit(batch, kept_promises)
+        return Success() if batch.changed.empty?
+
+        yield refuse_correcting_across_splits(batch)
+        holdings = Trading::Domain::HoldingAfterImport.all(portfolio: batch.portfolio, assets: batch.assets, rows: batch.rows, corrected: batch.choices.corrected)
+        refuse_oversold(holdings).fmap { write(batch, holdings, kept_promises) }
+      end
+
+      # The split would rewrite his trade under the correction.
+      def refuse_correcting_across_splits(batch)
+        split = batch.splits.pluck(:asset_id)
+        crossed = batch.choices.corrected.map { |_, line| line.asset }.uniq.select { |asset| split.include?(asset.id) }
+        crossed.any? ? Failure([ :unapplied_splits, crossed.map(&:symbol).sort ]) : Success()
+      end
+
+      def write(batch, holdings, kept_promises)
         ActiveRecord::Base.transaction do
           # A deleted trade still holds its id; uploading it again is how he gets it back.
           batch.portfolio.trades.discarded.where(external_id: batch.rows.pluck(:external_id).compact_blank).destroy_all
           batch.splits.each { |split| Trading::Domain::SplitAdjuster.new(**split).adjust! }
-          batch.rows.group_by { |row| row[:asset_symbol].upcase }.each do |symbol, asset_rows|
-            replay_asset(batch, batch.assets.fetch(symbol), asset_rows)
-          end
+          batch.choices.corrected.each { |row, line| correct(line.match, row, batch.rates) }
+          holdings.each { |holding| replay(batch, holding) }
 
-          batch.portfolio.started_by(earliest_date(batch.rows))
+          batch.portfolio.started_by(earliest_date(batch.changed))
           settle(batch.portfolio, kept_promises)
         end
       end
 
+      # The day and the identity stay his, and so does a rate he may have typed.
+      def correct(trade, row, rates)
+        same_currency = trade.currency == currency_of(row)
+        kept_rate = trade.fx_rate_at_execution if same_currency && row[:fx_rate_at_execution].nil?
+        trade.update!(shares: row[:shares], price_per_share: row[:price_per_share], total_amount: row[:shares] * row[:price_per_share],
+                      fee: row[:fee] || (same_currency ? trade.fee : 0), currency: currency_of(row), fx_rate_at_execution: kept_rate || rate_of(row, rates))
+        AuditLog.create!(user_id: trade.portfolio.user_id, action: "trade_updated", auditable: trade, changes_data: trade.saved_changes.except("updated_at").transform_values(&:first).to_json)
+      end
+
       # What was bought and sold in the same file leaves no exit to watch.
       def settle(portfolio, kept_promises)
-        settled = kept_promises.all.map { |decision| SettleDecision.call(portfolio: portfolio, decision_id: decision.id, watch: false) }
+        settled = kept_promises.map { |decision| SettleDecision.call(portfolio: portfolio, decision_id: decision.id, watch: false) }
         started = settled.select(&:buy?)
         portfolio.exit_prices.where(asset_id: started.map(&:asset_id), set_at: started.map(&:settled_at))
                  .where.not(asset_id: portfolio.open_positions.select(:asset_id)).destroy_all
       end
 
-      def replay_asset(batch, asset, rows)
-        position = open_position_for(batch, asset, rows)
-        rows.each { |row| create_trade(batch, asset, position, row) }
-
-        apply_share_movement(position, rows)
-        position.recalculate_avg_cost!
+      def replay(batch, holding)
+        position = holding.rows.any? ? position_for(batch, holding) : holding.position.reload
+        holding.rows.each { |row| create_trade(batch, holding.asset, position, row) }
+        holding.settle!(position)
       end
 
       # opened_at comes from the earliest trade, never from import day.
-      def open_position_for(batch, asset, rows)
-        positions = batch.portfolio.positions
-        position = positions.find_by(asset: asset, status: :open) ||
-                   positions.new(asset: asset, shares: 0, avg_cost: rows.first[:price_per_share], status: :open)
-
-        earliest = Time.zone.parse(rows.first[:executed_at])
-        position.opened_at = [ position.opened_at, earliest ].compact.min
+      def position_for(batch, holding)
+        first = holding.rows.first
+        position = holding.position&.reload || batch.portfolio.positions.new(asset: holding.asset, shares: 0, avg_cost: first[:price_per_share], status: :open)
+        position.opened_at = [ position.opened_at, Time.zone.parse(first[:executed_at]) ].compact.min
         position.save!
         position
       end
@@ -222,31 +252,19 @@ module Trading
         )
       end
 
-      def apply_share_movement(position, rows)
-        delta = rows.sum { |row| row[:side] == "buy" ? row[:shares] : -row[:shares] }
-        remaining = position.shares + delta
-        raise ActiveRecord::RecordInvalid, position if remaining.negative?
-
-        if remaining.zero?
-          position.update!(shares: remaining, status: :closed, closed_at: Time.current)
-        else
-          position.update!(shares: remaining)
-        end
-      end
-
       # Outside the transaction on purpose: a rolled-back import must not leave
       # published events or rewritten snapshots behind.
       def after_commit(batch, user)
-        return if batch.rows.empty?
+        return if batch.changed.empty?
 
-        earliest = earliest_date(batch.rows)
+        earliest = [ earliest_date(batch.changed), *batch.choices.corrected.map { |_, line| line.match.executed_at.to_date } ].min
         batch.portfolio.outdate_snapshots(from: earliest)
         Trading::UseCases::RebuildSnapshots.call(portfolio: batch.portfolio, from: earliest)
 
         publish(Events::TradesImported.new(
           portfolio_id: batch.portfolio.id,
           user_id: user.id,
-          trade_count: batch.rows.size,
+          trade_count: batch.changed.size,
           earliest_executed_on: earliest.to_s
         ))
         batch.assets.each_value { |asset| WatchExitPrices.call(asset_id: asset.id) }

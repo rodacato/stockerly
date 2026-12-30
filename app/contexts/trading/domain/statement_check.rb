@@ -15,7 +15,8 @@ module Trading
         @holdings = holdings
       end
 
-      # `lines` are the trades about to be saved, already in today's shares.
+      # `lines` are the trades about to be saved, already in today's shares. One that may be a trade
+      # he has counts once, as the statement states it, and one he deleted stays deleted.
       def differences(lines)
         recorded = recorded_shares(lines)
         stated = @holdings.map { |symbol, shares| [ symbol, @assets[symbol], shares ] }
@@ -30,8 +31,8 @@ module Trading
       private
 
       def recorded_shares(lines)
-        moves = trades.map { |trade| [ trade.asset, trade.side, trade.shares ] } +
-                lines.select { |line| line.on <= @on }.map { |line| [ line.asset, line.side, line.shares ] }
+        moves = (trades - lines.filter_map(&:standing_match)).map { |trade| [ trade.asset, trade.side, trade.shares ] } +
+                lines.select { |line| line.on <= @on && line.note != :deleted }.map { |line| [ line.asset, line.side, line.shares ] }
         moves.each_with_object(Hash.new(0.to_d)) { |(asset, side, shares), held| held[asset] += side == "buy" ? shares : -shares }
              .reject { |_, shares| shares.abs <= Position::SHARE_RESIDUE }
       end

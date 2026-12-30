@@ -81,6 +81,7 @@ module ImportTradesCli
     warn "Import refused — #{reason}:"
     Array(details).each { |d| warn "  #{d.is_a?(Hash) ? d.inspect : d}" }
     warn "\nAdd the missing symbols at /tracked, then re-run." if reason == :unknown_symbols
+    warn "\nSome rows look like trades you already have. Upload the file in the app, which asks about each one." if reason == :undecided
     exit 1
   end
 end

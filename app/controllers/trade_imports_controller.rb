@@ -17,7 +17,7 @@ class TradeImportsController < AuthenticatedController
     in Dry::Monads::Success(report)
       @report = report
       @differences = @check&.differences(report[:lines])
-      render :preview
+      render :preview, status: @unanswered ? :unprocessable_content : :ok
     in Dry::Monads::Failure[ reason, details ]
       @reason = reason
       @details = details
@@ -32,9 +32,14 @@ class TradeImportsController < AuthenticatedController
   def create
     return redirect_to new_trade_import_path, alert: t(".vacio") if rows.blank?
 
-    case Trading::UseCases::ImportTrades.call(user: current_user, rows: rows, dry_run: false, skip_unknown: skip_unknown?)
+    case Trading::UseCases::ImportTrades.call(user: current_user, rows: rows, dry_run: false, skip_unknown: skip_unknown?, choices: choices)
     in Dry::Monads::Success(report)
-      redirect_to unless_first_boot(holdings_path), notice: t(".listo", count: report[:imported])
+      redirect_to unless_first_boot(holdings_path), notice: helpers.imported_sentence(report)
+    in Dry::Monads::Failure[ :undecided, _ ]
+      @unanswered = true
+      preview
+    in Dry::Monads::Failure[ :oversold, symbols ]
+      redirect_to new_trade_import_path, alert: t(".vendes_de_mas", que: symbols.to_sentence)
     in Dry::Monads::Failure[ _reason, _details ]
       redirect_to new_trade_import_path, alert: t(".rechazado")
     end
@@ -71,6 +76,9 @@ class TradeImportsController < AuthenticatedController
 
     [ blocked, rows.size - blocked ]
   end
+
+  def choices = params.permit(choices: {})[:choices].to_h
+  helper_method :choices
 
   def skip_unknown?
     params[:skip_unknown].present?
