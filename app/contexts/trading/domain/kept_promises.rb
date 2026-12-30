@@ -3,7 +3,8 @@ module Trading
     # The purchases and sales he said he would make that the trades of a file show done. Closing a
     # sale stops watching its exits, so it is closed only when nothing is in doubt: he sold what he
     # said, and bought none of it since. Otherwise it stays open for him to close, and so does a
-    # purchase of the same asset, whose exit could not start beside the old ones.
+    # purchase of the same asset, whose exit could not start beside the old ones. A trade that may be
+    # one he has keeps no promise.
     class KeptPromises
       WITHIN = 10
       ENOUGH_BOUGHT = BigDecimal("0.5")
@@ -21,7 +22,7 @@ module Trading
       private
 
       def bought
-        left = @lines.select { |line| line.side == "buy" }
+        left = @lines.select { |line| line.side == "buy" && !line.doubtful? }
         @portfolio.decisions.open_purchases.includes(:asset).order(:id).where.not(asset: @agreed_sales.map(&:asset)).select do |decision|
           enough_for(decision, left)&.each { |line| left.delete_at(left.index(line)) }
         end
@@ -41,7 +42,7 @@ module Trading
 
       def sold?(decision)
         sells = near(@lines, decision).select { |line| line.side == "sell" }
-        return false if sells.empty? || bought_since?(decision)
+        return false if sells.empty? || in_doubt?(decision.asset) || bought_since?(decision)
 
         sold = sells.sum(&:shares) + sold_before(decision)
         kept = held_after(decision.asset)
@@ -49,6 +50,8 @@ module Trading
 
         sold >= (kept + sold) * Decision::PARTS.fetch(decision.part) * ENOUGH_SOLD
       end
+
+      def in_doubt?(asset) = @lines.any? { |line| line.asset == asset && line.doubtful? }
 
       def bought_since?(decision)
         day = LocalDay.of(decision.created_at)

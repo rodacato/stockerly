@@ -256,6 +256,27 @@ RSpec.describe "Uploading a Bitso statement", type: :request do
       expect(portfolio.exit_prices.count).to eq(1)
     end
 
+    it "closes the purchase he planned though another of the same asset is in doubt" do
+      type("buy", 0.5, "2026-10-05")
+      FxRateHistory.record(base: "USD", quote: "MXN", date: Date.new(2026, 10, 12), rate: 18)
+      plan = create(:decision, portfolio: portfolio, asset: vt, kind: :buy, amount: 75, exit_side: "below", exit_price: 120, created_at: Time.utc(2026, 10, 10, 18))
+      post preview_trade_import_path, params: { contenido: [ csv, "VT,buy,0.5,150,USD,2026-10-05", "VT,buy,0.5,150,USD,2026-10-12" ].join("\n") }
+      expect(response.body).to include("Al guardar también cierro")
+      confirm
+
+      expect(plan.reload.settled_at).to be_present
+      expect(portfolio.exit_prices.sole.price).to eq(120)
+      expect(portfolio.trades.count).to eq(2)
+    end
+
+    it "does not close the purchase he planned with one that may be a trade he had" do
+      type("buy", 0.5, "2026-10-12")
+      plan = create(:decision, portfolio: portfolio, asset: vt, kind: :buy, amount: 75, created_at: Time.utc(2026, 10, 10, 18))
+      paste("VT,buy,0.5,150,USD,2026-10-12", answer: "mine")
+
+      expect(plan.reload.settled_at).to be_nil
+    end
+
     it "does not read a fee in pesos as one in dollars" do
       type("buy", 0.5, "2026-10-05").value!.update!(currency: "MXN", price_per_share: 2_700, fee: 50)
       paste("VT,buy,0.5,150,USD,2026-10-05")
