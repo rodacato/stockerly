@@ -77,9 +77,10 @@ RSpec.describe "Importar movimientos", type: :system, js: true do
 
     # Dispatched, not requestSubmit: a synthetic submit event runs the listener
     # without navigating, so the button can be inspected mid-flight.
-    page.execute_script(
-      "document.querySelector(\"form[action='#{preview_trade_import_path}']\").dispatchEvent(new Event('submit'))"
-    )
+    form = "document.querySelector(\"form[action='#{preview_trade_import_path}']\")"
+    listening = "Boolean(window.Stimulus?.getControllerForElementAndIdentifier(#{form}, 'submitting'))"
+    page.document.synchronize { page.evaluate_script(listening) || raise(Capybara::ElementNotFound, "the form is not listening yet") }
+    page.execute_script("#{form}.dispatchEvent(new Event('submit'))")
 
     expect(page).to have_button("Leyendo el archivo…", disabled: true)
 
