@@ -46,6 +46,21 @@ RSpec.describe Trading::Domain::SplitAdjuster do
     end
   end
 
+  describe "the past values of the portfolio" do
+    let(:position) { position_for(shares: 100, avg_cost: 200.0) }
+    let!(:snapshot) { create(:portfolio_snapshot, portfolio: portfolio, date: 1.month.ago.to_date) }
+
+    it "are worked out again when the trade was noted after the split" do
+      buy(position, shares: 100, price: 200.0, on: 2.months.ago)
+      expect { adjuster.adjust! }.to change { snapshot.reload.outdated }.from(false).to(true)
+    end
+
+    it "stay when it was noted before" do
+      buy(position, shares: 100, price: 200.0, on: 2.months.ago).update!(created_at: 2.months.ago)
+      expect { adjuster.adjust! }.not_to(change { snapshot.reload.outdated })
+    end
+  end
+
   describe "the exit prices of the holding" do
     it "moves both into post-split terms once, even if the job runs twice" do
       below = create(:exit_price, portfolio: portfolio, asset: asset, price: 120, set_at: 1.month.ago)

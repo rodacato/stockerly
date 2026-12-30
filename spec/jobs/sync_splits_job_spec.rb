@@ -144,6 +144,13 @@ RSpec.describe SyncSplitsJob, type: :job do
       expect(handler).to have_received(:call).once
     end
 
+    it "announces it for what he sold long ago, whose old closes it restates" do
+      create(:position, portfolio: portfolio, asset: followed, status: :closed, shares: 0, closed_at: 1.year.ago)
+      described_class.perform_now
+
+      expect(handler).to have_received(:call).with(have_attributes(asset_id: followed.id))
+    end
+
     it "asks for none of a paused asset, nor of crypto" do
       followed.disabled!
       create(:watchlist_item, user: portfolio.user, asset: create(:asset, :crypto))
