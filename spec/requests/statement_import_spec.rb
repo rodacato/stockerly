@@ -313,6 +313,12 @@ RSpec.describe "Uploading a Bitso statement", type: :request do
         expect(portfolio.trades.pluck(:executed_at).map(&:to_date)).to contain_exactly(Date.new(2026, 10, 10), Date.new(2026, 10, 12))
       end
 
+      it "goes to the row that is equal but for its day before one of its day at another price" do
+        paste("VT,buy,0.3,141,USD,2026-10-12", "VT,buy,0.3,140,USD,2026-10-13", answer: "mine")
+
+        expect(portfolio.trades.pluck(:price_per_share)).to contain_exactly(140, 141)
+      end
+
       it "counts the days of an evening trade in Mexico" do
         post preview_trade_import_path, params: { contenido: [ csv, "VT,buy,0.3,140,USD,2026-10-16T01:30:00Z" ].join("\n") }
         expect(response.body).to include("Misma cantidad y precio, otro día")

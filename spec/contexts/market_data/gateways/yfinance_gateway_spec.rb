@@ -366,6 +366,14 @@ RSpec.describe MarketData::Gateways::YfinanceGateway do
         .to eq([ [ 1, 100 ], [ 1, 40 ], [ 1, 150 ] ])
     end
 
+    it "answers none for what never split, and still fails when Yahoo does" do
+      stub_bridge_failure(:not_found)
+      expect(gateway.fetch_splits("WALMEX.MX").value!).to eq([])
+
+      stub_bridge_failure(:timeout)
+      expect(gateway.fetch_splits("WALMEX.MX")).to be_failure
+    end
+
     it "drops a zero ratio rather than dividing by it" do
       stub_bridge([ { "date" => "2021-03-01", "ratio" => 0 } ])
 

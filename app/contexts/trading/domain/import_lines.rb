@@ -39,9 +39,9 @@ module Trading
         @found = {}.compare_by_identity
         pair_up { |row| equal_to(row) }
         pair_parts
+        (1..MOST_DAYS_APART).each { |days| pair_up { |row| other_day_of(row, days) } }
         pair_up { |row| other_price_of(row) }
         pair_up { |row| other_shares_of(row) }
-        (1..MOST_DAYS_APART).each { |days| pair_up { |row| other_day_of(row, days) } }
         @rows.map { |row| line(row, *@found[row]) }
       end
 
