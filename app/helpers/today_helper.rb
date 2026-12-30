@@ -88,7 +88,7 @@ module TodayHelper
     case lesson.kind
     when :leaning then t("today.semana.recargado", percent: data[:percent], sector: sector_label(data[:sector]))
     when :elsewhere then index_sentence(data[:index] - data[:mine])
-    when :unwritten then t("today.semana.sin_porque", count: data[:count], total: data[:total])
+    when :unwritten then data[:total] == 1 ? t("today.semana.sin_porque_la_unica") : t("today.semana.sin_porque", count: data[:count], total: data[:total])
     end
   end
 
