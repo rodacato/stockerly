@@ -1,7 +1,8 @@
 module Trading
   module Domain
     # A file from a broker states each trade in the shares of its day, and one exported here names
-    # the splits it carries. Each row takes the applied ones that came later, and names them.
+    # the splits it carries. Each row takes the applied ones that came later, and names them. What it
+    # printed goes along, because the cents its price was rounded to tell which trade it is.
     class RowsInTodaysShares
       def self.call(...) = new(...).rows
 
@@ -22,7 +23,7 @@ module Trading
         return row if later.empty?
 
         ratio = later.reduce(1.to_d) { |product, split| product * split.ratio_to / split.ratio_from }
-        row.merge(shares: row[:shares] * ratio, price_per_share: row[:price_per_share] / ratio,
+        row.merge(shares: row[:shares] * ratio, price_per_share: row[:price_per_share] / ratio, printed: row.values_at(:shares, :price_per_share),
                   splits_applied: [ row[:splits_applied].presence, AppliedSplits.dump(later) ].compact.join("; "))
       end
     end

@@ -29,6 +29,14 @@ RSpec.describe Trading::UseCases::ImportTrades, "with trades from before a split
     expect(portfolio.positions.sole).to have_attributes(shares: 50, status: "open")
   end
 
+  it "knows a trade he has although the file rounds the price of its day to cents" do
+    position = create(:position, portfolio: portfolio, asset: asset, shares: 1_000, avg_cost: 123.4568)
+    create(:trade, portfolio: portfolio, asset: asset, position: position, side: :buy, shares: 1_000, price_per_share: 123.4568, currency: "USD", external_id: "order-1", executed_at: 30.days.ago.to_date)
+    row = { asset_symbol: "NVDA", side: "buy", shares: "100", price_per_share: "1234.57", currency: "USD", executed_at: 30.days.ago.to_date.iso8601 }
+
+    expect(described_class.call(user: user, rows: [ row ]).value![:lines].sole.note).to eq(:repeated)
+  end
+
   it "leaves alone a row that already carries the split" do
     import([ "buy", "100", "100", 30, "#{split_on.iso8601} 1:10" ])
 
