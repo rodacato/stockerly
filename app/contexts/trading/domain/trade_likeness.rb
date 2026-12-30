@@ -6,6 +6,8 @@ module Trading
       CENT = BigDecimal("0.01")
       SAVED_PRICE_STEP = BigDecimal("0.0001")
       PRINTED_SHARES = BigDecimal("0.000001")
+      # A broker may date a trade when it settles, and a weekend can fall in between.
+      DAYS_APART = 3
 
       # Takes the match out of the list, so two equal purchases in a day stay two.
       def self.take(saved, asset_id:, side:, at:, shares:, price:, amount: nil)
@@ -17,20 +19,32 @@ module Trading
       # One typed by hand that day which agrees with the file in the shares, or in the price, but not
       # in both. Of several, the one that differs least.
       def self.take_other_price(saved, shares:, price:, **look)
-        take_nearest(saved, ->(trade) { (trade.price_per_share - price).abs }, **look) { |trade| same_shares?(trade.shares, shares) }
+        take_nearest(saved, ->(trade) { (trade.price_per_share - price).abs }, **look) { |trade| that_day?(trade, look[:at]) && same_shares?(trade.shares, shares) }
       end
 
       def self.take_other_shares(saved, shares:, price:, currency:, **look)
         take_nearest(saved, ->(trade) { (trade.shares - shares).abs }, **look) do |trade|
-          trade.currency == currency && (trade.price_per_share - price).abs <= [ CENT, price * CENT ].min
+          that_day?(trade, look[:at]) && trade.currency == currency && same_price?(trade.price_per_share, price)
+        end
+      end
+
+      # The same shares at the same price, typed with a day close to the one of the file.
+      def self.take_other_day(saved, shares:, price:, currency:, **look)
+        apart = ->(trade) { (trade.executed_at.to_date - look[:at].to_date).abs }
+        take_nearest(saved, apart, **look) do |trade|
+          apart.call(trade) <= DAYS_APART && trade.currency == currency && same_shares?(trade.shares, shares) && same_price?(trade.price_per_share, price)
         end
       end
 
       def self.take_nearest(saved, distance, asset_id:, side:, at:)
-        typed = saved.select { |trade| trade.external_id.blank? && trade.asset_id == asset_id && trade.side == side && (trade.executed_at.to_date == at.to_date || same_day?(trade.executed_at, at)) && yield(trade) }
+        typed = saved.select { |trade| trade.external_id.blank? && trade.asset_id == asset_id && trade.side == side && yield(trade) }
         found = typed.min_by { |trade| [ trade.executed_at.to_date == at.to_date ? 0 : 1, distance.call(trade) ] }
         found && saved.delete(found)
       end
+
+      def self.that_day?(trade, at) = trade.executed_at.to_date == at.to_date || same_day?(trade.executed_at, at)
+
+      def self.same_price?(one, other) = (one - other).abs <= [ CENT, other * CENT ].min
 
       def self.same_shares?(one, other) = (one - other).abs <= [ Position::SHARE_RESIDUE, other * PRINTED_SHARES ].max
 
@@ -62,7 +76,7 @@ module Trading
 
         timed.any? && [ timed.first.to_date, LocalDay.of(timed.first) ].include?(dated.first.to_date)
       end
-      private_class_method :take_nearest, :amount_fits?, :rounding, :hideable, :same_day?
+      private_class_method :take_nearest, :that_day?, :same_price?, :amount_fits?, :rounding, :hideable, :same_day?
     end
   end
 end

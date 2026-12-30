@@ -3,7 +3,8 @@ module Trading
     # The rows of a file as the owner reads them before saving. One that looks like a trade he has,
     # or that he deleted before, names that trade and what he can answer: only he knows if it goes in.
     class ImportLines
-      ANSWERS = { repeated: %w[mine both], part: %w[mine both], deleted: %w[mine both], other_price: %w[file mine both], other_shares: %w[file mine both] }.freeze
+      ANSWERS = { repeated: %w[mine both], part: %w[mine both], deleted: %w[mine both], other_price: %w[file mine both], other_shares: %w[file mine both], other_day: %w[mine both] }.freeze
+      SURELY_THE_SAME = %i[repeated part deleted].freeze
 
       MOST_PARTS = 8
 
@@ -14,6 +15,7 @@ module Trading
         # Names both sides, so an answer given over one trade never lands on another.
         def key = "#{number}-#{match.id}"
         def answers = ANSWERS.fetch(note)
+        def surely_the_same? = SURELY_THE_SAME.include?(note)
         # The trade of his that this one may be, still counted in what he has.
         def standing_match = (match unless note == :deleted)
       end
@@ -37,6 +39,7 @@ module Trading
         pair_parts
         pair_up { |row| other_price_of(row) }
         pair_up { |row| other_shares_of(row) }
+        pair_up { |row| other_day_of(row) }
         @rows.map { |row| line(row, *@found[row]) }
       end
 
@@ -77,6 +80,8 @@ module Trading
       def other_price_of(row) = TradeLikeness.take_other_price(@saved, **look_of(row))&.then { |trade| [ :other_price, trade ] }
 
       def other_shares_of(row) = TradeLikeness.take_other_shares(@saved, currency: row[:currency], **look_of(row))&.then { |trade| [ :other_shares, trade ] }
+
+      def other_day_of(row) = TradeLikeness.take_other_day(@saved, currency: row[:currency], **look_of(row))&.then { |trade| [ :other_day, trade ] }
 
       def look_of(row)
         { asset_id: asset_of(row).id, at: Time.zone.parse(row[:executed_at]), side: row[:side], shares: row[:shares], price: row[:price_per_share] }

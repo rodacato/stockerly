@@ -2799,6 +2799,7 @@ es-MX:
       nada_guardado: Todavía no guardo nada. Revisa que esté bien.
       nota:
         deleted: Ya la habías borrado.
+        other_day: Misma cantidad y precio, otro día.
         other_price: Mismo día y cantidad, otro precio.
         other_shares: Mismo día y precio, otra cantidad.
         part: Con las otras de ese día suma la que tienes.
@@ -2868,6 +2869,9 @@ es-MX:
         deleted:
           both: Guárdala otra vez.
           mine: Déjala borrada.
+        other_day:
+          both: Son dos distintas. Guarda también esta.
+          mine: Es la misma. No la guardes otra vez.
         other_price:
           both: Son dos distintas. Guarda las dos.
           file: Corrige la mía con la del archivo.

@@ -12,10 +12,10 @@ module TradeImportsHelper
     [ (t("trade_imports.create.corregi", count: corrected) if corrected.positive?), (t("trade_imports.create.listo", count: added) if added.positive?) ].compact.join(" ")
   end
 
-  # What is surely the same comes answered; another price or quantity is his to say.
+  # What is surely the same comes answered; another price, quantity or day is his to say.
   def answered?(line, answer)
     given = choices[line.key]
-    given ? given == answer : answer == "mine" && line.answers.exclude?("file")
+    given ? given == answer : answer == "mine" && line.surely_the_same?
   end
 
   def difference_sentence(difference)
