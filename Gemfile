@@ -35,7 +35,7 @@ gem "dry-monads", "~> 1.11"
 gem "pagy", "~> 43.8"
 
 # HTTP client for external API gateways [https://github.com/lostisland/faraday]
-gem "faraday", "~> 2.16"
+gem "faraday", "~> 2.17"
 gem "faraday-retry"
 
 # Structured JSON logging for production [https://github.com/reidmorrison/rails_semantic_logger]
